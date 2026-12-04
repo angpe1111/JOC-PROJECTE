@@ -1,0 +1,52 @@
+# Unity: carpetas que Unity regenera solo (sirve aunque el proyecto esté en una subcarpeta)
+**/[Ll]ibrary/
+**/[Tt]emp/
+**/[Oo]bj/
+**/[Bb]uild/
+**/[Bb]uilds/
+**/[Ll]ogs/
+**/[Uu]ser[Ss]ettings/
+**/[Mm]emoryCaptures/
+**/[Rr]ecordings/
+
+# Generados por el IDE
+.vs/
+.idea/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Crash reports y builds
+sysinfo.txt
+*.apk
+*.aab
+*.unitypackage
+*.app
+crashlytics-build.properties
+
+# Fotos de referencia de las personas del equipo: no se suben al repositorio
+Arte/Referencias/
+
+# Blender: copias de seguridad automáticas
+*.blend1
+*.blend2
+*.blend@
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
