@@ -1,0 +1,85 @@
+using Unity.Collections;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace TallerInformatico
+{
+    /// <summary>
+    /// La parte de red de un jugador. Cada uno mueve a su personaje (NetworkTransform con autoridad del dueño)
+    /// y le pide al anfitrión las acciones: coger, meter piezas, soltar, el carrito y lo que está reparando.
+    /// </summary>
+    [RequireComponent(typeof(Jugador))]
+    public class JugadorRed : NetworkBehaviour
+    {
+        /// <summary>Hacia dónde mira arriba/abajo (para la mano y la escalera).</summary>
+        public readonly NetworkVariable<float> pitch = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        public readonly NetworkVariable<FixedString32Bytes> nombre = new NetworkVariable<FixedString32Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        /// <summary>Estación que está reparando ahora mismo (Red.Ref), 0 = nada.</summary>
+        public readonly NetworkVariable<int> trabajandoEn = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        Jugador jugador;
+        TextMesh etiqueta;
+
+        public string Nombre => nombre.Value.ToString();
+
+        void Awake()
+        {
+            jugador = GetComponent<Jugador>();
+            jugador.red = this;
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            DontDestroyOnLoad(gameObject);   // sobrevive a las recargas de la sala (repetir turno)
+            jugador.PrepararRed(IsOwner);
+            if (IsOwner)
+            {
+                Jugador.Local = jugador;
+                var n = Opciones.Nombre;
+                nombre.Value = new FixedString32Bytes(n.Length > 28 ? n.Substring(0, 28) : n);
+            }
+            else
+            {
+                etiqueta = Paleta.Etiqueta(transform, "", new Vector3(0, 2.0f, 0), 0.05f, new Color(0.6f, 0.95f, 1f));
+                nombre.OnValueChanged += (a, b) => PonerNombre();
+                PonerNombre();
+            }
+        }
+
+        void PonerNombre()
+        {
+            if (!etiqueta) return;
+            var n = Nombre;
+            etiqueta.text = string.IsNullOrEmpty(n) ? $"Jugador {OwnerClientId + 1}" : n;
+        }
+
+        void Update()
+        {
+            if (!IsSpawned) return;
+            if (IsOwner)
+            {
+                if (Mathf.Abs(pitch.Value - jugador.Pitch) > 0.5f) pitch.Value = jugador.Pitch;
+            }
+            else jugador.PonerPitch(pitch.Value);
+        }
+
+        /// <summary>El dueño le pide al anfitrión una acción sobre una estación (o sin estación).</summary>
+        public void Pedir(Red.Accion a, int objetivo) { if (IsSpawned) AccionRpc((byte)a, objetivo, default); }
+
+        [Rpc(SendTo.Server)]
+        void AccionRpc(byte accion, int objetivo, RpcParams p)
+        {
+            if (p.Receive.SenderClientId != OwnerClientId) return;   // cada uno solo manda en su personaje
+            Red.Ejecutar(jugador, (Red.Accion)accion, objetivo);
+        }
+
+        /// <summary>Se ha tropezado (lo decide el anfitrión): el dueño se queda quieto un momento.</summary>
+        [Rpc(SendTo.Owner)]
+        public void AturdirRpc(float segundos) { jugador.Aturdir(segundos); }
+
+        public override void OnNetworkDespawn()
+        {
+            if (Jugador.Local == jugador) Jugador.Local = null;
+        }
+    }
+}

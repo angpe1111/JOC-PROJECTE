@@ -69,7 +69,7 @@ namespace TallerInformatico
         void Update()
         {
             var gp = GestorPartida.Instancia;
-            if (!gp || !gp.Jugando) return;
+            if (!gp || !gp.Jugando || !Red.Simula) return;
 
             if (!pausado)
             {

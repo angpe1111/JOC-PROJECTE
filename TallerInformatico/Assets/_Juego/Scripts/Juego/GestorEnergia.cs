@@ -54,7 +54,8 @@ namespace TallerInformatico
         void Update()
         {
             var gp = GestorPartida.Instancia;
-            if (!gp || !gp.Jugando) return;
+            if (Apagon) foreach (var l in lucesEmergencia) if (l) l.intensity = 1.6f + Mathf.Sin(Time.time * 3f) * 0.3f;   // parpadeo
+            if (!gp || !gp.Jugando || !Red.Simula) return;
 
             if (!Apagon)
             {
@@ -77,8 +78,6 @@ namespace TallerInformatico
                         gp.Aviso("¡Sin SAI! Los servidores se apagan");
                 }
             }
-            // parpadeo de las luces de emergencia
-            foreach (var l in lucesEmergencia) if (l) l.intensity = 1.6f + Mathf.Sin(Time.time * 3f) * 0.3f;
         }
 
         public void EmpezarApagon()
@@ -86,10 +85,7 @@ namespace TallerInformatico
             if (Apagon) return;
             Apagon = true;
             siguienteCorte = 2f;
-            if (luzPrincipal) luzPrincipal.intensity = intensidadNormal * 0.12f;
-            RenderSettings.ambientLight = ambienteNormal * 0.25f;
-            foreach (var l in lucesEmergencia) if (l) l.enabled = true;
-            if (matPanelApagado) foreach (var r in panelesTecho) r.sharedMaterial = matPanelApagado;
+            VerApagon(true);
             GestorPartida.Instancia?.Aviso("¡APAGÓN! Rearma el cuadro eléctrico");
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Apagon);
         }
@@ -99,13 +95,30 @@ namespace TallerInformatico
             if (!Apagon) return;
             Apagon = false;
             siguiente = intervalo > 0 ? intervalo * Random.Range(0.8f, 1.2f) : float.MaxValue;
-            if (luzPrincipal) luzPrincipal.intensity = intensidadNormal;
-            RenderSettings.ambientLight = ambienteNormal;
-            foreach (var l in lucesEmergencia) if (l) l.enabled = false;
-            if (matPanelEncendido) foreach (var r in panelesTecho) r.sharedMaterial = matPanelEncendido;
+            VerApagon(false);
             GestorPartida.Instancia?.Sumar(15);
             GestorPartida.Instancia?.Aviso("Luz restablecida  +15");
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Reparado);
+        }
+
+        /// <summary>Luces del apagón (o normales).</summary>
+        void VerApagon(bool si)
+        {
+            if (luzPrincipal) luzPrincipal.intensity = si ? intensidadNormal * 0.12f : intensidadNormal;
+            RenderSettings.ambientLight = si ? ambienteNormal * 0.25f : ambienteNormal;
+            foreach (var l in lucesEmergencia) if (l) l.enabled = si;
+            if (si && matPanelApagado) foreach (var r in panelesTecho) r.sharedMaterial = matPanelApagado;
+            if (!si && matPanelEncendido) foreach (var r in panelesTecho) r.sharedMaterial = matPanelEncendido;
+        }
+
+        /// <summary>En los demás ordenadores: copia el apagón y la carga de los SAI del anfitrión.</summary>
+        public void AplicarRed(bool apagon, float carga)
+        {
+            CargaSAI = carga;
+            if (apagon == Apagon) return;
+            Apagon = apagon;
+            VerApagon(apagon);
+            GestorSonido.Instancia?.TocarLocal(apagon ? GestorSonido.Sonido.Apagon : GestorSonido.Sonido.Reparado);
         }
 
         public void AjustarLuz(float factor)

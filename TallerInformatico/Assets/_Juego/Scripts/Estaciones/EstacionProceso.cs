@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Netcode;
 using UnityEngine;
 
 namespace TallerInformatico
@@ -30,6 +31,9 @@ namespace TallerInformatico
 
         public override bool Acepta(ObjetoDef def) => ProcesoPara(def) != null;
 
+        public override void EscribirRed(FastBufferWriter w) { base.EscribirRed(w); w.WriteValueSafe(t); }
+        public override void LeerRed(FastBufferReader r) { base.LeerRed(r); r.ReadValueSafe(out t); }
+
         protected override void AlPoner(Objeto o) { t = 0; }
         protected override void AlQuitar(Objeto o) { t = 0; }
 
@@ -53,6 +57,13 @@ namespace TallerInformatico
         void Update()
         {
             if (Contenido == null) { barra.Mostrar(false); return; }
+            if (!Red.Simula)
+            {
+                // en los demás ordenadores solo se pinta el progreso que manda el anfitrión
+                barra.Mostrar(t > 0.01f);
+                if (t > 0.01f) barra.Valor(t, ProcesoPara(Contenido.Def) != null ? (manual ? new Color(0.3f, 0.8f, 1f) : Color.green) : new Color(1f, 0.25f, 0.1f));
+                return;
+            }
             if (GestorPartida.Instancia && !GestorPartida.Instancia.Jugando) return;
 
             var proc = ProcesoPara(Contenido.Def);

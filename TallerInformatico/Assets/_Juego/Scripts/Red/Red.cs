@@ -1,0 +1,684 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
+using Unity.Collections;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace TallerInformatico
+{
+    /// <summary>
+    /// Multijugador en red local (hasta 4), sin servidores de internet ni servicios de pago.
+    /// Uno crea la partida (anfitrión) y los demás se unen con su IP.
+    ///
+    /// Cómo funciona: el anfitrión es el único que simula la partida (averías, tiempos, puntos, piezas...).
+    /// Cada jugador mueve a su propio personaje (NetworkTransform) y le pide al anfitrión lo que quiere hacer
+    /// (coger, meter una pieza, reparar...). El anfitrión manda unas 15 veces por segundo una "foto" con el estado
+    /// de la sala y los demás la copian: equipos, piezas (dónde está cada una), charcos, carritos, misiones...
+    /// Los avisos y los sonidos van aparte, como mensajes sueltos.
+    /// </summary>
+    public class Red : MonoBehaviour
+    {
+        public const ushort Puerto = 7777;
+        public const int MaxJugadores = 4;
+        const string MsgFoto = "Taller.Foto", MsgAviso = "Taller.Aviso", MsgSonido = "Taller.Sonido", MsgRecargar = "Taller.Recargar";
+        const float CadaFoto = 1f / 15f;
+        const byte VersionFoto = 1;
+
+        public enum Accion : byte { Pulsar, SoltarSuelo, DejarCarrito, CambiarSeleccion }
+        enum TipoDinamico : byte { EnSuelo, Carrito, Charco, Cable, Cliente }
+
+        public static Red Instancia { get; private set; }
+        /// <summary>Prefab del jugador en red (lo pone GestorPartida).</summary>
+        public static GameObject PrefabJugador;
+        public static string UltimoError;
+
+        static NetworkManager NM => NetworkManager.Singleton;
+        /// <summary>¿Hay una partida en red en marcha (como anfitrión o como cliente)?</summary>
+        public static bool Activa => NM && NM.IsListening;
+        public static bool EsServidor => Activa && NM.IsServer;
+        /// <summary>Unido a la partida de otro: aquí no se simula nada, solo se copia la foto.</summary>
+        public static bool EsCliente => Activa && !NM.IsServer;
+        public static bool Conectado => EsServidor || (EsCliente && NM.IsConnectedClient);
+        /// <summary>¿Este proceso lleva la partida? (jugando solo o como anfitrión)</summary>
+        public static bool Simula => !EsCliente;
+        public static bool HayOtros => EsServidor && NM.ConnectedClientsIds.Count > 1;
+        public static int NumJugadores => EsServidor ? NM.ConnectedClientsIds.Count : Jugador.Todos.Count;
+        public static ulong MiId => Activa ? NM.LocalClientId : 0;
+
+        /// <summary>Jugador cuya acción se está procesando (para mandarle a él sus avisos).</summary>
+        public static Jugador Actor { get; private set; }
+
+        /// <summary>Diario de lo que pasa en la red (para la prueba automática).</summary>
+        public static readonly System.Text.StringBuilder Diario = new System.Text.StringBuilder();
+        static void Anotar(string s) { Diario.AppendLine($"[{Time.realtimeSinceStartup:0.0}] {s}"); }
+
+        // ---- índices de lo que hay en la escena (iguales en todos los ordenadores) ----
+        static readonly List<Estacion> estaticas = new List<Estacion>();
+        static readonly Dictionary<Estacion, int> indiceEstatica = new Dictionary<Estacion, int>();
+        static readonly List<Npc> npcs = new List<Npc>();
+        static readonly Dictionary<int, IdRed> dinamicos = new Dictionary<int, IdRed>();
+        static readonly Dictionary<int, Objeto> objetos = new Dictionary<int, Objeto>();
+        static int siguienteId = 1;
+
+        float tFoto;
+        readonly Dictionary<(ulong, string), float> ultimoAviso = new Dictionary<(ulong, string), float>();
+
+        // ------------------------------------------------------------------ arrancar y parar
+        static void Asegurar()
+        {
+            if (Instancia) return;
+            var go = new GameObject("Red");
+            DontDestroyOnLoad(go);
+            go.SetActive(false);   // así el NetworkManager arranca ya configurado
+            var transporte = go.AddComponent<UnityTransport>();
+            var nm = go.AddComponent<NetworkManager>();
+            nm.NetworkConfig = new NetworkConfig
+            {
+                NetworkTransport = transporte,
+                PlayerPrefab = PrefabJugador,
+                ConnectionApproval = true,
+                EnableSceneManagement = false,   // todos tienen ya la misma sala; las recargas las manda el anfitrión
+                TickRate = 30,
+            };
+            if (PrefabJugador) nm.NetworkConfig.Prefabs.Add(new NetworkPrefab { Prefab = PrefabJugador });
+            Instancia = go.AddComponent<Red>();
+            go.SetActive(true);
+            nm.ConnectionApprovalCallback = Aprobar;
+            nm.OnClientStopped += AlPararCliente;
+            nm.OnConnectionEvent += (m, e) => Anotar($"conexión: {e.EventType} cliente {e.ClientId}");
+            SceneManager.sceneLoaded += (e, m) => AlCargarEscena();
+        }
+
+        /// <summary>Crea la partida en este ordenador. 'soloLocal' = solo para pruebas en el mismo PC.</summary>
+        public static bool CrearPartida(bool soloLocal = false)
+        {
+            UltimoError = null;
+            if (!PrefabJugador) { UltimoError = "Falta el prefab del jugador en red"; return false; }
+            Asegurar();
+            if (Activa) return true;
+            NM.GetComponent<UnityTransport>().SetConnectionData("127.0.0.1", Puerto, soloLocal ? "127.0.0.1" : "0.0.0.0");
+            if (!NM.StartHost()) { UltimoError = $"No se ha podido crear la partida (¿el puerto {Puerto} está ocupado?)"; return false; }
+            Registrar();
+            Indexar();
+            QuitarJugadorSolo();
+            return true;
+        }
+
+        /// <summary>Se une a la partida del ordenador con esa IP (en la misma red).</summary>
+        public static bool Unirse(string ip)
+        {
+            UltimoError = null;
+            ip = (ip ?? "").Trim();
+            if (!System.Net.IPAddress.TryParse(ip, out var dir) || dir.AddressFamily != AddressFamily.InterNetwork)
+            { UltimoError = "Esa IP no es válida (ejemplo: 192.168.1.20)"; return false; }
+            if (!PrefabJugador) { UltimoError = "Falta el prefab del jugador en red"; return false; }
+            Asegurar();
+            if (Activa) return true;
+            NM.GetComponent<UnityTransport>().SetConnectionData(ip, Puerto);
+            if (!NM.StartClient()) { UltimoError = "No se ha podido conectar"; return false; }
+            Registrar();
+            Indexar();
+            QuitarJugadorSolo();
+            return true;
+        }
+
+        /// <summary>Sale de la partida en red y vuelve al menú (en solitario).</summary>
+        public static void Salir()
+        {
+            if (!Activa) return;
+            NM.Shutdown();
+            Progreso.Remoto = null;
+            Instancia?.Invoke(nameof(VolverAlMenu), 0.1f);
+        }
+
+        void VolverAlMenu() { SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }
+
+        static void Registrar()
+        {
+            var cm = NM.CustomMessagingManager;
+            cm.RegisterNamedMessageHandler(MsgFoto, (de, r) => { if (!NM.IsServer) LeerFoto(r); });
+            cm.RegisterNamedMessageHandler(MsgAviso, (de, r) => { r.ReadValueSafe(out string t); GestorPartida.Instancia?.AvisoLocal(t); });
+            cm.RegisterNamedMessageHandler(MsgSonido, (de, r) =>
+            {
+                r.ReadValueSafe(out byte s); r.ReadValueSafe(out bool hay); r.ReadValueSafe(out Vector3 p);
+                GestorSonido.Instancia?.TocarLocal((GestorSonido.Sonido)s, hay ? p : (Vector3?)null);
+            });
+            cm.RegisterNamedMessageHandler(MsgRecargar, (de, r) =>
+            {
+                Anotar("recibo: recargar la sala");
+                if (!NM.IsServer) SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            });
+        }
+
+        static void Aprobar(NetworkManager.ConnectionApprovalRequest pet, NetworkManager.ConnectionApprovalResponse res)
+        {
+            int n = NM.ConnectedClientsIds.Count;
+            bool llena = n >= MaxJugadores;
+            res.Approved = !llena;
+            res.CreatePlayerObject = !llena;
+            res.Reason = llena ? $"La partida está llena (máximo {MaxJugadores})" : null;
+            res.Position = PuntoSalida(n);
+            res.Rotation = Quaternion.identity;
+            res.Pending = false;
+        }
+
+        public static Vector3 PuntoSalida(int i) => new Vector3(-1.2f + 0.8f * (i % MaxJugadores), 0.05f, -3f);
+
+        static void AlPararCliente(bool eraAnfitrion)
+        {
+            Progreso.Remoto = null;
+            Anotar($"cliente parado (era anfitrión: {eraAnfitrion}, motivo: {(NM ? NM.DisconnectReason : "-")})");
+            if (eraAnfitrion) return;
+            // nos han echado o se ha ido el anfitrión: al menú
+            var motivo = NM ? NM.DisconnectReason : null;
+            UltimoError = string.IsNullOrEmpty(motivo) ? "Se ha perdido la conexión con el anfitrión" : motivo;
+            if (Instancia) Instancia.Invoke(nameof(VolverAlMenu), 0.1f);
+        }
+
+        static void QuitarJugadorSolo()
+        {
+            foreach (var j in FindObjectsByType<Jugador>())
+                if (!j.GetComponent<JugadorRed>()) { j.gameObject.SetActive(false); Destroy(j.gameObject); }
+            Jugador.Local = Jugador.Todos.FirstOrDefault(j => j.red && j.red.IsOwner);
+        }
+
+        static void AlCargarEscena()
+        {
+            Indexar();
+            Anotar($"sala cargada (en red: {Activa}, jugadores: {Jugador.Todos.Count}, clientes: {(EsServidor ? NM.ConnectedClientsIds.Count : -1)})");
+            if (!Activa) return;
+            QuitarJugadorSolo();
+            if (EsServidor) foreach (var j in Jugador.Todos.ToList()) j.Vaciar();   // turno nuevo: manos vacías
+            var yo = Jugador.Local;
+            if (yo) yo.Teletransportar(PuntoSalida((int)(MiId % MaxJugadores)));
+        }
+
+        /// <summary>El anfitrión manda recargar la sala a todos (repetir turno o volver al menú de la partida).</summary>
+        public static void Recargar()
+        {
+            Anotar($"recargar: hay otros = {HayOtros}");
+            if (!HayOtros) return;
+            using var w = new FastBufferWriter(8, Allocator.Temp);
+            w.WriteValueSafe((byte)1);
+            NM.CustomMessagingManager.SendNamedMessage(MsgRecargar, Clientes(), w);
+        }
+
+        static List<ulong> Clientes() => NM.ConnectedClientsIds.Where(id => id != NetworkManager.ServerClientId).ToList();
+
+        /// <summary>IPs de este ordenador en la red local (para decírselas a los demás).</summary>
+        public static List<string> MisIPs()
+        {
+            var lista = new List<string>();
+            try
+            {
+                foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (ni.OperationalStatus != OperationalStatus.Up || ni.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
+                    foreach (var ua in ni.GetIPProperties().UnicastAddresses)
+                        if (ua.Address.AddressFamily == AddressFamily.InterNetwork && !System.Net.IPAddress.IsLoopback(ua.Address))
+                            lista.Add(ua.Address.ToString());
+                }
+            }
+            catch (Exception) { }
+            return lista.Distinct().ToList();
+        }
+
+        // ------------------------------------------------------------------ avisos y sonidos
+        /// <summary>Marca qué jugador está haciendo algo, para que sus avisos le lleguen solo a él.</summary>
+        public static ContextoActor Como(Jugador j) => new ContextoActor(j);
+
+        public readonly struct ContextoActor : IDisposable
+        {
+            readonly Jugador antes;
+            public ContextoActor(Jugador j) { antes = Actor; Actor = j; }
+            public void Dispose() { Actor = antes; }
+        }
+
+        /// <summary>Reparte un aviso. Devuelve true si ya se ha mandado a otro jugador (y no hay que enseñarlo aquí).</summary>
+        public static bool Avisar(string texto)
+        {
+            if (!EsServidor) return false;
+            if (Actor && Actor.red && !Actor.red.IsOwner)
+            {
+                Instancia.MandarAviso(Actor.red.OwnerClientId, texto);
+                return true;
+            }
+            if (!Actor && HayOtros) foreach (var id in Clientes()) Instancia.MandarAviso(id, texto);
+            return false;
+        }
+
+        void MandarAviso(ulong id, string texto)
+        {
+            // el mismo aviso repetido cada fotograma (p. ej. "Necesitas la fregona") se manda como mucho dos veces por segundo
+            var clave = (id, texto);
+            if (ultimoAviso.TryGetValue(clave, out float t) && Time.unscaledTime - t < 0.5f) return;
+            ultimoAviso[clave] = Time.unscaledTime;
+            using var w = new FastBufferWriter(256, Allocator.Temp, 4096);
+            w.WriteValueSafe(texto);
+            NM.CustomMessagingManager.SendNamedMessage(MsgAviso, id, w);
+        }
+
+        public static void DifundirSonido(GestorSonido.Sonido s, Vector3? donde)
+        {
+            if (!HayOtros) return;
+            using var w = new FastBufferWriter(32, Allocator.Temp);
+            w.WriteValueSafe((byte)s); w.WriteValueSafe(donde.HasValue); w.WriteValueSafe(donde ?? Vector3.zero);
+            NM.CustomMessagingManager.SendNamedMessage(MsgSonido, Clientes(), w, NetworkDelivery.Unreliable);
+        }
+
+        // ------------------------------------------------------------------ acciones de los jugadores
+        /// <summary>Referencia a una estación que entienden todos: estática (índice + 1) o dinámica (-id). 0 = nada.</summary>
+        public static int Ref(Estacion e)
+        {
+            if (!e) return 0;
+            if (indiceEstatica.TryGetValue(e, out int i)) return i + 1;
+            var id = e.GetComponent<IdRed>();
+            return id && id.Id > 0 ? -id.Id : 0;
+        }
+
+        public static Estacion Resolver(int r)
+        {
+            if (r > 0) return r - 1 < estaticas.Count ? estaticas[r - 1] : null;
+            if (r < 0 && dinamicos.TryGetValue(-r, out var id) && id) return id.GetComponent<Estacion>();
+            return null;
+        }
+
+        /// <summary>El anfitrión hace lo que ha pedido un jugador remoto.</summary>
+        public static void Ejecutar(Jugador j, Accion a, int objetivo)
+        {
+            if (!EsServidor || !j) return;
+            using (Como(j))
+            {
+                switch (a)
+                {
+                    case Accion.Pulsar:
+                        var e = Resolver(objetivo);
+                        if (e && j.Alcanza(e, 2.5f)) { j.ForzarMirando(e); j.EjecutarPulsar(); }
+                        else Anotar($"acción ignorada: {(e ? e.name : "nada")} queda lejos de {j.name}");
+                        break;
+                    case Accion.SoltarSuelo: j.EjecutarSoltarAlSuelo(); break;
+                    case Accion.DejarCarrito: j.EjecutarDejarCarrito(); break;
+                    case Accion.CambiarSeleccion: j.EjecutarCambiarSeleccion(); break;
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------ índices
+        static bool EsDinamica(Estacion e) => e is EnSuelo || e is Carrito || e is Charco || e is CableSuelo;
+
+        static void Indexar()
+        {
+            estaticas.Clear(); indiceEstatica.Clear(); npcs.Clear();
+            var lista = FindObjectsByType<Estacion>(FindObjectsInactive.Include)
+                .Where(e => !EsDinamica(e) && !e.GetComponent<IdRed>() && e.gameObject.scene == SceneManager.GetActiveScene())
+                .OrderBy(e => Mathf.RoundToInt(e.transform.position.x * 100))
+                .ThenBy(e => Mathf.RoundToInt(e.transform.position.z * 100))
+                .ThenBy(e => Mathf.RoundToInt(e.transform.position.y * 100))
+                .ThenBy(e => e.name, StringComparer.Ordinal);
+            foreach (var e in lista) { indiceEstatica[e] = estaticas.Count; estaticas.Add(e); }
+            npcs.AddRange(FindObjectsByType<Npc>(FindObjectsInactive.Include).Where(n => !(n is Cliente)).OrderBy(n => n.name, StringComparer.Ordinal));
+            foreach (var k in dinamicos.Where(p => !p.Value).Select(p => p.Key).ToList()) dinamicos.Remove(k);
+            foreach (var k in objetos.Where(p => !p.Value).Select(p => p.Key).ToList()) objetos.Remove(k);
+        }
+
+        internal static void Baja(IdRed id)
+        {
+            if (id.EsObjeto) { if (objetos.TryGetValue(id.Id, out var o) && (!o || o.gameObject == id.gameObject)) objetos.Remove(id.Id); }
+            else if (dinamicos.TryGetValue(id.Id, out var d) && (!d || d == id)) dinamicos.Remove(id.Id);
+        }
+
+        static int IdDe(Component c, bool esObjeto)
+        {
+            var id = c.GetComponent<IdRed>();
+            if (!id) id = c.gameObject.AddComponent<IdRed>();
+            if (id.Id == 0)
+            {
+                id.Id = siguienteId++;
+                id.EsObjeto = esObjeto;
+                if (esObjeto) objetos[id.Id] = (Objeto)c; else dinamicos[id.Id] = id;
+            }
+            return id.Id;
+        }
+
+        public static int IdObjeto(Objeto o) => o ? (EsServidor ? IdDe(o, true) : (o.GetComponent<IdRed>()?.Id ?? 0)) : 0;
+        public static Objeto ObjetoPorId(int id) => id != 0 && objetos.TryGetValue(id, out var o) ? o : null;
+
+        // ------------------------------------------------------------------ foto (anfitrión)
+        void LateUpdate()
+        {
+            if (!HayOtros) return;
+            tFoto -= Time.unscaledDeltaTime;
+            if (tFoto > 0) return;
+            tFoto = CadaFoto;
+            using var w = new FastBufferWriter(8192, Allocator.Temp, 1 << 20);
+            try { EscribirFoto(w); }
+            catch (Exception ex) { Debug.LogException(ex); return; }
+            NM.CustomMessagingManager.SendNamedMessage(MsgFoto, Clientes(), w, NetworkDelivery.ReliableFragmentedSequenced);
+        }
+
+        static void Bloque(FastBufferWriter w, Action<FastBufferWriter> escribir)
+        {
+            int inicio = w.Position;
+            w.WriteValueSafe(0);
+            escribir(w);
+            int fin = w.Position;
+            w.Seek(inicio);
+            w.WriteValueSafe(fin - inicio - 4);
+            w.Seek(fin);
+        }
+
+        static void EscribirFoto(FastBufferWriter w)
+        {
+            var gp = GestorPartida.Instancia;
+            w.WriteValueSafe(VersionFoto);
+            w.WriteValueSafe((ushort)estaticas.Count);
+            gp.EscribirRed(w);
+            foreach (Progreso.Mejora m in Enum.GetValues(typeof(Progreso.Mejora))) w.WriteValueSafe((byte)Progreso.Nivel(m));
+            var ge = GestorEnergia.Instancia;
+            w.WriteValueSafe(ge && ge.Apagon); w.WriteValueSafe(ge ? ge.CargaSAI : 100f);
+            var gm = GestorMisiones.Instancia;
+            w.WriteValueSafe((byte)(gm ? gm.activas.Count : 0));
+            if (gm)
+                foreach (var m in gm.activas)
+                {
+                    w.WriteValueSafe((short)gm.posibles.IndexOf(m.def)); w.WriteValueSafe(m.restante);
+                    w.WriteValueSafe((short)m.progreso); w.WriteValueSafe(m.uptimeSeguido);
+                }
+
+            // 1) lo que aparece y desaparece: dónde está y qué es
+            var dins = new List<Component>();
+            dins.AddRange(FindObjectsByType<EnSuelo>()); dins.AddRange(FindObjectsByType<Carrito>());
+            dins.AddRange(FindObjectsByType<Charco>()); dins.AddRange(FindObjectsByType<CableSuelo>());
+            dins.AddRange(FindObjectsByType<Cliente>());
+            w.WriteValueSafe((ushort)dins.Count);
+            foreach (var c in dins)
+            {
+                w.WriteValueSafe(IdDe(c, false));
+                var t = c.transform;
+                w.WriteValueSafe(t.position); w.WriteValueSafe(t.rotation);
+                switch (c)
+                {
+                    case EnSuelo s:
+                        w.WriteValueSafe((byte)TipoDinamico.EnSuelo);
+                        w.WriteValueSafe((short)gp.IndiceObjeto(s.Contenido ? s.Contenido.Def : null));
+                        break;
+                    case Carrito _: w.WriteValueSafe((byte)TipoDinamico.Carrito); break;
+                    case Charco _: w.WriteValueSafe((byte)TipoDinamico.Charco); break;
+                    case CableSuelo _: w.WriteValueSafe((byte)TipoDinamico.Cable); break;
+                    case Cliente cl: w.WriteValueSafe((byte)TipoDinamico.Cliente); w.WriteValueSafe(cl.Yendose); w.WriteValueSafe(cl.Contento); break;
+                }
+            }
+
+            // 2) las piezas: qué son y de qué cuelgan (mano, mesa, carrito, suelo...)
+            var objs = FindObjectsByType<Objeto>().Where(o => o.enabled && o.Def).ToList();
+            w.WriteValueSafe((ushort)objs.Count);
+            var cache = new Dictionary<Transform, (byte, long, string)>();
+            foreach (var o in objs)
+            {
+                w.WriteValueSafe(IdDe(o, true));
+                w.WriteValueSafe((short)gp.IndiceObjeto(o.Def));
+                w.WriteValueSafe((short)o.Usos);
+                var padre = o.transform.parent;
+                if (!padre || !cache.TryGetValue(padre, out var ref_)) { ref_ = Padre(padre); if (padre) cache[padre] = ref_; }
+                w.WriteValueSafe(ref_.Item1); w.WriteValueSafe(ref_.Item2); w.WriteValueSafe(ref_.Item3);
+                var t = o.transform;
+                w.WriteValueSafe(ref_.Item1 == 0 ? t.position : t.localPosition);
+                w.WriteValueSafe(ref_.Item1 == 0 ? t.rotation : t.localRotation);
+                w.WriteValueSafe(t.localScale.x);
+                var et = t.Find("Etiqueta");
+                w.WriteValueSafe(!et || et.gameObject.activeSelf);
+            }
+
+            // 3) estado de las estaciones que aparecen y desaparecen
+            var conEstado = dins.OfType<Estacion>().ToList();
+            w.WriteValueSafe((ushort)conEstado.Count);
+            foreach (var e in conEstado) { w.WriteValueSafe(e.GetComponent<IdRed>().Id); Bloque(w, e.EscribirRed); }
+
+            // 4) estado de las estaciones fijas (servidores, mesas, cuadro...)
+            foreach (var e in estaticas) Bloque(w, x => { if (e) e.EscribirRed(x); });
+
+            // 5) jefe y becario
+            w.WriteValueSafe((byte)npcs.Count);
+            foreach (var n in npcs)
+            {
+                bool act = n && n.gameObject.activeSelf;
+                w.WriteValueSafe(act);
+                w.WriteValueSafe(act ? n.transform.position : Vector3.zero); w.WriteValueSafe(act ? n.transform.rotation : Quaternion.identity);
+            }
+
+            // 6) jugadores: carrito y lo que llevan
+            var js = Jugador.Todos.Where(j => j && j.red && j.red.IsSpawned).ToList();
+            w.WriteValueSafe((byte)js.Count);
+            foreach (var j in js)
+            {
+                w.WriteValueSafe(j.red.OwnerClientId);
+                w.WriteValueSafe(j.ConCarrito); w.WriteValueSafe((byte)j.Seleccion); w.WriteValueSafe(j.Trabajando);
+                w.WriteValueSafe(IdObjeto(j.EnMano));
+                w.WriteValueSafe((byte)j.Carga.Count);
+                foreach (var o in j.Carga) w.WriteValueSafe(IdObjeto(o));
+            }
+        }
+
+        /// <summary>De qué cuelga un objeto, de forma que lo entiendan los demás: (tipo, id, ruta del hijo).</summary>
+        static (byte, long, string) Padre(Transform t)
+        {
+            for (var cur = t; cur; cur = cur.parent)
+            {
+                var jr = cur.GetComponent<JugadorRed>();
+                if (jr) return (3, (long)jr.OwnerClientId, Ruta(cur, t));
+                var id = cur.GetComponent<IdRed>();
+                if (id && !id.EsObjeto && id.Id > 0) return (2, id.Id, Ruta(cur, t));
+                var e = cur.GetComponent<Estacion>();
+                if (e && indiceEstatica.TryGetValue(e, out int i)) return (1, i, Ruta(cur, t));
+            }
+            return (0, 0, "");
+        }
+
+        static string Ruta(Transform raiz, Transform t)
+        {
+            if (t == raiz) return "";
+            var partes = new List<string>();
+            for (var cur = t; cur && cur != raiz; cur = cur.parent) partes.Add(cur.name);
+            partes.Reverse();
+            return string.Join("/", partes);
+        }
+
+        // ------------------------------------------------------------------ foto (los demás)
+        static readonly HashSet<int> vistos = new HashSet<int>();
+        static bool avisadoDesfase;
+
+        static void LeerFoto(FastBufferReader r)
+        {
+            var gp = GestorPartida.Instancia;
+            if (!gp) return;
+            r.ReadValueSafe(out byte version);
+            r.ReadValueSafe(out ushort numEstaticas);
+            if (version != VersionFoto || numEstaticas != estaticas.Count)
+            {
+                if (!avisadoDesfase) Debug.LogError($"[Red] La sala del anfitrión no coincide con esta ({numEstaticas} estaciones allí, {estaticas.Count} aquí). ¿Versiones distintas del juego?");
+                avisadoDesfase = true;
+                UltimoError = "Tu versión del juego no coincide con la del anfitrión";
+                return;
+            }
+            gp.LeerRed(r);
+            var mejoras = new int[Enum.GetValues(typeof(Progreso.Mejora)).Length];
+            for (int i = 0; i < mejoras.Length; i++) { r.ReadValueSafe(out byte b); mejoras[i] = b; }
+            Progreso.Remoto = mejoras;
+            r.ReadValueSafe(out bool apagon); r.ReadValueSafe(out float carga);
+            GestorEnergia.Instancia?.AplicarRed(apagon, carga);
+            r.ReadValueSafe(out byte nm);
+            var gm = GestorMisiones.Instancia;
+            gm?.activas.Clear();
+            for (int i = 0; i < nm; i++)
+            {
+                r.ReadValueSafe(out short def); r.ReadValueSafe(out float rest); r.ReadValueSafe(out short prog); r.ReadValueSafe(out float up);
+                if (gm && def >= 0 && def < gm.posibles.Count)
+                    gm.activas.Add(new GestorMisiones.Mision { def = gm.posibles[def], restante = rest, progreso = prog, uptimeSeguido = up });
+            }
+
+            // 1) dinámicos
+            vistos.Clear();
+            r.ReadValueSafe(out ushort nd);
+            for (int i = 0; i < nd; i++)
+            {
+                r.ReadValueSafe(out int id); r.ReadValueSafe(out Vector3 pos); r.ReadValueSafe(out Quaternion rot); r.ReadValueSafe(out byte tipo);
+                short def = -1; bool yendose = false, contento = false;
+                if (tipo == (byte)TipoDinamico.EnSuelo) r.ReadValueSafe(out def);
+                if (tipo == (byte)TipoDinamico.Cliente) { r.ReadValueSafe(out yendose); r.ReadValueSafe(out contento); }
+                vistos.Add(id);
+                if (!dinamicos.TryGetValue(id, out var d) || !d)
+                {
+                    d = CrearDinamico((TipoDinamico)tipo, gp.ObjetoPorIndice(def), pos, rot);
+                    if (!d) continue;
+                    d.Id = id;
+                    dinamicos[id] = d;
+                }
+                if (tipo == (byte)TipoDinamico.Cliente)
+                {
+                    var seg = d.GetComponent<SeguirRed>();
+                    seg.Objetivo(pos, rot);
+                    var cl = d.GetComponent<Cliente>();
+                    if (yendose && !cl.Yendose) cl.IrseVisual(contento);
+                }
+                else d.transform.SetPositionAndRotation(pos, rot);
+            }
+            foreach (var k in dinamicos.Keys.Where(k => !vistos.Contains(k)).ToList())
+            {
+                var d = dinamicos[k];
+                dinamicos.Remove(k);
+                if (d) { d.gameObject.SetActive(false); Destroy(d.gameObject); }
+            }
+
+            // 2) objetos
+            vistos.Clear();
+            var yo = Jugador.Local;
+            r.ReadValueSafe(out ushort no);
+            for (int i = 0; i < no; i++)
+            {
+                r.ReadValueSafe(out int id); r.ReadValueSafe(out short def); r.ReadValueSafe(out short usos);
+                r.ReadValueSafe(out byte tipoPadre); r.ReadValueSafe(out long idPadre); r.ReadValueSafe(out string ruta);
+                r.ReadValueSafe(out Vector3 p); r.ReadValueSafe(out Quaternion q); r.ReadValueSafe(out float esc); r.ReadValueSafe(out bool etiqueta);
+                var od = gp.ObjetoPorIndice(def);
+                if (!od) continue;
+                vistos.Add(id);
+                if (!objetos.TryGetValue(id, out var o) || !o || o.Def != od)
+                {
+                    if (o) Destroy(o.gameObject);
+                    o = Objeto.Crear(od, p);
+                    var idr = o.gameObject.AddComponent<IdRed>();
+                    idr.Id = id; idr.EsObjeto = true;
+                    objetos[id] = o;
+                }
+                o.Usos = usos;
+                var padre = BuscarPadre(tipoPadre, idPadre, ruta);
+                if (tipoPadre != 0 && !padre) continue;   // aún no ha llegado su dueño
+                if (o.transform.parent != padre)
+                {
+                    o.transform.SetParent(padre, false);
+                    bool mio = yo && padre && padre.IsChildOf(yo.transform);
+                    foreach (var rr in o.GetComponentsInChildren<Renderer>(true))
+                        rr.shadowCastingMode = mio ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
+                }
+                if (padre) { o.transform.localPosition = p; o.transform.localRotation = q; }
+                else o.transform.SetPositionAndRotation(p, q);
+                o.transform.localScale = Vector3.one * esc;
+                var et = o.transform.Find("Etiqueta");
+                if (et && et.gameObject.activeSelf != etiqueta) et.gameObject.SetActive(etiqueta);
+            }
+            foreach (var k in objetos.Keys.Where(k => !vistos.Contains(k)).ToList())
+            {
+                var o = objetos[k];
+                objetos.Remove(k);
+                if (o) { o.gameObject.SetActive(false); Destroy(o.gameObject); }
+            }
+
+            // 3) estado de los dinámicos
+            r.ReadValueSafe(out ushort ne);
+            for (int i = 0; i < ne; i++)
+            {
+                r.ReadValueSafe(out int id);
+                var e = dinamicos.TryGetValue(id, out var d) && d ? d.GetComponent<Estacion>() : null;
+                LeerBloque(r, e);
+            }
+
+            // 4) estaciones fijas
+            foreach (var e in estaticas) LeerBloque(r, e);
+
+            // 5) jefe y becario
+            r.ReadValueSafe(out byte nn);
+            for (int i = 0; i < nn; i++)
+            {
+                r.ReadValueSafe(out bool act); r.ReadValueSafe(out Vector3 pos); r.ReadValueSafe(out Quaternion rot);
+                if (i >= npcs.Count || !npcs[i]) continue;
+                var n = npcs[i];
+                if (n.gameObject.activeSelf != act) n.gameObject.SetActive(act);
+                if (!act) continue;
+                var seg = n.GetComponent<SeguirRed>() ?? n.gameObject.AddComponent<SeguirRed>();
+                seg.Objetivo(pos, rot);
+            }
+
+            // 6) jugadores
+            r.ReadValueSafe(out byte nj);
+            for (int i = 0; i < nj; i++)
+            {
+                r.ReadValueSafe(out ulong cid); r.ReadValueSafe(out bool carro); r.ReadValueSafe(out byte sel); r.ReadValueSafe(out bool trab);
+                r.ReadValueSafe(out int mano); r.ReadValueSafe(out byte nc);
+                var lleva = new List<Objeto>();
+                for (int k = 0; k < nc; k++) { r.ReadValueSafe(out int oc); var o = ObjetoPorId(oc); if (o) lleva.Add(o); }
+                var j = Jugador.Todos.FirstOrDefault(x => x && x.red && x.red.OwnerClientId == cid);
+                if (j) j.EspejoEstado(carro, sel, trab, ObjetoPorId(mano), lleva);
+            }
+        }
+
+        static void LeerBloque(FastBufferReader r, Estacion e)
+        {
+            r.ReadValueSafe(out int largo);
+            int inicio = r.Position;
+            if (e)
+            {
+                try { e.LeerRed(r); }
+                catch (Exception ex) { Debug.LogException(ex); }
+            }
+            r.Seek(inicio + largo);
+        }
+
+        static Transform BuscarPadre(byte tipo, long id, string ruta)
+        {
+            Transform raiz = null;
+            switch (tipo)
+            {
+                case 1: raiz = id >= 0 && id < estaticas.Count && estaticas[(int)id] ? estaticas[(int)id].transform : null; break;
+                case 2: raiz = dinamicos.TryGetValue((int)id, out var d) && d ? d.transform : null; break;
+                case 3: var j = Jugador.Todos.FirstOrDefault(x => x && x.red && x.red.OwnerClientId == (ulong)id); raiz = j ? j.transform : null; break;
+            }
+            if (!raiz) return null;
+            return string.IsNullOrEmpty(ruta) ? raiz : raiz.Find(ruta);
+        }
+
+        static IdRed CrearDinamico(TipoDinamico tipo, ObjetoDef def, Vector3 pos, Quaternion rot)
+        {
+            GameObject go;
+            switch (tipo)
+            {
+                case TipoDinamico.EnSuelo: if (!def) return null; go = EnSuelo.CrearVacio(def, pos, rot).gameObject; break;
+                case TipoDinamico.Carrito: go = Carrito.Crear(pos, rot, null).gameObject; break;
+                case TipoDinamico.Charco: go = Charco.Crear(pos, null, null).gameObject; break;
+                case TipoDinamico.Cable: go = CableSuelo.Crear(pos, rot.eulerAngles.y).gameObject; break;
+                case TipoDinamico.Cliente:
+                    go = new GameObject("Usuario");
+                    go.transform.SetPositionAndRotation(pos, rot);
+                    go.AddComponent<Cliente>();
+                    go.AddComponent<SeguirRed>().Objetivo(pos, rot);
+                    break;
+                default: return null;
+            }
+            var id = go.AddComponent<IdRed>();
+            return id;
+        }
+    }
+}

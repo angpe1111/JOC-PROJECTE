@@ -16,7 +16,10 @@ namespace TallerInformatico
             set { PlayerPrefs.SetInt("Taller.dinero", Mathf.Max(0, value)); PlayerPrefs.Save(); }
         }
 
-        public static int Nivel(Mejora m) => PlayerPrefs.GetInt("Taller.mejora." + m, 0);
+        /// <summary>Mejoras del anfitrión cuando juegas en su partida (null = las tuyas).</summary>
+        public static int[] Remoto;
+
+        public static int Nivel(Mejora m) => Remoto != null && (int)m < Remoto.Length ? Remoto[(int)m] : PlayerPrefs.GetInt("Taller.mejora." + m, 0);
 
         public static int Precio(Mejora m) => 150 * (Nivel(m) + 1);
 

@@ -1,3 +1,4 @@
+using Unity.Netcode;
 using UnityEngine;
 
 namespace TallerInformatico
@@ -41,13 +42,13 @@ namespace TallerInformatico
             for (int i = 0; i < gotas.Length; i++)
                 gotas[i] = Paleta.Forma(PrimitiveType.Sphere, transform, Vector3.zero, Vector3.one * 0.06f, new Color(0.5f, 0.75f, 1f)).transform;
             Paleta.Etiqueta(transform, "¡Fuga!", new Vector3(0, 1.2f, 0), 0.05f, new Color(0.5f, 0.8f, 1f));
-            GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Gota, transform.position);
+            if (Red.Simula) GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Gota, transform.position);
         }
 
         void Update()
         {
             if (GestorPartida.Instancia && !GestorPartida.Instancia.Jugando) return;
-            vida += Time.deltaTime;
+            if (Red.Simula) vida += Time.deltaTime;
             float crece = Mathf.Min(1f, 0.5f + vida / 20f);
             agua.localScale = new Vector3(1.5f * crece, 0.005f, 1.5f * crece);
             for (int i = 0; i < gotas.Length; i++)
@@ -55,7 +56,7 @@ namespace TallerInformatico
                 float t = Mathf.Repeat(Time.time * 0.9f + i * 0.33f, 1f);
                 gotas[i].localPosition = new Vector3((i - 1) * 0.25f, 3.1f * (1 - t * t), 0.1f * i);
             }
-            if (!hizoCorto && vida > segundosHastaCorto && cortocircuito && GestorAverias.Instancia)
+            if (Red.Simula && !hizoCorto && vida > segundosHastaCorto && cortocircuito && GestorAverias.Instancia)
             {
                 hizoCorto = true;
                 Servidor cerca = null; float mejor = 3.5f;
@@ -71,6 +72,9 @@ namespace TallerInformatico
 
         public override void Pulsar(Jugador j) { }
         public override bool Acepta(ObjetoDef def) => false;
+
+        public override void EscribirRed(FastBufferWriter w) { base.EscribirRed(w); w.WriteValueSafe(vida); w.WriteValueSafe(progreso); }
+        public override void LeerRed(FastBufferReader r) { base.LeerRed(r); r.ReadValueSafe(out vida); r.ReadValueSafe(out progreso); }
 
         public override void Trabajar(Jugador j, float dt)
         {

@@ -73,7 +73,7 @@ namespace TallerInformatico
         void Update()
         {
             var gp = GestorPartida.Instancia;
-            if (!gp || !gp.Jugando) return;
+            if (!gp || !gp.Jugando || !Red.Simula) return;
 
             int peso = DeSala.Sum(e => e.Estado == Servidor.EstadoServidor.Caido ? (e.EnLlamas ? 2 : 1) : 0);
             gp.CambiarUptime(peso > 0 ? -perdidaPorCaido * peso * Time.deltaTime : recuperacion * Time.deltaTime);

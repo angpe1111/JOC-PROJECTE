@@ -25,7 +25,7 @@ namespace TallerInformatico
 
         void Start()
         {
-            foreach (var p in puntosCarrito) Carrito.Crear(p, Quaternion.identity, null);
+            if (Red.Simula) foreach (var p in puntosCarrito) Carrito.Crear(p, Quaternion.identity, null);
             tFuga = intervaloFuga > 0 ? intervaloFuga : float.MaxValue;
             tCable = intervaloCables > 0 ? intervaloCables * 0.5f : float.MaxValue;
         }
@@ -40,7 +40,7 @@ namespace TallerInformatico
         void Update()
         {
             var gp = GestorPartida.Instancia;
-            if (!gp || !gp.Jugando) return;
+            if (!gp || !gp.Jugando || !Red.Simula) return;
             tFuga -= Time.deltaTime;
             if (tFuga <= 0) { tFuga = intervaloFuga * Random.Range(0.8f, 1.2f); CrearFuga(); }
             tCable -= Time.deltaTime;

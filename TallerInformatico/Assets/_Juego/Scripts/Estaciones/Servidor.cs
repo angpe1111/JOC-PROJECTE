@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Netcode;
 using UnityEngine;
 
 namespace TallerInformatico
@@ -123,8 +124,7 @@ namespace TallerInformatico
             Estado = EstadoServidor.Caido;
             PiezaPuesta = true;
             Progreso = 0;
-            for (int i = 0; i < 4; i++)
-                llamas.Add(Paleta.Forma(PrimitiveType.Cube, transform, Vector3.zero, Vector3.one * 0.2f, new Color(1f, 0.45f, 0.05f)).transform);
+            CrearLlamas();
             GestorPartida.Instancia?.Aviso($"¡FUEGO en {nombreServidor}! Trae el extintor");
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Alarma, transform.position);
         }
@@ -239,6 +239,12 @@ namespace TallerInformatico
             GestorAverias.Instancia?.NotificarReparado(this, a, estabaCaido);
         }
 
+        void CrearLlamas()
+        {
+            for (int i = 0; i < 4; i++)
+                llamas.Add(Paleta.Forma(PrimitiveType.Cube, transform, Vector3.zero, Vector3.one * 0.2f, new Color(1f, 0.45f, 0.05f)).transform);
+        }
+
         void ApagarFuego()
         {
             EnLlamas = false;
@@ -291,7 +297,7 @@ namespace TallerInformatico
         void Update()
         {
             bool jugando = !GestorPartida.Instancia || GestorPartida.Instancia.Jugando;
-            if (jugando)
+            if (jugando && Red.Simula)
             {
                 if (Roto) TiempoAveriado += Time.deltaTime;
                 if (Estado == EstadoServidor.Averiado)
@@ -364,6 +370,35 @@ namespace TallerInformatico
             if (chispas) { var em = chispas.emission; em.enabled = Estado == EstadoServidor.Averiado; }
             if (EnLlamas && !humo) humo = Ambiente.Humo(transform, new Vector3(0, altura + 0.2f, 0));
             if (humo) { var em = humo.emission; em.enabled = EnLlamas; }
+        }
+
+        // ------------------------------------------------------------------ red
+        public override void EscribirRed(FastBufferWriter w)
+        {
+            base.EscribirRed(w);
+            var gp = GestorPartida.Instancia;
+            w.WriteValueSafe((byte)Estado);
+            w.WriteValueSafe((short)(gp ? gp.IndiceAveria(Averia) : -1));
+            w.WriteValueSafe(Restante); w.WriteValueSafe(PiezaPuesta); w.WriteValueSafe(Progreso); w.WriteValueSafe(EnLlamas);
+            w.WriteValueSafe((byte)faltan.Count);
+            foreach (var f in faltan) w.WriteValueSafe((short)(gp ? gp.IndiceObjeto(f) : -1));
+        }
+
+        public override void LeerRed(FastBufferReader r)
+        {
+            base.LeerRed(r);
+            var gp = GestorPartida.Instancia;
+            r.ReadValueSafe(out byte est); r.ReadValueSafe(out short av);
+            r.ReadValueSafe(out float rest); r.ReadValueSafe(out bool puesta); r.ReadValueSafe(out float prog); r.ReadValueSafe(out bool llamasRed);
+            r.ReadValueSafe(out byte nf);
+            faltan.Clear();
+            for (int i = 0; i < nf; i++) { r.ReadValueSafe(out short f); var d = gp ? gp.ObjetoPorIndice(f) : null; if (d) faltan.Add(d); }
+            Estado = (EstadoServidor)est;
+            Averia = gp ? gp.AveriaPorIndice(av) : null;
+            Restante = rest; PiezaPuesta = puesta; Progreso = prog;
+            if (llamasRed && !EnLlamas) { EnLlamas = true; CrearLlamas(); }
+            else if (!llamasRed && EnLlamas) ApagarFuego();
+            if (visualInstalado && visualInstalado.activeSelf != (Estado != EstadoServidor.Vacio)) visualInstalado.SetActive(Estado != EstadoServidor.Vacio);
         }
 
         string NombrePieza => Averia && Averia.pieza ? Averia.pieza.nombre : "manos";

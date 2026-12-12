@@ -2,6 +2,9 @@
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
+using System.Reflection;
+using Unity.Netcode;
+using Unity.Netcode.Components;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -16,7 +19,7 @@ namespace TallerInformatico.Editor
     [InitializeOnLoad]
     public static class CreadorEscena
     {
-        const int VERSION = 9;
+        const int VERSION = 10;
         const string Raiz = "Assets/_Juego";
         const string Datos = Raiz + "/Datos";
         const string Mats = Raiz + "/Materiales";
@@ -141,6 +144,13 @@ namespace TallerInformatico.Editor
                 Mis("Llamada del jefe", "Atiende el teléfono de la oficina.", TipoMision.AtenderLlamada, 1, null, 0, 30f, 20, 15),
                 Mis("Revisa la red", "Cambia el cable de los switches marcados.", TipoMision.ArreglarEquipos, 2, averias[6], 0, 90f, 45, 15),
             };
+            var catalogoObjetos = new List<ObjetoDef>();
+            var catalogoAverias = new List<AveriaDef>();
+            foreach (var (a, _) in pendientes)
+            {
+                if (a is ObjetoDef od) catalogoObjetos.Add(od);
+                else if (a is AveriaDef ad) catalogoAverias.Add(ad);
+            }
             GuardarDatos();
 
             // ================= escena =================
@@ -303,7 +313,8 @@ namespace TallerInformatico.Editor
             becario.gameObject.SetActive(false);
 
             // ---- jugador: Poxe en primera persona ----
-            Jugador("Poxe", new Vector3(0, 0, -3f));
+            var jugadorSolo = Jugador("Poxe", new Vector3(0, 0, -3f));
+            var prefabRed = PrefabJugadorRed(jugadorSolo);
 
             // ---- gestores ----
             var gestores = new GameObject("Gestores");
@@ -318,6 +329,9 @@ namespace TallerInformatico.Editor
             gestores.AddComponent<HUD>();
             gp.niveles = niveles;
             gp.materialParticulas = MatParticulas();
+            gp.prefabJugadorRed = prefabRed;
+            gp.catalogoObjetos = catalogoObjetos;
+            gp.catalogoAverias = catalogoAverias;
             ga.averiaQuemado = quemadoVecino;
             var ge = gestores.AddComponent<GestorEnergia>();
             ge.luzPrincipal = luz; ge.sinCorriente = sinCorriente;
@@ -561,7 +575,34 @@ namespace TallerInformatico.Editor
         const string ModeloPoxe = Raiz + "/Modelos/Poxe/Poxe.fbx";
         const string TexturaPoxe = Raiz + "/Modelos/Poxe/Poxe_color.png";
 
-        static void Jugador(string nombre, Vector3 pos)
+        /// <summary>Copia del jugador con lo necesario para la red (NetworkObject, NetworkTransform del dueño y JugadorRed).</summary>
+        static GameObject PrefabJugadorRed(GameObject solo)
+        {
+            const string carpeta = Raiz + "/Prefabs";
+            if (!AssetDatabase.IsValidFolder(carpeta)) AssetDatabase.CreateFolder(Raiz, "Prefabs");
+            var copia = Object.Instantiate(solo);
+            copia.name = "JugadorRed";
+            copia.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            copia.AddComponent<NetworkObject>();
+            var nt = copia.AddComponent<NetworkTransform>();
+            nt.AuthorityMode = NetworkTransform.AuthorityModes.Owner;   // cada uno mueve a su personaje
+            nt.SyncRotAngleX = false; nt.SyncRotAngleZ = false;
+            nt.SyncScaleX = false; nt.SyncScaleY = false; nt.SyncScaleZ = false;
+            nt.Interpolate = true;
+            copia.AddComponent<JugadorRed>();
+            var prefab = PrefabUtility.SaveAsPrefabAsset(copia, carpeta + "/JugadorRed.prefab");
+            Object.DestroyImmediate(copia);
+            // el identificador de red del prefab se genera al validarlo (método interno del paquete)
+            var no = prefab.GetComponent<NetworkObject>();
+            typeof(NetworkObject).GetMethod("OnValidate", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(no, null);
+            var hash = typeof(NetworkObject).GetField("GlobalObjectIdHash", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(no);
+            if (hash is uint h && h == 0) Debug.LogError("[Taller] El prefab del jugador en red no tiene identificador (GlobalObjectIdHash = 0)");
+            EditorUtility.SetDirty(prefab);
+            AssetDatabase.SaveAssets();
+            return prefab;
+        }
+
+        static GameObject Jugador(string nombre, Vector3 pos)
         {
             var go = new GameObject(nombre);
             go.transform.position = pos;
@@ -614,6 +655,7 @@ namespace TallerInformatico.Editor
                 cuerpo.transform.localPosition = new Vector3(0, 0.85f, 0);
                 cuerpo.transform.localScale = new Vector3(0.6f, 0.85f, 0.6f);
             }
+            return go;
         }
 
         /// <summary>Animator: parado / andar / correr según la velocidad, más el resto de clips sueltos.</summary>

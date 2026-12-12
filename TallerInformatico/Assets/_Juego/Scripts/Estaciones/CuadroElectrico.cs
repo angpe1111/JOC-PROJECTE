@@ -1,3 +1,4 @@
+using Unity.Netcode;
 using UnityEngine;
 
 namespace TallerInformatico
@@ -24,6 +25,9 @@ namespace TallerInformatico
 
         public override void Pulsar(Jugador j) { }
         public override bool Acepta(ObjetoDef def) => false;
+
+        public override void EscribirRed(FastBufferWriter w) { base.EscribirRed(w); w.WriteValueSafe(progreso); }
+        public override void LeerRed(FastBufferReader r) { base.LeerRed(r); r.ReadValueSafe(out progreso); }
 
         public override void Trabajar(Jugador j, float dt)
         {

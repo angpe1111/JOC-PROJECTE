@@ -74,7 +74,15 @@ namespace TallerInformatico
         }
 
         /// <summary>Toca un sonido (en un punto del mundo si se da). No repite el mismo más de 8 veces por segundo.</summary>
+        /// <summary>Suena aquí y, si eres el anfitrión, también en los demás ordenadores.</summary>
         public void Tocar(Sonido s, Vector3? donde = null)
+        {
+            TocarLocal(s, donde);
+            Red.DifundirSonido(s, donde);
+        }
+
+        /// <summary>Suena solo en este ordenador (botones del menú, sonidos que llegan por la red).</summary>
+        public void TocarLocal(Sonido s, Vector3? donde = null)
         {
             if (!clips.TryGetValue(s, out var c)) return;
             if (ultimo.TryGetValue(s, out var t) && Time.unscaledTime - t < 0.12f) return;

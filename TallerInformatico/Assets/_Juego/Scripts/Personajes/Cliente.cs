@@ -6,6 +6,7 @@ namespace TallerInformatico
     public class Cliente : Npc
     {
         public bool Yendose { get; private set; }
+        public bool Contento { get; private set; }
 
         protected override void Start()
         {
@@ -26,17 +27,24 @@ namespace TallerInformatico
         public void Irse(bool contento)
         {
             if (Yendose) return;
-            Yendose = true;
-            Paleta.Etiqueta(transform, contento ? ":)" : ">:(", new Vector3(0, 2.35f, 0), 0.08f, contento ? Color.green : Color.red);
+            IrseVisual(contento);
             ruta.Reverse();
             indice = 0; Llego = false; esperando = 0.8f;
             velocidad = contento ? 1.8f : 2.4f;
         }
 
+        /// <summary>La cara al irse (en red, los demás ordenadores solo hacen esto).</summary>
+        public void IrseVisual(bool contento)
+        {
+            Yendose = true;
+            Contento = contento;
+            Paleta.Etiqueta(transform, contento ? ":)" : ">:(", new Vector3(0, 2.35f, 0), 0.08f, contento ? Color.green : Color.red);
+        }
+
         protected override void Update()
         {
             base.Update();
-            if (Yendose && Llego) Destroy(gameObject);
+            if (Yendose && Llego && Red.Simula) Destroy(gameObject);
         }
     }
 }

@@ -43,8 +43,8 @@ namespace TallerInformatico
             GUI.matrix = Matrix4x4.Scale(new Vector3(esc, esc, 1));
             float W = Screen.width / esc, H = 1080f;
 
-            if (gp && gp.Fase == GestorPartida.Estado.Menu) { Menu(gp, W, H); return; }
-            if (gp && gp.Fase == GestorPartida.Estado.Pausa) { MenuPausa(gp, W, H); return; }
+            if (gp && gp.Fase == GestorPartida.Estado.Menu) { if (Red.Activa) Sala(gp, W, H); else Menu(gp, W, H); return; }
+            if (gp && gp.EnPausa) { MenuPausa(gp, W, H); return; }
 
             // ---- averías activas (arriba, de más urgente a menos) ----
             if (ga)
@@ -127,13 +127,18 @@ namespace TallerInformatico
                         GUI.Label(new Rect(0, H / 2 + 80, W, 40), (gp.EsRecord ? "¡NUEVO RÉCORD!  " : $"Récord: {Progreso.Record(gp.NivelActual.nombre)}  ") + $"· Dinero para la tienda: {Progreso.Dinero}", centrado);
                     }
                     EstilosMenu();
-                    if (Boton(new Rect(W / 2 - 330, H / 2 + 140, 300, 60), "Repetir turno (R)")) gp.Repetir();
-                    if (Boton(new Rect(W / 2 + 30, H / 2 + 140, 300, 60), "Menú principal (M)")) gp.Menu();
+                    if (Red.EsCliente)
+                        GUI.Label(new Rect(0, H / 2 + 150, W, 40), "Esperando a que el anfitrión elija qué hacer...", centrado);
+                    else
+                    {
+                        if (Boton(new Rect(W / 2 - 330, H / 2 + 140, 300, 60), "Repetir turno (R)")) gp.Repetir();
+                        if (Boton(new Rect(W / 2 + 30, H / 2 + 140, 300, 60), Red.Activa ? "Volver a la sala (M)" : "Menú principal (M)")) gp.Menu();
+                    }
                 }
             }
 
             // ---- punto de mira y lo que se puede hacer ----
-            var j = jugador ? jugador : (jugador = FindAnyObjectByType<Jugador>());
+            var j = Jugador.Local;
             if (j && j.primeraPersona && gp && gp.Jugando)
             {
                 Caja(new Rect(W / 2 - 2, H / 2 - 12, 4, 24), new Color(1, 1, 1, 0.8f));
@@ -170,11 +175,11 @@ namespace TallerInformatico
             GUI.Label(new Rect(20, H - 64, 1600, 60),
                 "WASD andar · Mayús correr · Espacio saltar · E coger/dejar · Clic o F mantener: reparar · Q soltar · G carrito · Tab pieza · V cámara · Esc pausa",
                 pequeno);
+            if (Red.Activa)
+                GUI.Label(new Rect(W - 420, H - 64, 400, 30), $"En red · {Jugador.Todos.Count} jugadores", new GUIStyle(pequeno) { alignment = TextAnchor.MiddleRight });
         }
 
-        Jugador jugador;
-
-        enum Pagina { Inicio, Turnos, Tienda, Opciones, Controles }
+        enum Pagina { Inicio, Turnos, Tienda, Opciones, Controles, Multijugador }
         Pagina pagina = Pagina.Inicio;
         bool opcionesEnPausa;
         GUIStyle boton, botonGrande, deslizTexto;
@@ -190,7 +195,7 @@ namespace TallerInformatico
         bool Boton(Rect r, string texto, GUIStyle s = null)
         {
             bool pulsado = GUI.Button(r, texto, s ?? boton);
-            if (pulsado) GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Coger);
+            if (pulsado) GestorSonido.Instancia?.TocarLocal(GestorSonido.Sonido.Coger);
             return pulsado;
         }
 
@@ -205,6 +210,92 @@ namespace TallerInformatico
                 case Pagina.Tienda: PaginaTienda(W, H); break;
                 case Pagina.Opciones: PaginaOpciones(W, H, () => pagina = Pagina.Inicio); break;
                 case Pagina.Controles: PaginaControles(W, H, () => pagina = Pagina.Inicio); break;
+                case Pagina.Multijugador: PaginaMultijugador(W, H); break;
+            }
+        }
+
+        // ------------------------------------------------------------------ multijugador
+        string campoNombre, campoIP;
+
+        void PaginaMultijugador(float W, float H)
+        {
+            campoNombre ??= Opciones.Nombre;
+            campoIP ??= Opciones.UltimaIP;
+            var campo = new GUIStyle(GUI.skin.textField) { fontSize = 24, alignment = TextAnchor.MiddleLeft };
+            GUI.Label(new Rect(0, 80, W, 80), "MULTIJUGADOR", grande);
+            GUI.Label(new Rect(0, 165, W, 40), $"En la misma red (wifi o cable), hasta {Red.MaxJugadores} jugadores. Gratis: no usa internet.", new GUIStyle(pequeno) { alignment = TextAnchor.MiddleCenter, fontSize = 20 });
+            float x = W / 2 - 300, y = 240;
+            GUI.Label(new Rect(x, y, 200, 44), "Tu nombre", deslizTexto);
+            campoNombre = GUI.TextField(new Rect(x + 200, y, 400, 44), campoNombre, 24, campo); y += 80;
+
+            Caja(new Rect(x - 20, y - 10, 640, 150), new Color(0.1f, 0.13f, 0.22f, 0.92f));
+            GUI.Label(new Rect(x, y, 600, 34), "Crear partida (eres el anfitrión)", titulo);
+            GUI.Label(new Rect(x, y + 36, 600, 30), "Los demás se unen con tu IP. Tu ordenador lleva la partida.", pequeno);
+            if (Boton(new Rect(x, y + 74, 600, 56), "Crear partida")) { Opciones.Nombre = campoNombre; Opciones.Guardar(); Red.CrearPartida(); }
+            y += 175;
+
+            Caja(new Rect(x - 20, y - 10, 640, 150), new Color(0.1f, 0.13f, 0.22f, 0.92f));
+            GUI.Label(new Rect(x, y, 600, 34), "Unirse a una partida", titulo);
+            GUI.Label(new Rect(x, y + 40, 180, 34), "IP del anfitrión", deslizTexto);
+            campoIP = GUI.TextField(new Rect(x + 180, y + 36, 420, 40), campoIP, 15, campo);
+            if (Boton(new Rect(x, y + 84, 600, 56), "Unirse"))
+            {
+                Opciones.Nombre = campoNombre; Opciones.UltimaIP = campoIP; Opciones.Guardar();
+                Red.Unirse(campoIP);
+            }
+            y += 180;
+            if (!string.IsNullOrEmpty(Red.UltimoError))
+                GUI.Label(new Rect(0, y, W, 34), Red.UltimoError, new GUIStyle(normal) { alignment = TextAnchor.MiddleCenter, normal = { textColor = new Color(1f, 0.45f, 0.35f) } });
+            if (Boton(new Rect(W / 2 - 160, y + 50, 320, 60), "Volver")) { Red.UltimoError = null; pagina = Pagina.Inicio; }
+        }
+
+        /// <summary>Sala de espera de la partida en red: el anfitrión elige turno; los demás esperan.</summary>
+        void Sala(GestorPartida gp, float W, float H)
+        {
+            EstilosMenu();
+            Caja(new Rect(0, 0, W, H), new Color(0.02f, 0.03f, 0.06f, 0.85f));
+            if (Red.EsCliente && !Red.Conectado)
+            {
+                GUI.Label(new Rect(0, 300, W, 80), "Conectando...", grande);
+                GUI.Label(new Rect(0, 400, W, 40), $"con {Opciones.UltimaIP}", centrado);
+                if (Boton(new Rect(W / 2 - 160, 480, 320, 60), "Cancelar")) Red.Salir();
+                return;
+            }
+            GUI.Label(new Rect(0, 70, W, 80), Red.EsServidor ? "TU PARTIDA" : "EN LA PARTIDA", grande);
+            if (Red.EsServidor)
+            {
+                var ips = Red.MisIPs();
+                GUI.Label(new Rect(0, 160, W, 40), ips.Count > 0 ? "Los demás se unen con esta IP:  " + string.Join("   o   ", ips) : "No encuentro tu IP: ¿estás conectado a una red?", centrado);
+            }
+            // jugadores
+            float x = W / 2 - 400, y = 230;
+            Caja(new Rect(x, y, 800, 50 + 40 * Red.MaxJugadores), new Color(0.1f, 0.13f, 0.22f, 0.92f));
+            GUI.Label(new Rect(x + 20, y + 8, 760, 34), $"Jugadores ({Jugador.Todos.Count}/{Red.MaxJugadores})", titulo);
+            float yy = y + 50;
+            foreach (var jj in Jugador.Todos.Where(x2 => x2 && x2.red).OrderBy(x2 => x2.red.OwnerClientId))
+            {
+                string n = jj.red.Nombre;
+                if (string.IsNullOrEmpty(n)) n = $"Jugador {jj.red.OwnerClientId + 1}";
+                if (jj.red.OwnerClientId == 0) n += "  (anfitrión)";
+                if (jj == Jugador.Local) n += "  · tú";
+                GUI.Label(new Rect(x + 40, yy, 720, 34), n, normal);
+                yy += 40;
+            }
+            y += 70 + 40 * Red.MaxJugadores;
+            if (Red.EsServidor)
+            {
+                GUI.Label(new Rect(0, y, W, 34), "Elige el turno cuando estéis todos:", centrado);
+                y += 46;
+                float bx = W / 2 - 400;
+                for (int i = 0; i < gp.niveles.Count; i++)
+                    if (Boton(new Rect(bx + i * 270, y, 260, 64), gp.niveles[i].nombre)) gp.ElegirNivel(i);
+                y += 90;
+                if (Boton(new Rect(W / 2 - 160, y, 320, 60), "Cerrar la partida")) Red.Salir();
+            }
+            else
+            {
+                GUI.Label(new Rect(0, y, W, 40), "Esperando a que el anfitrión elija el turno...", centrado);
+                if (Boton(new Rect(W / 2 - 160, y + 60, 320, 60), "Salir de la partida")) Red.Salir();
             }
         }
 
@@ -212,8 +303,10 @@ namespace TallerInformatico
         {
             GUI.Label(new Rect(0, 150, W, 100), "TALLER INFORMÁTICO", new GUIStyle(grande) { fontSize = 84 });
             GUI.Label(new Rect(0, 255, W, 40), "Sala de servidores", new GUIStyle(centrado) { normal = { textColor = new Color(0.5f, 0.8f, 1f) } });
-            float x = W / 2 - 200, y = 360;
+            float x = W / 2 - 200, y = 340;
+            if (!string.IsNullOrEmpty(Red.UltimoError)) GUI.Label(new Rect(0, 295, W, 34), Red.UltimoError, new GUIStyle(normal) { alignment = TextAnchor.MiddleCenter, normal = { textColor = new Color(1f, 0.45f, 0.35f) } });
             if (Boton(new Rect(x, y, 400, 74), "JUGAR", botonGrande)) pagina = Pagina.Turnos; y += 90;
+            if (Boton(new Rect(x, y, 400, 60), "Multijugador (red local)")) { Red.UltimoError = null; pagina = Pagina.Multijugador; } y += 74;
             if (Boton(new Rect(x, y, 400, 60), $"Tienda  ({Progreso.Dinero} €)")) pagina = Pagina.Tienda; y += 74;
             if (Boton(new Rect(x, y, 400, 60), "Opciones")) pagina = Pagina.Opciones; y += 74;
             if (Boton(new Rect(x, y, 400, 60), "Controles")) pagina = Pagina.Controles; y += 74;
@@ -326,12 +419,19 @@ namespace TallerInformatico
             if (opcionesEnPausa) { PaginaOpciones(W, H, () => opcionesEnPausa = false); return; }
             if (pagina == Pagina.Controles) { PaginaControles(W, H, () => pagina = Pagina.Inicio); return; }
             GUI.Label(new Rect(0, 200, W, 90), "PAUSA", grande);
+            if (Red.Activa) GUI.Label(new Rect(0, 280, W, 34), "En red el turno sigue corriendo para los demás", new GUIStyle(pequeno) { alignment = TextAnchor.MiddleCenter, fontSize = 20 });
             float x = W / 2 - 200, y = 330;
             if (Boton(new Rect(x, y, 400, 70), "Continuar", botonGrande)) gp.Reanudar(); y += 86;
-            if (Boton(new Rect(x, y, 400, 60), "Reiniciar turno")) gp.Repetir(); y += 74;
+            if (!Red.EsCliente) { if (Boton(new Rect(x, y, 400, 60), "Reiniciar turno")) gp.Repetir(); y += 74; }
             if (Boton(new Rect(x, y, 400, 60), "Opciones")) opcionesEnPausa = true; y += 74;
             if (Boton(new Rect(x, y, 400, 60), "Controles")) pagina = Pagina.Controles; y += 74;
-            if (Boton(new Rect(x, y, 400, 60), "Menú principal")) gp.Menu(); y += 74;
+            if (Red.Activa)
+            {
+                if (Red.EsServidor && Boton(new Rect(x, y, 400, 60), "Volver a la sala")) gp.Menu();
+                if (Red.EsServidor) y += 74;
+                if (Boton(new Rect(x, y, 400, 60), Red.EsServidor ? "Cerrar la partida" : "Salir de la partida")) Red.Salir(); y += 74;
+            }
+            else { if (Boton(new Rect(x, y, 400, 60), "Menú principal")) gp.Menu(); y += 74; }
             if (Boton(new Rect(x, y, 400, 60), "Salir del juego")) gp.SalirDelJuego();
             if (gp.NivelActual) GUI.Label(new Rect(0, H - 120, W, 30), $"{gp.NivelActual.nombre} · {gp.Puntos} puntos · quedan {Mathf.CeilToInt(gp.Restante) / 60}:{Mathf.CeilToInt(gp.Restante) % 60:00}", new GUIStyle(normal) { alignment = TextAnchor.MiddleCenter });
         }

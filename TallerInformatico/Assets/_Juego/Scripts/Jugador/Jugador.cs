@@ -9,10 +9,18 @@ namespace TallerInformatico
     /// clic izquierdo o F mantener = reparar · Q soltar al suelo · G dejar el carrito · Tab cambiar pieza del carrito ·
     /// V primera/tercera persona.
     /// El modelo (Poxe) va de hijo; en primera persona solo se ve su sombra.
+    ///
+    /// En red: cada uno mueve a su personaje; las acciones (coger, reparar...) las hace el anfitrión
+    /// (ver <see cref="Red"/> y <see cref="JugadorRed"/>).
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class Jugador : MonoBehaviour
     {
+        /// <summary>El jugador de este ordenador.</summary>
+        public static Jugador Local;
+        /// <summary>Todos los jugadores de la sala (en red hay uno por persona).</summary>
+        public static readonly List<Jugador> Todos = new List<Jugador>();
+
         [Header("Teclas")]
         public KeyCode arriba = KeyCode.W;
         public KeyCode abajo = KeyCode.S;
@@ -48,6 +56,9 @@ namespace TallerInformatico
         [Tooltip("Animator del modelo (parámetros 'Velocidad' float y 'Trabajando' bool)")]
         public Animator animator;
 
+        /// <summary>Parte de red (null jugando solo).</summary>
+        [System.NonSerialized] public JugadorRed red;
+
         // ---- estado ----
         Objeto enMano;
         readonly List<Objeto> carga = new List<Objeto>();
@@ -56,6 +67,7 @@ namespace TallerInformatico
         public int CapacidadCarrito => 3 + Progreso.Nivel(Progreso.Mejora.Carrito);
         public IReadOnlyList<Objeto> Carga => carga;
         public int Seleccion => seleccion;
+        public Objeto EnMano => enMano;
 
         /// <summary>Lo que tiene en la mano (o la pieza elegida del carrito).</summary>
         public Objeto Lleva => ConCarrito ? (carga.Count > 0 ? carga[Mathf.Clamp(seleccion, 0, carga.Count - 1)] : null) : enMano;
@@ -68,11 +80,19 @@ namespace TallerInformatico
         public float Aturdido { get; private set; }
         public float VelocidadActual => velActual;
 
+        /// <summary>¿Lo controla este ordenador?</summary>
+        public bool EsPropio => !red || red.IsOwner;
+        /// <summary>Es el mío pero la partida es de otro: las acciones se le piden al anfitrión.</summary>
+        bool PideAlAnfitrion => red && red.IsOwner && Red.EsCliente;
+
         CharacterController cc;
         Vector3 velVertical, velHorizontal;
         float velActual;
         bool saltoPendiente;
         Transform carro;
+        Vector3 posAnterior;
+        Estacion trabajoPedido;
+        bool trabajandoEspejo;
 
         void Awake()
         {
@@ -92,9 +112,18 @@ namespace TallerInformatico
             }
             CrearCarroVisual();
             AplicarVista();
+            Todos.Add(this);
+            if (!GetComponent<JugadorRed>()) Local = this;   // jugando solo
+            posAnterior = transform.position;
         }
 
-        void OnDisable() { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+        void OnDestroy()
+        {
+            Todos.Remove(this);
+            if (Local == this) Local = null;
+        }
+
+        void OnDisable() { if (EsPropio) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; } }
 
         float Multiplicador
         {
@@ -110,7 +139,11 @@ namespace TallerInformatico
 
         void Update()
         {
-            bool jugando = !GestorPartida.Instancia || GestorPartida.Instancia.Jugando;
+            if (red && !red.IsSpawned) return;
+            if (!EsPropio) { ActualizarRemoto(); return; }
+
+            var gp = GestorPartida.Instancia;
+            bool jugando = !gp || gp.ControlActivo;
             if (camara && Mathf.Abs(camara.fieldOfView - Opciones.CampoVision) > 0.1f) camara.fieldOfView = Opciones.CampoVision;
             Cursor.lockState = jugando ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !jugando;
@@ -139,23 +172,56 @@ namespace TallerInformatico
             Mover(dir.normalized * (corriendo ? velocidadCorrer / velocidad : 1f), Time.deltaTime);
 
             BuscarEstacion();
-            Trabajando = false;
+            if (PideAlAnfitrion)
+            {
+                // lo que se pidió reparar desde el último fotograma (teclado o prueba) se le dice al anfitrión
+                int r = Red.Ref(trabajoPedido);
+                if (red.trabajandoEn.Value != r) red.trabajandoEn.Value = r;
+                Trabajando = trabajoPedido;
+                trabajoPedido = null;
+            }
+            else Trabajando = false;
             if (jugando && Aturdido <= 0)
             {
                 if (Input.GetKeyDown(accion)) PulsarAccion();
                 if (Input.GetKey(trabajar) || Input.GetMouseButton(0)) MantenerTrabajo(Time.deltaTime);
             }
-            if (animator)
+            Animar();
+        }
+
+        /// <summary>Personaje de otro jugador: se mueve solo (le llega por la red). En el anfitrión, además repara lo que pida.</summary>
+        void ActualizarRemoto()
+        {
+            float dt = Time.deltaTime;
+            var d = transform.position - posAnterior; d.y = 0;
+            posAnterior = transform.position;
+            if (dt > 0) velActual = Mathf.Lerp(velActual, d.magnitude / dt, 0.5f);
+            if (Aturdido > 0) Aturdido -= dt;
+            if (Red.EsServidor)
             {
-                animator.SetFloat("Velocidad", velActual, 0.1f, Time.deltaTime);
-                animator.SetBool("Trabajando", Trabajando);
+                Trabajando = false;
+                var e = Red.Resolver(red.trabajandoEn.Value);
+                if (e && Alcanza(e, 2.5f))
+                {
+                    ForzarMirando(e);
+                    using (Red.Como(this)) e.Trabajar(this, dt);
+                }
             }
+            else Trabajando = trabajandoEspejo;
+            Animar();
+        }
+
+        void Animar()
+        {
+            if (!animator) return;
+            animator.SetFloat("Velocidad", velActual, 0.1f, Time.deltaTime);
+            animator.SetBool("Trabajando", Trabajando);
         }
 
         void LateUpdate()
         {
             // en tercera persona, la cámara se acerca si hay algo detrás (no atraviesa racks ni paredes)
-            if (primeraPersona || !camara) return;
+            if (primeraPersona || !camara || !EsPropio) return;
             var deseada = ojos.TransformPoint(offsetTerceraPersona);
             var dir = deseada - ojos.position;
             if (Physics.SphereCast(ojos.position, 0.2f, dir.normalized, out var hit, dir.magnitude, ~0, QueryTriggerInteraction.Ignore)
@@ -163,6 +229,70 @@ namespace TallerInformatico
                 camara.transform.position = ojos.position + dir.normalized * Mathf.Max(0.3f, hit.distance - 0.1f);
             else
                 camara.transform.localPosition = offsetTerceraPersona;
+        }
+
+        // ------------------------------------------------------------------ red
+        /// <summary>Lo llama JugadorRed al aparecer: cámara y oído solo en el mío; los demás se ven enteros.</summary>
+        public void PrepararRed(bool propio)
+        {
+            if (camara)
+            {
+                camara.enabled = propio;
+                camara.tag = propio ? "MainCamera" : "Untagged";
+                var oido = camara.GetComponent<AudioListener>();
+                if (oido) oido.enabled = propio;
+            }
+            if (!propio) { primeraPersona = false; AplicarVista(); }
+            posAnterior = transform.position;
+        }
+
+        public void PonerPitch(float p)
+        {
+            Pitch = p;
+            ojos.localRotation = Quaternion.Euler(Pitch, 0, 0);
+        }
+
+        public void ForzarMirando(Estacion e) { Mirando = e; }
+
+        /// <summary>¿Está lo bastante cerca para usarla? (el anfitrión lo comprueba antes de hacer caso)</summary>
+        public bool Alcanza(Estacion e, float margen = 1.2f)
+        {
+            var c = e.GetComponent<Collider>();
+            var p = c && c.enabled ? c.ClosestPoint(ojos.position) : e.transform.position;
+            return Vector3.Distance(p, ojos.position) <= alcance + margen;
+        }
+
+        public void Aturdir(float segundos) { Aturdido = Mathf.Max(Aturdido, segundos); }
+
+        public void Teletransportar(Vector3 p)
+        {
+            cc.enabled = false;
+            transform.position = p;
+            cc.enabled = true;
+            velVertical = Vector3.zero; velHorizontal = Vector3.zero;
+            posAnterior = p;
+        }
+
+        /// <summary>Tira lo que lleve (al empezar un turno nuevo).</summary>
+        public void Vaciar()
+        {
+            if (enMano) Destroy(enMano.gameObject);
+            enMano = null;
+            foreach (var o in carga) if (o) Destroy(o.gameObject);
+            carga.Clear();
+            ConCarrito = false;
+            if (carro) carro.gameObject.SetActive(false);
+        }
+
+        /// <summary>En los demás ordenadores: copia lo que lleva según la foto del anfitrión.</summary>
+        public void EspejoEstado(bool conCarro, int sel, bool trabajando, Objeto mano, List<Objeto> lista)
+        {
+            if (ConCarrito != conCarro) { ConCarrito = conCarro; carro.gameObject.SetActive(conCarro); }
+            seleccion = sel;
+            trabajandoEspejo = trabajando;
+            enMano = mano;
+            carga.Clear();
+            carga.AddRange(lista);
         }
 
         // ------------------------------------------------------------------ movimiento
@@ -207,16 +337,22 @@ namespace TallerInformatico
             cc.Move((velHorizontal + velVertical) * dt);
             var d = transform.position - antes; d.y = 0;
             velActual = dt > 0 ? d.magnitude / dt : 0;
+            posAnterior = transform.position;
         }
 
-        /// <summary>Tropieza (cable por el suelo): se le cae lo que lleva y se queda un momento quieto.</summary>
+        /// <summary>Tropieza (cable por el suelo): se le cae lo que lleva y se queda un momento quieto.
+        /// Lo decide quien lleva la partida.</summary>
         public void Tropezar()
         {
             if (Aturdido > 0) return;
             Aturdido = 0.8f;
-            if (Lleva) SoltarAlSuelo();
-            GestorPartida.Instancia?.Aviso("¡Tropiezas con un cable!");
+            using (Red.Como(this))
+            {
+                if (Lleva) EjecutarSoltarAlSuelo();
+                GestorPartida.Instancia?.Aviso("¡Tropiezas con un cable!");
+            }
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Error, transform.position);
+            if (red && !red.IsOwner) red.AturdirRpc(0.8f);
         }
 
         // ------------------------------------------------------------------ vista
@@ -248,8 +384,63 @@ namespace TallerInformatico
             }
         }
 
-        public void PulsarAccion() { if (Mirando) Mirando.Pulsar(this); }
-        public void MantenerTrabajo(float dt) { if (Mirando) Mirando.Trabajar(this, dt); }
+        public void PulsarAccion()
+        {
+            if (PideAlAnfitrion) { if (Mirando) red.Pedir(Red.Accion.Pulsar, Red.Ref(Mirando)); return; }
+            using (Red.Como(this)) EjecutarPulsar();
+        }
+
+        public void MantenerTrabajo(float dt)
+        {
+            if (PideAlAnfitrion) { trabajoPedido = Mirando; return; }
+            using (Red.Como(this)) { if (Mirando) Mirando.Trabajar(this, dt); }
+        }
+
+        /// <summary>Deja lo que lleva en el suelo, delante.</summary>
+        public void SoltarAlSuelo()
+        {
+            if (PideAlAnfitrion) { red.Pedir(Red.Accion.SoltarSuelo, 0); return; }
+            using (Red.Como(this)) EjecutarSoltarAlSuelo();
+        }
+
+        /// <summary>Aparca el carrito delante, con lo que lleve.</summary>
+        public void DejarCarrito()
+        {
+            if (PideAlAnfitrion) { red.Pedir(Red.Accion.DejarCarrito, 0); return; }
+            using (Red.Como(this)) EjecutarDejarCarrito();
+        }
+
+        public void CambiarSeleccion()
+        {
+            if (PideAlAnfitrion) { red.Pedir(Red.Accion.CambiarSeleccion, 0); return; }
+            EjecutarCambiarSeleccion();
+        }
+
+        // ---- lo que hace de verdad quien lleva la partida ----
+        public void EjecutarPulsar() { if (Mirando) Mirando.Pulsar(this); }
+
+        public void EjecutarSoltarAlSuelo()
+        {
+            var o = Soltar();
+            if (o) EnSuelo.Crear(o, PuntoSuelo(), transform.rotation);
+        }
+
+        public void EjecutarCambiarSeleccion()
+        {
+            if (carga.Count < 2) return;
+            seleccion = (seleccion + 1) % carga.Count;
+            RecolocarCarga();
+        }
+
+        public void EjecutarDejarCarrito()
+        {
+            if (!ConCarrito) return;
+            ConCarrito = false;
+            carro.gameObject.SetActive(false);
+            var p = PuntoSuelo() + transform.forward * 0.3f;
+            Carrito.Crear(p, transform.rotation, new List<Objeto>(carga));
+            carga.Clear();
+        }
 
         public void Coger(Objeto o)
         {
@@ -267,7 +458,8 @@ namespace TallerInformatico
                 o.Colocar(mano);
                 var et = o.transform.Find("Etiqueta"); if (et) et.gameObject.SetActive(false);   // el nombre sale en el HUD
             }
-            foreach (var r in o.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (EsPropio)
+                foreach (var r in o.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Coger, transform.position);
         }
 
@@ -308,20 +500,6 @@ namespace TallerInformatico
             return p;
         }
 
-        /// <summary>Deja lo que lleva en el suelo, delante.</summary>
-        public void SoltarAlSuelo()
-        {
-            var o = Soltar();
-            if (o) EnSuelo.Crear(o, PuntoSuelo(), transform.rotation);
-        }
-
-        public void CambiarSeleccion()
-        {
-            if (carga.Count < 2) return;
-            seleccion = (seleccion + 1) % carga.Count;
-            RecolocarCarga();
-        }
-
         // ------------------------------------------------------------------ carrito
         void CrearCarroVisual()
         {
@@ -343,17 +521,6 @@ namespace TallerInformatico
             seleccion = 0;
             RecolocarCarga();
             return true;
-        }
-
-        /// <summary>Aparca el carrito delante, con lo que lleve.</summary>
-        public void DejarCarrito()
-        {
-            if (!ConCarrito) return;
-            ConCarrito = false;
-            carro.gameObject.SetActive(false);
-            var p = PuntoSuelo() + transform.forward * 0.3f;
-            Carrito.Crear(p, transform.rotation, new List<Objeto>(carga));
-            carga.Clear();
         }
 
         void RecolocarCarga()

@@ -34,7 +34,7 @@ namespace TallerInformatico
         void Update()
         {
             var gp = GestorPartida.Instancia;
-            if (!gp || !gp.Jugando || !portatil) return;
+            if (!gp || !gp.Jugando || !portatil || !Red.Simula) return;
 
             if (!cliente && !ticketActivo)
             {

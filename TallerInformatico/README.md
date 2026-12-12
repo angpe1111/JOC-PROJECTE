@@ -24,6 +24,29 @@ El personaje es **Poxe** (`Assets/_Juego/Modelos/Poxe`) y la sala está modelada
 - **Opciones** (se guardan): volumen general, música y efectos, sensibilidad del ratón, invertir eje
   vertical, campo de visión, pantalla completa y calidad gráfica.
 
+## Multijugador (red local)
+
+Hasta 4 jugadores en la misma red (wifi o cable), sin internet ni servicios de pago
+(Netcode for GameObjects 2.14 + Unity Transport, puerto UDP 7777).
+
+1. Uno entra en **Multijugador → Crear partida**. Le sale su IP (p. ej. `192.168.1.35`).
+2. Los demás, en **Multijugador**, escriben esa IP y le dan a **Unirse**.
+3. Cuando estén todos, el anfitrión elige el turno.
+
+- Todos tienen que tener **la misma versión** del juego.
+- La primera vez Windows pide permiso de red: hay que permitirlo en **redes privadas**.
+- Si no conecta: la red de Windows tiene que estar marcada como privada, y algunas wifis (institutos,
+  sitios públicos) no dejan que los ordenadores se vean; la zona wifi de un móvil suele funcionar.
+- Para probarlo en un solo PC: abre el juego dos veces y únete a `127.0.0.1`.
+
+Cómo funciona por dentro: el anfitrión simula toda la partida; cada jugador mueve a su personaje y le
+pide al anfitrión las acciones (coger, meter piezas, reparar...). El anfitrión manda unas 15 veces por
+segundo una "foto" del estado de la sala (`Scripts/Red/Red.cs`). En red, la pausa no para el juego.
+
+**Taller → Compilar para Windows** deja el juego en `Build/` (no se sube a GitHub) y
+**Taller → Prueba de red** prueba una partida real: el editor hace de anfitrión y el juego compilado
+se une como segundo jugador.
+
 ## Controles
 
 | Tecla | Acción |

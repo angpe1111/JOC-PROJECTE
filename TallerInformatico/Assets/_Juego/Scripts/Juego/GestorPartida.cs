@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -26,6 +27,12 @@ namespace TallerInformatico
         [Tooltip("Material base para dar color a los objetos creados en juego")]
         public Material materialBase;
         public Material materialParticulas;
+        [Header("Red")]
+        [Tooltip("Jugador para el multijugador (NetworkObject)")]
+        public GameObject prefabJugadorRed;
+        [Tooltip("Todas las piezas y averías, en el mismo orden en todos los ordenadores")]
+        public List<ObjetoDef> catalogoObjetos = new List<ObjetoDef>();
+        public List<AveriaDef> catalogoAverias = new List<AveriaDef>();
 
         public Estado Fase { get; private set; } = Estado.Menu;
         public bool Jugando => Fase == Estado.Jugando;
@@ -41,7 +48,13 @@ namespace TallerInformatico
         public bool EsRecord { get; private set; }
         public string MensajeAviso { get; private set; }
         public float TiempoAviso { get; private set; }
-        public Jugador Jugador { get; private set; }
+        /// <summary>El jugador de este ordenador.</summary>
+        public Jugador Jugador => Jugador.Local;
+        /// <summary>Pausa solo en este ordenador (en red el turno sigue para los demás).</summary>
+        public bool PausaLocal { get; private set; }
+        public bool EnPausa => Fase == Estado.Pausa || PausaLocal;
+        /// <summary>¿Puede moverse y usar cosas el jugador?</summary>
+        public bool ControlActivo => Jugando && !PausaLocal;
 
         void Awake()
         {
@@ -50,12 +63,13 @@ namespace TallerInformatico
             Opciones.Aplicar();
             if (materialBase) Paleta.Base = materialBase;
             if (materialParticulas) Ambiente.Particulas = materialParticulas;
+            if (prefabJugadorRed) Red.PrefabJugador = prefabJugadorRed;
         }
 
         void Start()
         {
-            Jugador = FindAnyObjectByType<Jugador>();
             Restante = duracion;
+            if (Red.EsCliente) { Fase = Estado.Menu; return; }   // en la partida de otro, lo que manda es su foto
             if (siguienteNivel >= 0 && siguienteNivel < niveles.Count) { ElegirNivel(siguienteNivel); siguienteNivel = -1; }
             else if (saltarMenu || niveles.Count == 0) { Fase = Estado.CuentaAtras; CuentaAtrasRestante = cuentaAtras; }
             else Fase = Estado.Menu;
@@ -64,7 +78,7 @@ namespace TallerInformatico
         /// <summary>Configura todos los gestores para un turno y empieza la cuenta atrás.</summary>
         public void ElegirNivel(int i)
         {
-            if (i < 0 || i >= niveles.Count) return;
+            if (i < 0 || i >= niveles.Count || !Red.Simula) return;
             var n = niveles[i];
             NivelActual = n;
             duracion = n.duracion; Restante = duracion;
@@ -82,6 +96,13 @@ namespace TallerInformatico
 
         void Update()
         {
+            if (Red.EsCliente)
+            {
+                // el tiempo, los puntos y el final los decide el anfitrión
+                if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) { if (EnPausa) Reanudar(); else Pausar(); }
+                if (TiempoAviso > 0) TiempoAviso -= Time.deltaTime;
+                return;
+            }
             switch (Fase)
             {
                 case Estado.CuentaAtras:
@@ -99,8 +120,8 @@ namespace TallerInformatico
             }
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
             {
-                if (Fase == Estado.Jugando || Fase == Estado.CuentaAtras) Pausar();
-                else if (Fase == Estado.Pausa) Reanudar();
+                if (EnPausa) Reanudar();
+                else Pausar();
             }
             if (TiempoAviso > 0) TiempoAviso -= Time.deltaTime;
         }
@@ -131,6 +152,7 @@ namespace TallerInformatico
         public void Pausar()
         {
             if (Fase != Estado.Jugando && Fase != Estado.CuentaAtras) return;
+            if (Red.Activa) { PausaLocal = true; return; }   // en red no se para el tiempo de los demás
             antesDePausa = Fase;
             Fase = Estado.Pausa;
             Time.timeScale = 0f;
@@ -139,6 +161,7 @@ namespace TallerInformatico
 
         public void Reanudar()
         {
+            if (PausaLocal) { PausaLocal = false; return; }
             if (Fase != Estado.Pausa) return;
             Fase = antesDePausa;
             Time.timeScale = 1f;
@@ -148,6 +171,7 @@ namespace TallerInformatico
         public void SalirDelJuego()
         {
             Opciones.Guardar();
+            if (Red.Activa) NetworkManager.Singleton.Shutdown();
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else
@@ -159,15 +183,19 @@ namespace TallerInformatico
 
         public void Repetir()
         {
+            if (Red.EsCliente) return;   // lo decide el anfitrión
             Time.timeScale = 1f; AudioListener.pause = false;
             siguienteNivel = NivelActual ? niveles.IndexOf(NivelActual) : -1;
+            Red.Recargar();
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
         public void Menu()
         {
+            if (Red.EsCliente) return;
             Time.timeScale = 1f; AudioListener.pause = false;
             siguienteNivel = -1;
+            Red.Recargar();
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
@@ -182,8 +210,46 @@ namespace TallerInformatico
 
         public void Aviso(string texto)
         {
+            if (Red.Avisar(texto)) return;   // era para otro jugador: ya se le ha mandado
+            AvisoLocal(texto);
+        }
+
+        public void AvisoLocal(string texto)
+        {
             MensajeAviso = texto;
             TiempoAviso = 2.2f;
+        }
+
+        // ------------------------------------------------------------------ red
+        public int IndiceObjeto(ObjetoDef d) => d ? catalogoObjetos.IndexOf(d) : -1;
+        public ObjetoDef ObjetoPorIndice(int i) => i >= 0 && i < catalogoObjetos.Count ? catalogoObjetos[i] : null;
+        public int IndiceAveria(AveriaDef a) => a ? catalogoAverias.IndexOf(a) : -1;
+        public AveriaDef AveriaPorIndice(int i) => i >= 0 && i < catalogoAverias.Count ? catalogoAverias[i] : null;
+
+        public void EscribirRed(FastBufferWriter w)
+        {
+            w.WriteValueSafe((byte)(Fase == Estado.Pausa ? Estado.Jugando : Fase));
+            w.WriteValueSafe((sbyte)(NivelActual ? niveles.IndexOf(NivelActual) : -1));
+            w.WriteValueSafe(Restante); w.WriteValueSafe(CuentaAtrasRestante); w.WriteValueSafe(duracion);
+            w.WriteValueSafe(Puntos); w.WriteValueSafe(Uptime); w.WriteValueSafe(SalaCaida); w.WriteValueSafe((byte)EstrellasFinales);
+        }
+
+        public void LeerRed(FastBufferReader r)
+        {
+            r.ReadValueSafe(out byte fase); r.ReadValueSafe(out sbyte nivel);
+            r.ReadValueSafe(out float restante); r.ReadValueSafe(out float cuenta); r.ReadValueSafe(out duracion);
+            r.ReadValueSafe(out int puntos); r.ReadValueSafe(out float uptime); r.ReadValueSafe(out bool caida); r.ReadValueSafe(out byte estrellas);
+            var n = nivel >= 0 && nivel < niveles.Count ? niveles[nivel] : null;
+            if (n != NivelActual)
+            {
+                NivelActual = n;
+                if (n && GestorEnergia.Instancia && n.luz < 0.99f) GestorEnergia.Instancia.AjustarLuz(n.luz);
+            }
+            var nueva = (Estado)fase;
+            if (nueva == Estado.Fin && Fase != Estado.Fin) GestorSonido.Instancia?.TocarLocal(estrellas > 0 ? GestorSonido.Sonido.Mision : GestorSonido.Sonido.Error);
+            Fase = nueva;
+            if (Fase != Estado.Jugando && Fase != Estado.CuentaAtras) PausaLocal = false;
+            Restante = restante; CuentaAtrasRestante = cuenta; Puntos = puntos; Uptime = uptime; SalaCaida = caida; EstrellasFinales = estrellas;
         }
     }
 }

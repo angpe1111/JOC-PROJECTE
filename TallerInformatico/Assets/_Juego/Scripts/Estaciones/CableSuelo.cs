@@ -34,11 +34,15 @@ namespace TallerInformatico
 
         void LateUpdate()   // al final del fotograma, cuando el jugador ya se ha movido
         {
-            var j = GestorPartida.Instancia ? GestorPartida.Instancia.Jugador : null;
-            if (!j || j.Aturdido > 0) return;
-            var local = transform.InverseTransformPoint(j.transform.position);
-            bool encima = Mathf.Abs(local.x) < 0.75f && Mathf.Abs(local.z) < 0.3f && local.y < 0.3f;
-            if (encima && j.VelocidadActual > 4.3f && j.Lleva) j.Tropezar();
+            if (!Red.Simula) return;
+            for (int i = Jugador.Todos.Count - 1; i >= 0; i--)
+            {
+                var j = Jugador.Todos[i];
+                if (!j || j.Aturdido > 0) continue;
+                var local = transform.InverseTransformPoint(j.transform.position);
+                bool encima = Mathf.Abs(local.x) < 0.75f && Mathf.Abs(local.z) < 0.3f && local.y < 0.3f;
+                if (encima && j.VelocidadActual > 4.3f && j.Lleva) j.Tropezar();
+            }
         }
 
         public override void Pulsar(Jugador j)

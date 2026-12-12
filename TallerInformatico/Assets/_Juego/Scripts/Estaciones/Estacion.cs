@@ -1,3 +1,4 @@
+using Unity.Netcode;
 using UnityEngine;
 
 namespace TallerInformatico
@@ -45,6 +46,11 @@ namespace TallerInformatico
         public virtual void Trabajar(Jugador j, float dt) { }
 
         public virtual bool Acepta(ObjetoDef def) => true;
+
+        /// <summary>Estado para la foto de red (el anfitrión lo escribe, los demás lo copian).
+        /// Las clases hijas añaden lo suyo después de llamar a la base.</summary>
+        public virtual void EscribirRed(FastBufferWriter w) { w.WriteValueSafe(Red.IdObjeto(Contenido)); }
+        public virtual void LeerRed(FastBufferReader r) { r.ReadValueSafe(out int id); Contenido = Red.ObjetoPorId(id); }
 
         public void Poner(Objeto o)
         {

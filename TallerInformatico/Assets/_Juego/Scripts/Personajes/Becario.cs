@@ -36,7 +36,7 @@ namespace TallerInformatico
         {
             base.Update();
             var gp = GestorPartida.Instancia;
-            if (!gp || !gp.Jugando) return;
+            if (!gp || !gp.Jugando || !Red.Simula) return;
             t -= Time.deltaTime;
             if (t <= 0) { t = cadaTravesura * Random.Range(0.7f, 1.3f); Travesura(); }
         }

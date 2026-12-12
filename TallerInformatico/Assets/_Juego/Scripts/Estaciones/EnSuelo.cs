@@ -10,24 +10,29 @@ namespace TallerInformatico
     {
         public static EnSuelo Crear(Objeto o, Vector3 pos, Quaternion? rot = null)
         {
-            var go = new GameObject("En el suelo: " + o.Def.nombre);
-            go.transform.position = pos;
-            go.transform.rotation = rot ?? Quaternion.identity;
+            var e = CrearVacio(o.Def, pos, rot ?? Quaternion.identity);
+            e.Poner(o);
+            return e;
+        }
+
+        /// <summary>El hueco en el suelo, sin el objeto (en red, el objeto llega aparte).</summary>
+        public static EnSuelo CrearVacio(ObjetoDef def, Vector3 pos, Quaternion rot)
+        {
+            var go = new GameObject("En el suelo: " + def.nombre);
+            go.transform.SetPositionAndRotation(pos, rot);
             var col = go.AddComponent<BoxCollider>();
-            if (o.Def.solidoEnSuelo)
+            if (def.solidoEnSuelo)
             {
-                col.size = new Vector3(o.Def.escala.x + 0.05f, o.Def.escala.y, o.Def.escala.z + 0.05f);
-                col.center = new Vector3(0, o.Def.escala.y / 2, 0);
+                col.size = new Vector3(def.escala.x + 0.05f, def.escala.y, def.escala.z + 0.05f);
+                col.center = new Vector3(0, def.escala.y / 2, 0);
             }
             else
             {
                 // bajo y pequeño: se puede pasar por encima
-                col.size = new Vector3(Mathf.Max(0.35f, o.Def.escala.x), 0.12f, Mathf.Max(0.35f, o.Def.escala.z));
+                col.size = new Vector3(Mathf.Max(0.35f, def.escala.x), 0.12f, Mathf.Max(0.35f, def.escala.z));
                 col.center = new Vector3(0, 0.06f, 0);
             }
-            var e = go.AddComponent<EnSuelo>();
-            e.Poner(o);
-            return e;
+            return go.AddComponent<EnSuelo>();
         }
 
         protected override void Awake()

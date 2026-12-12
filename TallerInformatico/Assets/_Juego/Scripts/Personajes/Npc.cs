@@ -41,6 +41,12 @@ namespace TallerInformatico
 
         protected virtual void Update()
         {
+            if (!Red.Simula)
+            {
+                // en los demás ordenadores lo mueve la red (SeguirRed); aquí solo el balanceo
+                if (cuerpo) cuerpo.localPosition = new Vector3(0, Mathf.Abs(Mathf.Sin(Time.time * 9f)) * 0.04f, 0);
+                return;
+            }
             if (GestorPartida.Instancia && !GestorPartida.Instancia.Jugando) return;
             if (ruta.Count == 0) return;
             if (esperando > 0) { esperando -= Time.deltaTime; return; }
@@ -64,7 +70,15 @@ namespace TallerInformatico
 
         protected virtual void AlLlegar(int punto) { }
 
-        protected Jugador Jugador => GestorPartida.Instancia ? GestorPartida.Instancia.Jugador : null;
-        protected float DistanciaJugador => Jugador ? Vector3.Distance(Jugador.transform.position, transform.position) : 999f;
+        /// <summary>Distancia al jugador más cercano.</summary>
+        protected float DistanciaJugador
+        {
+            get
+            {
+                float d = 999f;
+                foreach (var j in Jugador.Todos) if (j) d = Mathf.Min(d, Vector3.Distance(j.transform.position, transform.position));
+                return d;
+            }
+        }
     }
 }

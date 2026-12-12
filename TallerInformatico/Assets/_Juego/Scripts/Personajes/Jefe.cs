@@ -37,7 +37,7 @@ namespace TallerInformatico
         {
             base.Update();
             var gp = GestorPartida.Instancia;
-            if (!gp || !gp.Jugando) return;
+            if (!gp || !gp.Jugando || !Red.Simula) return;
             if (enfriamiento > 0) enfriamiento -= Time.deltaTime;
             var ga = GestorAverias.Instancia;
             if (enfriamiento <= 0 && ga && ga.Caidos > 0 && DistanciaJugador < distanciaBronca)

@@ -47,6 +47,19 @@ namespace TallerInformatico
             set => PlayerPrefs.SetFloat("Taller.op.fov", Mathf.Clamp(value, 55f, 100f));
         }
 
+        /// <summary>Nombre que ven los demás en red.</summary>
+        public static string Nombre
+        {
+            get => PlayerPrefs.GetString("Taller.op.nombre", "Técnico");
+            set => PlayerPrefs.SetString("Taller.op.nombre", string.IsNullOrWhiteSpace(value) ? "Técnico" : value.Trim());
+        }
+        /// <summary>Última IP a la que te uniste.</summary>
+        public static string UltimaIP
+        {
+            get => PlayerPrefs.GetString("Taller.op.ip", "192.168.1.");
+            set => PlayerPrefs.SetString("Taller.op.ip", value ?? "");
+        }
+
         /// <summary>Aplica lo guardado (al arrancar).</summary>
         public static void Aplicar()
         {
