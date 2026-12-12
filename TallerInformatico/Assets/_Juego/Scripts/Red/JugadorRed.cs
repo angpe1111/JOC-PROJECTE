@@ -22,6 +22,23 @@ namespace TallerInformatico
 
         public string Nombre => nombre.Value.ToString();
 
+        /// <summary>
+        /// Nombre para enseñar. Si dos jugadores se llaman igual (p. ej. dos copias del juego en el mismo
+        /// ordenador, que comparten las opciones guardadas), al que entró después se le añade un número.
+        /// </summary>
+        public string NombreMostrado
+        {
+            get
+            {
+                var n = Nombre;
+                if (string.IsNullOrEmpty(n)) return $"Jugador {OwnerClientId + 1}";
+                int antes = 0;
+                foreach (var j in Jugador.Todos)
+                    if (j && j.red && j.red != this && j.red.OwnerClientId < OwnerClientId && j.red.Nombre == n) antes++;
+                return antes == 0 ? n : $"{n} ({antes + 1})";
+            }
+        }
+
         void Awake()
         {
             jugador = GetComponent<Jugador>();
@@ -50,7 +67,7 @@ namespace TallerInformatico
         {
             if (!etiqueta) return;
             var n = Nombre;
-            etiqueta.text = string.IsNullOrEmpty(n) ? $"Jugador {OwnerClientId + 1}" : n;
+            etiqueta.text = string.IsNullOrEmpty(n) ? $"Jugador {OwnerClientId + 1}" : NombreMostrado;
         }
 
         void Update()
@@ -60,7 +77,12 @@ namespace TallerInformatico
             {
                 if (Mathf.Abs(pitch.Value - jugador.Pitch) > 0.5f) pitch.Value = jugador.Pitch;
             }
-            else jugador.PonerPitch(pitch.Value);
+            else
+            {
+                jugador.PonerPitch(pitch.Value);
+                // el número de los nombres repetidos puede cambiar cuando entra o sale alguien
+                if (etiqueta && Time.frameCount % 30 == 0) PonerNombre();
+            }
         }
 
         /// <summary>El dueño le pide al anfitrión una acción sobre una estación (o sin estación).</summary>

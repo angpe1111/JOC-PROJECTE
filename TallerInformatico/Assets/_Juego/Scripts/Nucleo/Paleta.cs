@@ -10,8 +10,13 @@ namespace TallerInformatico
         static readonly Dictionary<Color, Material> cache = new Dictionary<Color, Material>();
         static Font fuente;
 
+        /// <summary>
+        /// Material de ese color. El color se redondea a pasos de 1/32: los colores que cambian poco a poco
+        /// (barras que pasan de verde a rojo) reutilizan materiales en vez de crear uno nuevo en cada fotograma.
+        /// </summary>
         public static Material De(Color c)
         {
+            c = new Color(Paso(c.r), Paso(c.g), Paso(c.b), Paso(c.a));
             if (cache.TryGetValue(c, out var m) && m) return m;
             if (!Base)
             {
@@ -23,6 +28,8 @@ namespace TallerInformatico
             cache[c] = m;
             return m;
         }
+
+        static float Paso(float v) => Mathf.Round(Mathf.Clamp01(v) * 32f) / 32f;
 
         public static Font Fuente
         {

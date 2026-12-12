@@ -70,13 +70,25 @@ namespace TallerInformatico
         public float Temperatura => 21f + 7f * ClimatizacionRota + 1.5f * Caidos + Equipos.Count(e => e.EnLlamas) * 4f;
         float MultiplicadorCalor => 1f + 0.6f * ClimatizacionRota;
 
+        /// <summary>Peso máximo de caídos que cuenta para bajar el uptime.</summary>
+        const int PesoMaximo = 3;
+        /// <summary>La pérdida de uptime por caído se reduce a la mitad (la sala aguantaba muy poco sin reparar nada).</summary>
+        const float SuavizadoPerdida = 0.5f;
+        /// <summary>Jugadores en la partida (1 jugando solo).</summary>
+        static int Jugadores => Red.Activa ? Mathf.Clamp(Jugador.Todos.Count, 1, Red.MaxJugadores) : 1;
+        /// <summary>Con más jugadores se rompen cosas más a menudo: +30 % por cada jugador extra.</summary>
+        public static float RitmoJugadores => 1f + 0.3f * (Jugadores - 1);
+        /// <summary>Con más jugadores puede haber más averías a la vez: +2 por cada jugador extra.</summary>
+        public int MaxSimultaneas => maxSimultaneas + 2 * (Jugadores - 1);
+
         void Update()
         {
             var gp = GestorPartida.Instancia;
             if (!gp || !gp.Jugando || !Red.Simula) return;
 
             int peso = DeSala.Sum(e => e.Estado == Servidor.EstadoServidor.Caido ? (e.EnLlamas ? 2 : 1) : 0);
-            gp.CambiarUptime(peso > 0 ? -perdidaPorCaido * peso * Time.deltaTime : recuperacion * Time.deltaTime);
+            // la pérdida tiene un tope, para que la sala no se hunda en un minuto cuando se juntan muchas caídas
+            gp.CambiarUptime(peso > 0 ? -perdidaPorCaido * SuavizadoPerdida * Mathf.Min(peso, PesoMaximo) * Time.deltaTime : recuperacion * Time.deltaTime);
 
             foreach (var e in Equipos.ToList())
             {
@@ -101,7 +113,7 @@ namespace TallerInformatico
             }
 
             if (pausado) return;
-            siguiente -= Time.deltaTime * MultiplicadorCalor;
+            siguiente -= Time.deltaTime * MultiplicadorCalor * RitmoJugadores;
             if (siguiente <= 0)
             {
                 Romper();
@@ -125,7 +137,7 @@ namespace TallerInformatico
         /// <summary>Rompe un equipo. Sin parámetros elige avería y equipo al azar.</summary>
         public Servidor Romper(Servidor s = null, AveriaDef a = null, bool ignorarLimite = false)
         {
-            if (s == null && !ignorarLimite && Rotos.Count(r => r.tipo != TipoDispositivo.Portatil) >= maxSimultaneas) return null;
+            if (s == null && !ignorarLimite && Rotos.Count(r => r.tipo != TipoDispositivo.Portatil) >= MaxSimultaneas) return null;
             for (int intento = 0; intento < 6 && s == null; intento++)
             {
                 var cand = a ?? AveriaAlAzar();

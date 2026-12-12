@@ -34,7 +34,8 @@ namespace TallerInformatico
             v = Mathf.Clamp01(v);
             relleno.localScale = new Vector3(Ancho * v, Alto, 1);
             relleno.localPosition = new Vector3(-Ancho * (1 - v) / 2, 0, -0.005f);
-            rellenoR.sharedMaterial = Paleta.De(color);
+            var m = Paleta.De(color);
+            if (rellenoR.sharedMaterial != m) rellenoR.sharedMaterial = m;
         }
     }
 }

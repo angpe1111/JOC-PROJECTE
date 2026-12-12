@@ -36,6 +36,11 @@ namespace TallerInformatico
         /// <summary>Prefab del jugador en red (lo pone GestorPartida).</summary>
         public static GameObject PrefabJugador;
         public static string UltimoError;
+        /// <summary>Al volver al menú tras salir de una partida en red, abrir la página de Multijugador.</summary>
+        public static bool AbrirMultijugador;
+        /// <summary>Salimos nosotros a propósito (no es un error ni hay que recargar dos veces).</summary>
+        static bool saliendoAPosta;
+        const string MotivoLlena = "La partida está llena", MotivoVersion = "Tu versión del juego no coincide con la del anfitrión";
 
         static NetworkManager NM => NetworkManager.Singleton;
         /// <summary>¿Hay una partida en red en marcha (como anfitrión o como cliente)?</summary>
@@ -86,11 +91,15 @@ namespace TallerInformatico
                 TickRate = 30,
             };
             if (PrefabJugador) nm.NetworkConfig.Prefabs.Add(new NetworkPrefab { Prefab = PrefabJugador });
+            // si no hay nadie en esa IP, rendirse en unos 10 segundos (por defecto son 60)
+            transporte.ConnectTimeoutMS = 1000;
+            transporte.MaxConnectAttempts = 10;
             Instancia = go.AddComponent<Red>();
             go.SetActive(true);
             nm.ConnectionApprovalCallback = Aprobar;
             nm.OnClientStopped += AlPararCliente;
             nm.OnConnectionEvent += (m, e) => Anotar($"conexión: {e.EventType} cliente {e.ClientId}");
+            nm.OnConnectionEvent += AlCambiarConexion;
             SceneManager.sceneLoaded += (e, m) => AlCargarEscena();
         }
 
@@ -101,10 +110,12 @@ namespace TallerInformatico
             if (!PrefabJugador) { UltimoError = "Falta el prefab del jugador en red"; return false; }
             Asegurar();
             if (Activa) return true;
+            saliendoAPosta = false;
+            Indexar();
+            NM.NetworkConfig.ConnectionData = Huella();
             NM.GetComponent<UnityTransport>().SetConnectionData("127.0.0.1", Puerto, soloLocal ? "127.0.0.1" : "0.0.0.0");
             if (!NM.StartHost()) { UltimoError = $"No se ha podido crear la partida (¿el puerto {Puerto} está ocupado?)"; return false; }
             Registrar();
-            Indexar();
             QuitarJugadorSolo();
             return true;
         }
@@ -119,21 +130,44 @@ namespace TallerInformatico
             if (!PrefabJugador) { UltimoError = "Falta el prefab del jugador en red"; return false; }
             Asegurar();
             if (Activa) return true;
+            saliendoAPosta = false;
+            Indexar();
+            NM.NetworkConfig.ConnectionData = Huella();
             NM.GetComponent<UnityTransport>().SetConnectionData(ip, Puerto);
             if (!NM.StartClient()) { UltimoError = "No se ha podido conectar"; return false; }
             Registrar();
-            Indexar();
             QuitarJugadorSolo();
             return true;
         }
 
         /// <summary>Sale de la partida en red y vuelve al menú (en solitario).</summary>
-        public static void Salir()
+        public static void Salir() => Salir(null);
+
+        /// <summary>Sale de la partida; si hay motivo, se enseña en la página de Multijugador.</summary>
+        static void Salir(string motivo)
         {
             if (!Activa) return;
+            saliendoAPosta = true;
+            UltimoError = motivo;
+            AbrirMultijugador = EsCliente || motivo != null;
             NM.Shutdown();
             Progreso.Remoto = null;
             Instancia?.Invoke(nameof(VolverAlMenu), 0.1f);
+        }
+
+        /// <summary>Lo que tiene que coincidir entre el anfitrión y los demás para jugar juntos.</summary>
+        static byte[] Huella() => System.Text.Encoding.UTF8.GetBytes($"{Application.version}|{VersionFoto}|{estaticas.Count}");
+
+        /// <summary>Pasa a español los motivos de desconexión de Netcode (los nuestros ya lo están).</summary>
+        static string Traducir(string motivo)
+        {
+            if (string.IsNullOrEmpty(motivo)) return "Se ha perdido la conexión con el anfitrión";
+            if (motivo.StartsWith(MotivoLlena) || motivo.StartsWith(MotivoVersion)) return motivo;
+            var m = motivo.ToLowerInvariant();
+            if (m.Contains("host") && m.Contains("shut")) return "El anfitrión ha cerrado la partida";
+            if (m.Contains("failed to connect") || m.Contains("timed out") || m.Contains("timeout") || m.Contains("unable to connect"))
+                return "No hay ninguna partida en esa IP (o el cortafuegos la bloquea)";
+            return "Se ha perdido la conexión con el anfitrión";
         }
 
         void VolverAlMenu() { SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }
@@ -159,9 +193,11 @@ namespace TallerInformatico
         {
             int n = NM.ConnectedClientsIds.Count;
             bool llena = n >= MaxJugadores;
-            res.Approved = !llena;
-            res.CreatePlayerObject = !llena;
-            res.Reason = llena ? $"La partida está llena (máximo {MaxJugadores})" : null;
+            bool otraVersion = pet.ClientNetworkId != NetworkManager.ServerClientId && !Huella().SequenceEqual(pet.Payload ?? new byte[0]);
+            bool vale = !llena && !otraVersion;
+            res.Approved = vale;
+            res.CreatePlayerObject = vale;
+            res.Reason = llena ? $"{MotivoLlena} (máximo {MaxJugadores})" : otraVersion ? MotivoVersion : null;
             res.Position = PuntoSalida(n);
             res.Rotation = Quaternion.identity;
             res.Pending = false;
@@ -172,12 +208,22 @@ namespace TallerInformatico
         static void AlPararCliente(bool eraAnfitrion)
         {
             Progreso.Remoto = null;
-            Anotar($"cliente parado (era anfitrión: {eraAnfitrion}, motivo: {(NM ? NM.DisconnectReason : "-")})");
+            Anotar($"cliente parado (era anfitrión: {eraAnfitrion}, a posta: {saliendoAPosta}, motivo: {(NM ? NM.DisconnectReason : "-")})");
             if (eraAnfitrion) return;
-            // nos han echado o se ha ido el anfitrión: al menú
-            var motivo = NM ? NM.DisconnectReason : null;
-            UltimoError = string.IsNullOrEmpty(motivo) ? "Se ha perdido la conexión con el anfitrión" : motivo;
+            if (saliendoAPosta) { saliendoAPosta = false; return; }   // Salir() ya vuelve al menú
+            // nos han echado, no había partida o se ha ido el anfitrión: a la página de Multijugador con el motivo
+            UltimoError = Traducir(NM ? NM.DisconnectReason : null);
+            AbrirMultijugador = true;
             if (Instancia) Instancia.Invoke(nameof(VolverAlMenu), 0.1f);
+        }
+
+        /// <summary>El anfitrión avisa a todos cuando alguien se va.</summary>
+        static void AlCambiarConexion(NetworkManager nm, ConnectionEventData e)
+        {
+            if (e.EventType != ConnectionEvent.ClientDisconnected || !nm.IsServer || nm.ShutdownInProgress || e.ClientId == NetworkManager.ServerClientId) return;
+            var j = Jugador.Todos.FirstOrDefault(x => x && x.red && x.red.OwnerClientId == e.ClientId);
+            string n = j ? j.red.NombreMostrado : $"Jugador {e.ClientId + 1}";
+            GestorPartida.Instancia?.Aviso($"{n} ha salido de la partida");
         }
 
         static void QuitarJugadorSolo()
@@ -210,22 +256,36 @@ namespace TallerInformatico
 
         static List<ulong> Clientes() => NM.ConnectedClientsIds.Where(id => id != NetworkManager.ServerClientId).ToList();
 
-        /// <summary>IPs de este ordenador en la red local (para decírselas a los demás).</summary>
+        /// <summary>
+        /// IPs de este ordenador en la red local (para decírselas a los demás). Primero la de la red de verdad
+        /// (la que tiene puerta de enlace: wifi o cable); al final las de VPN y máquinas virtuales.
+        /// </summary>
         public static List<string> MisIPs()
         {
-            var lista = new List<string>();
+            var lista = new List<(string ip, int nota)>();
             try
             {
                 foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
                 {
                     if (ni.OperationalStatus != OperationalStatus.Up || ni.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
-                    foreach (var ua in ni.GetIPProperties().UnicastAddresses)
-                        if (ua.Address.AddressFamily == AddressFamily.InterNetwork && !System.Net.IPAddress.IsLoopback(ua.Address))
-                            lista.Add(ua.Address.ToString());
+                    var props = ni.GetIPProperties();
+                    bool puerta = props.GatewayAddresses.Any(g => g.Address.AddressFamily == AddressFamily.InterNetwork && !g.Address.Equals(System.Net.IPAddress.Any));
+                    string desc = (ni.Description + " " + ni.Name).ToLowerInvariant();
+                    bool virtual_ = desc.Contains("virtual") || desc.Contains("vmware") || desc.Contains("hyper-v") || desc.Contains("vethernet")
+                                    || desc.Contains("tailscale") || desc.Contains("zerotier") || desc.Contains("hamachi") || desc.Contains("vpn") || desc.Contains("wsl");
+                    foreach (var ua in props.UnicastAddresses)
+                    {
+                        if (ua.Address.AddressFamily != AddressFamily.InterNetwork || System.Net.IPAddress.IsLoopback(ua.Address)) continue;
+                        var b = ua.Address.GetAddressBytes();
+                        bool cgnat = b[0] == 100 && b[1] >= 64 && b[1] <= 127;   // Tailscale y similares
+                        bool privada = b[0] == 10 || (b[0] == 172 && b[1] >= 16 && b[1] <= 31) || (b[0] == 192 && b[1] == 168);
+                        int nota = (puerta ? 0 : 4) + (virtual_ || cgnat ? 2 : 0) + (privada ? 0 : 1);
+                        lista.Add((ua.Address.ToString(), nota));
+                    }
                 }
             }
             catch (Exception) { }
-            return lista.Distinct().ToList();
+            return lista.OrderBy(x => x.nota).Select(x => x.ip).Distinct().ToList();
         }
 
         // ------------------------------------------------------------------ avisos y sonidos
@@ -372,6 +432,12 @@ namespace TallerInformatico
             w.Seek(fin);
         }
 
+        // listas que se reutilizan en cada foto (15 por segundo) para no crear basura
+        static readonly List<Component> bufDin = new List<Component>();
+        static readonly List<Objeto> bufObj = new List<Objeto>();
+        static readonly List<Jugador> bufJug = new List<Jugador>();
+        static readonly Dictionary<Transform, (byte, long, string)> bufPadres = new Dictionary<Transform, (byte, long, string)>();
+
         static void EscribirFoto(FastBufferWriter w)
         {
             var gp = GestorPartida.Instancia;
@@ -391,7 +457,7 @@ namespace TallerInformatico
                 }
 
             // 1) lo que aparece y desaparece: dónde está y qué es
-            var dins = new List<Component>();
+            var dins = bufDin; dins.Clear();
             dins.AddRange(FindObjectsByType<EnSuelo>()); dins.AddRange(FindObjectsByType<Carrito>());
             dins.AddRange(FindObjectsByType<Charco>()); dins.AddRange(FindObjectsByType<CableSuelo>());
             dins.AddRange(FindObjectsByType<Cliente>());
@@ -415,9 +481,10 @@ namespace TallerInformatico
             }
 
             // 2) las piezas: qué son y de qué cuelgan (mano, mesa, carrito, suelo...)
-            var objs = FindObjectsByType<Objeto>().Where(o => o.enabled && o.Def).ToList();
+            var objs = bufObj; objs.Clear();
+            foreach (var o in FindObjectsByType<Objeto>()) if (o.enabled && o.Def) objs.Add(o);
             w.WriteValueSafe((ushort)objs.Count);
-            var cache = new Dictionary<Transform, (byte, long, string)>();
+            var cache = bufPadres; cache.Clear();
             foreach (var o in objs)
             {
                 w.WriteValueSafe(IdDe(o, true));
@@ -435,9 +502,10 @@ namespace TallerInformatico
             }
 
             // 3) estado de las estaciones que aparecen y desaparecen
-            var conEstado = dins.OfType<Estacion>().ToList();
-            w.WriteValueSafe((ushort)conEstado.Count);
-            foreach (var e in conEstado) { w.WriteValueSafe(e.GetComponent<IdRed>().Id); Bloque(w, e.EscribirRed); }
+            int nEst = 0;
+            foreach (var c in dins) if (c is Estacion) nEst++;
+            w.WriteValueSafe((ushort)nEst);
+            foreach (var c in dins) if (c is Estacion e) { w.WriteValueSafe(e.GetComponent<IdRed>().Id); Bloque(w, e.EscribirRed); }
 
             // 4) estado de las estaciones fijas (servidores, mesas, cuadro...)
             foreach (var e in estaticas) Bloque(w, x => { if (e) e.EscribirRed(x); });
@@ -452,7 +520,8 @@ namespace TallerInformatico
             }
 
             // 6) jugadores: carrito y lo que llevan
-            var js = Jugador.Todos.Where(j => j && j.red && j.red.IsSpawned).ToList();
+            var js = bufJug; js.Clear();
+            foreach (var j in Jugador.Todos) if (j && j.red && j.red.IsSpawned) js.Add(j);
             w.WriteValueSafe((byte)js.Count);
             foreach (var j in js)
             {
@@ -500,9 +569,9 @@ namespace TallerInformatico
             r.ReadValueSafe(out ushort numEstaticas);
             if (version != VersionFoto || numEstaticas != estaticas.Count)
             {
-                if (!avisadoDesfase) Debug.LogError($"[Red] La sala del anfitrión no coincide con esta ({numEstaticas} estaciones allí, {estaticas.Count} aquí). ¿Versiones distintas del juego?");
+                if (!avisadoDesfase) Debug.LogWarning($"[Red] La sala del anfitrión no coincide con esta ({numEstaticas} estaciones allí, {estaticas.Count} aquí). ¿Versiones distintas del juego?");
                 avisadoDesfase = true;
-                UltimoError = "Tu versión del juego no coincide con la del anfitrión";
+                Salir(MotivoVersion);   // mejor salir con un mensaje claro que quedarse congelado
                 return;
             }
             gp.LeerRed(r);

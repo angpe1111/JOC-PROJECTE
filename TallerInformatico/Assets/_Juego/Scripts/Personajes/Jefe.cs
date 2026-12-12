@@ -41,7 +41,12 @@ namespace TallerInformatico
             if (enfriamiento > 0) enfriamiento -= Time.deltaTime;
             var ga = GestorAverias.Instancia;
             if (enfriamiento <= 0 && ga && ga.Caidos > 0 && DistanciaJugador < distanciaBronca)
-                Bronca(ga.Equipos.First(e => e.Estado == Servidor.EstadoServidor.Caido).nombreServidor);
+            {
+                // el caído más cercano al jefe (el que está viendo), y solo equipos de la sala
+                var caido = ga.Equipos.Where(e => e && e.tipo != TipoDispositivo.Portatil && e.Estado == Servidor.EstadoServidor.Caido)
+                    .OrderBy(e => (e.transform.position - transform.position).sqrMagnitude).FirstOrDefault();
+                if (caido) Bronca(caido.nombreServidor);
+            }
 
             tTarea -= Time.deltaTime;
             if (tTarea <= 0 && DistanciaJugador < 6f)
