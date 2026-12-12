@@ -1,0 +1,189 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace TallerInformatico
+{
+    /// <summary>
+    /// Menú de turnos, cuenta atrás, tiempo del turno, puntos, uptime de la sala, estrellas y fin.
+    /// En el fin: R repite el turno, M vuelve al menú.
+    /// </summary>
+    [DefaultExecutionOrder(-100)]   // antes que las estaciones, para que el material base ya esté puesto
+    public class GestorPartida : MonoBehaviour
+    {
+        public static GestorPartida Instancia { get; private set; }
+        /// <summary>Turno a empezar directamente al recargar la escena (R = repetir). -1 = menú.</summary>
+        static int siguienteNivel = -1;
+
+        public enum Estado { Menu, CuentaAtras, Jugando, Pausa, Fin }
+
+        public List<NivelDef> niveles = new List<NivelDef>();
+        [Tooltip("Duración del turno si no se elige nivel")]
+        public float duracion = 300f;
+        public float cuentaAtras = 3f;
+        [Tooltip("Empieza sin menú (para probar rápido)")]
+        public bool saltarMenu;
+        [Tooltip("Material base para dar color a los objetos creados en juego")]
+        public Material materialBase;
+        public Material materialParticulas;
+
+        public Estado Fase { get; private set; } = Estado.Menu;
+        public bool Jugando => Fase == Estado.Jugando;
+        public NivelDef NivelActual { get; private set; }
+        public float Restante { get; private set; }
+        public float ProgresoPartida => duracion > 0 ? 1f - Restante / duracion : 1f;
+        public float CuentaAtrasRestante { get; private set; }
+        public int Puntos { get; private set; }
+        /// <summary>Salud de la sala, de 0 a 100. A 0 se acaba la partida.</summary>
+        public float Uptime { get; private set; } = 100f;
+        public bool SalaCaida { get; private set; }
+        public int EstrellasFinales { get; private set; }
+        public bool EsRecord { get; private set; }
+        public string MensajeAviso { get; private set; }
+        public float TiempoAviso { get; private set; }
+        public Jugador Jugador { get; private set; }
+
+        void Awake()
+        {
+            Instancia = this;
+            Time.timeScale = 1f;
+            Opciones.Aplicar();
+            if (materialBase) Paleta.Base = materialBase;
+            if (materialParticulas) Ambiente.Particulas = materialParticulas;
+        }
+
+        void Start()
+        {
+            Jugador = FindAnyObjectByType<Jugador>();
+            Restante = duracion;
+            if (siguienteNivel >= 0 && siguienteNivel < niveles.Count) { ElegirNivel(siguienteNivel); siguienteNivel = -1; }
+            else if (saltarMenu || niveles.Count == 0) { Fase = Estado.CuentaAtras; CuentaAtrasRestante = cuentaAtras; }
+            else Fase = Estado.Menu;
+        }
+
+        /// <summary>Configura todos los gestores para un turno y empieza la cuenta atrás.</summary>
+        public void ElegirNivel(int i)
+        {
+            if (i < 0 || i >= niveles.Count) return;
+            var n = niveles[i];
+            NivelActual = n;
+            duracion = n.duracion; Restante = duracion;
+            GestorAverias.Instancia?.Configurar(n);
+            GestorEnergia.Instancia?.Configurar(n.intervaloApagon);
+            if (GestorEnergia.Instancia && n.luz < 0.99f) GestorEnergia.Instancia.AjustarLuz(n.luz);
+            GestorEventos.Instancia?.Configurar(n);
+            GestorTickets.Instancia?.Configurar(n.intervaloTickets);
+            if (GestorMisiones.Instancia) GestorMisiones.Instancia.intervalo = n.intervaloMisiones > 0 ? n.intervaloMisiones : 9999f;
+            foreach (var j in FindObjectsByType<Jefe>(FindObjectsInactive.Include)) j.gameObject.SetActive(n.jefe);
+            foreach (var b in FindObjectsByType<Becario>(FindObjectsInactive.Include)) b.gameObject.SetActive(n.becario);
+            Fase = Estado.CuentaAtras;
+            CuentaAtrasRestante = cuentaAtras;
+        }
+
+        void Update()
+        {
+            switch (Fase)
+            {
+                case Estado.CuentaAtras:
+                    CuentaAtrasRestante -= Time.deltaTime;
+                    if (CuentaAtrasRestante <= 0) EmpezarYa();
+                    break;
+                case Estado.Jugando:
+                    Restante -= Time.deltaTime;
+                    if (Restante <= 0) { Restante = 0; Terminar(); }
+                    break;
+                case Estado.Fin:
+                    if (Input.GetKeyDown(KeyCode.R)) Repetir();
+                    if (Input.GetKeyDown(KeyCode.M)) Menu();
+                    break;
+            }
+            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
+            {
+                if (Fase == Estado.Jugando || Fase == Estado.CuentaAtras) Pausar();
+                else if (Fase == Estado.Pausa) Reanudar();
+            }
+            if (TiempoAviso > 0) TiempoAviso -= Time.deltaTime;
+        }
+
+        /// <summary>Salta la cuenta atrás (o el menú, con el primer turno).</summary>
+        public void EmpezarYa()
+        {
+            if (Fase == Estado.Menu && niveles.Count > 0) ElegirNivel(0);
+            Fase = Estado.Jugando;
+            CuentaAtrasRestante = 0;
+        }
+
+        void Terminar()
+        {
+            if (Fase == Estado.Fin) return;
+            Fase = Estado.Fin;
+            if (NivelActual)
+            {
+                EstrellasFinales = SalaCaida ? 0 : Puntos >= NivelActual.estrella3 ? 3 : Puntos >= NivelActual.estrella2 ? 2 : Puntos >= NivelActual.estrella1 ? 1 : 0;
+                EsRecord = Progreso.GuardarResultado(NivelActual.nombre, Puntos, EstrellasFinales);
+            }
+            GestorSonido.Instancia?.Tocar(EstrellasFinales > 0 ? GestorSonido.Sonido.Mision : GestorSonido.Sonido.Error);
+        }
+
+        Estado antesDePausa;
+
+        /// <summary>Para el juego (Esc o P) y enseña el menú de pausa.</summary>
+        public void Pausar()
+        {
+            if (Fase != Estado.Jugando && Fase != Estado.CuentaAtras) return;
+            antesDePausa = Fase;
+            Fase = Estado.Pausa;
+            Time.timeScale = 0f;
+            AudioListener.pause = true;
+        }
+
+        public void Reanudar()
+        {
+            if (Fase != Estado.Pausa) return;
+            Fase = antesDePausa;
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+        }
+
+        public void SalirDelJuego()
+        {
+            Opciones.Guardar();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        void OnDestroy() { Time.timeScale = 1f; AudioListener.pause = false; }
+
+        public void Repetir()
+        {
+            Time.timeScale = 1f; AudioListener.pause = false;
+            siguienteNivel = NivelActual ? niveles.IndexOf(NivelActual) : -1;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        public void Menu()
+        {
+            Time.timeScale = 1f; AudioListener.pause = false;
+            siguienteNivel = -1;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        public void Sumar(int pts) { Puntos = Mathf.Max(0, Puntos + pts); }
+
+        public void CambiarUptime(float delta)
+        {
+            if (!Jugando) return;
+            Uptime = Mathf.Clamp(Uptime + delta, 0f, 100f);
+            if (Uptime <= 0f) { SalaCaida = true; Terminar(); }
+        }
+
+        public void Aviso(string texto)
+        {
+            MensajeAviso = texto;
+            TiempoAviso = 2.2f;
+        }
+    }
+}

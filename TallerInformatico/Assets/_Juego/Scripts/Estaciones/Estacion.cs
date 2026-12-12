@@ -1,0 +1,92 @@
+using UnityEngine;
+
+namespace TallerInformatico
+{
+    /// <summary>
+    /// Base de todo lo que hay en el taller con lo que se interactúa: encimeras, cajas de piezas,
+    /// mesas de montaje, estaciones, entrega, papelera...
+    /// Comportamiento por defecto = encimera: deja o coge un objeto.
+    /// </summary>
+    [RequireComponent(typeof(BoxCollider))]
+    public class Estacion : MonoBehaviour
+    {
+        [Tooltip("Punto donde se coloca el objeto. Si está vacío se crea encima de la mesa.")]
+        [SerializeField] protected Transform ancla;
+        [SerializeField] protected float altoMesa = 0.9f;
+
+        public Objeto Contenido { get; protected set; }
+        GameObject resalte;
+
+        protected virtual void Awake()
+        {
+            if (!ancla)
+            {
+                ancla = new GameObject("Ancla").transform;
+                ancla.SetParent(transform, false);
+                ancla.localPosition = new Vector3(0, altoMesa, 0);
+            }
+            // marco amarillo que aparece cuando un jugador la está mirando
+            var col = GetComponent<BoxCollider>();
+            resalte = Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(0, altoMesa - 0.02f, 0),
+                new Vector3(col.size.x + 0.08f, 0.06f, col.size.z + 0.08f), new Color(1f, 0.85f, 0.1f));
+            resalte.SetActive(false);
+        }
+
+        public void Resaltar(bool si) { if (resalte && resalte.activeSelf != si) resalte.SetActive(si); }
+
+        /// <summary>Botón de acción (coger / dejar).</summary>
+        public virtual void Pulsar(Jugador j)
+        {
+            if (j.Lleva != null && Contenido == null && Acepta(j.Lleva.Def)) Poner(j.Soltar());
+            else if (j.PuedeCoger && Contenido != null) j.Coger(Quitar());
+        }
+
+        /// <summary>Botón de trabajar, mientras se mantiene pulsado.</summary>
+        public virtual void Trabajar(Jugador j, float dt) { }
+
+        public virtual bool Acepta(ObjetoDef def) => true;
+
+        public void Poner(Objeto o)
+        {
+            Contenido = o;
+            o.Colocar(ancla);
+            AlPoner(o);
+        }
+
+        public Objeto Quitar()
+        {
+            var o = Contenido;
+            Contenido = null;
+            AlQuitar(o);
+            return o;
+        }
+
+        /// <summary>Cambia lo que hay encima por otro objeto (al terminar un proceso, al quemarse...).</summary>
+        protected void Reemplazar(ObjetoDef nuevo)
+        {
+            if (Contenido) Destroy(Contenido.gameObject);
+            Contenido = null;
+            Poner(Objeto.Crear(nuevo, ancla.position));
+        }
+
+        protected virtual void AlPoner(Objeto o) { }
+        protected virtual void AlQuitar(Objeto o) { }
+
+        /// <summary>Punto donde se coloca un jugador para usarla: delante de la cara libre
+        /// (la que no da a la pared más cercana; en el centro, la que mira al centro).</summary>
+        public virtual Vector3 PuntoDeUso
+        {
+            get
+            {
+                var p = transform.position;
+                const float paredX = 14f, paredZ = 9f;
+                float dx = paredX - Mathf.Abs(p.x), dz = paredZ - Mathf.Abs(p.z);
+                Vector3 dir;
+                if (Mathf.Min(dx, dz) < 2f)
+                    dir = dz < dx ? new Vector3(0, 0, -Mathf.Sign(p.z)) : new Vector3(-Mathf.Sign(p.x), 0, 0);
+                else { dir = -p; dir.y = 0; if (dir.sqrMagnitude < 0.01f) dir = Vector3.back; dir.Normalize(); }
+                return p + dir * 1.0f;
+            }
+        }
+    }
+}

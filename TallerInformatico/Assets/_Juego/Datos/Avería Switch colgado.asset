@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7120b7048ae550c42a44a0571c88732a, type: 3}
+  m_Name: "Aver\xEDa Switch colgado"
+  m_EditorClassIdentifier: Assembly-CSharp::TallerInformatico.AveriaDef
+  nombre: Switch colgado
+  dispositivo: 1
+  pieza: {fileID: 0}
+  herramienta: 0
+  piezaRota: {fileID: 0}
+  tiempoReparacion: 2
+  tiempoLimite: 35
+  puntos: 10
+  probabilidad: 0.6
+  diagnostico: 0
+  seContagia: 0
+  segundosParaContagiar: 15
+  necesitaAltura: 0

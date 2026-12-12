@@ -1,0 +1,67 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace TallerInformatico
+{
+    /// <summary>Crea (y reutiliza) materiales de color a partir de un material base del proyecto.</summary>
+    public static class Paleta
+    {
+        public static Material Base;
+        static readonly Dictionary<Color, Material> cache = new Dictionary<Color, Material>();
+        static Font fuente;
+
+        public static Material De(Color c)
+        {
+            if (cache.TryGetValue(c, out var m) && m) return m;
+            if (!Base)
+            {
+                var sh = Shader.Find("Universal Render Pipeline/Lit");
+                if (!sh) sh = Shader.Find("Standard");
+                Base = new Material(sh);
+            }
+            m = new Material(Base) { color = c };
+            cache[c] = m;
+            return m;
+        }
+
+        public static Font Fuente
+        {
+            get
+            {
+                if (!fuente) fuente = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                return fuente;
+            }
+        }
+
+        /// <summary>Texto 3D pequeño (etiquetas encima de objetos y estaciones).</summary>
+        public static TextMesh Etiqueta(Transform padre, string texto, Vector3 posLocal, float tam = 0.06f, Color? color = null)
+        {
+            var go = new GameObject("Etiqueta");
+            go.transform.SetParent(padre, false);
+            go.transform.localPosition = posLocal;
+            var tm = go.AddComponent<TextMesh>();
+            tm.text = texto;
+            tm.font = Fuente;
+            tm.fontSize = 48;
+            tm.characterSize = tam;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.color = color ?? Color.white;
+            go.GetComponent<MeshRenderer>().sharedMaterial = Fuente.material;
+            go.AddComponent<MirarCamara>();
+            return tm;
+        }
+
+        /// <summary>Primitiva sin collider, con color.</summary>
+        public static GameObject Forma(PrimitiveType tipo, Transform padre, Vector3 pos, Vector3 escala, Color color)
+        {
+            var go = GameObject.CreatePrimitive(tipo);
+            if (Application.isPlaying) Object.Destroy(go.GetComponent<Collider>()); else Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(padre, false);
+            go.transform.localPosition = pos;
+            go.transform.localScale = escala;
+            go.GetComponent<Renderer>().sharedMaterial = De(color);
+            return go;
+        }
+    }
+}

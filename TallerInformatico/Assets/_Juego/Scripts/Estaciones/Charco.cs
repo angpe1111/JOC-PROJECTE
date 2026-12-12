@@ -1,0 +1,91 @@
+using UnityEngine;
+
+namespace TallerInformatico
+{
+    /// <summary>
+    /// Fuga de agua: gotea del techo y deja un charco que resbala. Se seca con la fregona en la mano
+    /// (mantener Reparar). Si se deja mucho rato, provoca un cortocircuito en el servidor más cercano.
+    /// </summary>
+    public class Charco : Estacion
+    {
+        public ObjetoDef fregona;
+        public AveriaDef cortocircuito;
+        public float tiempoSecado = 2.5f;
+        public float segundosHastaCorto = 25f;
+
+        float progreso, vida;
+        bool hizoCorto;
+        Transform agua;
+        readonly Transform[] gotas = new Transform[3];
+
+        public float Progreso => progreso;
+
+        public static Charco Crear(Vector3 pos, ObjetoDef fregona, AveriaDef corto)
+        {
+            var go = new GameObject("Charco");
+            go.transform.position = pos;
+            var col = go.AddComponent<BoxCollider>();
+            col.size = new Vector3(1.6f, 0.04f, 1.6f);
+            col.center = new Vector3(0, 0.02f, 0);
+            col.isTrigger = true;
+            var c = go.AddComponent<Charco>();
+            c.fregona = fregona; c.cortocircuito = corto;
+            return c;
+        }
+
+        protected override void Awake()
+        {
+            altoMesa = 0.03f;
+            base.Awake();
+            agua = Paleta.Forma(PrimitiveType.Cylinder, transform, new Vector3(0, 0.01f, 0), new Vector3(1.5f, 0.005f, 1.5f), new Color(0.35f, 0.6f, 0.95f)).transform;
+            for (int i = 0; i < gotas.Length; i++)
+                gotas[i] = Paleta.Forma(PrimitiveType.Sphere, transform, Vector3.zero, Vector3.one * 0.06f, new Color(0.5f, 0.75f, 1f)).transform;
+            Paleta.Etiqueta(transform, "¡Fuga!", new Vector3(0, 1.2f, 0), 0.05f, new Color(0.5f, 0.8f, 1f));
+            GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Gota, transform.position);
+        }
+
+        void Update()
+        {
+            if (GestorPartida.Instancia && !GestorPartida.Instancia.Jugando) return;
+            vida += Time.deltaTime;
+            float crece = Mathf.Min(1f, 0.5f + vida / 20f);
+            agua.localScale = new Vector3(1.5f * crece, 0.005f, 1.5f * crece);
+            for (int i = 0; i < gotas.Length; i++)
+            {
+                float t = Mathf.Repeat(Time.time * 0.9f + i * 0.33f, 1f);
+                gotas[i].localPosition = new Vector3((i - 1) * 0.25f, 3.1f * (1 - t * t), 0.1f * i);
+            }
+            if (!hizoCorto && vida > segundosHastaCorto && cortocircuito && GestorAverias.Instancia)
+            {
+                hizoCorto = true;
+                Servidor cerca = null; float mejor = 3.5f;
+                foreach (var s in GestorAverias.Instancia.Equipos)
+                {
+                    float d = Vector3.Distance(s.transform.position, transform.position);
+                    if (s.tipo == TipoDispositivo.Servidor && s.Estado == Servidor.EstadoServidor.Funcionando && d < mejor) { mejor = d; cerca = s; }
+                }
+                if (cerca && GestorAverias.Instancia.Romper(cerca, cortocircuito, true))
+                    GestorPartida.Instancia?.Aviso($"¡El agua ha llegado a {cerca.nombreServidor}! Cortocircuito");
+            }
+        }
+
+        public override void Pulsar(Jugador j) { }
+        public override bool Acepta(ObjetoDef def) => false;
+
+        public override void Trabajar(Jugador j, float dt)
+        {
+            if (!j.Lleva || j.Lleva.Def != fregona) { GestorPartida.Instancia?.Aviso("Necesitas la fregona"); return; }
+            j.Trabajando = true;
+            progreso += dt / tiempoSecado;
+            if (progreso >= 1f)
+            {
+                GestorPartida.Instancia?.Sumar(8);
+                GestorPartida.Instancia?.Aviso("Charco seco  +8");
+                GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Reparado, transform.position);
+                Destroy(gameObject);
+            }
+        }
+
+        public override Vector3 PuntoDeUso => transform.position + Vector3.back * 1.3f;
+    }
+}

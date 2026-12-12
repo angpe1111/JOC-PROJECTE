@@ -1,0 +1,371 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace TallerInformatico
+{
+    /// <summary>
+    /// Un equipo de la sala (servidor, switch, climatización, SAI, fibra o el portátil de un usuario).
+    /// Funciona hasta que le entra una avería. Reparar: mete la pieza (Acción) y mantén Reparar; si la avería
+    /// pide una herramienta, hay que tenerla en la mano mientras se repara. Con el destornillador en la mano
+    /// se repara el doble de rápido. Si nadie lo arregla a tiempo se cae y baja el uptime; si sigue caído, arde.
+    /// Un rack vacío (empiezaVacio) se monta metiendo las piezas de instalación y manteniendo Reparar.
+    /// </summary>
+    public class Servidor : Estacion
+    {
+        public enum EstadoServidor { Vacio, Funcionando, Averiado, Caido }
+
+        public string nombreServidor = "SRV-01";
+        public TipoDispositivo tipo = TipoDispositivo.Servidor;
+        [Tooltip("Alto del armario (para colocar luces y textos)")]
+        public float altura = 2f;
+        [Tooltip("Sin luces ni nombre (portátiles de los usuarios)")]
+        public bool discreto;
+
+        [Header("Rack vacío")]
+        public bool empiezaVacio;
+        public List<ObjetoDef> piezasInstalacion = new List<ObjetoDef>();
+        public float tiempoInstalacion = 4f;
+        [Tooltip("Se activa al instalarlo (las bandejas del rack)")]
+        public GameObject visualInstalado;
+
+        public EstadoServidor Estado { get; private set; } = EstadoServidor.Funcionando;
+        public AveriaDef Averia { get; private set; }
+        public float Restante { get; private set; }
+        public bool PiezaPuesta { get; private set; }
+        public float Progreso { get; private set; }
+        public bool EnLlamas { get; private set; }
+        public float TiempoCaido { get; private set; }
+        public float TiempoEnLlamas { get; private set; }
+        public float TiempoAveriado { get; private set; }
+        public bool YaContagio { get; set; }
+        public float FraccionRestante => Averia && Averia.tiempoLimite > 0 ? Restante / Averia.tiempoLimite : 0;
+        public bool Roto => Estado == EstadoServidor.Averiado || Estado == EstadoServidor.Caido;
+        public IEnumerable<ObjetoDef> FaltanParaInstalar => faltan;
+
+        Renderer[] leds;
+        TextMesh texto;
+        BarraProgreso barra;
+        AveriaDef averiaAntesDelFuego;
+        readonly List<ObjetoDef> faltan = new List<ObjetoDef>();
+        readonly List<Objeto> puestas = new List<Objeto>();
+        readonly List<Transform> llamas = new List<Transform>();
+        Light luzAlarma;
+        ParticleSystem chispas, humo;
+        bool usoDestornillador;
+
+        protected override void Awake()
+        {
+            altoMesa = altura;
+            ancla = new GameObject("Ranura").transform;
+            ancla.SetParent(transform, false);
+            ancla.localPosition = new Vector3(0, Mathf.Min(1.0f, altura * 0.55f), -0.42f);
+            base.Awake();
+
+            leds = new Renderer[discreto ? 0 : 4];
+            for (int i = 0; i < leds.Length; i++)
+                leds[i] = Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(-0.3f + i * 0.2f, altura - 0.25f, -0.46f),
+                    new Vector3(0.1f, 0.06f, 0.02f), Color.green).GetComponent<Renderer>();
+            texto = Paleta.Etiqueta(transform, "", new Vector3(0, altura + 0.55f, 0), 0.06f, new Color(1f, 0.85f, 0.2f));
+            if (!discreto) Paleta.Etiqueta(transform, nombreServidor, new Vector3(0, altura + 0.25f, 0), 0.04f, new Color(0.7f, 0.9f, 1f));
+            barra = BarraProgreso.Crear(transform, new Vector3(0, altura + 0.9f, 0));
+
+            if (empiezaVacio)
+            {
+                Estado = EstadoServidor.Vacio;
+                faltan.AddRange(piezasInstalacion);
+                if (visualInstalado) visualInstalado.SetActive(false);
+            }
+        }
+
+        /// <summary>Lo usa el creador de escenas al montar la sala.</summary>
+        public Servidor Configurar(string nombre, TipoDispositivo t, float alto)
+        {
+            nombreServidor = nombre; tipo = t; altura = alto;
+            return this;
+        }
+
+        // ------------------------------------------------------------------ averías
+        public bool Averiar(AveriaDef a)
+        {
+            if (Estado != EstadoServidor.Funcionando || a == null || a.dispositivo != tipo) return false;
+            PonerAveria(a, a.tiempoLimite);
+            TiempoAveriado = 0;
+            YaContagio = false;
+            Estado = EstadoServidor.Averiado;
+            GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Averia, transform.position);
+            return true;
+        }
+
+        void PonerAveria(AveriaDef a, float restante)
+        {
+            Averia = a;
+            Restante = restante;
+            PiezaPuesta = a.pieza == null || a.herramienta;
+            Progreso = 0;
+            TiempoCaido = 0;
+        }
+
+        /// <summary>Lo incendia: hay que apagarlo con el extintor antes de poder repararlo.</summary>
+        public void Incendiar(AveriaDef incendio, AveriaDef siEstabaSano = null)
+        {
+            if (EnLlamas || incendio == null || Estado == EstadoServidor.Vacio) return;
+            if (!Roto)
+            {
+                if (!siEstabaSano) return;
+                PonerAveria(siEstabaSano, siEstabaSano.tiempoLimite);
+            }
+            averiaAntesDelFuego = Averia;
+            if (Contenido) Destroy(Quitar().gameObject);   // la pieza metida se quema
+            Averia = incendio;
+            EnLlamas = true;
+            TiempoEnLlamas = 0;
+            Estado = EstadoServidor.Caido;
+            PiezaPuesta = true;
+            Progreso = 0;
+            for (int i = 0; i < 4; i++)
+                llamas.Add(Paleta.Forma(PrimitiveType.Cube, transform, Vector3.zero, Vector3.one * 0.2f, new Color(1f, 0.45f, 0.05f)).transform);
+            GestorPartida.Instancia?.Aviso($"¡FUEGO en {nombreServidor}! Trae el extintor");
+            GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Alarma, transform.position);
+        }
+
+        /// <summary>Vuelve a dejarlo funcionando sin puntos (al cancelar un ticket, por ejemplo).</summary>
+        public void Resetear()
+        {
+            if (Contenido) Destroy(Quitar().gameObject);
+            Averia = null; Estado = EstadoServidor.Funcionando; Progreso = 0; PiezaPuesta = false; TiempoCaido = 0;
+            ApagarFuego();
+        }
+
+        /// <summary>Para pruebas y tutoriales.</summary>
+        public void ForzarRestante(float segundos) { Restante = segundos; }
+        public void ForzarTiempoCaido(float segundos) { TiempoCaido = segundos; }
+        public void ForzarTiempoEnLlamas(float segundos) { TiempoEnLlamas = segundos; }
+        public void ForzarTiempoAveriado(float segundos) { TiempoAveriado = segundos; }
+
+        public override void Pulsar(Jugador j)
+        {
+            if (Estado == EstadoServidor.Vacio) { PulsarInstalacion(j); return; }
+            if (!Roto)
+            {
+                if (j.Lleva != null) GestorPartida.Instancia?.Aviso($"{nombreServidor} funciona bien");
+                return;
+            }
+            if (PiezaPuesta)
+            {
+                if (j.Lleva != null && !Averia.herramienta && !j.Lleva.Def.aceleraReparacion) GestorPartida.Instancia?.Aviso("Ya tiene la pieza: mantén Reparar");
+                return;
+            }
+            if (j.Lleva == null) return;
+            if (j.Lleva.Def == Averia.pieza) { Poner(j.Soltar()); PiezaPuesta = true; GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Coger, transform.position); }
+            else GestorPartida.Instancia?.Aviso($"{nombreServidor} necesita {Averia.pieza.nombre}");
+        }
+
+        public override void Trabajar(Jugador j, float dt)
+        {
+            if (Estado == EstadoServidor.Vacio) { TrabajarInstalacion(j, dt); return; }
+            if (!Roto || !PiezaPuesta) return;
+            if (Averia.necesitaAltura && j.ojos.position.y < 2.0f)
+            {
+                GestorPartida.Instancia?.Aviso("No llegas: sube a una escalera");
+                return;
+            }
+            if (Averia.herramienta && (j.Lleva == null || j.Lleva.Def != Averia.pieza))
+            {
+                GestorPartida.Instancia?.Aviso($"Necesitas {Averia.pieza.nombre} en la mano");
+                return;
+            }
+            if (!Averia.herramienta && j.Lleva && j.Lleva.Def.aceleraReparacion) { dt *= 2f; usoDestornillador = true; }
+            Progreso += dt / Mathf.Max(0.1f, Averia.tiempoReparacion);
+            j.Trabajando = true;
+            if (Progreso >= 1f) Reparado(j);
+        }
+
+        void Reparado(Jugador j)
+        {
+            var gp = GestorPartida.Instancia;
+            var son = GestorSonido.Instancia;
+            if (usoDestornillador && j.Lleva && j.Lleva.Def.aceleraReparacion && j.Lleva.Gastar() && j.Lleva.Def.gastado)
+            {
+                j.Cambiar(j.Lleva.Def.gastado);
+                gp?.Aviso("El destornillador se ha quedado sin batería");
+            }
+            usoDestornillador = false;
+
+            if (EnLlamas)
+            {
+                // fuego apagado: vuelve la avería de antes, con algo de margen
+                var apagado = Averia;
+                ApagarFuego();
+                gp?.Sumar(apagado.puntos);
+                gp?.Aviso($"Fuego apagado en {nombreServidor}  +{apagado.puntos}");
+                PonerAveria(averiaAntesDelFuego, averiaAntesDelFuego.tiempoLimite * 0.5f);
+                Estado = EstadoServidor.Averiado;
+                son?.Tocar(GestorSonido.Sonido.Reparado, transform.position);
+                GestorAverias.Instancia?.NotificarReparado(this, apagado, true);
+                return;
+            }
+
+            if (Averia.diagnostico && GestorAverias.Instancia)
+            {
+                // diagnóstico hecho: ahora se sabe qué tiene de verdad
+                var real = GestorAverias.Instancia.AveriaReal(tipo);
+                if (real)
+                {
+                    float quedaba = Restante;
+                    PonerAveria(real, Mathf.Max(quedaba, real.tiempoLimite * 0.6f));
+                    gp?.Sumar(5);
+                    gp?.Aviso($"Diagnóstico de {nombreServidor}: {real.nombre}");
+                    son?.Tocar(GestorSonido.Sonido.Pitido, transform.position);
+                    return;
+                }
+            }
+
+            if (Contenido) Destroy(Quitar().gameObject);
+            bool estabaCaido = Estado == EstadoServidor.Caido;
+            int pts = Averia.puntos + Mathf.RoundToInt(Averia.puntos * 0.5f * FraccionRestante);
+            if (estabaCaido) pts = Mathf.Max(1, Averia.puntos / 2);
+            gp?.Sumar(pts);
+            gp?.Aviso($"{nombreServidor} reparado  +{pts}");
+            if (Averia.piezaRota && j.PuedeCoger) j.Coger(Objeto.Crear(Averia.piezaRota, j.transform.position));
+            else if (Averia.piezaRota) EnSuelo.Crear(Objeto.Crear(Averia.piezaRota, transform.position), PuntoDeUso);
+            var a = Averia;
+            Averia = null;
+            Estado = EstadoServidor.Funcionando;
+            Progreso = 0;
+            PiezaPuesta = false;
+            TiempoCaido = 0;
+            son?.Tocar(GestorSonido.Sonido.Reparado, transform.position);
+            GestorAverias.Instancia?.NotificarReparado(this, a, estabaCaido);
+        }
+
+        void ApagarFuego()
+        {
+            EnLlamas = false;
+            TiempoEnLlamas = 0;
+            foreach (var l in llamas) if (l) Destroy(l.gameObject);
+            llamas.Clear();
+        }
+
+        // ------------------------------------------------------------------ instalación
+        void PulsarInstalacion(Jugador j)
+        {
+            if (j.Lleva == null) return;
+            if (faltan.Contains(j.Lleva.Def))
+            {
+                var o = j.Soltar();
+                faltan.Remove(o.Def);
+                puestas.Add(o);
+                o.Colocar(ancla, new Vector3(0, 0.1f * (puestas.Count - 1), 0));
+                Progreso = 0;
+            }
+            else
+            {
+                var falta = string.Join(", ", faltan.Select(f => f.nombre));
+                GestorPartida.Instancia?.Aviso(faltan.Count > 0 ? $"Para montarlo falta: {falta}" : "Ya están todas las piezas: mantén Reparar");
+            }
+        }
+
+        void TrabajarInstalacion(Jugador j, float dt)
+        {
+            if (faltan.Count > 0) return;
+            j.Trabajando = true;
+            if (j.Lleva && j.Lleva.Def.aceleraReparacion) dt *= 2f;
+            Progreso += dt / Mathf.Max(0.1f, tiempoInstalacion);
+            if (Progreso < 1f) return;
+            foreach (var p in puestas) if (p) Destroy(p.gameObject);
+            puestas.Clear();
+            Progreso = 0;
+            Estado = EstadoServidor.Funcionando;
+            if (visualInstalado) visualInstalado.SetActive(true);
+            GestorPartida.Instancia?.Sumar(20);
+            GestorPartida.Instancia?.Aviso($"{nombreServidor} instalado y en marcha  +20");
+            GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Reparado, transform.position);
+            GestorMisiones.Instancia?.Notificar(TipoMision.InstalarServidores);
+        }
+
+        public override bool Acepta(ObjetoDef def) => false;
+        public override Vector3 PuntoDeUso => transform.position + transform.rotation * Vector3.back * 1.0f;
+
+        // ------------------------------------------------------------------ cada frame
+        void Update()
+        {
+            bool jugando = !GestorPartida.Instancia || GestorPartida.Instancia.Jugando;
+            if (jugando)
+            {
+                if (Roto) TiempoAveriado += Time.deltaTime;
+                if (Estado == EstadoServidor.Averiado)
+                {
+                    Restante -= Time.deltaTime;
+                    if (Restante <= 0)
+                    {
+                        Restante = 0;
+                        Estado = EstadoServidor.Caido;
+                        GestorPartida.Instancia?.Aviso($"¡{nombreServidor} se ha caído!");
+                        GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Alarma, transform.position);
+                    }
+                }
+                else if (Estado == EstadoServidor.Caido)
+                {
+                    if (EnLlamas) TiempoEnLlamas += Time.deltaTime; else TiempoCaido += Time.deltaTime;
+                }
+            }
+
+            // luces del frontal
+            Color c = Color.green;
+            if (Estado == EstadoServidor.Vacio) c = new Color(0.1f, 0.1f, 0.12f);
+            else if (GestorEnergia.Instancia && GestorEnergia.Instancia.Apagon && !GestorEnergia.Instancia.HaySAI) c = new Color(0.05f, 0.08f, 0.05f);
+            else if (Estado == EstadoServidor.Averiado)
+            {
+                float vel = 2f + 8f * (1f - FraccionRestante);
+                c = Mathf.Repeat(Time.time * vel, 1f) > 0.5f ? new Color(1f, 0.7f, 0.1f) : new Color(0.25f, 0.18f, 0.05f);
+            }
+            else if (Estado == EstadoServidor.Caido)
+                c = Mathf.Repeat(Time.time * 6f, 1f) > 0.5f ? Color.red : new Color(0.25f, 0.02f, 0.02f);
+            var m = Paleta.De(c);
+            foreach (var l in leds) l.sharedMaterial = m;
+
+            Efectos();
+
+            // texto y barra
+            if (Estado == EstadoServidor.Vacio)
+                texto.text = faltan.Count > 0 ? "Rack vacío\nFalta: " + string.Join(", ", faltan.Select(f => f.nombre)) : "Rack vacío\nMantén Reparar";
+            else if (!Roto) texto.text = "";
+            else if (EnLlamas) texto.text = "¡FUEGO!\nExtintor";
+            else if (Estado == EstadoServidor.Caido) texto.text = PiezaPuesta ? "¡CAÍDO!\nReparar" : $"¡CAÍDO!\n{NombrePieza}";
+            else texto.text = PiezaPuesta && !Averia.herramienta ? $"{Averia.nombre}\nMantén Reparar" : $"{Averia.nombre}\n{NombrePieza}";
+
+            if (Progreso > 0) { barra.Mostrar(true); barra.Valor(Progreso, new Color(0.3f, 0.8f, 1f)); }
+            else if (Estado == EstadoServidor.Averiado) { barra.Mostrar(true); barra.Valor(FraccionRestante, Color.Lerp(Color.red, new Color(1f, 0.8f, 0.1f), FraccionRestante)); }
+            else barra.Mostrar(false);
+        }
+
+        void Efectos()
+        {
+            // llamas
+            for (int i = 0; i < llamas.Count; i++)
+            {
+                float f = Time.time * (7f + i) + i * 1.7f;
+                llamas[i].localPosition = new Vector3(Mathf.Sin(f) * 0.25f, altura + 0.1f + Mathf.Repeat(f * 0.3f, 1f) * 0.5f, Mathf.Cos(f * 0.8f) * 0.25f);
+                llamas[i].localScale = Vector3.one * (0.35f - Mathf.Repeat(f * 0.3f, 1f) * 0.25f);
+            }
+            if (discreto) return;
+
+            // luz de alarma giratoria si está caído
+            bool caido = Estado == EstadoServidor.Caido;
+            if (caido && !luzAlarma) luzAlarma = Ambiente.LuzAlarma(transform, altura + 0.15f);
+            if (luzAlarma)
+            {
+                luzAlarma.enabled = caido;
+                if (caido) luzAlarma.transform.localRotation = Quaternion.Euler(20, Time.time * 360f, 0);
+            }
+            // chispas si está averiado, humo si arde
+            if (Estado == EstadoServidor.Averiado && !chispas) chispas = Ambiente.Chispas(transform, new Vector3(0, altura * 0.6f, -0.47f));
+            if (chispas) { var em = chispas.emission; em.enabled = Estado == EstadoServidor.Averiado; }
+            if (EnLlamas && !humo) humo = Ambiente.Humo(transform, new Vector3(0, altura + 0.2f, 0));
+            if (humo) { var em = humo.emission; em.enabled = EnLlamas; }
+        }
+
+        string NombrePieza => Averia && Averia.pieza ? Averia.pieza.nombre : "manos";
+    }
+}

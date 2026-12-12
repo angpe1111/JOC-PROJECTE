@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 027ee162a66171743b2dfa21e049b584, type: 3}
+  m_Name: "Misi\xF3n Recicla 5 piezas rotas"
+  m_EditorClassIdentifier: Assembly-CSharp::TallerInformatico.MisionDef
+  titulo: Recicla 5 piezas rotas
+  descripcion: Lleva piezas estropeadas al reciclaje.
+  tipo: 2
+  cantidad: 5
+  averia: {fileID: 0}
+  umbral: 0
+  tiempoLimite: 120
+  recompensa: 35
+  penalizacion: 10

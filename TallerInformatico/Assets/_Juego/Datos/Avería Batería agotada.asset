@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7120b7048ae550c42a44a0571c88732a, type: 3}
+  m_Name: "Aver\xEDa Bater\xEDa agotada"
+  m_EditorClassIdentifier: Assembly-CSharp::TallerInformatico.AveriaDef
+  nombre: "Bater\xEDa agotada"
+  dispositivo: 3
+  pieza: {fileID: 11400000, guid: 7bde888003fa5d843add4fe8d06e5136, type: 2}
+  herramienta: 0
+  piezaRota: {fileID: 11400000, guid: 333b558380c2e6741b0d6c3fbeb91b04, type: 2}
+  tiempoReparacion: 3
+  tiempoLimite: 60
+  puntos: 20
+  probabilidad: 0.4
+  diagnostico: 0
+  seContagia: 0
+  segundosParaContagiar: 15
+  necesitaAltura: 0

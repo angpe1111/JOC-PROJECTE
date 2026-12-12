@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7863faaab3f01cc47a431928a1207db7, type: 3}
+  m_Name: Proceso Clonar SO
+  m_EditorClassIdentifier: Assembly-CSharp::TallerInformatico.ProcesoDef
+  estacion: 0
+  entrada: {fileID: 11400000, guid: 0e2c796f63f5d2b4088891e048ac677a, type: 2}
+  salida: {fileID: 11400000, guid: 5e3868dc658b2004b90f50eec6998dc1, type: 2}
+  tiempo: 5
+  quemado: {fileID: 0}
+  tiempoQuemado: 8

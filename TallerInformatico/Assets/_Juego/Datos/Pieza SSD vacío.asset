@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa2cb77afa8a7714591616c344ecf21d, type: 3}
+  m_Name: "Pieza SSD vac\xEDo"
+  m_EditorClassIdentifier: Assembly-CSharp::TallerInformatico.ObjetoDef
+  nombre: "SSD vac\xEDo"
+  color: {r: 0.75, g: 0.75, b: 0.8, a: 1}
+  forma: 0
+  escala: {x: 0.26, y: 0.05, z: 0.18}
+  esRoto: 0
+  velocidadAlLlevar: 1
+  solidoEnSuelo: 0
+  aceleraReparacion: 0
+  usos: 0
+  gastado: {fileID: 0}
+  prefab: {fileID: 0}

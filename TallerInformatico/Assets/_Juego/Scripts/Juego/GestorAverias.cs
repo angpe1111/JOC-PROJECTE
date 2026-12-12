@@ -1,0 +1,174 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace TallerInformatico
+{
+    /// <summary>
+    /// Va rompiendo equipos al azar, cada vez más a menudo. Si la climatización está averiada, la sala se
+    /// calienta y todo se rompe antes. Los equipos caídos bajan el uptime; si siguen caídos, se incendian
+    /// y el fuego pasa al de al lado. Los hackeos se contagian al equipo vecino.
+    /// </summary>
+    public class GestorAverias : MonoBehaviour
+    {
+        public static GestorAverias Instancia { get; private set; }
+
+        public List<AveriaDef> averias = new List<AveriaDef>();
+        [Tooltip("Avería que se pone cuando un servidor arde (necesita extintor)")]
+        public AveriaDef averiaIncendio;
+        [Tooltip("Avería que se le pone a un servidor sano cuando le llega el fuego del vecino")]
+        public AveriaDef averiaQuemado;
+        [Tooltip("Segundos caído antes de incendiarse")]
+        public float tiempoHastaIncendio = 15f;
+        [Tooltip("Segundos ardiendo antes de que el fuego pase al equipo de al lado")]
+        public float tiempoPropagacion = 18f;
+
+        [Header("Ritmo")]
+        public float intervaloInicial = 7f;
+        public float intervaloFinal = 2.8f;
+        public float primeraAveria = 3f;
+        public int maxSimultaneas = 9;
+
+        [Header("Uptime")]
+        [Tooltip("Uptime (%) que se pierde por segundo por cada equipo caído (los que arden cuentan doble)")]
+        public float perdidaPorCaido = 0.8f;
+        [Tooltip("Uptime (%) que se recupera por segundo cuando no hay ninguno caído")]
+        public float recuperacion = 0.4f;
+
+        [Tooltip("Para pruebas: no rompe nada por su cuenta")]
+        public bool pausado;
+
+        public List<Servidor> Equipos { get; private set; } = new List<Servidor>();
+        public List<Servidor> Servidores => Equipos.Where(e => e.tipo == TipoDispositivo.Servidor).ToList();
+        public int Reparados { get; private set; }
+        public event Action<Servidor, AveriaDef> AlAveriar;
+        public event Action<Servidor, AveriaDef, bool> AlReparar;   // equipo, avería, estaba caído
+
+        float siguiente;
+
+        void Awake() { Instancia = this; }
+
+        void Start()
+        {
+            Equipos = FindObjectsByType<Servidor>().OrderBy(s => s.nombreServidor).ToList();
+            siguiente = primeraAveria;
+        }
+
+        public void Configurar(NivelDef n)
+        {
+            if (!n) return;
+            intervaloInicial = n.intervaloInicial; intervaloFinal = n.intervaloFinal; maxSimultaneas = n.maxSimultaneas;
+        }
+
+        /// <summary>Equipos que cuentan para la sala (los portátiles de los usuarios no).</summary>
+        IEnumerable<Servidor> DeSala => Equipos.Where(e => e.tipo != TipoDispositivo.Portatil);
+        public IEnumerable<Servidor> Rotos => Equipos.Where(s => s.Roto);
+        public int Caidos => DeSala.Count(s => s.Estado == Servidor.EstadoServidor.Caido);
+        public int ClimatizacionRota => Equipos.Count(s => s.tipo == TipoDispositivo.Climatizacion && s.Roto);
+        /// <summary>Temperatura de la sala (para mostrarla): sube con la climatización rota y los equipos caídos.</summary>
+        public float Temperatura => 21f + 7f * ClimatizacionRota + 1.5f * Caidos + Equipos.Count(e => e.EnLlamas) * 4f;
+        float MultiplicadorCalor => 1f + 0.6f * ClimatizacionRota;
+
+        void Update()
+        {
+            var gp = GestorPartida.Instancia;
+            if (!gp || !gp.Jugando) return;
+
+            int peso = DeSala.Sum(e => e.Estado == Servidor.EstadoServidor.Caido ? (e.EnLlamas ? 2 : 1) : 0);
+            gp.CambiarUptime(peso > 0 ? -perdidaPorCaido * peso * Time.deltaTime : recuperacion * Time.deltaTime);
+
+            foreach (var e in Equipos.ToList())
+            {
+                if (e.tipo != TipoDispositivo.Servidor) continue;
+                // incendio si lleva mucho caído
+                if (e.Estado == Servidor.EstadoServidor.Caido && !e.EnLlamas && e.TiempoCaido > tiempoHastaIncendio)
+                    e.Incendiar(averiaIncendio);
+                // el fuego pasa al vecino
+                if (e.EnLlamas && e.TiempoEnLlamas > tiempoPropagacion)
+                {
+                    e.ForzarTiempoEnLlamas(0);
+                    var v = Vecino(e, x => !x.EnLlamas && x.Estado != Servidor.EstadoServidor.Vacio);
+                    if (v) { v.Incendiar(averiaIncendio, averiaQuemado ? averiaQuemado : averias.FirstOrDefault()); gp.Aviso($"¡El fuego ha pasado a {v.nombreServidor}!"); }
+                }
+                // el hackeo se contagia
+                if (e.Roto && !e.YaContagio && e.Averia && e.Averia.seContagia && e.TiempoAveriado > e.Averia.segundosParaContagiar)
+                {
+                    e.YaContagio = true;
+                    var v = Vecino(e, x => x.Estado == Servidor.EstadoServidor.Funcionando);
+                    if (v && Romper(v, e.Averia, true)) gp.Aviso($"¡El hackeo se extiende a {v.nombreServidor}!");
+                }
+            }
+
+            if (pausado) return;
+            siguiente -= Time.deltaTime * MultiplicadorCalor;
+            if (siguiente <= 0)
+            {
+                Romper();
+                siguiente = Mathf.Lerp(intervaloInicial, intervaloFinal, gp.ProgresoPartida) * UnityEngine.Random.Range(0.75f, 1.25f);
+            }
+        }
+
+        /// <summary>El servidor más cercano (a menos de 1,6 m) que cumpla la condición.</summary>
+        public Servidor Vecino(Servidor s, Func<Servidor, bool> cond)
+        {
+            Servidor mejor = null; float d = 1.6f;
+            foreach (var x in Equipos)
+            {
+                if (x == s || x.tipo != TipoDispositivo.Servidor || !cond(x)) continue;
+                float dx = Vector3.Distance(x.transform.position, s.transform.position);
+                if (dx < d) { d = dx; mejor = x; }
+            }
+            return mejor;
+        }
+
+        /// <summary>Rompe un equipo. Sin parámetros elige avería y equipo al azar.</summary>
+        public Servidor Romper(Servidor s = null, AveriaDef a = null, bool ignorarLimite = false)
+        {
+            if (s == null && !ignorarLimite && Rotos.Count(r => r.tipo != TipoDispositivo.Portatil) >= maxSimultaneas) return null;
+            for (int intento = 0; intento < 6 && s == null; intento++)
+            {
+                var cand = a ?? AveriaAlAzar();
+                if (cand == null) return null;
+                var sanos = Equipos.Where(x => x.Estado == Servidor.EstadoServidor.Funcionando && x.tipo == cand.dispositivo).ToList();
+                if (sanos.Count == 0) { if (a != null) return null; continue; }
+                s = sanos[UnityEngine.Random.Range(0, sanos.Count)];
+                a = cand;
+            }
+            if (s == null) return null;
+            if (a == null) a = AveriaAlAzar(s.tipo);
+            if (a == null || !s.Averiar(a)) return null;
+            AlAveriar?.Invoke(s, a);
+            return s;
+        }
+
+        float Peso(AveriaDef a)
+        {
+            float p = a.probabilidad;
+            if (a.nombre == "Sobrecalentamiento") p *= MultiplicadorCalor / (1f + 0.5f * Progreso.Nivel(Progreso.Mejora.Ventiladores));
+            return p;
+        }
+
+        AveriaDef AveriaAlAzar(TipoDispositivo? solo = null)
+        {
+            var lista = averias.Where(a => a && a.probabilidad > 0 && a.dispositivo != TipoDispositivo.Portatil && (solo == null || a.dispositivo == solo)).ToList();
+            float total = lista.Sum(Peso);
+            float r = UnityEngine.Random.value * total;
+            foreach (var a in lista) { r -= Peso(a); if (r <= 0) return a; }
+            return lista.LastOrDefault();
+        }
+
+        /// <summary>Una avería "de verdad" para un equipo (lo que sale al diagnosticar una avería desconocida).</summary>
+        public AveriaDef AveriaReal(TipoDispositivo tipo)
+        {
+            var lista = averias.Where(a => a && a.dispositivo == tipo && a.probabilidad > 0 && !a.diagnostico && !a.seContagia).ToList();
+            return lista.Count > 0 ? lista[UnityEngine.Random.Range(0, lista.Count)] : null;
+        }
+
+        public void NotificarReparado(Servidor s, AveriaDef a, bool estabaCaido)
+        {
+            Reparados++;
+            AlReparar?.Invoke(s, a, estabaCaido);
+        }
+    }
+}

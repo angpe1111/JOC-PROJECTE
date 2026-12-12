@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0eb86212883087c4d93f1cc29515bdae, type: 3}
+  m_Name: "Nivel Turno de ma\xF1ana"
+  m_EditorClassIdentifier: Assembly-CSharp::TallerInformatico.NivelDef
+  nombre: "Turno de ma\xF1ana"
+  descripcion: 'Tranquilo para empezar: usuarios con tickets, cables por el suelo y el jefe paseando.'
+  duracion: 300
+  intervaloInicial: 9
+  intervaloFinal: 4.5
+  maxSimultaneas: 6
+  intervaloApagon: 0
+  intervaloFuga: 0
+  intervaloCables: 60
+  intervaloTickets: 70
+  intervaloMisiones: 35
+  jefe: 1
+  becario: 0
+  luz: 1
+  estrella1: 150
+  estrella2: 300
+  estrella3: 450
