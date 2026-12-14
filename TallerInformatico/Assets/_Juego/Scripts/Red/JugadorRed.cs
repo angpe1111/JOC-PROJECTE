@@ -15,6 +15,10 @@ namespace TallerInformatico
         public readonly NetworkVariable<float> pitch = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         public readonly NetworkVariable<FixedString32Bytes> nombre = new NetworkVariable<FixedString32Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         /// <summary>Estación que está reparando ahora mismo (Red.Ref), 0 = nada.</summary>
+        /// <summary>Personaje elegido (índice en Personajes.Nombres).</summary>
+        public readonly NetworkVariable<byte> personaje = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        /// <summary>Baile que está haciendo (0 = ninguno).</summary>
+        public readonly NetworkVariable<byte> baile = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         public readonly NetworkVariable<int> trabajandoEn = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
         Jugador jugador;
@@ -49,6 +53,10 @@ namespace TallerInformatico
         {
             DontDestroyOnLoad(gameObject);   // sobrevive a las recargas de la sala (repetir turno)
             jugador.PrepararRed(IsOwner);
+            var modelos = GetComponent<ModelosJugador>();
+            personaje.OnValueChanged += (a, b) => modelos?.Poner(b);
+            if (IsOwner) personaje.Value = (byte)Opciones.Personaje;
+            modelos?.Poner(personaje.Value);
             if (IsOwner)
             {
                 Jugador.Local = jugador;
@@ -85,6 +93,14 @@ namespace TallerInformatico
             }
         }
 
+        /// <summary>El dueño cambia de personaje (lo ven todos).</summary>
+        public void CambiarPersonaje(int i)
+        {
+            if (!IsOwner) return;
+            personaje.Value = (byte)Personajes.Valido(i);
+            GetComponent<ModelosJugador>()?.Poner(personaje.Value);
+        }
+
         /// <summary>El dueño le pide al anfitrión una acción sobre una estación (o sin estación).</summary>
         public void Pedir(Red.Accion a, int objetivo) { if (IsSpawned) AccionRpc((byte)a, objetivo, default); }
 
@@ -98,6 +114,10 @@ namespace TallerInformatico
         /// <summary>Se ha tropezado (lo decide el anfitrión): el dueño se queda quieto un momento.</summary>
         [Rpc(SendTo.Owner)]
         public void AturdirRpc(float segundos) { jugador.Aturdir(segundos); }
+
+        /// <summary>Se ha tomado un café en la máquina (lo decide el anfitrión): el dueño va más rápido.</summary>
+        [Rpc(SendTo.Owner)]
+        public void CafeRpc(float segundos) { jugador.CafeLocal(segundos); }
 
         public override void OnNetworkDespawn()
         {

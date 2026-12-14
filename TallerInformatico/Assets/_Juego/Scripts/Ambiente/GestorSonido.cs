@@ -11,7 +11,7 @@ namespace TallerInformatico
     public class GestorSonido : MonoBehaviour
     {
         public static GestorSonido Instancia { get; private set; }
-        public enum Sonido { Coger, Pitido, Averia, Alarma, Reparado, Error, Gota, Telefono, Apagon, Mision }
+        public enum Sonido { Coger, Pitido, Averia, Alarma, Reparado, Error, Gota, Telefono, Apagon, Mision, Golpe, Paso, Cuac, Cadena, Impresora, Cafe, Logro }
 
         [Range(0, 1)] public float volumenEfectos = 0.6f;
         [Range(0, 1)] public float volumenMusica = 0.18f;
@@ -35,6 +35,15 @@ namespace TallerInformatico
             clips[Sonido.Gota] = Clip("gota", 0.18f, t => Onda(t, 1400 - 2500 * t) * Mathf.Exp(-t * 25));
             clips[Sonido.Telefono] = Clip("telefono", 1.2f, t => (t < 0.8f ? (Onda(t, 440) + Onda(t, 480)) * 0.4f * (Mathf.Repeat(t, 0.1f) < 0.05f ? 1 : 0.3f) : 0));
             clips[Sonido.Apagon] = Clip("apagon", 1.0f, t => Sierra(t, 60 - 40 * t) * 0.6f * (1 - t));
+            // golpe seco: un "toc" grave y un poco de ruido (puñetazos de Albert al reparar)
+            clips[Sonido.Golpe] = Clip("golpe", 0.16f, t => (Random.value - 0.5f) * Mathf.Exp(-t * 45) * 0.9f + Onda(t, 95 - 120 * t) * Mathf.Exp(-t * 22));
+            // pasos suaves, el cuac del patito, la cisterna, la impresora, la cafetera y un logro
+            clips[Sonido.Paso] = Clip("paso", 0.07f, t => (Random.value - 0.5f) * Mathf.Exp(-t * 70) * 0.35f + Onda(t, 70) * Mathf.Exp(-t * 60) * 0.25f);
+            clips[Sonido.Cuac] = Clip("cuac", 0.32f, t => Sierra(t, 520 - 500 * t + 40 * Onda(t, 30)) * 0.45f * Env(t, 0.32f) * (0.6f + 0.4f * Onda(t, 18)));
+            clips[Sonido.Cadena] = Clip("cadena", 1.6f, t => (Random.value - 0.5f) * 0.6f * Mathf.Clamp01(t * 8) * Mathf.Exp(-t * 1.6f) * (0.7f + 0.3f * Onda(t, 3)));
+            clips[Sonido.Impresora] = Clip("impresora", 0.8f, t => (Cuadrada(t, 180) * 0.25f + (Random.value - 0.5f) * 0.2f) * (Mathf.Repeat(t, 0.2f) < 0.12f ? 1 : 0.3f) * Env(t, 0.8f));
+            clips[Sonido.Cafe] = Clip("cafe", 1.0f, t => ((Random.value - 0.5f) * 0.35f * (0.5f + 0.5f * Onda(t, 7)) + Onda(t, 150) * 0.1f) * Env(t, 1.0f));
+            clips[Sonido.Logro] = Clip("logro", 0.6f, t => (Onda(t, t < 0.15f ? 784 : t < 0.3f ? 988 : 1175) + 0.4f * Onda(t, 1568)) * 0.5f * Env(t, 0.6f));
             clips[Sonido.Mision] = Clip("mision", 0.5f, t => Onda(t, t < 0.25f ? 660 : 880) * 0.6f * Env(t, 0.5f));
 
             sonidoUI = gameObject.AddComponent<AudioSource>();
@@ -85,7 +94,8 @@ namespace TallerInformatico
         public void TocarLocal(Sonido s, Vector3? donde = null)
         {
             if (!clips.TryGetValue(s, out var c)) return;
-            if (ultimo.TryGetValue(s, out var t) && Time.unscaledTime - t < 0.12f) return;
+            if (s != Sonido.Paso && ultimo.TryGetValue(s, out var t) && Time.unscaledTime - t < 0.12f) return;
+            if (s == Sonido.Paso && donde.HasValue) { AudioSource.PlayClipAtPoint(c, donde.Value, volumenEfectos * 0.35f); return; }
             ultimo[s] = Time.unscaledTime;
             if (donde.HasValue) AudioSource.PlayClipAtPoint(c, donde.Value, volumenEfectos);
             else sonidoUI.PlayOneShot(c, volumenEfectos);

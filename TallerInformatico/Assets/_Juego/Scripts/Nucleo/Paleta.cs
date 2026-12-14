@@ -29,6 +29,20 @@ namespace TallerInformatico
             return m;
         }
 
+        static readonly Dictionary<Color, Material> cacheLuz = new Dictionary<Color, Material>();
+        /// <summary>Material que emite luz (LED, pantallas): con el efecto de cámara, brilla.</summary>
+        public static Material Luz(Color c, float fuerza = 2.2f)
+        {
+            c = new Color(Paso(c.r), Paso(c.g), Paso(c.b), 1);
+            if (cacheLuz.TryGetValue(c, out var m) && m) return m;
+            m = new Material(De(c));
+            m.EnableKeyword("_EMISSION");
+            m.SetColor("_EmissionColor", c * fuerza);
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            cacheLuz[c] = m;
+            return m;
+        }
+
         static float Paso(float v) => Mathf.Round(Mathf.Clamp01(v) * 32f) / 32f;
 
         public static Font Fuente

@@ -14,6 +14,8 @@ namespace TallerInformatico
         [Tooltip("Punto donde se coloca el objeto. Si está vacío se crea encima de la mesa.")]
         [SerializeField] protected Transform ancla;
         [SerializeField] protected float altoMesa = 0.9f;
+        [Tooltip("Lado por el que se usa (en el mundo). Si es cero, se calcula según la pared más cercana.")]
+        public Vector3 frente;
 
         public Objeto Contenido { get; protected set; }
         GameObject resalte;
@@ -85,6 +87,7 @@ namespace TallerInformatico
             get
             {
                 var p = transform.position;
+                if (frente.sqrMagnitude > 0.01f) return p + new Vector3(frente.x, 0, frente.z).normalized * 1.0f;
                 const float paredX = 14f, paredZ = 9f;
                 float dx = paredX - Mathf.Abs(p.x), dz = paredZ - Mathf.Abs(p.z);
                 Vector3 dir;

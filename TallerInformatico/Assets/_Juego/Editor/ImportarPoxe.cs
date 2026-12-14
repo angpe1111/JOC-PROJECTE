@@ -10,13 +10,19 @@ namespace TallerInformatico.Editor
     /// </summary>
     public class ImportarPoxe : AssetPostprocessor
     {
-        static readonly string[] EnBucle = { "Quieto", "Andar", "Correr", "Conducir" };
+        public override uint GetVersion() => 3;   // al cambiar estos ajustes, súbelo para que Unity reimporte los modelos
+
+        static readonly string[] EnBucle = { "Quieto", "Andar", "Correr", "Conducir", "Reparar", "Saltar", "Celebrar", "Saludar", "Baile_Robot", "Baile_Saltitos", "Baile_Ola", "Baile_Giro",
+                                                     "Baile_Pantallazo", "Baile_Reiniciar", "Baile_Pollo", "Baile_Gusano" };
 
         void OnPreprocessModel()
         {
             if (!assetPath.Contains("/_Juego/Modelos/")) return;
             var imp = (ModelImporter)assetImporter;
-            imp.animationType = ModelImporterAnimationType.Human;
+            // Generic: las animaciones se reproducen tal cual se hicieron en Blender. Con Humanoid, Unity las pasaba
+            // a "músculos" y las rehacía sobre su idea del esqueleto: hombros retorcidos y mangas estiradas.
+            imp.animationType = ModelImporterAnimationType.Generic;
+            imp.optimizeGameObjects = false;   // hacen falta los huesos (IK de las manos, chispas de los golpes)
             imp.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
             imp.importAnimation = true;
             imp.materialImportMode = ModelImporterMaterialImportMode.None;   // el material lo pone CreadorEscena
@@ -34,7 +40,7 @@ namespace TallerInformatico.Editor
                 c.name = corto;
                 c.loopTime = EnBucle.Contains(corto);
                 c.lockRootRotation = true;
-                c.lockRootHeightY = false;
+                c.lockRootHeightY = true;          // la altura va en la pose: así puede tumbarse en el suelo (gusano, pantallazo)
                 c.lockRootPositionXZ = true;
                 c.keepOriginalOrientation = true;
                 c.keepOriginalPositionXZ = true;

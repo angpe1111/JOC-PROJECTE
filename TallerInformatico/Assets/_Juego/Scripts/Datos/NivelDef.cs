@@ -29,5 +29,7 @@ namespace TallerInformatico
         public int estrella1 = 150;
         public int estrella2 = 300;
         public int estrella3 = 500;
+        [Tooltip("Obras que cortan pasos en este turno (bits: 1 = paso noroeste-suroeste, 2 = entrada oeste de la sala noroeste)")]
+        public int obras;
     }
 }

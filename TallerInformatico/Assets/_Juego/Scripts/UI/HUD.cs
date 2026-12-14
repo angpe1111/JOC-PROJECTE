@@ -12,9 +12,9 @@ namespace TallerInformatico
     {
         GUIStyle titulo, normal, pequeno, grande, centrado;
         // estilos derivados: se crean una sola vez (antes se creaban decenas en cada dibujado)
-        GUIStyle ayudaSt, centroNormal, resbalaSt, derechaPeq, subtituloPeq, errorSt, portadaSt, subPortadaSt, oroNormal, oroCentro, oroTitulo, campoSt;
+        GUIStyle ayudaSt, centroNormal, resbalaSt, derechaPeq, subtituloPeq, errorSt, portadaSt, subPortadaSt, oroNormal, oroCentro, oroTitulo, campoSt, oroCentroTitulo, pequenoCentro;
         Texture2D blanco;
-        static readonly Color Oro = new Color(1f, 0.85f, 0.2f), EstrellaApagada = new Color(0.32f, 0.32f, 0.38f);
+        static readonly Color Oro = Tema.Acento, EstrellaApagada = Tema.Linea;
 
         void Start()
         {
@@ -26,24 +26,28 @@ namespace TallerInformatico
         {
             if (titulo != null) return;
             blanco = Texture2D.whiteTexture;
-            normal = new GUIStyle(GUI.skin.label) { fontSize = 19, fontStyle = FontStyle.Bold };
-            normal.normal.textColor = Color.white;
-            titulo = new GUIStyle(normal) { fontSize = 26 };
-            pequeno = new GUIStyle(normal) { fontSize = 15, fontStyle = FontStyle.Normal, wordWrap = true };
-            grande = new GUIStyle(normal) { fontSize = 64, alignment = TextAnchor.MiddleCenter };
-            centrado = new GUIStyle(titulo) { alignment = TextAnchor.MiddleCenter };
-            ayudaSt = new GUIStyle(normal) { alignment = TextAnchor.UpperCenter, fontSize = 22 };
-            centroNormal = new GUIStyle(normal) { alignment = TextAnchor.MiddleCenter };
-            resbalaSt = new GUIStyle(centroNormal); resbalaSt.normal.textColor = new Color(0.5f, 0.8f, 1f);
-            derechaPeq = new GUIStyle(pequeno) { alignment = TextAnchor.MiddleRight };
-            subtituloPeq = new GUIStyle(pequeno) { alignment = TextAnchor.MiddleCenter, fontSize = 20 };
-            errorSt = new GUIStyle(centroNormal); errorSt.normal.textColor = new Color(1f, 0.45f, 0.35f);
-            portadaSt = new GUIStyle(grande) { fontSize = 84 };
-            subPortadaSt = new GUIStyle(centrado); subPortadaSt.normal.textColor = new Color(0.5f, 0.8f, 1f);
-            oroNormal = new GUIStyle(normal); oroNormal.normal.textColor = Oro;
-            oroTitulo = new GUIStyle(titulo); oroTitulo.normal.textColor = Oro;
-            oroCentro = new GUIStyle(oroNormal) { alignment = TextAnchor.MiddleCenter };
-            campoSt = new GUIStyle(GUI.skin.textField) { fontSize = 24, alignment = TextAnchor.MiddleLeft };
+            // una escala de texto y una paleta (ver Tema)
+            normal = Tema.Texto(Tema.TNormal, Tema.Tinta, true);
+            titulo = Tema.Texto(Tema.TTitulo, Tema.Tinta, true);
+            pequeno = Tema.Texto(Tema.TPequeno, Tema.Apagado, false, TextAnchor.UpperLeft, true);
+            grande = Tema.Texto(Tema.TGrande, Tema.Tinta, true, TextAnchor.MiddleCenter);
+            centrado = Tema.Texto(Tema.TTitulo, Tema.Tinta, true, TextAnchor.MiddleCenter);
+            ayudaSt = Tema.Texto(22, Tema.Tinta, true, TextAnchor.UpperCenter);
+            centroNormal = Tema.Texto(Tema.TNormal, Tema.Tinta, true, TextAnchor.MiddleCenter);
+            resbalaSt = Tema.Texto(Tema.TNormal, Tema.Info, true, TextAnchor.MiddleCenter);
+            derechaPeq = Tema.Texto(Tema.TPequeno, Tema.Apagado, false, TextAnchor.MiddleRight);
+            subtituloPeq = Tema.Texto(Tema.TNormal, Tema.Apagado, false, TextAnchor.MiddleCenter);
+            errorSt = Tema.Texto(Tema.TNormal, Tema.Peligro, true, TextAnchor.MiddleCenter);
+            portadaSt = Tema.Texto(Tema.TPortada, Tema.Tinta, true, TextAnchor.MiddleLeft);
+            subPortadaSt = Tema.Texto(Tema.TTitulo, Tema.Acento, false, TextAnchor.MiddleLeft);
+            oroNormal = Tema.Texto(Tema.TNormal, Oro, true);
+            oroTitulo = Tema.Texto(Tema.TTitulo, Oro, true);
+            oroCentro = Tema.Texto(Tema.TNormal, Oro, true, TextAnchor.MiddleCenter);
+            oroCentroTitulo = Tema.Texto(Tema.TTitulo, Oro, true, TextAnchor.MiddleCenter);
+            pequenoCentro = Tema.Texto(Tema.TPequeno + 2, Tema.Tinta, false, TextAnchor.MiddleCenter, true);
+            campoSt = new GUIStyle(GUI.skin.textField) { fontSize = 24, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(14, 14, 4, 4) };
+            if (Tema.Fuente) campoSt.font = Tema.Fuente;
+            campoSt.normal.textColor = campoSt.focused.textColor = campoSt.hover.textColor = Tema.Tinta;
         }
 
         /// <summary>Estrellas dibujadas una a una: las ganadas doradas y las que faltan en gris.</summary>
@@ -59,12 +63,12 @@ namespace TallerInformatico
             GUI.contentColor = old;
         }
 
-        void Caja(Rect r, Color c) { var old = GUI.color; GUI.color = c; GUI.DrawTexture(r, blanco); GUI.color = old; }
+        /// <summary>Panel del tema: redondeado, salvo los que cubren toda la pantalla.</summary>
+        void Caja(Rect r, Color c) => Tema.Caja(r, c, r.height >= 600 || r.width <= 30 || r.height <= 30 ? Mathf.Min(r.height, r.width) / 2f * (r.height >= 600 ? 0 : 1) : Tema.Radio);
 
         void Barra(Rect r, float f, Color c)
         {
-            Caja(r, new Color(0.15f, 0.15f, 0.15f));
-            Caja(new Rect(r.x, r.y, r.width * Mathf.Clamp01(f), r.height), c);
+            Tema.Barra(r, f, c);
         }
 
         void OnGUI()
@@ -90,12 +94,14 @@ namespace TallerInformatico
                 {
                     bool caido = s.Estado == Servidor.EstadoServidor.Caido;
                     var r = new Rect(x, 20, 188, 104);
-                    Caja(r, s.EnLlamas ? new Color(0.8f, 0.3f, 0f, 0.85f) : caido ? new Color(0.45f, 0f, 0f, 0.8f) : new Color(0, 0, 0, 0.65f));
+                    Caja(r, s.EnLlamas ? Tema.Hex(0x4A2608, 0.94f) : caido ? Tema.PeligroOscuro : Tema.Panel);
+                    // franja de estado a la izquierda: naranja fuego, rojo caído, ámbar averiado
+                    Tema.Caja(new Rect(r.x, r.y + 8, 4, r.height - 16), s.EnLlamas ? Tema.Hex(0xFF8A2A) : caido ? Tema.Peligro : Tema.Acento, 2);
                     GUI.Label(new Rect(r.x + 8, r.y + 4, 175, 26), s.nombreServidor, normal);
                     GUI.Label(new Rect(r.x + 8, r.y + 28, 175, 22), s.Averia.nombre, pequeno);
                     if (s.Averia.pieza)
                     {
-                        Caja(new Rect(r.x + 8, r.y + 54, 22, 22), s.PiezaPuesta && !s.Averia.herramienta ? new Color(0.3f, 0.9f, 0.4f) : s.Averia.pieza.color);
+                        Caja(new Rect(r.x + 8, r.y + 54, 22, 22), s.PiezaPuesta && !s.Averia.herramienta ? Tema.Ok : s.Averia.pieza.color);
                         GUI.Label(new Rect(r.x + 36, r.y + 55, 150, 22), s.PiezaPuesta && !s.Averia.herramienta ? "pieza puesta" : s.Averia.pieza.nombre, pequeno);
                     }
                     else GUI.Label(new Rect(r.x + 8, r.y + 55, 175, 22), "solo reparar", pequeno);
@@ -109,17 +115,17 @@ namespace TallerInformatico
             if (gp)
             {
                 float rx = W - 340;
-                Caja(new Rect(rx - 10, 14, 340, 196), new Color(0, 0, 0, 0.55f));
+                Caja(new Rect(rx - 10, 14, 340, 196), Tema.Panel);
                 int seg = Mathf.CeilToInt(gp.Restante);
                 GUI.Label(new Rect(rx, 20, 320, 36), $"Turno  {seg / 60}:{seg % 60:00}", titulo);
                 GUI.Label(new Rect(rx, 56, 320, 36), $"Puntos  {gp.Puntos}", titulo);
                 GUI.Label(new Rect(rx, 98, 320, 26), $"Uptime  {gp.Uptime:0}%", normal);
-                Barra(new Rect(rx, 126, 300, 14), gp.Uptime / 100f, Color.Lerp(Color.red, new Color(0.2f, 0.9f, 0.4f), gp.Uptime / 100f));
+                Barra(new Rect(rx, 126, 300, 14), gp.Uptime / 100f, Color.Lerp(Tema.Peligro, Tema.Ok, gp.Uptime / 100f));
                 if (ga)
                 {
                     float t = ga.Temperatura;
                     GUI.Label(new Rect(rx, 148, 320, 26), $"Temperatura  {t:0} °C" + (ga.ClimatizacionRota > 0 ? "  ¡clima averiado!" : ""), normal);
-                    Barra(new Rect(rx, 176, 300, 10), Mathf.InverseLerp(18f, 45f, t), Color.Lerp(new Color(0.3f, 0.7f, 1f), Color.red, Mathf.InverseLerp(21f, 40f, t)));
+                    Barra(new Rect(rx, 176, 300, 10), Mathf.InverseLerp(18f, 45f, t), Color.Lerp(Tema.Info, Tema.Peligro, Mathf.InverseLerp(21f, 40f, t)));
                 }
 
                 // ---- misiones ----
@@ -130,18 +136,18 @@ namespace TallerInformatico
                     y += 30;
                     foreach (var m in gm.activas)
                     {
-                        Caja(new Rect(rx - 10, y, 340, 92), new Color(0.1f, 0.12f, 0.25f, 0.75f));
+                        Caja(new Rect(rx - 10, y, 340, 92), Tema.Panel);
                         GUI.Label(new Rect(rx, y + 4, 240, 26), m.def.titulo, normal);
                         GUI.Label(new Rect(rx + 240, y + 4, 80, 26), m.Texto, normal);
                         GUI.Label(new Rect(rx, y + 30, 320, 40), m.def.descripcion, pequeno);
-                        Barra(new Rect(rx, y + 74, 300, 8), m.Fraccion, Color.Lerp(Color.red, new Color(0.4f, 0.7f, 1f), m.Fraccion));
+                        Barra(new Rect(rx, y + 74, 300, 8), m.Fraccion, Color.Lerp(Tema.Peligro, Tema.Info, m.Fraccion));
                         y += 100;
                     }
                 }
 
                 if (gp.TiempoAviso > 0 && !string.IsNullOrEmpty(gp.MensajeAviso))
                 {
-                    Caja(new Rect(W / 2 - 330, 140, 660, 44), new Color(0, 0, 0, 0.55f));
+                    Caja(new Rect(W / 2 - 330, 140, 660, 44), Tema.Panel);
                     GUI.Label(new Rect(0, 142, W, 40), gp.MensajeAviso, centrado);
                 }
 
@@ -149,11 +155,12 @@ namespace TallerInformatico
                     GUI.Label(new Rect(0, 0, W, H), Mathf.CeilToInt(gp.CuentaAtrasRestante).ToString(), grande);
                 else if (gp.Fase == GestorPartida.Estado.Fin)
                 {
-                    Caja(new Rect(0, 0, W, H), new Color(0, 0, 0, 0.65f));
+                    Caja(new Rect(0, 0, W, H), Tema.ConAlfa(Tema.Fondo, gp.SalaCaida ? 0.75f : 0.5f));   // más claro para ver al personaje celebrarlo
                     GUI.Label(new Rect(0, H / 2 - 140, W, 80), gp.SalaCaida ? "¡La sala se ha caído!" : "¡Fin del turno!", grande);
                     int rep = ga ? ga.Reparados : 0, mis = gm ? gm.Completadas : 0;
                     GUI.Label(new Rect(0, H / 2 - 20, W, 50), $"{gp.Puntos} puntos", centrado);
                     GUI.Label(new Rect(0, H / 2 + 30, W, 50), $"{rep} averías reparadas  ·  {mis} misiones  ·  uptime {gp.Uptime:0}%", centrado);
+                    Resumen(W, H);
                     if (gp.NivelActual)
                     {
                         Estrellas(new Rect(0, H / 2 - 230, W, 90), gp.EstrellasFinales, grande, 90);
@@ -179,40 +186,160 @@ namespace TallerInformatico
             }
             if (j && gp && gp.Jugando)
             {
-                string ayuda = Ayuda(j);
-                if (!string.IsNullOrEmpty(ayuda))
-                    GUI.Label(new Rect(0, H / 2 + 30, W, 60), ayuda, ayudaSt);
-                if (j.ConCarrito)
-                {
-                    string c = "Carrito: ";
-                    for (int i = 0; i < j.CapacidadCarrito; i++)
-                        c += i < j.Carga.Count ? (i == j.Seleccion ? $"[{j.Carga[i].Def.nombre}] " : j.Carga[i].Def.nombre + " ") : "· ";
-                    GUI.Label(new Rect(0, H - 120, W, 30), c + "  (Tab cambiar · G aparcar)", centroNormal);
-                }
-                else if (j.Lleva)
-                {
-                    string extra = j.Lleva.Usos >= 0 ? $"  (batería {j.Lleva.Usos})" : "";
-                    GUI.Label(new Rect(0, H - 120, W, 30), "Llevas: " + j.Lleva.Def.nombre + extra + "   (Q soltar)", centroNormal);
-                }
-                if (j.Resbalando) GUI.Label(new Rect(0, H / 2 + 100, W, 30), "¡Resbala!", resbalaSt);
+                var j2 = JugadoresLocales.Segundo;
+                if (j2) { InfoJugador(j, 0, W / 2, H); InfoJugador(j2, W / 2, W / 2, H); }
+                else InfoJugador(j, 0, W, H);
                 var ge = GestorEnergia.Instancia;
                 if (ge && ge.Apagon)
                 {
-                    Caja(new Rect(W / 2 - 220, 200, 440, 70), new Color(0.4f, 0f, 0f, 0.75f));
+                    Caja(new Rect(W / 2 - 220, 200, 440, 70), Tema.PeligroOscuro);
                     GUI.Label(new Rect(W / 2 - 210, 204, 420, 30), "APAGÓN: rearma el cuadro eléctrico", normal);
                     GUI.Label(new Rect(W / 2 - 210, 234, 200, 30), $"SAI {ge.CargaSAI:0}%", normal);
                     Barra(new Rect(W / 2 - 100, 242, 300, 14), ge.CargaSAI / 100f, Color.Lerp(Color.red, Color.yellow, ge.CargaSAI / 100f));
                 }
             }
 
+            // ---- flechas hacia las averías que no se ven ----
+            if (gp && gp.Jugando && j && j.vistaCenital)
+            {
+                Flechas(j, W, H);
+                if (JugadoresLocales.Segundo) Flechas(JugadoresLocales.Segundo, W, H);
+            }
+            // ---- minimapa (abajo a la derecha) ----
+            var mm = Minimapa.Instancia;
+            if (mm && gp && gp.Jugando) mm.Dibujar(new Rect(W - 400, H - 360, 375, 250));
+            // ---- eventos del aula (examen, alarma) ----
+            var gau = GestorAula.Instancia;
+            if (gau && gp && gp.Jugando && gau.Banner != null)
+            {
+                Caja(new Rect(W / 2 - 420, 196, 840, 50), gau.HayAlarma && Mathf.Repeat(Time.unscaledTime, 0.6f) < 0.3f ? Tema.PeligroOscuro : Tema.InfoOscuro);
+                GUI.Label(new Rect(0, 200, W, 44), gau.Banner, centrado);
+            }
+            // ---- tutorial ----
+            var tut = Tutorial.Instancia;
+            if (tut && gp && gp.Jugando && tut.Texto != null)
+            {
+                Caja(new Rect(W / 2 - 460, 260, 920, 96), Tema.Panel);
+                GUI.Label(new Rect(W / 2 - 440, 266, 880, 26), $"TUTORIAL  {tut.Paso + 1}/{tut.Pasos}   (T para saltarlo)", oroNormal);
+                GUI.Label(new Rect(W / 2 - 440, 294, 880, 60), tut.Texto, normal);
+            }
+            // ---- póster ----
+            if (!poster) poster = FindFirstObjectByType<Poster>();
+            if (poster && gp && gp.Jugando && poster.Fraccion > 0.08f)
+            {
+                GUI.Label(new Rect(0, H / 2 - 120, W, 30), "Leyendo la letra pequeña del póster…", centroNormal);
+                Barra(new Rect(W / 2 - 150, H / 2 - 86, 300, 10), poster.Fraccion, Tema.Acento);
+            }
+            // ---- logro conseguido ----
+            if (Logros.TiempoUltimo > 0)
+            {
+                if (Event.current.type == EventType.Repaint) Logros.TiempoUltimo -= Time.unscaledDeltaTime;
+                int li = (int)Logros.Ultimo;
+                Caja(new Rect(W / 2 - 300, H - 300, 600, 84), Tema.AcentoOscuro);
+                GUI.Label(new Rect(W / 2 - 290, H - 296, 580, 34), "¡LOGRO!  " + Logros.Nombres[li], oroCentro);
+                GUI.Label(new Rect(W / 2 - 290, H - 260, 580, 34), Logros.Descripciones[li], pequenoCentro);
+            }
+            if (j && j.RuletaAbierta) Ruleta(j, W, H);
             GUI.Label(new Rect(20, H - 64, 1600, 60),
-                "WASD andar · Mayús correr · Espacio saltar · E coger/dejar · Clic o F mantener: reparar · Q soltar · G carrito · Tab pieza · V cámara · Esc pausa",
+                "WASD andar · Mayús correr · Espacio saltar · E coger/dejar · Clic o F mantener: reparar · Q soltar · G carrito · Tab pieza · V cámara · B bailar · Esc pausa",
                 pequeno);
             if (Red.Activa)
                 GUI.Label(new Rect(W - 420, H - 64, 400, 30), $"En red · {Jugador.Todos.Count} jugadores", derechaPeq);
         }
 
-        enum Pagina { Inicio, Turnos, Tienda, Opciones, Controles, Multijugador }
+        /// <summary>Ayuda, lo que lleva y avisos de un jugador, en su parte de la pantalla (toda o media).</summary>
+        void InfoJugador(Jugador j, float x0, float W, float H)
+        {
+                string ayuda = Ayuda(j);
+                if (!string.IsNullOrEmpty(ayuda))
+                    GUI.Label(new Rect(x0, j.vistaCenital ? H - 190 : H / 2 + 30, W, 60), ayuda, ayudaSt);   // desde arriba, abajo para no tapar al personaje
+                if (j.ConCarrito)
+                {
+                    string c = "Carrito: ";
+                    for (int i = 0; i < j.CapacidadCarrito; i++)
+                        c += i < j.Carga.Count ? (i == j.Seleccion ? $"[{j.Carga[i].Def.nombre}] " : j.Carga[i].Def.nombre + " ") : "· ";
+                    GUI.Label(new Rect(x0, H - 120, W, 30), c + "  (Tab cambiar · G aparcar)", centroNormal);
+                }
+                else if (j.Lleva)
+                {
+                    string extra = j.Lleva.Usos >= 0 ? $"  (batería {j.Lleva.Usos})" : "";
+                    GUI.Label(new Rect(x0, H - 120, W, 30), "Llevas: " + j.Lleva.Def.nombre + extra + "   (Q soltar)", centroNormal);
+                }
+                if (j.Resbalando) GUI.Label(new Rect(x0, H / 2 + 100, W, 30), "¡Resbala!", resbalaSt);
+            if (j.ConCafe) GUI.Label(new Rect(x0, H - 150, W, 30), "Café: vas más rápido", centroNormal);
+        }
+
+        /// <summary>Resumen por jugador al acabar: quién arregló más, quién tropezó más...</summary>
+        void Resumen(float W, float H)
+        {
+            var lista = new System.Collections.Generic.List<Jugador>();
+            foreach (var x in Jugador.Todos) if (x) lista.Add(x);
+            if (lista.Count == 0) return;
+            float ancho = Mathf.Min(300, (W - 100) / lista.Count), x0 = W / 2 - ancho * lista.Count / 2, y = H / 2 + 230;
+            Jugador masRep = null, masTrop = null, masPasos = null;
+            foreach (var x in lista)
+            {
+                if (!masRep || x.StatReparaciones > masRep.StatReparaciones) masRep = x;
+                if (!masTrop || x.StatTropiezos > masTrop.StatTropiezos) masTrop = x;
+                if (!masPasos || x.StatMetros > masPasos.StatMetros) masPasos = x;
+            }
+            for (int i = 0; i < lista.Count; i++)
+            {
+                var x = lista[i];
+                var r = new Rect(x0 + i * ancho + 6, y, ancho - 12, 150);
+                Caja(r, Tema.Panel);
+                string nombre = x.red ? x.red.NombreMostrado : x.numeroLocal == 1 ? "Jugador 2" : lista.Count > 1 ? "Jugador 1" : "Tú";
+                GUI.Label(new Rect(r.x + 10, r.y + 6, r.width - 20, 28), nombre, oroNormal);
+                GUI.Label(new Rect(r.x + 10, r.y + 36, r.width - 20, 24), $"Reparaciones: {x.StatReparaciones}", pequeno);
+                GUI.Label(new Rect(r.x + 10, r.y + 60, r.width - 20, 24), $"Piezas cogidas: {x.StatPiezas}", pequeno);
+                GUI.Label(new Rect(r.x + 10, r.y + 84, r.width - 20, 24), $"Tropiezos: {x.StatTropiezos}   ·   {x.StatMetros:0} m", pequeno);
+                string titulo = lista.Count < 2 ? "" : x == masRep && x.StatReparaciones > 0 ? "Manitas del turno" : x == masTrop && x.StatTropiezos > 0 ? "Rey del tropiezo" : x == masPasos ? "Maratoniano" : "";
+                if (titulo != "") GUI.Label(new Rect(r.x + 10, r.y + 114, r.width - 20, 26), titulo, oroNormal);
+            }
+        }
+
+        Texture2D flecha;
+        /// <summary>Flechas en el borde de la pantalla hacia las averías que no se ven.</summary>
+        void Flechas(Jugador j, float W, float H)
+        {
+            var ga = GestorAverias.Instancia;
+            if (!ga || !j || !j.camara) return;
+            if (!flecha)
+            {
+                flecha = new Texture2D(32, 32, TextureFormat.RGBA32, false);
+                for (int y = 0; y < 32; y++)
+                    for (int x = 0; x < 32; x++)
+                    {
+                        float dy = Mathf.Abs(y - 15.5f);
+                        flecha.SetPixel(x, y, x >= 4 && dy <= (28 - x) * 0.6f ? Color.white : Color.clear);
+                    }
+                flecha.Apply();
+            }
+            var cr = j.camara.rect;
+            foreach (var s in ga.Rotos)
+            {
+                if (!s || s.discreto) continue;
+                var vp = j.camara.WorldToViewportPoint(s.transform.position + Vector3.up);
+                if (vp.z > 0 && vp.x > 0.02f && vp.x < 0.98f && vp.y > 0.02f && vp.y < 0.98f) continue;   // se ve
+                var d = new Vector2(vp.x - 0.5f, vp.y - 0.5f);
+                if (vp.z < 0) d = -d;
+                if (d.sqrMagnitude < 0.0001f) d = Vector2.down;
+                float k = 0.45f / Mathf.Max(Mathf.Abs(d.x), Mathf.Abs(d.y));
+                var borde = new Vector2(0.5f, 0.5f) + d * k;
+                float px = (cr.x + borde.x * cr.width) * W, py = (1 - (cr.y + borde.y * cr.height)) * H;
+                float ang = Mathf.Atan2(-d.y, d.x) * Mathf.Rad2Deg;
+                var col = s.EnLlamas ? Tema.Hex(0xFF8A2A) : s.Estado == Servidor.EstadoServidor.Caido ? Tema.Peligro : Tema.Acento;
+                if (!s.EnLlamas && s.Estado != Servidor.EstadoServidor.Caido && Mathf.Repeat(Time.unscaledTime, 0.8f) > 0.55f) col.a = 0.5f;
+                var antes = GUI.matrix; var antesC = GUI.color;
+                GUIUtility.RotateAroundPivot(ang, new Vector2(px, py));
+                GUI.color = col;
+                GUI.DrawTexture(new Rect(px - 22, py - 22, 44, 44), flecha);
+                GUI.matrix = antes; GUI.color = antesC;
+                GUI.Label(new Rect(px - 80, py + (d.y > 0 ? 22 : -48), 160, 26), s.nombreServidor, pequenoCentro);
+            }
+        }
+
+        enum Pagina { Inicio, Turnos, Tienda, Opciones, Controles, Multijugador, Personaje, Logros }
         Pagina pagina = Pagina.Inicio;
         bool opcionesEnPausa;
         GUIStyle boton, botonGrande, deslizTexto, botonPeq, botonPeqSel, casilla;
@@ -220,23 +347,30 @@ namespace TallerInformatico
         void EstilosMenu()
         {
             if (boton != null) return;
-            boton = new GUIStyle(GUI.skin.button) { fontSize = 22, fontStyle = FontStyle.Bold, wordWrap = true };
-            botonGrande = new GUIStyle(boton) { fontSize = 30, fixedHeight = 0 };
-            deslizTexto = new GUIStyle(normal) { alignment = TextAnchor.MiddleLeft };
-            botonPeq = new GUIStyle(boton) { fontSize = 16 };
-            botonPeqSel = new GUIStyle(botonPeq); botonPeqSel.normal.textColor = botonPeqSel.hover.textColor = Oro;
-            casilla = new GUIStyle(boton) { alignment = TextAnchor.MiddleLeft, padding = new RectOffset(16, 10, 4, 4) };
+            boton = Tema.Boton(22);
+            botonGrande = Tema.Boton(30, true);
+            deslizTexto = Tema.Texto(Tema.TNormal, Tema.Tinta, true, TextAnchor.MiddleLeft);
+            botonPeq = Tema.Boton(16);
+            botonPeqSel = Tema.Boton(16, true);
+            casilla = Tema.Boton(20); casilla.alignment = TextAnchor.MiddleLeft; casilla.padding = new RectOffset(18, 12, 4, 4);
         }
 
         /// <summary>Casilla de opciones que se ve marcada o no (con el estilo de etiqueta no se veía).</summary>
         bool Casilla(Rect r, bool valor, string texto)
         {
-            if (Boton(r, (valor ? "■  " : "□  ") + texto + (valor ? "   (sí)" : "   (no)"), casilla)) return !valor;
-            return valor;
+            bool cambia = Boton(r, "        " + texto, casilla);
+            // interruptor a la izquierda: ámbar encendido, gris apagado
+            var sw = new Rect(r.x + 16, r.y + r.height / 2 - 11, 40, 22);
+            Tema.Caja(sw, valor ? Tema.Acento : Tema.Linea, 11);
+            Tema.Caja(new Rect(valor ? sw.xMax - 19 : sw.x + 3, sw.y + 3, 16, 16), valor ? Tema.Hex(0x14110A) : Tema.Apagado, 8);
+            return cambia ? !valor : valor;
         }
 
         bool Boton(Rect r, string texto, GUIStyle s = null)
         {
+            // micro-respuesta: sube 2 px al pasar por encima y se hunde al pulsar
+            var e = Event.current;
+            if (r.Contains(e.mousePosition)) r.y += Input.GetMouseButton(0) ? 1f : -2f;
             bool pulsado = GUI.Button(r, texto, s ?? boton);
             if (pulsado) GestorSonido.Instancia?.TocarLocal(GestorSonido.Sonido.Coger);
             return pulsado;
@@ -245,7 +379,14 @@ namespace TallerInformatico
         void Menu(GestorPartida gp, float W, float H)
         {
             EstilosMenu();
-            Caja(new Rect(0, 0, W, H), new Color(0.02f, 0.03f, 0.06f, pagina == Pagina.Inicio ? 0.7f : 0.88f));
+            if (pagina == Pagina.Inicio)
+            {
+                // portada: la sala se ve a la derecha; el menú en una columna oscura a la izquierda
+                Caja(new Rect(0, 0, W, H), Tema.ConAlfa(Tema.Fondo, 0.3f));
+                Caja(new Rect(0, 0, 720, H), Tema.ConAlfa(Tema.Fondo, 0.9f));
+                Caja(new Rect(720, 0, 2, H), Tema.ConAlfa(Tema.Acento, 0.6f));
+            }
+            else Caja(new Rect(0, 0, W, H), Tema.ConAlfa(Tema.Fondo, 0.9f));
             switch (pagina)
             {
                 case Pagina.Inicio: PaginaInicio(gp, W, H); break;
@@ -254,6 +395,8 @@ namespace TallerInformatico
                 case Pagina.Opciones: PaginaOpciones(W, H, () => pagina = Pagina.Inicio); break;
                 case Pagina.Controles: PaginaControles(W, H, () => pagina = Pagina.Inicio); break;
                 case Pagina.Multijugador: PaginaMultijugador(W, H); break;
+                case Pagina.Personaje: PaginaPersonaje(W, H, () => pagina = volverDePersonaje); break;
+                case Pagina.Logros: PaginaLogros(W, H); break;
             }
         }
 
@@ -271,13 +414,13 @@ namespace TallerInformatico
             GUI.Label(new Rect(x, y, 200, 44), "Tu nombre", deslizTexto);
             campoNombre = GUI.TextField(new Rect(x + 200, y, 400, 44), campoNombre, 24, campo); y += 80;
 
-            Caja(new Rect(x - 20, y - 10, 640, 150), new Color(0.1f, 0.13f, 0.22f, 0.92f));
+            Caja(new Rect(x - 20, y - 10, 640, 150), Tema.Panel);
             GUI.Label(new Rect(x, y, 600, 34), "Crear partida (eres el anfitrión)", titulo);
             GUI.Label(new Rect(x, y + 36, 600, 30), "Los demás se unen con tu IP. Tu ordenador lleva la partida.", pequeno);
             if (Boton(new Rect(x, y + 74, 600, 56), "Crear partida")) { Opciones.Nombre = campoNombre; Opciones.Guardar(); Red.CrearPartida(); }
             y += 175;
 
-            Caja(new Rect(x - 20, y - 10, 640, 150), new Color(0.1f, 0.13f, 0.22f, 0.92f));
+            Caja(new Rect(x - 20, y - 10, 640, 150), Tema.Panel);
             GUI.Label(new Rect(x, y, 600, 34), "Unirse a una partida", titulo);
             GUI.Label(new Rect(x, y + 40, 180, 34), "IP del anfitrión", deslizTexto);
             campoIP = GUI.TextField(new Rect(x + 180, y + 36, 420, 40), campoIP, 15, campo);
@@ -299,7 +442,8 @@ namespace TallerInformatico
         void Sala(GestorPartida gp, float W, float H)
         {
             EstilosMenu();
-            Caja(new Rect(0, 0, W, H), new Color(0.02f, 0.03f, 0.06f, 0.85f));
+            Caja(new Rect(0, 0, W, H), Tema.ConAlfa(Tema.Fondo, 0.9f));
+            if (personajeEnSala) { PaginaPersonaje(W, H, () => personajeEnSala = false); return; }
             if (Red.EsCliente && !Red.Conectado)
             {
                 GUI.Label(new Rect(0, 300, W, 80), "Conectando...", grande);
@@ -320,7 +464,7 @@ namespace TallerInformatico
             }
             // jugadores
             float x = W / 2 - 400, y = 230;
-            Caja(new Rect(x, y, 800, 50 + 40 * Red.MaxJugadores), new Color(0.1f, 0.13f, 0.22f, 0.92f));
+            Caja(new Rect(x, y, 800, 50 + 40 * Red.MaxJugadores), Tema.Panel);
             GUI.Label(new Rect(x + 20, y + 8, 760, 34), $"Jugadores ({Jugador.Todos.Count}/{Red.MaxJugadores})", titulo);
             float yy = y + 50;
             foreach (var jj in Jugador.Todos.Where(x2 => x2 && x2.red).OrderBy(x2 => x2.red.OwnerClientId))
@@ -328,6 +472,7 @@ namespace TallerInformatico
                 string n = jj.red.NombreMostrado;
                 if (jj.red.OwnerClientId == 0) n += "  (anfitrión)";
                 if (jj == Jugador.Local) n += "  · tú";
+                n += $"   ({Personajes.Nombres[Personajes.Valido(jj.red.personaje.Value)]})";
                 GUI.Label(new Rect(x + 40, yy, 720, 34), n, normal);
                 yy += 40;
             }
@@ -340,29 +485,66 @@ namespace TallerInformatico
                 for (int i = 0; i < gp.niveles.Count; i++)
                     if (Boton(new Rect(bx + i * 270, y, 260, 64), gp.niveles[i].nombre)) gp.ElegirNivel(i);
                 y += 90;
-                if (Boton(new Rect(W / 2 - 160, y, 320, 60), "Cerrar la partida")) Red.Salir();
+                if (Boton(new Rect(W / 2 - 330, y, 320, 60), "Cambiar personaje")) personajeEnSala = true;
+                if (Boton(new Rect(W / 2 + 10, y, 320, 60), "Cerrar la partida")) Red.Salir();
             }
             else
             {
                 GUI.Label(new Rect(0, y, W, 40), "Esperando a que el anfitrión elija el turno...", centrado);
-                if (Boton(new Rect(W / 2 - 160, y + 60, 320, 60), "Salir de la partida")) Red.Salir();
+                if (Boton(new Rect(W / 2 - 330, y + 60, 320, 60), "Cambiar personaje")) personajeEnSala = true;
+                if (Boton(new Rect(W / 2 + 10, y + 60, 320, 60), "Salir de la partida")) Red.Salir();
             }
         }
 
         void PaginaInicio(GestorPartida gp, float W, float H)
         {
-            GUI.Label(new Rect(0, 150, W, 100), "TALLER INFORMÁTICO", portadaSt);
-            GUI.Label(new Rect(0, 255, W, 40), "Sala de servidores", subPortadaSt);
-            float x = W / 2 - 200, y = 340;
-            if (!string.IsNullOrEmpty(Red.UltimoError)) GUI.Label(new Rect(0, 295, W, 34), Red.UltimoError, errorSt);
-            if (Boton(new Rect(x, y, 400, 74), "JUGAR", botonGrande)) pagina = Pagina.Turnos; y += 90;
-            if (Boton(new Rect(x, y, 400, 60), "Multijugador (red local)")) { Red.UltimoError = null; pagina = Pagina.Multijugador; } y += 74;
-            if (Boton(new Rect(x, y, 400, 60), $"Tienda  ({Progreso.Dinero} €)")) pagina = Pagina.Tienda; y += 74;
-            if (Boton(new Rect(x, y, 400, 60), "Opciones")) pagina = Pagina.Opciones; y += 74;
-            if (Boton(new Rect(x, y, 400, 60), "Controles")) pagina = Pagina.Controles; y += 74;
-            if (Boton(new Rect(x, y, 400, 60), "Salir")) gp.SalirDelJuego();
+            const float x = 120;
+            GUI.Label(new Rect(x - 4, 120, 900, 110), "TALLER", portadaSt);
+            GUI.Label(new Rect(x - 4, 205, 900, 110), "INFORMÁTICO", portadaSt);
+            Caja(new Rect(x, 318, 72, 5), Tema.Acento);
+            GUI.Label(new Rect(x, 334, 560, 40), "Mantén viva la sala de servidores", subPortadaSt);
+            GUI.Label(new Rect(x, 372, 560, 30), "Cooperativo · de 1 a 4 técnicos · turnos de 5 minutos", pequeno);
+            float y = 430, ancho = 460;
+            if (!string.IsNullOrEmpty(Red.UltimoError)) GUI.Label(new Rect(x, y - 30, ancho, 30), Red.UltimoError, errorSt);
+            if (Boton(new Rect(x, y, ancho, 74), "Jugar", botonGrande)) pagina = Pagina.Turnos; y += 90;
+            if (Boton(new Rect(x, y, ancho, 58), "Multijugador (red local)")) { Red.UltimoError = null; pagina = Pagina.Multijugador; } y += 68;
+            if (Boton(new Rect(x, y, ancho, 58), $"Personaje: {Personajes.Nombres[Opciones.Personaje]}")) { volverDePersonaje = Pagina.Inicio; pagina = Pagina.Personaje; } y += 68;
+            if (Boton(new Rect(x, y, ancho / 2 - 5, 58), $"Tienda · {Progreso.Dinero} €")) pagina = Pagina.Tienda;
+            if (Boton(new Rect(x + ancho / 2 + 5, y, ancho / 2 - 5, 58), $"Logros {Logros.Conseguidos}/{Logros.Cantidad}")) pagina = Pagina.Logros; y += 68;
+            if (Boton(new Rect(x, y, ancho / 2 - 5, 58), "Opciones")) pagina = Pagina.Opciones;
+            if (Boton(new Rect(x + ancho / 2 + 5, y, ancho / 2 - 5, 58), "Controles")) pagina = Pagina.Controles; y += 68;
+            if (Boton(new Rect(x, y, ancho, 58), "Salir")) gp.SalirDelJuego();
             int total = 0; foreach (var n in gp.niveles) total += Progreso.Estrellas(n.nombre);
-            GUI.Label(new Rect(0, H - 110, W, 30), $"Estrellas: {total} / {gp.niveles.Count * 3}", oroCentro);
+            GUI.Label(new Rect(x, H - 90, ancho, 30), $"★ {total} / {gp.niveles.Count * 3} estrellas", oroNormal);
+        }
+
+        Pagina volverDePersonaje = Pagina.Inicio;
+        bool personajeEnSala;
+        Poster poster;
+
+        /// <summary>Elegir personaje: una tarjeta con foto por cada uno; se pulsa la tarjeta entera.</summary>
+        void PaginaPersonaje(float W, float H, System.Action volver)
+        {
+            EstilosMenu();
+            GUI.Label(new Rect(0, 80, W, 80), "PERSONAJE", grande);
+            int n = Personajes.Cantidad, elegido = Opciones.Personaje;
+            float ancho = 380, sep = 40, x0 = W / 2 - (n * ancho + (n - 1) * sep) / 2, y = 190;
+            for (int i = 0; i < n; i++)
+            {
+                var r = new Rect(x0 + i * (ancho + sep), y, ancho, 560);
+                if (GUI.Button(r, GUIContent.none, GUIStyle.none)) { GestorSonido.Instancia?.TocarLocal(GestorSonido.Sonido.Coger); Personajes.Elegir(i); }
+                bool encima = r.Contains(Event.current.mousePosition), sel = i == elegido;
+                if (sel) Caja(new Rect(r.x - 4, r.y - 4, r.width + 8, r.height + 8), Oro);
+                Caja(r, encima ? Tema.PanelAlto : Tema.Panel); if (encima) Tema.Marco(r, Color.clear, Tema.Acento);
+                // el personaje en 3D andando y girando (si no se puede, su foto)
+                Texture foto = Escaparate.Vista(i);
+                if (!foto) foto = Personajes.Retrato(i);
+                if (foto) GUI.DrawTexture(new Rect(r.x + 20, r.y + 20, ancho - 40, ancho - 40), foto, ScaleMode.ScaleAndCrop);
+                GUI.Label(new Rect(r.x, r.y + ancho - 10, ancho, 44), Personajes.Nombres[i], sel ? oroCentroTitulo : centrado);
+                GUI.Label(new Rect(r.x + 24, r.y + ancho + 40, ancho - 48, 80), Personajes.Descripciones[i], pequenoCentro);
+                GUI.Label(new Rect(r.x, r.y + r.height - 50, ancho, 34), sel ? "ELEGIDO" : "Pulsa para elegir", sel ? oroCentro : pequenoCentro);
+            }
+            if (Boton(new Rect(W / 2 - 160, y + 590, 320, 60), "Volver")) volver();
         }
 
         void PaginaTurnos(GestorPartida gp, float W, float H)
@@ -376,7 +558,7 @@ namespace TallerInformatico
                 // toda la tarjeta es un botón (con pantallas escaladas el ratón puede llegar algo desplazado)
                 if (GUI.Button(r, GUIContent.none, GUIStyle.none)) { GestorSonido.Instancia?.TocarLocal(GestorSonido.Sonido.Coger); gp.ElegirNivel(i); }
                 bool encima = r.Contains(Event.current.mousePosition);
-                Caja(r, encima ? new Color(0.16f, 0.2f, 0.34f, 0.95f) : new Color(0.1f, 0.13f, 0.22f, 0.92f));
+                Caja(r, encima ? Tema.PanelAlto : Tema.Panel); if (encima) Tema.Marco(r, Color.clear, Tema.Acento);
                 GUI.Label(new Rect(r.x + 20, r.y + 10, 400, 34), n.nombre, titulo);
                 GUI.Label(new Rect(r.x + 20, r.y + 48, 400, 76), n.descripcion, pequeno);
                 Estrellas(new Rect(r.x + 430, r.y + 6, 150, 40), Progreso.Estrellas(n.nombre), titulo, 40);
@@ -396,7 +578,7 @@ namespace TallerInformatico
             foreach (Progreso.Mejora m in System.Enum.GetValues(typeof(Progreso.Mejora)))
             {
                 var r = new Rect(W / 2 - 400, y, 800, 84);
-                Caja(r, new Color(0.1f, 0.13f, 0.22f, 0.92f));
+                Caja(r, Tema.Panel);
                 int nv = Progreso.Nivel(m);
                 GUI.Label(new Rect(r.x + 20, r.y + 8, 420, 34), $"{m}  {new string('■', nv)}{new string('□', Progreso.NivelMaximo - nv)}", titulo);
                 GUI.Label(new Rect(r.x + 20, r.y + 48, 460, 30), Progreso.Descripcion(m), pequeno);
@@ -420,7 +602,7 @@ namespace TallerInformatico
         void PaginaOpciones(float W, float H, System.Action volver)
         {
             EstilosMenu();
-            GUI.Label(new Rect(0, 80, W, 80), "OPCIONES", grande);
+            GUI.Label(new Rect(0, 60, W, 80), "OPCIONES", grande);
             float y = 200;
             Opciones.VolumenGeneral = Deslizador(y, W, "Volumen general", Opciones.VolumenGeneral, 0, 1, "{0:P0}"); y += 56;
             Opciones.VolumenMusica = Deslizador(y, W, "Música", Opciones.VolumenMusica, 0, 1, "{0:P0}"); y += 56;
@@ -429,8 +611,34 @@ namespace TallerInformatico
             Opciones.CampoVision = Deslizador(y, W, "Campo de visión", Opciones.CampoVision, 55, 100, "{0:0}°"); y += 64;
             bool inv = Casilla(new Rect(W / 2 - 380, y, 500, 44), Opciones.InvertirY, "Invertir ratón vertical");
             if (inv != Opciones.InvertirY) Opciones.InvertirY = inv; y += 54;
-            bool comp = Casilla(new Rect(W / 2 - 380, y, 500, 44), Opciones.PantallaCompleta, "Pantalla completa");
-            if (comp != Opciones.PantallaCompleta) Opciones.PantallaCompleta = comp; y += 60;
+            bool dos = Casilla(new Rect(W / 2 - 380, y, 760, 44), Opciones.DosJugadores, "Dos jugadores en este ordenador (pantalla partida)");
+            if (dos != Opciones.DosJugadores) Opciones.DosJugadores = dos; y += 54;
+            // ---- pantalla ----
+            GUI.Label(new Rect(W / 2 - 380, y, 300, 40), "Pantalla", deslizTexto);
+            for (int i = 0; i < 3; i++)
+                if (Boton(new Rect(W / 2 - 60 + i * 150, y, 140, 40), Opciones.NombresModo[i], Opciones.ModoPantalla == i ? botonPeqSel : botonPeq)) Opciones.ModoPantalla = i;
+            y += 52;
+            var res = Opciones.Resoluciones(); var actual = Opciones.ResolucionActual;
+            int ir = System.Array.IndexOf(res, actual); if (ir < 0) ir = res.Length - 1;
+            GUI.Label(new Rect(W / 2 - 380, y, 300, 40), "Resolución", deslizTexto);
+            if (Boton(new Rect(W / 2 - 60, y, 60, 40), "<", botonPeq) && ir > 0) Opciones.PonerResolucion(res[ir - 1]);
+            GUI.Label(new Rect(W / 2 + 4, y, 312, 40), $"{actual.x} × {actual.y}", centroNormal);
+            if (Boton(new Rect(W / 2 + 320, y, 60, 40), ">", botonPeq) && ir < res.Length - 1) Opciones.PonerResolucion(res[ir + 1]);
+            y += 52;
+            GUI.Label(new Rect(W / 2 - 380, y, 300, 40), "Suavizado de bordes", deslizTexto);
+            int[] msaa = { 0, 2, 4, 8 };
+            for (int i = 0; i < msaa.Length; i++)
+                if (Boton(new Rect(W / 2 - 60 + i * 112, y, 104, 40), msaa[i] == 0 ? "No" : msaa[i] + "x", Opciones.Suavizado == msaa[i] ? botonPeqSel : botonPeq)) Opciones.Suavizado = msaa[i];
+            y += 52;
+            GUI.Label(new Rect(W / 2 - 380, y, 300, 40), "FPS máximo", deslizTexto);
+            int[] fps = { 30, 60, 120, 0 };
+            for (int i = 0; i < fps.Length; i++)
+            {
+                bool sel = !Opciones.VSync && Opciones.FpsMaximo == fps[i];
+                if (Boton(new Rect(W / 2 - 60 + i * 90, y, 82, 40), fps[i] == 0 ? "Sin lím." : fps[i].ToString(), sel ? botonPeqSel : botonPeq)) { Opciones.FpsMaximo = fps[i]; Opciones.VSync = false; }
+            }
+            if (Boton(new Rect(W / 2 + 300, y, 80, 40), "VSync", Opciones.VSync ? botonPeqSel : botonPeq)) Opciones.VSync = !Opciones.VSync;
+            y += 60;
             GUI.Label(new Rect(W / 2 - 380, y, 300, 40), "Calidad gráfica", deslizTexto);
             var nombres = QualitySettings.names;
             for (int i = 0; i < nombres.Length; i++)
@@ -443,19 +651,37 @@ namespace TallerInformatico
             if (Boton(new Rect(W / 2 - 160, y, 320, 60), "Volver")) { Opciones.Guardar(); volver(); }
         }
 
+        void PaginaLogros(float W, float H)
+        {
+            EstilosMenu();
+            GUI.Label(new Rect(0, 50, W, 80), "LOGROS", grande);
+            float y = 150;
+            for (int i = 0; i < Logros.Cantidad; i++)
+            {
+                bool si = Logros.Tiene((Logros.Id)i);
+                Caja(new Rect(W / 2 - 460, y, 920, 52), si ? Tema.AcentoOscuro : Tema.ConAlfa(Tema.Panel, 0.75f));
+                GUI.Label(new Rect(W / 2 - 440, y + 4, 340, 44), (si ? "[x] " : "[ ] ") + Logros.Nombres[i], si ? oroNormal : normal);
+                GUI.Label(new Rect(W / 2 - 90, y + 10, 540, 40), si || i < 3 ? Logros.Descripciones[i] : "???  (sigue jugando)", pequeno);
+                y += 58;
+            }
+            if (Boton(new Rect(W / 2 - 160, y + 10, 320, 60), "Volver")) pagina = Pagina.Inicio;
+        }
+
         void PaginaControles(float W, float H, System.Action volver)
         {
             EstilosMenu();
             GUI.Label(new Rect(0, 80, W, 80), "CONTROLES", grande);
             string[,] filas = {
-                { "WASD", "Andar" }, { "Mayús", "Correr" }, { "Espacio", "Saltar" }, { "Ratón", "Mirar" },
+                { "WASD", "Andar" }, { "Mayús", "Correr" }, { "Espacio", "Saltar" }, { "Rueda del ratón", "Acercar / alejar la cámara" },
                 { "E", "Coger / dejar / meter pieza" }, { "Clic izq. o F (mantener)", "Reparar, fregar, atender..." },
                 { "Q", "Soltar al suelo" }, { "G", "Aparcar el carrito" }, { "Tab", "Cambiar pieza del carrito" },
-                { "V", "Primera / tercera persona" }, { "Esc o P", "Pausa" } };
+                { "V", "Vista: desde arriba / primera / tercera persona" }, { "B (mantener)", "Ruleta de bailes (ratón o 1-8)" }, { "Esc o P", "Pausa" },
+                { "Mando", "Palanca andar · A coger · X reparar · B soltar · Y saltar · LB correr" },
+                { "Jugador 2", "Flechas · Enter coger · Mayús dcha. reparar · Ctrl dcho. soltar" } };
             float y = 200;
             for (int i = 0; i < filas.GetLength(0); i++)
             {
-                Caja(new Rect(W / 2 - 400, y, 800, 44), new Color(0.1f, 0.13f, 0.22f, i % 2 == 0 ? 0.9f : 0.7f));
+                Caja(new Rect(W / 2 - 400, y, 800, 44), i % 2 == 0 ? Tema.Panel : Tema.ConAlfa(Tema.Panel, 0.7f));
                 GUI.Label(new Rect(W / 2 - 380, y + 6, 330, 34), filas[i, 0], oroNormal);
                 GUI.Label(new Rect(W / 2 - 40, y + 6, 430, 34), filas[i, 1], normal);
                 y += 48;
@@ -466,7 +692,7 @@ namespace TallerInformatico
         void MenuPausa(GestorPartida gp, float W, float H)
         {
             EstilosMenu();
-            Caja(new Rect(0, 0, W, H), new Color(0, 0, 0, 0.7f));
+            Caja(new Rect(0, 0, W, H), Tema.ConAlfa(Tema.Fondo, 0.75f));
             if (opcionesEnPausa) { PaginaOpciones(W, H, () => opcionesEnPausa = false); return; }
             if (pagina == Pagina.Controles) { PaginaControles(W, H, () => pagina = Pagina.Inicio); return; }
             GUI.Label(new Rect(0, 200, W, 90), "PAUSA", grande);
@@ -485,6 +711,28 @@ namespace TallerInformatico
             else { if (Boton(new Rect(x, y, 400, 60), "Menú principal")) gp.Menu(); y += 74; }
             if (Boton(new Rect(x, y, 400, 60), "Salir del juego")) gp.SalirDelJuego();
             if (gp.NivelActual) GUI.Label(new Rect(0, H - 120, W, 30), $"{gp.NivelActual.nombre} · {gp.Puntos} puntos · quedan {Mathf.CeilToInt(gp.Restante) / 60}:{Mathf.CeilToInt(gp.Restante) % 60:00}", centroNormal);
+        }
+
+        /// <summary>Ruleta de bailes: 6 casillas en círculo; se señala con el ratón (o 1-6) y se suelta la B.</summary>
+        void Ruleta(Jugador j, float W, float H)
+        {
+            EstilosMenu();
+            var c = new Vector2(W / 2, H / 2);
+            float radio = 260;
+            Caja(new Rect(c.x - 120, c.y - 50, 240, 100), Tema.Panel);
+            GUI.Label(new Rect(c.x - 120, c.y - 46, 240, 50), j.RuletaSeleccion > 0 ? Bailes.Nombres[j.RuletaSeleccion - 1] : "BAILES", centrado);
+            GUI.Label(new Rect(c.x - 120, c.y + 4, 240, 40), "suelta B para bailar", pequenoCentro);
+            for (int i = 1; i <= Bailes.Cantidad; i++)
+            {
+                float ang = (i - 1) * (360f / Bailes.Cantidad) * Mathf.Deg2Rad;
+                var p = c + new Vector2(Mathf.Sin(ang), -Mathf.Cos(ang)) * radio;
+                var r = new Rect(p.x - 105, p.y - 38, 210, 76);
+                bool sel = j.RuletaSeleccion == i;
+                if (sel) Caja(new Rect(r.x - 4, r.y - 4, r.width + 8, r.height + 8), Oro);
+                Caja(r, sel ? Tema.AcentoOscuro : Tema.Panel);
+                GUI.Label(new Rect(r.x, r.y + 6, r.width, 40), Bailes.Nombres[i - 1], sel ? oroCentroTitulo : centrado);
+                GUI.Label(new Rect(r.x, r.y + 44, r.width, 26), i.ToString(), pequenoCentro);
+            }
         }
 
         /// <summary>Texto de ayuda según lo que hay en el punto de mira.</summary>

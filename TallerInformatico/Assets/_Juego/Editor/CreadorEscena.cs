@@ -19,7 +19,7 @@ namespace TallerInformatico.Editor
     [InitializeOnLoad]
     public static class CreadorEscena
     {
-        const int VERSION = 10;
+        const int VERSION = 22;
         const string Raiz = "Assets/_Juego";
         const string Datos = Raiz + "/Datos";
         const string Mats = Raiz + "/Materiales";
@@ -27,7 +27,7 @@ namespace TallerInformatico.Editor
         static string ClaveVersion => "Taller.version." + Application.dataPath;
 
         // tamaño de la sala (x: -AnchoX..AnchoX, z: -FondoZ..FondoZ)
-        const float AnchoX = 14f, FondoZ = 9f;
+        const float AnchoX = 15f, FondoZ = 10f;
 
         static bool revisado;
 
@@ -134,6 +134,9 @@ namespace TallerInformatico.Editor
                 Niv("Black Friday", "Todo a la vez y el doble de rápido. Suerte.", 300, 5f, 2.2f, 10, 90, 60, 35, 40, 25, true, true, 1f, 250, 450, 700),
             };
 
+            niveles[1].obras = 1;   // noche: cortado el paso entre las salas oeste
+            niveles[2].obras = 2;   // Black Friday: cortada la entrada oeste de la sala del taller
+
             // ================= misiones =================
             var misiones = new List<MisionDef>
             {
@@ -157,129 +160,142 @@ namespace TallerInformatico.Editor
             var escena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             var luz = new GameObject("Luz").AddComponent<Light>();
-            luz.type = LightType.Directional; luz.intensity = 0.85f; luz.shadows = LightShadows.Soft;
-            luz.color = new Color(0.85f, 0.92f, 1f);
-            luz.transform.rotation = Quaternion.Euler(62, -25, 0);
+            // luz de tarde que entra por las ventanas: cálida, baja y con sombras largas y suaves
+            luz.type = LightType.Directional; luz.intensity = 0.95f; luz.shadows = LightShadows.Soft; luz.shadowStrength = 0.8f;
+            luz.color = new Color(1f, 0.9f, 0.76f);
+            luz.transform.rotation = Quaternion.Euler(48, -38, 0);
             luz.transform.position = new Vector3(0, 25, 0);   // fuera de la vista (su icono no tapa la cámara)
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.34f, 0.38f, 0.47f);
+            // ambiente de tres tonos: cielo frío, paredes neutras y suelo que rebota cálido
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.36f, 0.42f, 0.55f);
+            RenderSettings.ambientEquatorColor = new Color(0.3f, 0.3f, 0.33f);
+            RenderSettings.ambientGroundColor = new Color(0.22f, 0.19f, 0.17f);
 
 
 
-            // ---- suelo y zonas ----
+            // ---- mapa: el aula (Arte/Escenario/aulaversion1.blend, preparada con Arte/scripts/preparar_aula.py) ----
+            // Salas: noreste = servidores · noroeste = taller y soporte · suroeste = almacén y muelle · sureste = aula
+            // · pasillo central = puesto de control. Coordenadas: x igual que en Blender, z = y de Blender.
             var suelo = new GameObject("Suelo").transform;
             var col = suelo.gameObject.AddComponent<BoxCollider>();
             col.size = new Vector3(AnchoX * 2 + 1, 0.1f, FondoZ * 2 + 1); col.center = new Vector3(0, -0.05f, 0);
-            bool hayModelos = Modelo("Sala_Suelo", suelo, Vector3.zero) != null;
-            if (!hayModelos)
-            {
-                Caja(suelo, new Vector3(0, -0.05f, 0), new Vector3(AnchoX * 2 + 1, 0.1f, FondoZ * 2 + 1), new Color(0.22f, 0.24f, 0.29f), "Suelo técnico");
-                for (float x = -AnchoX; x <= AnchoX; x += 2f)   // juntas de las baldosas
-                    Caja(suelo, new Vector3(x, 0.002f, 0), new Vector3(0.03f, 0.004f, FondoZ * 2 + 1), new Color(0.17f, 0.19f, 0.23f), "Junta");
-                for (float z = -FondoZ; z <= FondoZ; z += 2f)
-                    Caja(suelo, new Vector3(0, 0.002f, z), new Vector3(AnchoX * 2 + 1, 0.004f, 0.03f), new Color(0.17f, 0.19f, 0.23f), "Junta");
-            }
-            zonasDeColor = !hayModelos;
-            Zona(suelo, "ALMACÉN", new Rect(-14.5f, -9.5f, 3.5f, 19f), new Color(0.2f, 0.3f, 0.45f));
-            Zona(suelo, "TALLER", new Rect(-10f, -9.5f, 11f, 3f), new Color(0.35f, 0.28f, 0.45f));
-            Zona(suelo, "RED", new Rect(10.5f, -1.5f, 4f, 11f), new Color(0.2f, 0.4f, 0.3f));
-            Zona(suelo, "MUELLE", new Rect(10f, -9.5f, 4.5f, 4.5f), new Color(0.45f, 0.38f, 0.15f));
-            Zona(suelo, "OFICINA", new Rect(5f, -9.5f, 4.5f, 3f), new Color(0.4f, 0.25f, 0.2f));
-            Zona(suelo, "CLIMA", new Rect(-3.5f, 7.6f, 7f, 1.9f), new Color(0.25f, 0.4f, 0.5f));
-            Rotulo(suelo, "PASILLO A", new Vector3(0, 0.02f, 7f));
-            Rotulo(suelo, "PASILLO B", new Vector3(0, 0.02f, 3f));
-            Rotulo(suelo, "PASILLO C", new Vector3(0, 0.02f, -1f));
-            Rotulo(suelo, "RACKS NUEVOS", new Vector3(-5.5f, 0.02f, -2.6f));
-
-            Pared(new Vector3(0, 1, FondoZ + 0.7f), new Vector3(AnchoX * 2 + 2, 2, 0.4f));
-            Pared(new Vector3(0, 1, -FondoZ - 0.7f), new Vector3(AnchoX * 2 + 2, 2, 0.4f));
-            Pared(new Vector3(AnchoX + 0.7f, 1, 0), new Vector3(0.4f, 2, FondoZ * 2 + 2));
-            Pared(new Vector3(-AnchoX - 0.7f, 1, 0), new Vector3(0.4f, 2, FondoZ * 2 + 2));
-            // paredes de verdad (en primera persona se ven), con zócalo y franja
-            Color pared = new Color(0.27f, 0.29f, 0.34f), zocalo = new Color(0.15f, 0.16f, 0.19f), franja = new Color(0.2f, 0.5f, 0.75f);
-            if (Modelo("Sala_Paredes", suelo, Vector3.zero) == null)
-            foreach (var (pos, tam) in new[] {
-                (new Vector3(0, 1.6f, FondoZ + 0.6f), new Vector3(AnchoX * 2 + 1.4f, 3.2f, 0.2f)),
-                (new Vector3(0, 1.6f, -FondoZ - 0.6f), new Vector3(AnchoX * 2 + 1.4f, 3.2f, 0.2f)),
-                (new Vector3(AnchoX + 0.6f, 1.6f, 0), new Vector3(0.2f, 3.2f, FondoZ * 2 + 1.4f)),
-                (new Vector3(-AnchoX - 0.6f, 1.6f, 0), new Vector3(0.2f, 3.2f, FondoZ * 2 + 1.4f)) })
-            {
-                Caja(suelo, pos, tam, pared, "Pared visible");
-                var hacia = -new Vector3(Mathf.Sign(pos.x) * (tam.x < 1 ? 1 : 0), 0, Mathf.Sign(pos.z) * (tam.z < 1 ? 1 : 0)) * 0.11f;
-                Caja(suelo, new Vector3(pos.x, 0.12f, pos.z) + hacia, new Vector3(Mathf.Max(tam.x, 0.04f), 0.24f, Mathf.Max(tam.z, 0.04f)), zocalo, "Zócalo");
-                Caja(suelo, new Vector3(pos.x, 1.9f, pos.z) + hacia, new Vector3(Mathf.Max(tam.x, 0.04f), 0.12f, Mathf.Max(tam.z, 0.04f)), franja, "Franja");
-            }
-            Modelo("Puerta_Doble", suelo, new Vector3(12.5f, 0, -FondoZ - 0.42f), 180);
-            Decorar(new GameObject("Decoración").transform);
+            zonasDeColor = !Aula(suelo);
+            if (zonasDeColor)
+                Caja(suelo, new Vector3(0, -0.05f, 0), new Vector3(AnchoX * 2, 0.1f, FondoZ * 2), new Color(0.22f, 0.24f, 0.29f), "Suelo técnico");
+            Zona(suelo, "ALMACÉN", new Rect(-14.8f, -4.7f, 7.9f, 4.3f), new Color(0.2f, 0.3f, 0.45f));
+            Zona(suelo, "MUELLE", new Rect(-9.2f, -8.6f, 3.4f, 2.2f), new Color(0.45f, 0.38f, 0.15f));
+            Zona(suelo, "TALLER", new Rect(-14.8f, 8.0f, 9.0f, 1.9f), new Color(0.35f, 0.28f, 0.45f));
+            Zona(suelo, "SOPORTE", new Rect(-7.4f, 4.1f, 2.4f, 2.4f), new Color(0.4f, 0.25f, 0.2f));
+            Zona(suelo, "RED", new Rect(13.4f, 0.2f, 1.5f, 9.6f), new Color(0.2f, 0.4f, 0.3f));
+            Rotulo(suelo, "PASILLO A", new Vector3(9f, 0.02f, 6.8f));
+            Rotulo(suelo, "PASILLO B", new Vector3(9f, 0.02f, 4.4f));
+            Rotulo(suelo, "RACKS NUEVOS", new Vector3(9.4f, 0.02f, 2.0f));
+            Rotulo(suelo, "PIEZAS", new Vector3(7.0f, 0.02f, -0.6f));
+            Rotulo(suelo, "ASEOS", new Vector3(0, 0.02f, -2.0f));
+            // límites exteriores (el aula trae sus paredes; estas son por si acaso)
+            Pared(new Vector3(0, 1.5f, FondoZ + 0.2f), new Vector3(AnchoX * 2 + 1, 3, 0.4f));
+            Pared(new Vector3(0, 1.5f, -FondoZ - 0.2f), new Vector3(AnchoX * 2 + 1, 3, 0.4f));
+            Pared(new Vector3(AnchoX + 0.2f, 1.5f, 0), new Vector3(0.4f, 3, FondoZ * 2 + 1));
+            Pared(new Vector3(-AnchoX - 0.2f, 1.5f, 0), new Vector3(0.4f, 3, FondoZ * 2 + 1));
+            DecorarAula(new GameObject("Decoración").transform);
+            Polvo(new GameObject("Polvo en el aire").transform);
 
             var sala = new GameObject("Sala de servidores").transform;
             Color colMesa = new Color(0.33f, 0.35f, 0.41f);
+            Vector3 haciaN = Vector3.forward, haciaS = Vector3.back, haciaE = Vector3.right, haciaO = Vector3.left;
 
-            // ---- pasillos de racks ----
-            int n = 1;
-            var filas = new[] { ("A", 7f), ("B", 3f), ("C", -1f) };
+            // ---- sala noreste: tres pasillos de 8 racks ----
+            var filas = new[] { ("A", 8.0f), ("B", 5.6f), ("C", 3.2f) };
             foreach (var (letra, z) in filas)
-                foreach (var x in new[] { -7, -6, -5, -4, 4, 5, 6, 7 })
-                    Rack(sala, new Vector3(x, 0, z), $"SRV-{letra}{n++}", false, null, null);
-            // nombres claros por fila: SRV-A1..A8, SRV-B1..B8, SRV-C1..C8
-            int k = 0;
-            foreach (var s in sala.GetComponentsInChildren<Servidor>()) { s.nombreServidor = $"SRV-{"ABC"[k / 8]}{k % 8 + 1}"; s.gameObject.name = "Servidor " + s.nombreServidor; k++; }
-            // racks vacíos para instalar servidores nuevos
-            int v = 1;
-            foreach (var x in new[] { -7, -6, -5, -4 })
-                Rack(sala, new Vector3(x, 0, -4), $"NUEVO-{v++}", true, new List<ObjetoDef> { srvNuevo, ram, ssdSO }, null);
+                for (int i = 0; i < 8; i++)
+                    Rack(sala, new Vector3(5.75f + i * 0.95f, 0, z), $"SRV-{letra}{i + 1}", false, null, null);
+            foreach (var srv in sala.GetComponentsInChildren<Servidor>()) srv.gameObject.name = "Servidor " + srv.nombreServidor;
+            int v = 1;   // racks vacíos para instalar servidores nuevos
+            for (int i = 0; i < 4; i++)
+                Rack(sala, new Vector3(8.0f + i * 0.95f, 0, 1.0f), $"NUEVO-{v++}", true, new List<ObjetoDef> { srvNuevo, ram, ssdSO }, null);
 
-            // mesas para dejar cosas en el pasillo central
-            foreach (var z in new[] { 5f, 1f })
-                for (int x = -1; x <= 1; x++) Mesa<Estacion>(sala, new Vector3(x, 0, z), colMesa, "");
+            // ---- pared este de la sala de servidores: clima, red y SAI (se usan desde el oeste) ----
+            Clima(sala, new Vector3(14.45f, 0, 8.9f), "CLIMA-1", 90);
+            Clima(sala, new Vector3(14.45f, 0, 7.1f), "CLIMA-2", 90);
+            Switch(sala, new Vector3(14.45f, 0, 5.7f), "SW-1");
+            Switch(sala, new Vector3(14.45f, 0, 4.75f), "SW-2");
+            SAI(sala, new Vector3(14.45f, 0, 3.8f), "SAI-1");
+            SAI(sala, new Vector3(14.45f, 0, 2.85f), "SAI-2");
+            Switch(sala, new Vector3(14.45f, 0, 1.9f), "SW-3");
+            Switch(sala, new Vector3(14.45f, 0, 0.95f), "SW-4");
 
-            // ---- red: switches en la pared este ----
-            int sw = 1;
-            foreach (var z in new[] { 7, 5, 3, 1 })
-                Switch(sala, new Vector3(13, 0, z), $"SW-{sw++}");
+            // ---- pasillo central: mesas para dejar cosas ----
+            for (int x = -1; x <= 1; x++) Mesa<Estacion>(sala, new Vector3(x, 0, -1.2f), colMesa, "", haciaN);
 
-            // ---- climatización en la pared norte ----
-            Clima(sala, new Vector3(-2, 0, 8.4f), "CLIMA-1");
-            Clima(sala, new Vector3(2, 0, 8.4f), "CLIMA-2");
+            // ---- sala suroeste: almacén (dos filas de cajas) y muelle ----
+            var almacen = new ObjetoDef[] { ram, ssd, fuente, vent, usb, bobina, filtro };
+            for (int i = 0; i < almacen.Length; i++) Disp(sala, new Vector3(-14.2f + i * 1.1f, 0, -1.3f), almacen[i], haciaS);
+            var almacen2 = new ObjetoDef[] { extintor, bateria, fregona, dest, diag, empalme, escalera };
+            for (int i = 0; i < almacen2.Length; i++) Disp(sala, new Vector3(-14.2f + i * 1.1f, 0, -4.0f), almacen2[i], haciaN);
+            Disp(sala, new Vector3(-8.4f, 0, -7.5f), srvNuevo, haciaN);
+            Disp(sala, new Vector3(-7.3f, 0, -7.5f), srvNuevo, haciaN);
+            Disp(sala, new Vector3(-6.2f, 0, -7.5f), extintor, haciaN);
+            foreach (var z in new[] { -6.6f, -7.7f, -8.8f }) Mesa<Estacion>(sala, new Vector3(-14.3f, 0, z), colMesa, "", haciaE);
+            Mesa<Telefono>(sala, new Vector3(-4.6f, 0, -4.0f), new Color(0.55f, 0.35f, 0.25f), "Teléfono del jefe", haciaO);
 
-            // ---- almacén: cajas de piezas en la pared oeste ----
-            var almacen = new (ObjetoDef, float)[] { (ram, 7), (ssd, 5), (fuente, 3), (vent, 1), (usb, -1), (bobina, -3), (filtro, -5), (extintor, -7) };
-            foreach (var (def, z) in almacen) Disp(sala, new Vector3(-13, 0, z), def);
-            var almacen2 = new (ObjetoDef, float)[] { (bateria, 8), (fregona, 6), (dest, 4), (diag, 2), (empalme, 0), (escalera, -2) };
-            foreach (var (def, z) in almacen2) Disp(sala, new Vector3(-13, 0, z), def);
-            foreach (var z in new[] { -4, -6, -8 }) Mesa<Estacion>(sala, new Vector3(-13, 0, z), colMesa, "");
+            // ---- sala noroeste: taller en la pared norte y mesas en la oeste ----
+            Proceso(sala, new Vector3(-13.8f, 0, 9.4f), "Clonar SO", TipoEstacion.Clonar, pClonar, false, new Color(0.55f, 0.3f, 0.85f));
+            Proceso(sala, new Vector3(-12.6f, 0, 9.4f), "Clonar SO", TipoEstacion.Clonar, pClonar, false, new Color(0.55f, 0.3f, 0.85f));
+            Proceso(sala, new Vector3(-11.4f, 0, 9.4f), "Cargador", TipoEstacion.Cargar, pCargar, false, new Color(0.95f, 0.75f, 0.15f));
+            Proceso(sala, new Vector3(-10.2f, 0, 9.4f), "Grabar USB", TipoEstacion.GrabarUSB, pGrabar, false, new Color(0.85f, 0.3f, 0.35f));
+            Proceso(sala, new Vector3(-9.0f, 0, 9.4f), "Grabar USB", TipoEstacion.GrabarUSB, pGrabar, false, new Color(0.85f, 0.3f, 0.35f));
+            Proceso(sala, new Vector3(-7.8f, 0, 9.4f), "Crimpadora", TipoEstacion.Crimpar, pCrimpar, true, new Color(0.25f, 0.55f, 0.9f));
+            Proceso(sala, new Vector3(-6.6f, 0, 9.4f), "Crimpadora", TipoEstacion.Crimpar, pCrimpar, true, new Color(0.25f, 0.55f, 0.9f));
+            foreach (var z in new[] { 6.7f, 5.5f, 4.3f, 3.1f }) Mesa<Estacion>(sala, new Vector3(-14.4f, 0, z), colMesa, "", haciaE);
 
-            // ---- taller: estaciones en la pared sur ----
-            Proceso(sala, new Vector3(-9, 0, -8.3f), "Clonar SO", TipoEstacion.Clonar, pClonar, false, new Color(0.55f, 0.3f, 0.85f));
-            Proceso(sala, new Vector3(-8, 0, -8.3f), "Clonar SO", TipoEstacion.Clonar, pClonar, false, new Color(0.55f, 0.3f, 0.85f));
-            Proceso(sala, new Vector3(-6, 0, -8.3f), "Grabar USB", TipoEstacion.GrabarUSB, pGrabar, false, new Color(0.85f, 0.3f, 0.35f));
-            Proceso(sala, new Vector3(-5, 0, -8.3f), "Grabar USB", TipoEstacion.GrabarUSB, pGrabar, false, new Color(0.85f, 0.3f, 0.35f));
-            Proceso(sala, new Vector3(-3, 0, -8.3f), "Crimpadora", TipoEstacion.Crimpar, pCrimpar, true, new Color(0.25f, 0.55f, 0.9f));
-            Proceso(sala, new Vector3(-2, 0, -8.3f), "Crimpadora", TipoEstacion.Crimpar, pCrimpar, true, new Color(0.25f, 0.55f, 0.9f));
-            Proceso(sala, new Vector3(-7, 0, -8.3f), "Cargador", TipoEstacion.Cargar, pCargar, false, new Color(0.95f, 0.75f, 0.15f));
-            foreach (var x in new[] { -4, -1, 0, 1, 2, 3 }) Mesa<Estacion>(sala, new Vector3(x, 0, -8.3f), colMesa, "");
+            // ---- sala sureste, junto al paso: piezas de uso frecuente cerca de los servidores ----
+            var rapido = new ObjetoDef[] { ram, fuente, vent, filtro };
+            for (int i = 0; i < rapido.Length; i++) Disp(sala, new Vector3(5.4f + i * 1.1f, 0, -1.6f), rapido[i], haciaN);
+            Mesa<Estacion>(sala, new Vector3(9.8f, 0, -1.6f), colMesa, "", haciaN);
+
+            // ---- aula (sala sureste): ordenador del profe, impresora y póster ----
+            var pcProfe = Equipo(sala, new Vector3(13.6f, 0, -1.2f), "PC PROFE", TipoDispositivo.Portatil, 1.25f, new Vector3(1.3f, 1.25f, 0.7f), 90);
+            Caja(pcProfe.transform, new Vector3(0, 0.38f, 0), new Vector3(1.3f, 0.76f, 0.7f), new Color(0.5f, 0.42f, 0.33f), "Mesa del profe");
+            Caja(pcProfe.transform, new Vector3(0, 0.98f, 0.15f), new Vector3(0.55f, 0.36f, 0.04f), new Color(0.1f, 0.1f, 0.12f), "Monitor");
+            Caja(pcProfe.transform, new Vector3(0, 0.98f, 0.125f), new Vector3(0.5f, 0.31f, 0.01f), new Color(0.2f, 0.45f, 0.8f), "Pantalla");
+            Caja(pcProfe.transform, new Vector3(0.45f, 0.98f, 0.1f), new Vector3(0.2f, 0.42f, 0.42f), new Color(0.15f, 0.15f, 0.17f), "Torre");
+            var impresora = Mesa<Impresora>(sala, new Vector3(4.75f, 0, -6.4f), new Color(0.6f, 0.6f, 0.65f), "Impresora", haciaE);
+            Caja(impresora.transform, new Vector3(0, 1.1f, 0), new Vector3(0.6f, 0.36f, 0.5f), new Color(0.85f, 0.86f, 0.88f), "Carcasa");
+            Caja(impresora.transform, new Vector3(0.2f, 1.2f, 0), new Vector3(0.25f, 0.02f, 0.4f), Color.white, "Bandeja");
+            var luzAtasco = Caja(impresora.transform, new Vector3(-0.1f, 1.3f, 0.2f), new Vector3(0.08f, 0.05f, 0.08f), new Color(1f, 0.1f, 0.1f), "Luz de atasco");
+            luzAtasco.SetActive(false);
+            var poster = new GameObject("Póster del aula");
+            poster.transform.SetParent(sala, false);
+            poster.transform.localPosition = new Vector3(10.5f, 0, -0.05f);
+            Caja(poster.transform, new Vector3(0, 0.8f, 0), new Vector3(0.9f, 0.6f, 0.02f), new Color(0.95f, 0.92f, 0.8f), "Papel");
+            var txtPoster = Paleta.Etiqueta(poster.transform, "NORMAS DEL AULA\n1. No comer\n2. Apagar al salir\n3. ...", new Vector3(0, 0.83f, -0.02f), 0.018f, new Color(0.15f, 0.15f, 0.2f));
+            Object.DestroyImmediate(txtPoster.GetComponent<MirarCamara>());
+            txtPoster.transform.localRotation = Quaternion.identity;
+            poster.AddComponent<Poster>();
+            var profe = new GameObject("Profesor").AddComponent<Npc>();
+            profe.nombreVisible = "PROFE"; profe.colorCuerpo = new Color(0.3f, 0.45f, 0.35f); profe.velocidad = 0.7f; profe.pausa = 3f;
+            profe.ruta = Puntos(9.5f, -0.75f, 12.2f, -0.75f);
+            // ---- pasillo central: máquina de café ----
+            var cafe = Mesa<Cafetera>(sala, new Vector3(2.9f, 0, -1.2f), new Color(0.35f, 0.2f, 0.12f), "Café", haciaO);
+            Caja(cafe.transform, new Vector3(0, 1.15f, 0.15f), new Vector3(0.5f, 0.5f, 0.4f), new Color(0.15f, 0.12f, 0.1f), "Cafetera");
+            Caja(cafe.transform, new Vector3(-0.1f, 0.96f, -0.1f), new Vector3(0.1f, 0.12f, 0.1f), Color.white, "Vaso");
+            // ---- secreto: servidor escondido al fondo del pasillo norte ----
+            Rack(sala, new Vector3(-2.6f, 0, 9.3f), "SRV-ARMARIO", false, null, null);
+            var srvArmario = sala.Find("Equipo SRV-ARMARIO")?.GetComponent<Servidor>();
+
+            // ---- lavabo (al sur del pasillo central) y su secreto ----
+            Lavabo(new GameObject("Lavabo").transform);
 
             // ---- reciclaje ----
-            Mesa<Papelera>(sala, new Vector3(-10.5f, 0, -8.3f), new Color(0.2f, 0.5f, 0.25f), "Reciclaje");
-            Mesa<Papelera>(sala, new Vector3(10.5f, 0, -1f), new Color(0.2f, 0.5f, 0.25f), "Reciclaje");
-            Mesa<Papelera>(sala, new Vector3(-9.5f, 0, 8.4f), new Color(0.2f, 0.5f, 0.25f), "Reciclaje");
+            Mesa<Papelera>(sala, new Vector3(-9.2f, 0, 0.4f), new Color(0.2f, 0.5f, 0.25f), "Reciclaje", haciaN);
+            Mesa<Papelera>(sala, new Vector3(-5.4f, 0, -9.3f), new Color(0.2f, 0.5f, 0.25f), "Reciclaje", haciaN);
+            Mesa<Papelera>(sala, new Vector3(-2.9f, 0, 2.6f), new Color(0.2f, 0.5f, 0.25f), "Reciclaje", haciaE);
+            Mesa<Papelera>(sala, new Vector3(4.9f, 0, 2.3f), new Color(0.2f, 0.5f, 0.25f), "Reciclaje", haciaE);
 
-            // ---- oficina y muelle ----
-            Mesa<Telefono>(sala, new Vector3(7, 0, -8.3f), new Color(0.55f, 0.35f, 0.25f), "Teléfono del jefe");
-            Mesa<Estacion>(sala, new Vector3(6, 0, -8.3f), new Color(0.45f, 0.3f, 0.22f), "");
-            Mesa<Estacion>(sala, new Vector3(8, 0, -8.3f), new Color(0.45f, 0.3f, 0.22f), "");
-            Disp(sala, new Vector3(12f, 0, -8.3f), srvNuevo);
-            Disp(sala, new Vector3(13f, 0, -8.3f), srvNuevo);
-            Disp(sala, new Vector3(13f, 0, -5.5f), extintor);
-            foreach (var x in new[] { 11f }) Mesa<Estacion>(sala, new Vector3(x, 0, -8.3f), colMesa, "");
-
-            // ---- SAI (pared este) ----
-            SAI(sala, new Vector3(13, 0, -1.5f), "SAI-1");
-            SAI(sala, new Vector3(13, 0, -3f), "SAI-2");
-            // ---- cuadro eléctrico ----
+            // ---- cuadro eléctrico (pared sur de la sala de servidores) ----
             var cuadro = new GameObject("Cuadro eléctrico");
             cuadro.transform.SetParent(sala, false);
-            cuadro.transform.localPosition = new Vector3(-11.5f, 0, -9.1f);
+            cuadro.transform.localPosition = new Vector3(12.7f, 0, 0.5f);
             cuadro.transform.localRotation = Quaternion.Euler(0, 180, 0);
             var colC = cuadro.AddComponent<BoxCollider>(); colC.size = new Vector3(0.9f, 1.9f, 0.5f); colC.center = new Vector3(0, 0.95f, 0);
             if (Modelo("Cuadro_Electrico", cuadro.transform, Vector3.zero) == null)
@@ -288,32 +304,32 @@ namespace TallerInformatico.Editor
                 Caja(cuadro.transform, new Vector3(0, 1.5f, -0.21f), new Vector3(0.4f, 0.25f, 0.02f), new Color(0.95f, 0.8f, 0.1f), "Aviso");
             }
             cuadro.AddComponent<CuadroElectrico>();
-            // ---- fibra en el techo (hace falta la escalera) ----
-            Fibra(sala, new Vector3(-5.5f, 2.35f, 5f), "FIBRA-1");
-            Fibra(sala, new Vector3(5.5f, 2.35f, 5f), "FIBRA-2");
-            Fibra(sala, new Vector3(5.5f, 2.35f, 1f), "FIBRA-3");
-            // ---- mostrador de soporte ----
-            var mostr = Equipo(sala, new Vector3(3.5f, 0, -5.5f), "SOPORTE", TipoDispositivo.Portatil, 0.95f, new Vector3(1.4f, 0.95f, 0.8f), 180);
+            // ---- fibra en lo alto (hace falta la escalera) ----
+            Fibra(sala, new Vector3(7.5f, 2.35f, 6.8f), "FIBRA-1");
+            Fibra(sala, new Vector3(11.0f, 2.35f, 6.8f), "FIBRA-2");
+            Fibra(sala, new Vector3(9.0f, 2.35f, 4.4f), "FIBRA-3");
+            // ---- mostrador de soporte (sala noroeste; el técnico atiende desde el oeste, los usuarios llegan por el este) ----
+            var mostr = Equipo(sala, new Vector3(-5.85f, 0, 5.3f), "SOPORTE", TipoDispositivo.Portatil, 0.95f, new Vector3(1.4f, 0.95f, 0.8f), 90);
             mostr.discreto = true;
             Caja(mostr.transform, new Vector3(0, 0.45f, 0), new Vector3(1.38f, 0.9f, 0.78f), new Color(0.35f, 0.25f, 0.5f), "Mostrador");
             Caja(mostr.transform, new Vector3(0, 0.92f, 0.05f), new Vector3(0.45f, 0.02f, 0.3f), new Color(0.2f, 0.2f, 0.22f), "Portátil");
             var pantallaP = Caja(mostr.transform, new Vector3(0, 1.07f, 0.2f), new Vector3(0.45f, 0.3f, 0.02f), new Color(0.15f, 0.3f, 0.6f), "Pantalla portátil");
             pantallaP.transform.localRotation = Quaternion.Euler(-15, 0, 0);
             EtiquetaFija(mostr.transform, "SOPORTE", new Vector3(0, 0.55f, -0.41f));
-            // ---- techo, conductos y luces ----
+            // ---- luces de emergencia (sin techo: la vista es desde arriba) ----
             var techo = Techo();
 
             // ---- personajes ----
             var jefe = new GameObject("Jefe").AddComponent<Jefe>();
-            jefe.ruta = new List<Vector3> { new Vector3(-2.5f, 0, -6.3f), new Vector3(-2.5f, 0, 5.2f), new Vector3(2.5f, 0, 5.2f), new Vector3(8.5f, 0, 5.2f), new Vector3(8.5f, 0, -6.3f), new Vector3(2.5f, 0, -6.3f) };
+            jefe.ruta = Puntos(0, 0.6f, 4.8f, 0.6f, 4.8f, 6.8f, 13.3f, 6.8f, 13.3f, 4.4f, 4.8f, 4.4f, 4.8f, 0.6f, -5.5f, 0.6f, -5.5f, -2.6f, -13.5f, -2.6f, -5.5f, -2.6f, -5.5f, 0.6f);
             var becario = new GameObject("Becario").AddComponent<Becario>();
-            becario.ruta = new List<Vector3> { new Vector3(-10f, 0, -6.3f), new Vector3(-10f, 0, 5.2f), new Vector3(-2.5f, 0, 5.2f), new Vector3(-2.5f, 0, -2.5f), new Vector3(2.5f, 0, -2.5f), new Vector3(2.5f, 0, 5.2f), new Vector3(8.5f, 0, 5.2f), new Vector3(8.5f, 0, -2.5f), new Vector3(-10f, 0, -2.5f) };
+            becario.ruta = Puntos(0, 0.6f, -5.5f, 0.6f, -5.5f, 2.0f, -12.5f, 2.0f, -12.5f, 7.0f, -7.0f, 7.0f, -7.0f, 2.0f, -5.5f, 2.0f, -5.5f, 0.6f, 4.8f, 0.6f, 4.8f, -0.6f, 11.5f, -0.6f, 4.8f, -0.6f, 4.8f, 0.6f, -2.3f, 0.6f, -2.3f, -7.5f, -2.3f, 0.6f);
             becario.desenchufado = desenchufado;
             becario.piezasQueDeja = new List<ObjetoDef> { ram, fuente, vent, bobina };
             becario.gameObject.SetActive(false);
 
-            // ---- jugador: Poxe en primera persona ----
-            var jugadorSolo = Jugador("Poxe", new Vector3(0, 0, -3f));
+            // ---- jugador (vista desde arriba) ----
+            var jugadorSolo = Jugador("Poxe", new Vector3(0, 0, 0.6f));
             var prefabRed = PrefabJugadorRed(jugadorSolo);
 
             // ---- gestores ----
@@ -327,6 +343,9 @@ namespace TallerInformatico.Editor
             var gm = gestores.AddComponent<GestorMisiones>();
             gm.posibles = misiones;
             gestores.AddComponent<HUD>();
+            gestores.AddComponent<Minimapa>();
+            gestores.AddComponent<JugadoresLocales>();
+            gestores.AddComponent<Tutorial>();
             gp.niveles = niveles;
             gp.materialParticulas = MatParticulas();
             gp.prefabJugadorRed = prefabRed;
@@ -334,18 +353,23 @@ namespace TallerInformatico.Editor
             gp.catalogoAverias = catalogoAverias;
             ga.averiaQuemado = quemadoVecino;
             var ge = gestores.AddComponent<GestorEnergia>();
+            ge.lucesSala = LucesSalas();
             ge.luzPrincipal = luz; ge.sinCorriente = sinCorriente;
             ge.lucesEmergencia = techo.emergencia; ge.panelesTecho = techo.paneles;
             var gev = gestores.AddComponent<GestorEventos>();
             gev.fregona = fregona; gev.cortocircuito = corto;
-            gev.puntosFuga = new List<Vector3> { new Vector3(-5.5f, 0, 5f), new Vector3(5.5f, 0, 5f), new Vector3(-5.5f, 0, 1f), new Vector3(5.5f, 0, 1f), new Vector3(-5.5f, 0, -2.5f), new Vector3(5.5f, 0, -2.5f), new Vector3(0, 0, -3.5f) };
-            gev.puntosCable = new List<Vector3> { new Vector3(-2.5f, 0, 3f), new Vector3(2.5f, 0, -1f), new Vector3(8.5f, 0, 0f), new Vector3(-10f, 0, -2f), new Vector3(0, 0, -6.3f), new Vector3(8.5f, 0, -4f), new Vector3(-2.5f, 0, -4.5f) };
-            gev.puntosCarrito = new List<Vector3> { new Vector3(-10.8f, 0, 2.5f), new Vector3(1.8f, 0, -2.6f) };
+            gev.puntosFuga = Puntos(8.5f, 6.8f, 11.5f, 6.8f, 7.0f, 4.4f, 10.5f, 4.4f, 9.0f, 2.2f, 0, 0.6f, -10f, -2.6f);
+            gev.puntosCable = Puntos(2.0f, 0.6f, 4.8f, 3.0f, 13.3f, 5.6f, -6.5f, -2.6f, -10f, 2.0f, 9.5f, 6.8f, -2.0f, -0.2f);
+            gev.puntosCarrito = Puntos(-2.4f, 1.6f, 2.4f, 1.6f);
             var gt = gestores.AddComponent<GestorTickets>();
             gt.portatil = mostr; gt.averiasTicket = tickets;
-            gt.camino = new List<Vector3> { new Vector3(8.6f, 0, -6.7f), new Vector3(3.5f, 0, -6.7f) };
+            gt.camino = Puntos(-2.5f, 0.6f, -4.7f, 0.6f, -4.7f, 5.3f);
+            var gau = gestores.AddComponent<GestorAula>();
+            gau.pcProfe = pcProfe; gau.averiasProfe = tickets; gau.impresora = impresora;
+            gau.servidorArmario = srvArmario; gau.becario = becario;
+            gau.tramosObras = new List<Rect> { new Rect(-7.5f, -0.35f, 4.3f, 0.3f), new Rect(-3.7f, -0.2f, 0.3f, 2.4f) };
             var son = gestores.AddComponent<GestorSonido>();
-            son.puntosZumbido = new List<Vector3> { new Vector3(-5.5f, 1, 7f), new Vector3(5.5f, 1, 7f), new Vector3(-5.5f, 1, 3f), new Vector3(5.5f, 1, 3f), new Vector3(-5.5f, 1, -1f), new Vector3(5.5f, 1, -1f) };
+            son.puntosZumbido = new List<Vector3> { new Vector3(7, 1, 8), new Vector3(11, 1, 8), new Vector3(7, 1, 5.6f), new Vector3(11, 1, 5.6f), new Vector3(7, 1, 3.2f), new Vector3(11, 1, 3.2f) };
 
             EditorSceneManager.SaveScene(escena, EscenaRuta);
             var lista = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
@@ -462,7 +486,7 @@ namespace TallerInformatico.Editor
             tm.transform.localRotation = Quaternion.identity;
         }
 
-        static T Mesa<T>(Transform padre, Vector3 pos, Color c, string etiqueta) where T : Estacion
+        static T Mesa<T>(Transform padre, Vector3 pos, Color c, string etiqueta, Vector3? lado = null) where T : Estacion
         {
             var go = new GameObject(typeof(T).Name);
             go.transform.SetParent(padre, false);
@@ -470,7 +494,7 @@ namespace TallerInformatico.Editor
             var col = go.AddComponent<BoxCollider>();
             col.size = new Vector3(1f, 0.9f, 1f);
             col.center = new Vector3(0, 0.45f, 0);
-            var frente = Frente(pos);
+            var frente = lado ?? Frente(pos);
             var modelo = Modelo(typeof(T) == typeof(Dispensador) ? "Estanteria" : "Mesa_Trabajo", go.transform, Vector3.zero,
                 Quaternion.LookRotation(-frente).eulerAngles.y);
             if (modelo) Caja(go.transform, new Vector3(0, 0.905f, 0), new Vector3(0.9f, 0.012f, 0.9f), c, "Tapete");
@@ -481,15 +505,14 @@ namespace TallerInformatico.Editor
             }
             if (!string.IsNullOrEmpty(etiqueta))
             {
-                // rótulo en la cara que da al centro de la sala
-                var haciaCentro = -pos; haciaCentro.y = 0;
-                var lado = Mathf.Abs(haciaCentro.x) > Mathf.Abs(haciaCentro.z) * 1.5f
-                    ? new Vector3(Mathf.Sign(haciaCentro.x), 0, 0) : new Vector3(0, 0, Mathf.Sign(haciaCentro.z == 0 ? -1 : haciaCentro.z));
-                var tm = Paleta.Etiqueta(go.transform, etiqueta, new Vector3(0, 0.3f, 0) + lado * 0.52f, 0.045f);
+                // rótulo encima, tumbado y legible desde la cámara de arriba
+                var tm = Paleta.Etiqueta(go.transform, etiqueta, new Vector3(0, 0.95f, -0.32f), 0.04f);
                 Object.DestroyImmediate(tm.GetComponent<MirarCamara>());
-                tm.transform.rotation = Quaternion.LookRotation(-lado);
+                tm.transform.rotation = Quaternion.Euler(58, 0, 0);
             }
-            return go.AddComponent<T>();
+            var est = go.AddComponent<T>();
+            est.frente = frente;
+            return est;
         }
 
         static Servidor Equipo(Transform padre, Vector3 pos, string nombre, TipoDispositivo tipo, float alto, Vector3 tam, float rotY)
@@ -501,6 +524,7 @@ namespace TallerInformatico.Editor
             var col = go.AddComponent<BoxCollider>();
             col.size = new Vector3(tam.x, alto, tam.z);
             col.center = new Vector3(0, alto / 2, 0);
+            if (alto >= 1.2f) go.AddComponent<Ocultable>();   // desde arriba, si tapa a alguien se esconde
             return go.AddComponent<Servidor>().Configurar(nombre, tipo, alto);
         }
 
@@ -549,9 +573,9 @@ namespace TallerInformatico.Editor
             }
         }
 
-        static void Clima(Transform padre, Vector3 pos, string nombre)
+        static void Clima(Transform padre, Vector3 pos, string nombre, float rotY = 0)
         {
-            var s = Equipo(padre, pos, nombre, TipoDispositivo.Climatizacion, 2.2f, new Vector3(1.6f, 2.2f, 0.9f), 0);
+            var s = Equipo(padre, pos, nombre, TipoDispositivo.Climatizacion, 2.2f, new Vector3(1.6f, 2.2f, 0.9f), rotY);
             var t = s.transform;
             if (Modelo("Clima_CRAC", t, Vector3.zero) != null) return;
             Caja(t, new Vector3(0, 1.1f, 0.05f), new Vector3(1.56f, 2.2f, 0.78f), new Color(0.82f, 0.84f, 0.86f), "Carcasa");
@@ -559,21 +583,75 @@ namespace TallerInformatico.Editor
                 Caja(t, new Vector3(0, 0.6f + i * 0.18f, -0.36f), new Vector3(1.3f, 0.05f, 0.04f), new Color(0.55f, 0.58f, 0.62f), "Rejilla");
         }
 
-        static void Disp(Transform padre, Vector3 pos, ObjetoDef def)
+        static void Disp(Transform padre, Vector3 pos, ObjetoDef def, Vector3? lado = null)
         {
-            var d = Mesa<Dispensador>(padre, pos, Color.Lerp(def.color, Color.white, 0.2f), def.nombre);
+            var d = Mesa<Dispensador>(padre, pos, Color.Lerp(def.color, Color.white, 0.2f), def.nombre, lado);
             d.objeto = def;
         }
 
         static void Proceso(Transform padre, Vector3 pos, string etiqueta, TipoEstacion tipo, ProcesoDef proc, bool manual, Color c)
         {
-            var e = Mesa<EstacionProceso>(padre, pos, c, etiqueta);
+            var e = Mesa<EstacionProceso>(padre, pos, c, etiqueta, Vector3.back);
             e.tipo = tipo; e.manual = manual;
             e.procesos = new List<ProcesoDef> { proc };
         }
 
-        const string ModeloPoxe = Raiz + "/Modelos/Poxe/Poxe.fbx";
-        const string TexturaPoxe = Raiz + "/Modelos/Poxe/Poxe_color.png";
+        /// <summary>(nombre, carpeta en Modelos, clip que hace al reparar, brillo del material)</summary>
+        /// <summary>(nombre, carpeta en Modelos, clip que hace al reparar, brillo del material, momentos de los golpes al reparar)</summary>
+        static readonly (string nombre, string clipTrabajar, float brillo, float[] golpes)[] ModelosPersonajes =
+        {
+            ("Poxe", "Saludar", 0.35f, new float[0]),
+            ("Albert", "Reparar", 0.25f, new[] { 0.075f, 0.325f, 0.575f, 0.825f }),   // directo, cruzado, gancho y uppercut
+        };
+
+        /// <summary>Brillo de cada parte del personaje (Standard: 0 mate, 1 espejo).</summary>
+        static readonly Dictionary<string, float> BrilloParte = new Dictionary<string, float>
+        {
+            { "Cuerpo", 0.38f }, { "Piel", 0.38f }, { "Pelo", 0.3f }, { "Camiseta", 0.1f }, { "Sudadera", 0.12f }, { "Pantalon", 0.22f },
+            { "Zapatos", 0.45f }, { "Panuelo", 0.12f }, { "Guantes", 0.3f }, { "Ojos", 0.85f },
+        };
+        /// <summary>Color liso de la piel que queda debajo de la ropa (media de la textura de la piel).</summary>
+        static readonly Dictionary<string, Color> ColorPiel = new Dictionary<string, Color>
+        {
+            { "Albert", new Color(0.71f, 0.5f, 0.39f) },
+        };
+
+        static Animator ModeloPersonaje(Transform padre, (string nombre, string clipTrabajar, float brillo, float[] golpes) p)
+        {
+            string fbx = $"{Raiz}/Modelos/{p.nombre}/{p.nombre}.fbx";
+            var modelo = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
+            if (!modelo) { Debug.LogWarning("[Taller] No encuentro " + fbx); return null; }
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(modelo);
+            inst.name = p.nombre + " (modelo)";
+            inst.transform.SetParent(padre, false);
+            inst.transform.localPosition = Vector3.zero;
+            inst.transform.localScale = Vector3.one * 0.85f;
+            // cada parte (cuerpo, pelo, ropa, zapatos...) con su material: la misma textura pero distinto brillo.
+            // El "Cuerpo" por capas tiene dos huecos: la piel con textura y la piel lisa que queda bajo la ropa.
+            var textura = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Raiz}/Modelos/{p.nombre}/{p.nombre}_color.png");
+            foreach (var r in inst.GetComponentsInChildren<Renderer>())
+            {
+                string parte = r.name.Contains("_") ? r.name.Substring(r.name.LastIndexOf('_') + 1) : "Cuerpo";
+                float brillo = BrilloParte.TryGetValue(parte, out var b) ? b : p.brillo;
+                var mats = new Material[Mathf.Max(1, r.sharedMaterials.Length)];
+                for (int k = 0; k < mats.Length; k++)
+                {
+                    bool bajoRopa = k > 0 && (parte == "Cuerpo" || parte == "Piel");
+                    var m = Mat($"{p.nombre}_{parte}{(bajoRopa ? "_BajoRopa" : "")}", bajoRopa && ColorPiel.TryGetValue(p.nombre, out var cp) ? cp : Color.white);
+                    m.mainTexture = bajoRopa ? null : textura;
+                    m.SetFloat("_Glossiness", brillo);
+                    m.SetFloat("_Metallic", 0f);
+                    mats[k] = m;
+                }
+                r.sharedMaterials = mats;
+            }
+            var anim = inst.GetComponent<Animator>();
+            if (!anim) anim = inst.AddComponent<Animator>();
+            anim.applyRootMotion = false;
+            anim.runtimeAnimatorController = Controlador(fbx, $"{Raiz}/Modelos/{p.nombre}/{p.nombre}.controller", p.clipTrabajar);
+            inst.AddComponent<CuerpoJugador>().golpes = p.golpes;
+            return anim;
+        }
 
         /// <summary>Copia del jugador con lo necesario para la red (NetworkObject, NetworkTransform del dueño y JugadorRed).</summary>
         static GameObject PrefabJugadorRed(GameObject solo)
@@ -615,40 +693,36 @@ namespace TallerInformatico.Editor
             var cam = new GameObject("Main Camera").AddComponent<Camera>();
             cam.tag = "MainCamera";
             cam.transform.SetParent(ojos, false);
-            cam.fieldOfView = 70; cam.nearClipPlane = 0.05f; cam.farClipPlane = 120;
+            cam.fieldOfView = 70; cam.nearClipPlane = 0.12f; cam.farClipPlane = 120;   // 0.12: no se ve el interior de la propia cabeza
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.04f, 0.05f, 0.08f);
             cam.gameObject.AddComponent<AudioListener>();
+            cam.allowHDR = true;
+            cam.gameObject.AddComponent<EfectoCamara>().shader = AssetDatabase.LoadAssetAtPath<Shader>(Raiz + "/Shaders/EfectoCamara.shader");
 
             var j = go.AddComponent<Jugador>();
             j.ojos = ojos; j.camara = cam;
             var mano = new GameObject("Mano").transform;
             mano.SetParent(ojos, false);
-            mano.localPosition = new Vector3(0.32f, -0.38f, 0.75f);
+            mano.localPosition = new Vector3(0.12f, -0.36f, 0.52f);   // al alcance de las dos manos
             j.mano = mano;
 
-            var modelo = AssetDatabase.LoadAssetAtPath<GameObject>(ModeloPoxe);
-            if (modelo)
+            // un modelo por personaje (mismo orden que Personajes.Nombres); ModelosJugador enseña el elegido
+            var modelos = new List<Animator>();
+            foreach (var p in ModelosPersonajes)
             {
-                var poxe = (GameObject)PrefabUtility.InstantiatePrefab(modelo);
-                poxe.name = "Poxe (modelo)";
-                poxe.transform.SetParent(go.transform, false);
-                poxe.transform.localPosition = Vector3.zero;
-                poxe.transform.localScale = Vector3.one * 0.85f;
-                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(TexturaPoxe);
-                var mat = Mat("Poxe", Color.white);
-                mat.mainTexture = tex;
-                mat.SetFloat("_Glossiness", 0.35f);
-                foreach (var r in poxe.GetComponentsInChildren<Renderer>()) r.sharedMaterial = mat;
-                var anim = poxe.GetComponent<Animator>();
-                if (!anim) anim = poxe.AddComponent<Animator>();
-                anim.applyRootMotion = false;
-                anim.runtimeAnimatorController = Controlador();
-                j.animator = anim;
+                var a = ModeloPersonaje(go.transform, p);
+                if (a) modelos.Add(a);
+            }
+            if (modelos.Count > 0)
+            {
+                j.animator = modelos[0];
+                go.AddComponent<ModelosJugador>().modelos = modelos.ToArray();
+                for (int i = 1; i < modelos.Count; i++) modelos[i].gameObject.SetActive(false);
             }
             else
             {
-                Debug.LogWarning("[Taller] No encuentro " + ModeloPoxe + "; uso una cápsula.");
+                Debug.LogWarning("[Taller] No encuentro los modelos de los personajes; uso una cápsula.");
                 var cuerpo = GameObject.CreatePrimitive(PrimitiveType.Capsule);
                 Object.DestroyImmediate(cuerpo.GetComponent<Collider>());
                 cuerpo.transform.SetParent(go.transform, false);
@@ -659,12 +733,11 @@ namespace TallerInformatico.Editor
         }
 
         /// <summary>Animator: parado / andar / correr según la velocidad, más el resto de clips sueltos.</summary>
-        static RuntimeAnimatorController Controlador()
+        static RuntimeAnimatorController Controlador(string fbx, string ruta, string clipTrabajar)
         {
-            const string ruta = Raiz + "/Modelos/Poxe/Poxe.controller";
             AssetDatabase.DeleteAsset(ruta);
             var clips = new Dictionary<string, AnimationClip>();
-            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(ModeloPoxe))
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(fbx))
                 if (o is AnimationClip c && !c.name.StartsWith("__preview")) clips[c.name] = c;
 
             var ctrl = UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(ruta);
@@ -678,15 +751,48 @@ namespace TallerInformatico.Editor
             if (clips.TryGetValue("Andar", out var a)) arbol.AddChild(a, 3.6f);
             if (clips.TryGetValue("Correr", out var r)) arbol.AddChild(r, 6f);
             sm.defaultState = estado;
-            if (clips.TryGetValue("Saludar", out var s))
+            if (clips.TryGetValue(clipTrabajar, out var s))
             {
                 var trabajar = sm.AddState("Trabajando");
                 trabajar.motion = s;
                 var ida = estado.AddTransition(trabajar); ida.AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0, "Trabajando"); ida.duration = 0.15f; ida.hasExitTime = false;
                 var vuelta = trabajar.AddTransition(estado); vuelta.AddCondition(UnityEditor.Animations.AnimatorConditionMode.IfNot, 0, "Trabajando"); vuelta.duration = 0.2f; vuelta.hasExitTime = false;
             }
+            ctrl.AddParameter("EnElAire", AnimatorControllerParameterType.Bool);
+            ctrl.AddParameter("Celebrando", AnimatorControllerParameterType.Bool);
+            ctrl.AddParameter("Tropezar", AnimatorControllerParameterType.Trigger);
+            // desde cualquier estado: celebrar (fin del turno), tropezar (cable) y saltar (en el aire)
+            if (clips.TryGetValue("Celebrar", out var cel))
+            {
+                var st = sm.AddState("Celebrar"); st.motion = cel;
+                var ida = sm.AddAnyStateTransition(st); ida.AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0, "Celebrando"); ida.duration = 0.25f; ida.canTransitionToSelf = false;
+                var vuelta = st.AddTransition(estado); vuelta.AddCondition(UnityEditor.Animations.AnimatorConditionMode.IfNot, 0, "Celebrando"); vuelta.duration = 0.2f; vuelta.hasExitTime = false;
+            }
+            if (clips.TryGetValue("Tropezar", out var tro))
+            {
+                var st = sm.AddState("Tropezar"); st.motion = tro;
+                var ida = sm.AddAnyStateTransition(st); ida.AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0, "Tropezar"); ida.duration = 0.08f; ida.canTransitionToSelf = false;
+                var vuelta = st.AddTransition(estado); vuelta.hasExitTime = true; vuelta.exitTime = 0.9f; vuelta.duration = 0.15f;
+            }
+            if (clips.TryGetValue("Saltar", out var sal))
+            {
+                var st = sm.AddState("Saltar"); st.motion = sal;
+                var ida = sm.AddAnyStateTransition(st); ida.AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0, "EnElAire"); ida.duration = 0.1f; ida.canTransitionToSelf = false;
+                var vuelta = st.AddTransition(estado); vuelta.AddCondition(UnityEditor.Animations.AnimatorConditionMode.IfNot, 0, "EnElAire"); vuelta.duration = 0.12f; vuelta.hasExitTime = false;
+            }
+            // bailes de la ruleta: parámetro Baile (0 = nada, 1..6 = baile); se sale en cuanto vuelve a 0
+            ctrl.AddParameter("Baile", AnimatorControllerParameterType.Int);
+            for (int b = 1; b <= Bailes.Cantidad; b++)
+            {
+                if (!clips.TryGetValue(Bailes.Clips[b - 1], out var cb)) { Debug.LogWarning($"[Taller] {fbx} no tiene el baile {Bailes.Clips[b - 1]}"); continue; }
+                var st = sm.AddState(Bailes.Estado(b)); st.motion = cb;
+                var ida = sm.AddAnyStateTransition(st); ida.AddCondition(UnityEditor.Animations.AnimatorConditionMode.Equals, b, "Baile"); ida.duration = 0.2f; ida.canTransitionToSelf = false;
+                var vuelta = st.AddTransition(estado); vuelta.AddCondition(UnityEditor.Animations.AnimatorConditionMode.NotEqual, b, "Baile"); vuelta.duration = 0.2f; vuelta.hasExitTime = false;
+            }
+            // IK activado: las manos sujetan lo que se lleva (CuerpoJugador)
+            var capas = ctrl.layers; capas[0].iKPass = true; ctrl.layers = capas;
             AssetDatabase.SaveAssets();
-            if (clips.Count == 0) Debug.LogWarning("[Taller] El modelo de Poxe no trae animaciones.");
+            if (clips.Count == 0) Debug.LogWarning("[Taller] " + fbx + " no trae animaciones.");
             return ctrl;
         }        // ================= decoración (con colisión: se puede saltar encima de cajas y mesas) =================
         static GameObject Bloque(Transform padre, Vector3 pos, Vector3 esc, Color c, string nombre, float rotY = 0)
@@ -844,37 +950,11 @@ namespace TallerInformatico.Editor
 
         static DatosTecho Techo()
         {
+            // vista desde arriba: sin techo ni paneles; solo las luces de emergencia de los apagones
             var d = new DatosTecho();
-            var t = new GameObject("Techo").transform;
-            var techoModelo = Modelo("Sala_Techo", t, Vector3.zero);
-            if (techoModelo) foreach (var r in techoModelo.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            else
+            var t = new GameObject("Luces de emergencia").transform;
+            foreach (var p in new[] { new Vector3(-10, 2.9f, 5), new Vector3(-10, 2.9f, -4), new Vector3(0, 2.9f, 0.5f), new Vector3(9, 2.9f, 6), new Vector3(9, 2.9f, 2), new Vector3(9, 2.9f, -5) })
             {
-                var losa = Caja(t, new Vector3(0, 3.25f, 0), new Vector3(AnchoX * 2 + 1.4f, 0.1f, FondoZ * 2 + 1.4f), new Color(0.16f, 0.17f, 0.2f), "Losa");
-                losa.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            }
-            var mPanel = Mat("Panel techo", new Color(0.95f, 0.97f, 1f));
-            mPanel.EnableKeyword("_EMISSION");
-            mPanel.SetColor("_EmissionColor", new Color(0.9f, 0.95f, 1f) * 1.3f);
-            mPanel.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
-            for (float x = -12; x <= 12; x += 4)
-                for (float z = -7; z <= 8; z += 3)
-                {
-                    var p = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                    Object.DestroyImmediate(p.GetComponent<Collider>());
-                    p.name = "Panel de luz"; p.transform.SetParent(t, false);
-                    p.transform.localPosition = new Vector3(x, 3.18f, z); p.transform.localScale = new Vector3(1.2f, 0.03f, 0.6f);
-                    var r = p.GetComponent<Renderer>(); r.sharedMaterial = mPanel; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                    d.paneles.Add(r);
-                }
-            foreach (var z in techoModelo ? new float[0] : new[] { -2.2f, 5.8f })
-            {
-                var c = Caja(t, new Vector3(0, 2.95f, z), new Vector3(AnchoX * 2, 0.35f, 0.5f), new Color(0.5f, 0.52f, 0.56f), "Conducto de aire");
-                c.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            }
-            foreach (var p in new[] { new Vector3(-8, 2.9f, -4), new Vector3(8, 2.9f, -4), new Vector3(-8, 2.9f, 5), new Vector3(8, 2.9f, 5), new Vector3(0, 2.9f, 1) })
-            {
-                Caja(t, p + Vector3.up * 0.12f, new Vector3(0.3f, 0.1f, 0.15f), new Color(0.8f, 0.1f, 0.1f), "Luz de emergencia");
                 var l = new GameObject("Luz emergencia").AddComponent<Light>();
                 l.transform.SetParent(t, false); l.transform.localPosition = p;
                 l.type = LightType.Point; l.color = new Color(1f, 0.25f, 0.2f); l.range = 9f; l.intensity = 1.6f; l.shadows = LightShadows.None;
@@ -882,6 +962,205 @@ namespace TallerInformatico.Editor
                 d.emergencia.Add(l);
             }
             return d;
+        }
+
+        /// <summary>Luz propia de cada sala (sin sombras): fría en los servidores, cálida en el taller y el pasillo, de día en el aula.</summary>
+        static List<Light> LucesSalas()
+        {
+            var t = new GameObject("Luces de las salas").transform;
+            var l = new List<Light>();
+            void Poner(string n, Vector3 p, Color c, float i, float r)
+            {
+                var go = new GameObject(n); go.transform.SetParent(t, false); go.transform.position = p;
+                var luz = go.AddComponent<Light>();
+                luz.type = LightType.Point; luz.color = c; luz.intensity = i; luz.range = r; luz.shadows = LightShadows.None;
+                luz.renderMode = LightRenderMode.Auto;
+                l.Add(luz);
+            }
+            Color servidores = new Color(0.45f, 0.75f, 1f), taller = new Color(1f, 0.8f, 0.58f), almacen = new Color(1f, 0.88f, 0.72f),
+                  aula = new Color(0.95f, 0.97f, 1f), pasillo = new Color(1f, 0.74f, 0.48f), lavabo = new Color(0.82f, 1f, 0.9f);
+            Poner("Servidores A", new Vector3(7.5f, 2.7f, 6.8f), servidores, 1.5f, 7.5f);
+            Poner("Servidores B", new Vector3(11.5f, 2.7f, 4.4f), servidores, 1.5f, 7.5f);
+            Poner("Servidores C", new Vector3(8.5f, 2.6f, 1.6f), servidores, 1.1f, 6.5f);
+            Poner("Taller", new Vector3(-10f, 2.8f, 7.6f), taller, 1.4f, 8f);
+            Poner("Soporte", new Vector3(-6f, 2.6f, 3.4f), taller, 1.0f, 6f);
+            Poner("Almacén", new Vector3(-11f, 2.8f, -2.6f), almacen, 1.2f, 8f);
+            Poner("Muelle", new Vector3(-7f, 2.6f, -7.4f), almacen, 0.9f, 6f);
+            Poner("Aula", new Vector3(9.5f, 2.9f, -4.5f), aula, 1.1f, 9f);
+            Poner("Pasillo", new Vector3(0f, 2.5f, 0.8f), pasillo, 1.5f, 6.5f);
+            Poner("Lavabo", new Vector3(-0.5f, 2.4f, -5.6f), lavabo, 1.0f, 5.5f);
+            return l;
+        }
+
+        /// <summary>Motas de polvo flotando a contraluz en cada sala (muy sutil).</summary>
+        static void Polvo(Transform t)
+        {
+            foreach (var (pos, tam) in new[] { (new Vector3(9f, 1.4f, 5f), new Vector3(9f, 2.4f, 8f)), (new Vector3(-10f, 1.4f, 5.5f), new Vector3(9f, 2.4f, 8f)),
+                                              (new Vector3(-10f, 1.4f, -5f), new Vector3(9f, 2.4f, 8f)), (new Vector3(9f, 1.4f, -5f), new Vector3(10f, 2.4f, 8f)),
+                                              (new Vector3(0f, 1.4f, 0.5f), new Vector3(6f, 2.4f, 5f)) })
+            {
+                var go = new GameObject("Polvo"); go.transform.SetParent(t, false); go.transform.position = pos;
+                var ps = go.AddComponent<ParticleSystem>();
+                ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                var main = ps.main;
+                main.loop = true; main.playOnAwake = true; main.duration = 10f;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(8f, 14f);
+                main.startSpeed = 0.02f;
+                main.startSize = new ParticleSystem.MinMaxCurve(0.02f, 0.05f);
+                main.startColor = new Color(1f, 0.95f, 0.85f, 0.35f);
+                main.maxParticles = 120;
+                main.simulationSpace = ParticleSystemSimulationSpace.World;
+                main.prewarm = true;
+                var em = ps.emission; em.rateOverTime = 9f;
+                var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = tam;
+                var vel = ps.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World;
+                vel.x = new ParticleSystem.MinMaxCurve(-0.05f, 0.05f); vel.y = new ParticleSystem.MinMaxCurve(-0.02f, 0.04f); vel.z = new ParticleSystem.MinMaxCurve(-0.05f, 0.05f);
+                var col = ps.colorOverLifetime; col.enabled = true;
+                var g = new Gradient();
+                g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
+                          new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, 0.3f), new GradientAlphaKey(1, 0.7f), new GradientAlphaKey(0, 1) });
+                col.color = g;
+                var r = go.GetComponent<ParticleSystemRenderer>();
+                r.sharedMaterial = MatParticulas();
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
+        static List<Vector3> Puntos(params float[] xz)
+        {
+            var l = new List<Vector3>();
+            for (int i = 0; i + 1 < xz.Length; i += 2) l.Add(new Vector3(xz[i], 0, xz[i + 1]));
+            return l;
+        }
+
+        /// <summary>Pone el aula (Escenario/Aula.fbx) como mapa: colisiones de paredes y muebles. False si no está.</summary>
+        static bool Aula(Transform padre)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{Escenario}/Aula.fbx");
+            if (!asset) { Debug.LogWarning("[Taller] Falta Escenario/Aula.fbx: suelo liso."); return false; }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(asset);
+            go.name = "Aula";
+            go.transform.SetParent(padre, false);
+            // Blender (x, y, z) llega como (-x, z, -y): media vuelta y queda x = x, z = y de Blender. El suelo está a 4 cm.
+            go.transform.localRotation = Quaternion.Euler(0, 180, 0);
+            go.transform.localPosition = new Vector3(0, -0.04f, 0);
+            var b = Limites(go);
+            if (b.size.x > 1f && Mathf.Abs(b.size.x - 30f) > 1f)
+            {
+                go.transform.localScale *= 30f / b.size.x;   // por si llega en otra unidad
+                b = Limites(go);
+            }
+            // comprobación: la mesa del puesto de control de la sala suroeste está en Blender (-4.6, -5.5)
+            var refe = BuscarHijo(go.transform, "Mesa_Puesto_Control.004");
+            if (refe && refe.GetComponent<Renderer>())
+            {
+                var c = refe.GetComponent<Renderer>().bounds.center;
+                if (Mathf.Abs(c.x + 4.6f) > 0.6f || Mathf.Abs(c.z + 5.5f) > 0.6f)
+                    Debug.LogWarning($"[Taller] El aula no ha quedado donde se esperaba (mesa de control en {c}).");
+            }
+            Debug.Log($"[Taller] Aula colocada: {b.min} .. {b.max}");
+
+            var colisiones = new GameObject("Colisiones de muebles").transform;
+            colisiones.SetParent(padre, false);
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                var n = r.gameObject.name;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                r.receiveShadows = true;
+                if (n.StartsWith("colision_paredes"))
+                {
+                    var mf = r.GetComponent<MeshFilter>();
+                    var mc = r.gameObject.AddComponent<MeshCollider>();
+                    mc.sharedMesh = mf ? mf.sharedMesh : null;
+                    Object.DestroyImmediate(r);
+                    if (mf) Object.DestroyImmediate(mf);
+                    continue;
+                }
+                if (n.StartsWith("planta_quarta") || n.StartsWith("Silla") || n.StartsWith("Cartel") || n.StartsWith("Planta.")) continue;
+                var rb = r.bounds;
+                if (rb.size.y < 0.25f || rb.size.x * rb.size.z < 0.01f) continue;
+                var cg = new GameObject("Colisión " + n);
+                cg.transform.SetParent(colisiones, false);
+                cg.transform.position = rb.center;
+                cg.AddComponent<BoxCollider>().size = rb.size;
+                if (rb.max.y > 1.3f) cg.AddComponent<Ocultable>().renderers = new[] { r };
+            }
+            return true;
+        }
+
+        static Bounds Limites(GameObject go)
+        {
+            var rs = go.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) return new Bounds();
+            var b = rs[0].bounds;
+            foreach (var r in rs) if (!r.gameObject.name.StartsWith("colision")) b.Encapsulate(r.bounds);
+            return b;
+        }
+
+        static Transform BuscarHijo(Transform t, string nombre)
+        {
+            foreach (var h in t.GetComponentsInChildren<Transform>(true))
+                if (h.name == nombre || h.name.StartsWith(nombre)) return h;
+            return null;
+        }
+
+        /// <summary>Lavabo: váter, lavamanos con espejo y el patito de goma (secreto: repara un equipo).</summary>
+        static void Lavabo(Transform l)
+        {
+            Color loza = new Color(0.93f, 0.94f, 0.95f), metal = new Color(0.7f, 0.72f, 0.75f);
+            // cuarto del váter (x -3.5..-1.1, z -9.1..-2.4)
+            var vater = new GameObject("Váter").transform; vater.SetParent(l, false); vater.localPosition = new Vector3(-2.3f, 0, -8.4f);
+            Bloque(vater, new Vector3(0, 0.2f, 0), new Vector3(0.4f, 0.4f, 0.55f), loza, "Taza");
+            Forma(vater, PrimitiveType.Cylinder, new Vector3(0, 0.42f, 0.05f), new Vector3(0.42f, 0.03f, 0.5f), Color.white, "Tapa");
+            Bloque(vater, new Vector3(0, 0.6f, -0.38f), new Vector3(0.5f, 0.45f, 0.2f), loza, "Cisterna");
+            Forma(vater, PrimitiveType.Cube, new Vector3(0.18f, 0.86f, -0.38f), new Vector3(0.06f, 0.04f, 0.06f), metal, "Pulsador");
+            Forma(l, PrimitiveType.Cube, new Vector3(-1.6f, 0.6f, -8.3f), new Vector3(0.05f, 1.2f, 1.4f), new Color(0.55f, 0.65f, 0.75f), "Mampara", true);
+            Forma(l, PrimitiveType.Cylinder, new Vector3(-3.3f, 0.9f, -7.6f), new Vector3(0.14f, 0.06f, 0.14f), Color.white, "Rollo de papel");
+            // el patito, encima de la cisterna
+            var pato = new GameObject("Patito de goma");
+            pato.transform.SetParent(l, false);
+            pato.transform.localPosition = new Vector3(-2.3f, 0.83f, -8.78f);
+            pato.transform.localRotation = Quaternion.Euler(0, 200, 0);
+            var colP = pato.AddComponent<BoxCollider>(); colP.size = new Vector3(0.45f, 0.4f, 0.45f); colP.center = new Vector3(0, 0.15f, 0);
+            Color amarillo = new Color(1f, 0.85f, 0.1f);
+            Forma(pato.transform, PrimitiveType.Sphere, new Vector3(0, 0.1f, 0), new Vector3(0.26f, 0.2f, 0.32f), amarillo, "Cuerpo");
+            Forma(pato.transform, PrimitiveType.Sphere, new Vector3(0, 0.27f, 0.1f), new Vector3(0.16f, 0.16f, 0.16f), amarillo, "Cabeza");
+            Forma(pato.transform, PrimitiveType.Cube, new Vector3(0, 0.26f, 0.2f), new Vector3(0.08f, 0.03f, 0.08f), new Color(1f, 0.45f, 0.05f), "Pico");
+            Forma(pato.transform, PrimitiveType.Sphere, new Vector3(0.05f, 0.3f, 0.16f), Vector3.one * 0.025f, Color.black, "Ojo");
+            Forma(pato.transform, PrimitiveType.Sphere, new Vector3(-0.05f, 0.3f, 0.16f), Vector3.one * 0.025f, Color.black, "Ojo");
+            var pat = pato.AddComponent<Patito>();
+            pat.frente = Vector3.forward;
+            // cuarto de los lavamanos (x -1.1..3.5): tres lavamanos con espejo en la pared este
+            for (int i = 0; i < 3; i++)
+            {
+                var lm = new GameObject("Lavamanos").transform; lm.SetParent(l, false);
+                lm.localPosition = new Vector3(3.15f, 0, -4.2f - i * 1.2f);
+                Bloque(lm, new Vector3(0, 0.82f, 0), new Vector3(0.45f, 0.14f, 0.6f), loza, "Pila");
+                Forma(lm, PrimitiveType.Cylinder, new Vector3(0, 0.4f, 0), new Vector3(0.12f, 0.4f, 0.12f), loza, "Pie");
+                Forma(lm, PrimitiveType.Cube, new Vector3(0.12f, 0.98f, 0), new Vector3(0.05f, 0.18f, 0.04f), metal, "Grifo");
+                Forma(lm, PrimitiveType.Cube, new Vector3(0.3f, 1.05f, 0), new Vector3(0.02f, 0.3f, 0.55f), new Color(0.7f, 0.85f, 0.95f), "Espejo");
+            }
+            var nota = Paleta.Etiqueta(l, "Aquí no hay cobertura", new Vector3(3.2f, 1.25f, -5.4f), 0.03f, new Color(0.15f, 0.15f, 0.2f));
+            Object.DestroyImmediate(nota.GetComponent<MirarCamara>());
+            nota.transform.rotation = Quaternion.Euler(0, 90, 0);
+        }
+
+        /// <summary>Lo que el aula no trae: el puesto de control con sus tres pantallas de gráficas.</summary>
+        static void DecorarAula(Transform d)
+        {
+            Color gris = new Color(0.3f, 0.32f, 0.36f), negro = new Color(0.08f, 0.08f, 0.1f);
+            // en el pasillo central, con las pantallas hacia la cámara
+            var noc = new GameObject("Puesto de control").transform; noc.SetParent(d, false);
+            noc.localPosition = new Vector3(0, 0, 2.75f); noc.localRotation = Quaternion.Euler(0, 270, 0);
+            Bloque(noc, new Vector3(0, 0.74f, 0), new Vector3(1.0f, 0.06f, 2.6f), new Color(0.42f, 0.36f, 0.3f), "Tablero");
+            Bloque(noc, new Vector3(0.4f, 0.37f, 0), new Vector3(0.06f, 0.74f, 2.5f), gris, "Faldón");
+            for (int i = -1; i <= 1; i++)
+            {
+                Forma(noc, PrimitiveType.Cube, new Vector3(0.25f, 1.08f, i * 0.8f), new Vector3(0.05f, 0.45f, 0.72f), negro, "Monitor");
+                Forma(noc, PrimitiveType.Cube, new Vector3(0.22f, 1.08f, i * 0.8f), new Vector3(0.01f, 0.4f, 0.66f), new Color(0.15f, 0.45f + 0.1f * i, 0.75f), "Pantalla").AddComponent<PantallaGrafica>().dato = (PantallaGrafica.Dato)(i + 1);
+                Forma(noc, PrimitiveType.Cube, new Vector3(0.3f, 0.82f, i * 0.8f), new Vector3(0.15f, 0.1f, 0.06f), negro, "Pie");
+            }
+            Forma(noc, PrimitiveType.Cube, new Vector3(-0.15f, 0.78f, 0), new Vector3(0.18f, 0.02f, 0.45f), negro, "Teclado");
         }
 
         static Material MatParticulas()

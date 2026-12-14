@@ -20,6 +20,9 @@ namespace TallerInformatico
         public float recargaSAI = 2f;
         public AveriaDef sinCorriente;
         public Light luzPrincipal;
+        [Tooltip("Luces de las salas: se apagan en el apagón")]
+        public List<Light> lucesSala = new List<Light>();
+        Color ecuadorNormal, sueloNormal;
         public List<Light> lucesEmergencia = new List<Light>();
         public List<Renderer> panelesTecho = new List<Renderer>();
         public Color colorPanel = new Color(0.95f, 0.97f, 1f);
@@ -40,6 +43,7 @@ namespace TallerInformatico
             siguiente = intervalo > 0 ? intervalo * Random.Range(0.6f, 1f) : float.MaxValue;
             if (luzPrincipal) intensidadNormal = luzPrincipal.intensity;
             ambienteNormal = RenderSettings.ambientLight;
+            ecuadorNormal = RenderSettings.ambientEquatorColor; sueloNormal = RenderSettings.ambientGroundColor;
             foreach (var l in lucesEmergencia) if (l) l.enabled = false;
             if (panelesTecho.Count > 0)
             {
@@ -106,6 +110,9 @@ namespace TallerInformatico
         {
             if (luzPrincipal) luzPrincipal.intensity = si ? intensidadNormal * 0.12f : intensidadNormal;
             RenderSettings.ambientLight = si ? ambienteNormal * 0.25f : ambienteNormal;
+            RenderSettings.ambientEquatorColor = si ? ecuadorNormal * 0.25f : ecuadorNormal;
+            RenderSettings.ambientGroundColor = si ? sueloNormal * 0.25f : sueloNormal;
+            foreach (var l in lucesSala) if (l) l.enabled = !si;
             foreach (var l in lucesEmergencia) if (l) l.enabled = si;
             if (si && matPanelApagado) foreach (var r in panelesTecho) r.sharedMaterial = matPanelApagado;
             if (!si && matPanelEncendido) foreach (var r in panelesTecho) r.sharedMaterial = matPanelEncendido;
@@ -128,6 +135,9 @@ namespace TallerInformatico
             intensidadNormal *= factor;
             ambienteNormal = RenderSettings.ambientLight * factor;
             RenderSettings.ambientLight = ambienteNormal;
+            ecuadorNormal = RenderSettings.ambientEquatorColor * factor; RenderSettings.ambientEquatorColor = ecuadorNormal;
+            sueloNormal = RenderSettings.ambientGroundColor * factor; RenderSettings.ambientGroundColor = sueloNormal;
+            foreach (var l in lucesSala) if (l) l.intensity *= Mathf.Lerp(1f, factor, 0.6f);
             if (!Apagon) luzPrincipal.intensity = intensidadNormal;
         }
     }

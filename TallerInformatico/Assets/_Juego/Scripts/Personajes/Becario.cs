@@ -15,6 +15,14 @@ namespace TallerInformatico
         float t;
         public int Travesuras { get; private set; }
 
+        [Tooltip("Zona del váter (x, z, ancho, fondo): ahí se para a vapear")]
+        public Rect zonaVater = new Rect(-3.5f, -9.1f, 2.4f, 2.6f);
+        public float segundosVapeando = 7f;
+        GameObject vape;
+        float siguienteNube;
+        /// <summary>¿Está en el váter con el vape? (se calcula por su posición, así se ve igual en todos los ordenadores)</summary>
+        public bool Vapeando => vape && vape.activeSelf;
+
         protected override void Start()
         {
             nombreVisible = "BECARIO";
@@ -30,13 +38,51 @@ namespace TallerInformatico
             var c = transform.Find("Cuerpo");
             Paleta.Forma(PrimitiveType.Cylinder, c, new Vector3(0, 1.76f, 0), new Vector3(0.36f, 0.05f, 0.36f), new Color(0.2f, 0.4f, 0.9f));   // gorra
             Paleta.Forma(PrimitiveType.Cube, c, new Vector3(0, 1.74f, 0.2f), new Vector3(0.25f, 0.03f, 0.18f), new Color(0.2f, 0.4f, 0.9f));
+            // el vape, en la mano junto a la boca (escondido hasta que llega al váter)
+            vape = new GameObject("Vape");
+            vape.transform.SetParent(c, false);
+            vape.transform.localPosition = new Vector3(0.1f, 1.43f, 0.24f);
+            vape.transform.localRotation = Quaternion.Euler(-60, 0, 0);
+            Paleta.Forma(PrimitiveType.Cube, vape.transform, Vector3.zero, new Vector3(0.045f, 0.13f, 0.025f), new Color(0.12f, 0.12f, 0.16f));
+            Paleta.Forma(PrimitiveType.Cube, vape.transform, new Vector3(0, 0.075f, 0), new Vector3(0.025f, 0.03f, 0.02f), new Color(0.75f, 0.3f, 0.9f));
+            Paleta.Forma(PrimitiveType.Cube, vape.transform, new Vector3(0, -0.02f, 0.014f), new Vector3(0.012f, 0.012f, 0.005f), new Color(0.2f, 1f, 0.9f));
+            vape.SetActive(false);
+        }
+
+        protected override void AlLlegar(int punto)
+        {
+            if (!EnElVater) return;
+            pausaExtra = segundosVapeando;
+            GestorPartida.Instancia?.Aviso("El becario se ha escondido en el váter a echarse un vape");
+        }
+
+        bool EnElVater => zonaVater.Contains(new Vector2(transform.position.x, transform.position.z));
+
+        void ActualizarVape()
+        {
+            bool si = EnElVater;
+            if (vape && vape.activeSelf != si) vape.SetActive(si);
+            if (!si || Time.time < siguienteNube) return;
+            siguienteNube = Time.time + Random.Range(0.9f, 1.6f);
+            // bocanada: unas nubecitas que suben, crecen y se van
+            var boca = vape.transform.position + transform.forward * 0.12f;
+            for (int i = 0; i < 4; i++)
+            {
+                var n = Paleta.Forma(PrimitiveType.Sphere, null, boca + Random.insideUnitSphere * 0.05f, Vector3.one * 0.07f,
+                    Color.Lerp(new Color(0.85f, 0.85f, 0.92f), new Color(0.8f, 0.7f, 0.95f), Random.value));
+                n.name = "Nube de vape";
+                n.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                n.AddComponent<NubeVape>().velocidad = (transform.forward * 0.35f + Vector3.up * 0.4f + Random.insideUnitSphere * 0.15f);
+            }
         }
 
         protected override void Update()
         {
             base.Update();
+            ActualizarVape();
             var gp = GestorPartida.Instancia;
             if (!gp || !gp.Jugando || !Red.Simula) return;
+            if (Vapeando) return;   // en su descanso no hace trastadas
             t -= Time.deltaTime;
             if (t <= 0) { t = cadaTravesura * Random.Range(0.7f, 1.3f); Travesura(); }
         }
@@ -64,6 +110,21 @@ namespace TallerInformatico
                 EnSuelo.Crear(Objeto.Crear(def, p), p);
                 gp?.Aviso($"El becario ha dejado {def.nombre} tirado por el suelo");
             }
+        }
+    }
+
+    /// <summary>Nube del vape del becario: sube, crece y desaparece.</summary>
+    public class NubeVape : MonoBehaviour
+    {
+        public Vector3 velocidad;
+        float vida;
+        void Update()
+        {
+            vida += Time.deltaTime;
+            transform.position += velocidad * Time.deltaTime;
+            velocidad *= 1f - Time.deltaTime * 0.8f;
+            transform.localScale = Vector3.one * Mathf.Lerp(0.07f, 0.45f, vida / 2.2f) * (vida > 1.7f ? Mathf.InverseLerp(2.2f, 1.7f, vida) : 1f);
+            if (vida > 2.2f) Destroy(gameObject);
         }
     }
 }

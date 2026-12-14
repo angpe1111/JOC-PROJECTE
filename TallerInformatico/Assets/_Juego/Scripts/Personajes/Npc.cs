@@ -19,6 +19,8 @@ namespace TallerInformatico
 
         protected int indice;
         protected float esperando;
+        /// <summary>Segundos de más que se queda en el punto al que acaba de llegar (lo pone AlLlegar).</summary>
+        protected float pausaExtra;
         public bool Llego { get; protected set; }
         Transform cuerpo;
 
@@ -55,7 +57,8 @@ namespace TallerInformatico
             if (d.magnitude < 0.05f)
             {
                 AlLlegar(indice);
-                esperando = pausa;
+                esperando = pausa + pausaExtra;
+                pausaExtra = 0;
                 if (indice + 1 < ruta.Count) indice++;
                 else if (enBucle) indice = 0;
                 else { Llego = true; return; }

@@ -106,13 +106,39 @@ namespace TallerInformatico
 
             // --- primera y tercera persona ---
             Comprobar(j.camara && j.camara.CompareTag("MainCamera") && Camera.main == j.camara, "la cámara es la del jugador");
-            if (j.animator)
+            // --- personajes: cada uno con esqueleto humanoide, sus animaciones y mirando al frente ---
+            var mj = j.GetComponent<ModelosJugador>();
+            Comprobar(mj && mj.modelos != null && mj.modelos.Length == Personajes.Cantidad, $"el jugador lleva los {Personajes.Cantidad} personajes");
+            int personajeAntes = mj ? mj.Actual : 0;
+            for (int pi = 0; mj && pi < mj.modelos.Length; pi++)
             {
-                Comprobar(j.animator.isHuman && j.animator.runtimeAnimatorController, "Poxe tiene esqueleto humanoide y controlador de animaciones");
-                var frente = j.animator.bodyRotation * Vector3.forward; frente.y = 0;
-                Comprobar(Vector3.Dot(frente.normalized, j.transform.forward) > 0.7f, $"Poxe mira hacia delante (dot {Vector3.Dot(frente.normalized, j.transform.forward):0.00})");
+                mj.Poner(pi);
+                yield return null; yield return null;
+                string nom = Personajes.Nombres[pi];
+                Comprobar(j.animator == mj.modelos[pi] && j.animator.gameObject.activeInHierarchy, $"{nom}: se ve al elegirlo");
+                var cj = j.animator.GetComponent<CuerpoJugador>();
+                var manoIzq = cj ? cj.Hueso("LeftHand") : null;
+                Comprobar(j.animator.avatar && j.animator.runtimeAnimatorController && manoIzq, $"{nom} tiene esqueleto, avatar y controlador de animaciones");
+                // si mira hacia delante, su mano izquierda queda a la izquierda del jugador
+                float ladoIzq = manoIzq ? j.transform.InverseTransformPoint(manoIzq.position).x : 0;
+                Comprobar(ladoIzq < -0.05f, $"{nom} mira hacia delante (mano izquierda en x {ladoIzq:0.00})");
+                int otros = 0; foreach (var m in mj.modelos) if (m != mj.modelos[pi] && m.gameObject.activeInHierarchy) otros++;
+                Comprobar(otros == 0, $"{nom}: los demás modelos están ocultos");
+                Comprobar(Personajes.Retrato(pi), $"{nom} tiene foto para el menú");
+                Comprobar(j.animator.HasState(0, Animator.StringToHash("Saltar")) && j.animator.HasState(0, Animator.StringToHash("Tropezar")) && j.animator.HasState(0, Animator.StringToHash("Celebrar")),
+                    $"{nom} tiene animaciones de saltar, tropezar y celebrar");
+                int bailesOk = 0; for (int b = 1; b <= Bailes.Cantidad; b++) if (j.animator.HasState(0, Animator.StringToHash(Bailes.Estado(b)))) bailesOk++;
+                Comprobar(bailesOk == Bailes.Cantidad, $"{nom} tiene los {Bailes.Cantidad} bailes de la ruleta ({bailesOk})");
+                var cuerpo = j.animator.GetComponent<CuerpoJugador>();
+                Comprobar(cuerpo, $"{nom} sujeta las cosas con las manos (IK)");
+                if (pi == 1) Comprobar(cuerpo && cuerpo.golpes.Length == 4, "Albert da 4 golpes con efectos al reparar");
+                // en primera persona se ve el cuerpo pero no la cabeza
+                j.CambiarVista(true); yield return null; yield return null;
+                var cab = cj ? cj.Hueso("Head") : null;
+                bool cuerpoVisible = false; foreach (var rr in j.animator.GetComponentsInChildren<Renderer>()) if (rr.enabled && rr.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On) cuerpoVisible = true;
+                Comprobar(cuerpoVisible && cab && cab.lossyScale.y > 0.5f, $"{nom}: en primera persona se ve el cuerpo y la cabeza no se deforma");
             }
-            else Comprobar(false, "el jugador tiene el modelo de Poxe con Animator");
+            if (mj) mj.Poner(Mathf.Max(0, personajeAntes));
             j.MirarA(j.transform.position + j.transform.forward * 4f + Vector3.up * 1.2f);
             yield return new WaitForSeconds(0.3f);
             ScreenCapture.CaptureScreenshot("Temp/captura_1persona.png");
@@ -121,7 +147,12 @@ namespace TallerInformatico
             for (int i = 0; i < 40; i++) { j.Mover(j.transform.forward, Time.deltaTime); yield return null; }
             ScreenCapture.CaptureScreenshot("Temp/captura_3persona.png");
             yield return new WaitForSeconds(0.3f);
-            j.CambiarVista(true);
+            // el resto de la prueba, con la vista desde arriba (la del juego)
+            j.vistaCenital = true; j.RefrescarVista();
+            for (int i = 0; i < 30; i++) { j.Mover(Vector3.right, Time.deltaTime); yield return null; }
+            Comprobar(j.camara.transform.position.y > 6f && j.camara.transform.forward.y < -0.6f, $"cámara desde arriba (altura {j.camara.transform.position.y:0.0})");
+            ScreenCapture.CaptureScreenshot("Temp/captura_cenital.png");
+            yield return new WaitForSeconds(0.3f);
 
             // --- misión de reciclaje activa durante la prueba ---
             var mRec = gm.Forzar(Mis(TipoMision.Reciclar));
@@ -305,10 +336,10 @@ namespace TallerInformatico
             }
 
             // --- fuga, resbalar y fregona ---
-            var charco = gev.CrearFuga(new Vector3(0, 0, -3.5f));
+            var charco = gev.CrearFuga(new Vector3(2.4f, 0, 0.6f));
             yield return null;
             var cc = j.GetComponent<CharacterController>();
-            cc.enabled = false; j.transform.position = new Vector3(0, 0, -3.5f); cc.enabled = true;
+            cc.enabled = false; j.transform.position = new Vector3(2.4f, 0, 0.6f); cc.enabled = true;
             for (int i = 0; i < 5; i++) { j.Mover(Vector3.forward, Time.deltaTime); yield return null; }
             Comprobar(j.Resbalando, "en el charco resbala");
             yield return Ir(Disp("Fregona")); j.PulsarAccion();
@@ -323,8 +354,8 @@ namespace TallerInformatico
             ManosLibres();
             yield return Ir(Disp("Fuente")); j.PulsarAccion();
             string llevaba = Lleva;
-            var cable = gev.CrearCable(new Vector3(0, 0, -3.5f), 0);
-            cc.enabled = false; j.transform.position = new Vector3(0, 0, -5.2f); j.transform.rotation = Quaternion.identity; cc.enabled = true;
+            var cable = gev.CrearCable(new Vector3(2.4f, 0, 1.2f), 0);
+            cc.enabled = false; j.transform.position = new Vector3(2.4f, 0, -0.6f); j.transform.rotation = Quaternion.identity; cc.enabled = true;
             yield return null;
             lim = Time.time + 2f; float velMax = 0;
             while (j.Aturdido <= 0 && Time.time < lim) { j.Mover(Vector3.forward * (j.velocidadCorrer / j.velocidad), Time.deltaTime); velMax = Mathf.Max(velMax, j.VelocidadActual); yield return null; }
@@ -452,8 +483,8 @@ namespace TallerInformatico
             Comprobar(GestorSonido.Instancia && GestorSonido.Instancia.Clip(GestorSonido.Sonido.Alarma), "hay sonidos generados");
             Comprobar(FindObjectsByType<PantallaGrafica>().Length == 3, "las 3 pantallas del puesto de control dibujan gráficas");
             yield return new WaitForSeconds(0.5f);
-            cc.enabled = false; j.transform.position = new Vector3(6.5f, 0, -3.5f); cc.enabled = true;
-            j.MirarA(new Vector3(9.6f, 1.2f, 5f));
+            cc.enabled = false; j.transform.position = new Vector3(4.8f, 0, 4.4f); cc.enabled = true;
+            j.MirarA(new Vector3(9f, 1.2f, 4.4f));
             yield return new WaitForSeconds(0.6f);
             ScreenCapture.CaptureScreenshot("Temp/captura_novedades.png");
             yield return new WaitForSeconds(0.3f);

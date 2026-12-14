@@ -99,7 +99,7 @@ namespace TallerInformatico
             if (Red.EsCliente)
             {
                 // el tiempo, los puntos y el final los decide el anfitrión
-                if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) { if (EnPausa) Reanudar(); else Pausar(); }
+                if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.JoystickButton7)) { if (EnPausa) Reanudar(); else Pausar(); }
                 if (TiempoAviso > 0) TiempoAviso -= Time.deltaTime;
                 return;
             }
@@ -118,7 +118,7 @@ namespace TallerInformatico
                     if (Input.GetKeyDown(KeyCode.M)) Menu();
                     break;
             }
-            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
+            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.JoystickButton7))
             {
                 if (EnPausa) Reanudar();
                 else Pausar();

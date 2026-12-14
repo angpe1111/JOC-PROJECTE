@@ -54,3 +54,6 @@ desktop.ini
 # Python
 __pycache__/
 *.pyc
+
+# temporales de los scripts de Blender
+*.lab.npy

@@ -6,6 +6,7 @@ namespace TallerInformatico
     public static class Ambiente
     {
         public static Material Particulas;
+        public static Material MaterialParticulas => MatParticulas;
 
         static Material MatParticulas
         {

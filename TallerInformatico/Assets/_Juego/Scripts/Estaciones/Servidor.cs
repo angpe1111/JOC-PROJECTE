@@ -183,6 +183,7 @@ namespace TallerInformatico
 
         void Reparado(Jugador j)
         {
+            if (j) j.StatReparaciones++;
             var gp = GestorPartida.Instancia;
             var son = GestorSonido.Instancia;
             if (usoDestornillador && j.Lleva && j.Lleva.Def.aceleraReparacion && j.Lleva.Gastar() && j.Lleva.Def.gastado)
@@ -226,6 +227,7 @@ namespace TallerInformatico
             int pts = Averia.puntos + Mathf.RoundToInt(Averia.puntos * 0.5f * FraccionRestante);
             if (estabaCaido) pts = Mathf.Max(1, Averia.puntos / 2);
             gp?.Sumar(pts);
+            TextoFlotante.Crear(transform.position + Vector3.up * (altura + 0.6f), "+" + pts, Tema.Ok);
             gp?.Aviso($"{nombreServidor} reparado  +{pts}");
             if (Averia.piezaRota && j.PuedeCoger) j.Coger(Objeto.Crear(Averia.piezaRota, j.transform.position));
             else if (Averia.piezaRota) EnSuelo.Crear(Objeto.Crear(Averia.piezaRota, transform.position), PuntoDeUso);
@@ -328,7 +330,7 @@ namespace TallerInformatico
             }
             else if (Estado == EstadoServidor.Caido)
                 c = Mathf.Repeat(Time.time * 6f, 1f) > 0.5f ? Color.red : new Color(0.25f, 0.02f, 0.02f);
-            var m = Paleta.De(c);
+            var m = Paleta.Luz(c);
             foreach (var l in leds) l.sharedMaterial = m;
 
             Efectos();

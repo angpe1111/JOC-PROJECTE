@@ -25,9 +25,9 @@ namespace TallerInformatico
     {
         public const ushort Puerto = 7777;
         public const int MaxJugadores = 4;
-        const string MsgFoto = "Taller.Foto", MsgAviso = "Taller.Aviso", MsgSonido = "Taller.Sonido", MsgRecargar = "Taller.Recargar";
+        const string MsgFoto = "Taller.Foto", MsgAviso = "Taller.Aviso", MsgSonido = "Taller.Sonido", MsgRecargar = "Taller.Recargar", MsgAula = "Taller.Aula", MsgLogro = "Taller.Logro";
         const float CadaFoto = 1f / 15f;
-        const byte VersionFoto = 1;
+        const byte VersionFoto = 2;
 
         public enum Accion : byte { Pulsar, SoltarSuelo, DejarCarrito, CambiarSeleccion }
         enum TipoDinamico : byte { EnSuelo, Carrito, Charco, Cable, Cliente }
@@ -182,6 +182,16 @@ namespace TallerInformatico
                 r.ReadValueSafe(out byte s); r.ReadValueSafe(out bool hay); r.ReadValueSafe(out Vector3 p);
                 GestorSonido.Instancia?.TocarLocal((GestorSonido.Sonido)s, hay ? p : (Vector3?)null);
             });
+            cm.RegisterNamedMessageHandler(MsgAula, (de, r) =>
+            {
+                r.ReadValueSafe(out byte tipo); r.ReadValueSafe(out float dur);
+                GestorAula.Instancia?.EventoRemoto(tipo, dur);
+            });
+            cm.RegisterNamedMessageHandler(MsgLogro, (de, r) =>
+            {
+                r.ReadValueSafe(out byte id);
+                Logros.Conseguir((Logros.Id)id);
+            });
             cm.RegisterNamedMessageHandler(MsgRecargar, (de, r) =>
             {
                 Anotar("recibo: recargar la sala");
@@ -203,7 +213,7 @@ namespace TallerInformatico
             res.Pending = false;
         }
 
-        public static Vector3 PuntoSalida(int i) => new Vector3(-1.2f + 0.8f * (i % MaxJugadores), 0.05f, -3f);
+        public static Vector3 PuntoSalida(int i) => new Vector3(-1.2f + 0.8f * (i % MaxJugadores), 0.05f, 0.6f);
 
         static void AlPararCliente(bool eraAnfitrion)
         {
@@ -329,6 +339,25 @@ namespace TallerInformatico
             using var w = new FastBufferWriter(32, Allocator.Temp);
             w.WriteValueSafe((byte)s); w.WriteValueSafe(donde.HasValue); w.WriteValueSafe(donde ?? Vector3.zero);
             NM.CustomMessagingManager.SendNamedMessage(MsgSonido, Clientes(), w, NetworkDelivery.Unreliable);
+        }
+
+        /// <summary>El anfitrión avisa a los demás de un evento del aula (1 examen, 2 alarma) para su cartel.</summary>
+        public static void DifundirEventoAula(int tipo, float duracion)
+        {
+            if (!HayOtros) return;
+            using var w = new FastBufferWriter(16, Allocator.Temp);
+            w.WriteValueSafe((byte)tipo); w.WriteValueSafe(duracion);
+            NM.CustomMessagingManager.SendNamedMessage(MsgAula, Clientes(), w, NetworkDelivery.Reliable);
+        }
+
+        /// <summary>Logro para todos los de la partida (aquí y en los demás ordenadores).</summary>
+        public static void DifundirLogro(Logros.Id id)
+        {
+            Logros.Conseguir(id);
+            if (!HayOtros) return;
+            using var w = new FastBufferWriter(8, Allocator.Temp);
+            w.WriteValueSafe((byte)id);
+            NM.CustomMessagingManager.SendNamedMessage(MsgLogro, Clientes(), w, NetworkDelivery.Reliable);
         }
 
         // ------------------------------------------------------------------ acciones de los jugadores
@@ -526,7 +555,7 @@ namespace TallerInformatico
             foreach (var j in js)
             {
                 w.WriteValueSafe(j.red.OwnerClientId);
-                w.WriteValueSafe(j.ConCarrito); w.WriteValueSafe((byte)j.Seleccion); w.WriteValueSafe(j.Trabajando);
+                w.WriteValueSafe(j.ConCarrito); w.WriteValueSafe((byte)j.Seleccion); w.WriteValueSafe(j.Trabajando); w.WriteValueSafe(j.Aturdido > 0);
                 w.WriteValueSafe(IdObjeto(j.EnMano));
                 w.WriteValueSafe((byte)j.Carga.Count);
                 foreach (var o in j.Carga) w.WriteValueSafe(IdObjeto(o));
@@ -695,12 +724,13 @@ namespace TallerInformatico
             r.ReadValueSafe(out byte nj);
             for (int i = 0; i < nj; i++)
             {
-                r.ReadValueSafe(out ulong cid); r.ReadValueSafe(out bool carro); r.ReadValueSafe(out byte sel); r.ReadValueSafe(out bool trab);
+                r.ReadValueSafe(out ulong cid); r.ReadValueSafe(out bool carro); r.ReadValueSafe(out byte sel); r.ReadValueSafe(out bool trab); r.ReadValueSafe(out bool aturdido);
                 r.ReadValueSafe(out int mano); r.ReadValueSafe(out byte nc);
                 var lleva = new List<Objeto>();
                 for (int k = 0; k < nc; k++) { r.ReadValueSafe(out int oc); var o = ObjetoPorId(oc); if (o) lleva.Add(o); }
                 var j = Jugador.Todos.FirstOrDefault(x => x && x.red && x.red.OwnerClientId == cid);
                 if (j) j.EspejoEstado(carro, sel, trab, ObjetoPorId(mano), lleva);
+                if (j && !j.EsPropio) j.EspejoAturdido(aturdido);
             }
         }
 
