@@ -10,9 +10,9 @@ namespace TallerInformatico.Editor
     /// </summary>
     public class ImportarPoxe : AssetPostprocessor
     {
-        public override uint GetVersion() => 3;   // al cambiar estos ajustes, súbelo para que Unity reimporte los modelos
+        public override uint GetVersion() => 4;   // al cambiar estos ajustes, súbelo para que Unity reimporte los modelos
 
-        static readonly string[] EnBucle = { "Quieto", "Andar", "Correr", "Conducir", "Reparar", "Saltar", "Celebrar", "Saludar", "Baile_Robot", "Baile_Saltitos", "Baile_Ola", "Baile_Giro",
+        static readonly string[] EnBucle = { "Quieto", "Andar", "Correr", "Caminar_Llevando", "Conducir", "Reparar", "Saltar", "Celebrar", "Saludar", "Baile_Robot", "Baile_Saltitos", "Baile_Ola", "Baile_Giro",
                                                      "Baile_Pantallazo", "Baile_Reiniciar", "Baile_Pollo", "Baile_Gusano" };
 
         void OnPreprocessModel()
