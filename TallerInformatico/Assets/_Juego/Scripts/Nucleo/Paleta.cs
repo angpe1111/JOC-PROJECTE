@@ -25,7 +25,24 @@ namespace TallerInformatico
                 Base = new Material(sh);
             }
             m = new Material(Base) { color = c };
+            // Evitar el brillo plástico uniforme por defecto (0.5): más natural y con reflejos sutiles en metálicos oscuros
+            float lum = c.r * 0.299f + c.g * 0.587f + c.b * 0.114f;
+            float sat = Mathf.Max(c.r, Mathf.Max(c.g, c.b)) - Mathf.Min(c.r, Mathf.Min(c.g, c.b));
+            bool metalOscuro = lum < 0.35f && sat < 0.08f;
+            if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", metalOscuro ? 0.48f : 0.32f);
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", metalOscuro ? 0.48f : 0.32f);
+            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metalOscuro ? 0.35f : 0.04f);
             cache[c] = m;
+            return m;
+        }
+
+        /// <summary>Material con parámetros PBR explícitos (suavidad y metálico).</summary>
+        public static Material De(Color c, float suavidad, float metalico = 0f)
+        {
+            var m = new Material(De(c));
+            if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", Mathf.Clamp01(suavidad));
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", Mathf.Clamp01(suavidad));
+            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", Mathf.Clamp01(metalico));
             return m;
         }
 

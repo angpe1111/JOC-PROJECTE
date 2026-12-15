@@ -162,16 +162,33 @@ namespace TallerInformatico.Editor
             var escena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             var luz = new GameObject("Luz").AddComponent<Light>();
-            // luz de tarde que entra por las ventanas: cálida, baja y con sombras largas y suaves
-            luz.type = LightType.Directional; luz.intensity = 0.62f; luz.shadows = LightShadows.Soft; luz.shadowStrength = 0.8f;
-            luz.color = new Color(1f, 0.9f, 0.76f);
+            // luz de tarde que entra por las ventanas: cálida, baja y con sombras largas y nítidas
+            luz.type = LightType.Directional; luz.intensity = 0.72f; luz.shadows = LightShadows.Soft; luz.shadowStrength = 0.78f;
+            luz.shadowBias = 0.02f; luz.shadowNormalBias = 0.25f;
+            luz.shadowResolution = LightShadowResolution.VeryHigh;
+            luz.color = new Color(1f, 0.92f, 0.80f);
             luz.transform.rotation = Quaternion.Euler(48, -38, 0);
             luz.transform.position = new Vector3(0, 25, 0);   // fuera de la vista (su icono no tapa la cámara)
             // ambiente de tres tonos: cielo frío, paredes neutras y suelo que rebota cálido
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.24f, 0.28f, 0.37f);
-            RenderSettings.ambientEquatorColor = new Color(0.19f, 0.19f, 0.21f);
-            RenderSettings.ambientGroundColor = new Color(0.13f, 0.11f, 0.1f);
+            RenderSettings.ambientSkyColor = new Color(0.28f, 0.33f, 0.44f);
+            RenderSettings.ambientEquatorColor = new Color(0.22f, 0.22f, 0.25f);
+            RenderSettings.ambientGroundColor = new Color(0.15f, 0.13f, 0.11f);
+            // profundidad atmosférica sutil en salas lejanas
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = new Color(0.08f, 0.10f, 0.15f);
+            RenderSettings.fogStartDistance = 18f;
+            RenderSettings.fogEndDistance = 58f;
+            // sonda de reflejos para metales (racks, cajas de PC, cristal)
+            var sonda = new GameObject("Sonda de reflejos").AddComponent<ReflectionProbe>();
+            sonda.transform.position = new Vector3(0f, 2.2f, 0f);
+            sonda.mode = ReflectionProbeMode.Realtime;
+            sonda.refreshMode = ReflectionProbeRefreshMode.OnAwake;
+            sonda.size = new Vector3(36f, 10f, 28f);
+            sonda.resolution = 256;
+            sonda.intensity = 0.85f;
+            sonda.boxProjection = true;
 
 
 

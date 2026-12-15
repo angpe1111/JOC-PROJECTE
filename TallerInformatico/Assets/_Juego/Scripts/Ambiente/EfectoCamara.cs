@@ -3,36 +3,66 @@ using UnityEngine;
 namespace TallerInformatico
 {
     /// <summary>
-    /// Postproceso propio (Built-in): brillo en lo luminoso (LED, pantallas, fuego), color cálido-frío,
-    /// curva de tono y viñeta. En un apagón todo se enfría; si la sala va mal, la viñeta late en rojo.
+    /// Postproceso propio (Built-in): SSAO (sombras de contacto), brillo suavizado en lo luminoso
+    /// (LED, pantallas, fuego), nitidez adaptativa, color cálido-frío, curva de tono ACES y viñeta.
+    /// En un apagón todo se enfría; si la sala va mal, la viñeta late en rojo.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public class EfectoCamara : MonoBehaviour
     {
         public Shader shader;
-        [Header("Brillo")]
-        [Range(0, 2)] public float umbral = 0.95f;
-        [Range(0, 3)] public float intensidad = 0.55f;
+        [Header("Brillo (Bloom)")]
+        [Range(0, 2)] public float umbral = 0.90f;
+        [Range(0, 3)] public float intensidad = 0.62f;
         [Range(1, 6)] public int pasos = 5;
+        [Header("Oclusión ambiental (SSAO)")]
+        [Range(0, 1.5f)] public float fuerzaAO = 0.55f;
+        [Range(0.1f, 2f)] public float radioAO = 0.65f;
+        [Header("Nitidez y detalle")]
+        [Range(0, 1)] public float nitidez = 0.25f;
         [Header("Color")]
-        public float exposicion = 0.78f;
-        public float contraste = 1.12f;
-        public float saturacion = 1.12f;
-        public Color sombras = new Color(-0.05f, 0.02f, 0.12f);
-        public Color luces = new Color(0.12f, 0.05f, -0.06f);
-        [Range(0, 1)] public float vineta = 0.55f;
+        public float exposicion = 0.92f;
+        public float contraste = 1.10f;
+        public float saturacion = 1.14f;
+        public Color sombras = new Color(-0.04f, 0.02f, 0.10f);
+        public Color luces = new Color(0.11f, 0.05f, -0.05f);
+        [Range(0, 1)] public float vineta = 0.42f;
         public Color colorVineta = new Color(0.05f, 0.07f, 0.12f);
 
         Material mat;
+        Camera cam;
         readonly RenderTexture[] cadena = new RenderTexture[8];
         float pulso, apagonSuave;
 
         void Awake()
         {
-            var cam = GetComponent<Camera>();
+            cam = GetComponent<Camera>();
             cam.allowHDR = true;
-            QualitySettings.pixelLightCount = Mathf.Max(QualitySettings.pixelLightCount, 6);
-            QualitySettings.shadowDistance = Mathf.Max(QualitySettings.shadowDistance, 45f);
+            cam.depthTextureMode |= DepthTextureMode.Depth;
+
+            // Ajustes pensados para interiores: sombras más nítidas en 32 m y más luces por píxel
+            int q = QualitySettings.GetQualityLevel();
+            if (q >= 3)
+            {
+                QualitySettings.pixelLightCount = Mathf.Max(QualitySettings.pixelLightCount, 12);
+                QualitySettings.shadowDistance = Mathf.Clamp(QualitySettings.shadowDistance, 28f, 36f);
+                QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
+            }
+            else
+            {
+                QualitySettings.pixelLightCount = Mathf.Max(QualitySettings.pixelLightCount, 6);
+                QualitySettings.shadowDistance = Mathf.Clamp(QualitySettings.shadowDistance, 22f, 32f);
+            }
+
+            // Profundidad atmosférica sutil si la escena aún no la tiene activa
+            if (!RenderSettings.fog)
+            {
+                RenderSettings.fog = true;
+                RenderSettings.fogMode = FogMode.Linear;
+                RenderSettings.fogColor = new Color(0.08f, 0.10f, 0.15f);
+                RenderSettings.fogStartDistance = 18f;
+                RenderSettings.fogEndDistance = 58f;
+            }
         }
 
         void OnDestroy() { if (mat) Destroy(mat); }
@@ -42,6 +72,13 @@ namespace TallerInformatico
             if (!shader) shader = Shader.Find("Hidden/Taller/EfectoCamara");
             if (!shader || !shader.isSupported) { Graphics.Blit(src, dst); return; }
             if (!mat) mat = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+            if (!cam) cam = GetComponent<Camera>();
+
+            // Escalar postproceso según nivel de calidad (Low/Very Low sin SSAO)
+            int q = QualitySettings.GetQualityLevel();
+            bool usarAO = q >= 2 && fuerzaAO > 0.001f;
+            if (usarAO && (cam.depthTextureMode & DepthTextureMode.Depth) == 0)
+                cam.depthTextureMode |= DepthTextureMode.Depth;
 
             // estado de la sala: apagón y uptime bajo
             var ge = GestorEnergia.Instancia; var gp = GestorPartida.Instancia;
@@ -51,22 +88,28 @@ namespace TallerInformatico
 
             mat.SetFloat("_Umbral", umbral);
             mat.SetFloat("_Rodilla", Mathf.Max(0.05f, umbral * 0.5f));
-            mat.SetFloat("_Intensidad", intensidad * (1f + apagonSuave * 0.6f));
-            mat.SetFloat("_Exposicion", exposicion * Mathf.Lerp(1f, 0.85f, apagonSuave));
+            mat.SetFloat("_Intensidad", intensidad * (1f + apagonSuave * 0.65f));
+            mat.SetFloat("_FuerzaAO", usarAO ? fuerzaAO : 0f);
+            mat.SetFloat("_RadioAO", radioAO);
+            mat.SetFloat("_Nitidez", q >= 2 ? nitidez : 0f);
+            mat.SetFloat("_Aberracion", Mathf.Clamp01(pulso * 1.8f + apagonSuave * 0.25f));
+            mat.SetFloat("_Exposicion", exposicion * Mathf.Lerp(1f, 0.84f, apagonSuave));
             mat.SetFloat("_Contraste", contraste);
-            mat.SetFloat("_Saturacion", Mathf.Lerp(saturacion, 0.7f, apagonSuave));
+            mat.SetFloat("_Saturacion", Mathf.Lerp(saturacion, 0.72f, apagonSuave));
             mat.SetColor("_Sombras", Color.Lerp(sombras, new Color(-0.08f, 0.0f, 0.18f), apagonSuave));
             mat.SetColor("_Luces", luces);
-            mat.SetFloat("_Vineta", Mathf.Lerp(vineta, 0.75f, apagonSuave));
+            mat.SetFloat("_Vineta", Mathf.Lerp(vineta, 0.68f, apagonSuave));
             mat.SetColor("_ColorVineta", colorVineta);
             mat.SetFloat("_Pulso", pulso);
 
+            // 1) Cadena de Bloom (Tent downsample + additive upsample)
             int w = src.width / 2, h = src.height / 2;
             var fmt = src.format;
+            int maxPasos = q >= 3 ? pasos : Mathf.Min(pasos, 3);
             int n = 0;
             cadena[0] = RenderTexture.GetTemporary(w, h, 0, fmt);
             Graphics.Blit(src, cadena[0], mat, 0);
-            for (n = 1; n < pasos && n < cadena.Length; n++)
+            for (n = 1; n < maxPasos && n < cadena.Length; n++)
             {
                 w /= 2; h /= 2;
                 if (w < 4 || h < 4) break;
@@ -75,8 +118,25 @@ namespace TallerInformatico
             }
             for (int i = n - 1; i > 0; i--) Graphics.Blit(cadena[i], cadena[i - 1], mat, 2);
             mat.SetTexture("_Brillo", cadena[0]);
-            Graphics.Blit(src, dst, mat, 3);
+
+            // 2) SSAO a mitad de resolución con desenfoque bilateral
+            RenderTexture aoRaw = null, aoBlur = null;
+            if (usarAO)
+            {
+                int aw = Mathf.Max(src.width / 2, 64), ah = Mathf.Max(src.height / 2, 64);
+                aoRaw = RenderTexture.GetTemporary(aw, ah, 0, RenderTextureFormat.RHalf);
+                aoBlur = RenderTexture.GetTemporary(aw, ah, 0, RenderTextureFormat.RHalf);
+                Graphics.Blit(src, aoRaw, mat, 3);
+                Graphics.Blit(aoRaw, aoBlur, mat, 4);
+                mat.SetTexture("_AO", aoBlur);
+            }
+
+            // 3) Composición final
+            Graphics.Blit(src, dst, mat, 5);
+
             for (int i = 0; i < n; i++) { RenderTexture.ReleaseTemporary(cadena[i]); cadena[i] = null; }
+            if (aoRaw) RenderTexture.ReleaseTemporary(aoRaw);
+            if (aoBlur) RenderTexture.ReleaseTemporary(aoBlur);
         }
     }
 }
