@@ -94,16 +94,25 @@ namespace TallerInformatico
                 var b = LimitesLocales(transform, m);
                 m.transform.localPosition = new Vector3(-b.center.x, -b.min.y + 0.005f, -b.center.z);
 
-                // Si es pieza rota/quemada, oscurecer ligeramente para distinguirla al vuelo
-                if (Def.esRoto)
+                // Aplicar texturas reales extraídas en Resources/ModelosPiezas/Textures/ para que nunca salgan blancos
+                foreach (var r in m.GetComponentsInChildren<Renderer>())
                 {
-                    foreach (var r in m.GetComponentsInChildren<Renderer>())
+                    var mats = r.materials;
+                    for (int i = 0; i < mats.Length; i++)
                     {
-                        var mats = r.materials;
-                        for (int i = 0; i < mats.Length; i++)
-                            if (mats[i] && mats[i].HasProperty("_Color"))
-                                mats[i].color = Color.Lerp(mats[i].color, new Color(0.28f, 0.2f, 0.18f), 0.55f);
+                        var mat = mats[i];
+                        if (!mat) continue;
+                        string mname = mat.name.Replace(" (Instance)", "").Trim();
+                        var tex = Resources.Load<Texture2D>("ModelosPiezas/Textures/" + mname);
+                        if (tex)
+                        {
+                            mat.mainTexture = tex;
+                            if (mat.HasProperty("_Color")) mat.color = Color.white;
+                        }
+                        if (Def.esRoto && mat.HasProperty("_Color"))
+                            mat.color = Color.Lerp(mat.color, new Color(0.28f, 0.2f, 0.18f), 0.55f);
                     }
+                    r.materials = mats;
                 }
             }
             else if (Def.forma == ObjetoDef.Forma.Torre)
