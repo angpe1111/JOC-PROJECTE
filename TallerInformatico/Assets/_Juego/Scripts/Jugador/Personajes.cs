@@ -5,7 +5,10 @@ namespace TallerInformatico
     /// <summary>Personajes que se pueden elegir (mismo orden que los modelos que lleva cada jugador).</summary>
     public static class Personajes
     {
-        public static readonly string[] Nombres = { "Poxe", "Albert" };
+        /// <summary>Nombre que se ve en el juego.</summary>
+        public static readonly string[] Nombres = { "Raúl", "Albert" };
+        /// <summary>Nombre de sus archivos (modelo, retrato): el primero se sigue llamando Poxe.</summary>
+        static readonly string[] Archivos = { "Poxe", "Albert" };
         public static readonly string[] Descripciones =
         {
             "Coleta y sudadera. Repara con calma y buena cara.",
@@ -20,7 +23,7 @@ namespace TallerInformatico
         public static Texture2D Retrato(int i)
         {
             i = Valido(i);
-            if (!retratos[i]) retratos[i] = Resources.Load<Texture2D>("Retratos/" + Nombres[i]);
+            if (!retratos[i]) retratos[i] = Resources.Load<Texture2D>("Retratos/" + Archivos[i]);
             return retratos[i];
         }
 

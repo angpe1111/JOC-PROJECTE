@@ -44,12 +44,13 @@ namespace TallerInformatico
                 foreach (var r in copia.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
                 instancia.modelos[i] = copia.transform;
 
-                var rt = new RenderTexture(768, 960, 24) { name = "Escaparate " + i, antiAliasing = 8 };
+                var rt = new RenderTexture(900, 900, 24) { name = "Escaparate " + i, antiAliasing = 8 };   // cuadrada, como el hueco de la tarjeta
                 var cam = new GameObject("Cámara").AddComponent<Camera>();
                 cam.transform.SetParent(raiz.transform, false);
-                cam.transform.position = sitio + new Vector3(0, 1.05f, 2.6f);
-                cam.transform.LookAt(sitio + Vector3.up * 0.8f);
-                cam.fieldOfView = 38; cam.nearClipPlane = 0.1f; cam.farClipPlane = 8f;
+                // lo bastante lejos para que entre entero (de los pies al pelo, con un poco de aire)
+                cam.transform.position = sitio + new Vector3(0, 0.95f, 3.6f);
+                cam.transform.LookAt(sitio + Vector3.up * 0.9f);
+                cam.fieldOfView = 34; cam.nearClipPlane = 0.1f; cam.farClipPlane = 10f;
                 cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.09f, 0.11f, 0.17f);
                 cam.targetTexture = rt; cam.enabled = false;
                 instancia.camaras[i] = cam; instancia.texturas[i] = rt;
@@ -80,7 +81,7 @@ namespace TallerInformatico
                 // de frente a la cámara, girando un poco a un lado y a otro (antes daba la vuelta entera y salía de espaldas)
                 modelos[i].rotation = Quaternion.Euler(0, Mathf.Sin(Time.unscaledTime * 0.7f + i * 1.3f) * 32f, 0);
                 var a = modelos[i].GetComponent<Animator>();
-                if (a) { a.updateMode = AnimatorUpdateMode.UnscaledTime; a.SetFloat("Velocidad", 3.6f); }   // andando (también en pausa)
+                if (a) { a.updateMode = AnimatorUpdateMode.UnscaledTime; a.SetFloat("Velocidad", 4.6f); }   // andando (también en pausa)
             }
         }
 

@@ -43,7 +43,7 @@ namespace TallerInformatico
                 for (int e = 0; e < Estados.Length; e++)
                 {
                     string est = Estados[e];
-                    float vel = est == "Andar" || est == "Llevando andando" ? 3.6f : est == "Correr" ? 6f : 0f;
+                    float vel = est == "Andar" || est == "Llevando andando" ? 4.6f : est == "Correr" ? 7.4f : 0f;
                     string estado = (est == "Quieto" || est == "Andar" || est == "Correr" || est.StartsWith("Llevando")) ? "Moverse" : est;
                     // llevar una pieza en la mano (para ver las manos con IK)
                     if (est.StartsWith("Llevando") && !pieza)

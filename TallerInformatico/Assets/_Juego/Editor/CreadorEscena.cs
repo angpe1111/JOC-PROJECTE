@@ -19,7 +19,7 @@ namespace TallerInformatico.Editor
     [InitializeOnLoad]
     public static class CreadorEscena
     {
-        const int VERSION = 26;
+        const int VERSION = 29;
         const string Raiz = "Assets/_Juego";
         const string Datos = Raiz + "/Datos";
         const string Mats = Raiz + "/Materiales";
@@ -228,7 +228,7 @@ namespace TallerInformatico.Editor
             var almacen = new ObjetoDef[] { ram, ssd, fuente, vent, usb, bobina };
             for (int i = 0; i < almacen.Length; i++) Disp(sala, new Vector3(-13.6f + i * 1.2f, 0, -1.3f), almacen[i], haciaS);
             // el extintor, junto a la entrada de la sala de servidores (al lado del de la pared)
-            Disp(sala, new Vector3(6.0f, 0, 1.1f), extintor, haciaS);
+            Disp(sala, new Vector3(9.4f, 0, 0.75f), extintor, haciaN);   // pared sur de la sala de servidores, con sitio alrededor
             foreach (var z in new[] { -6.6f, -7.7f, -8.8f }) Mesa<Estacion>(sala, new Vector3(-14.3f, 0, z), colMesa, "", haciaE);
             Mesa<Telefono>(sala, new Vector3(-4.6f, 0, -4.0f), new Color(0.55f, 0.35f, 0.25f), "Teléfono del jefe", haciaO);
 
@@ -281,7 +281,7 @@ namespace TallerInformatico.Editor
             Mesa<Papelera>(sala, new Vector3(-9.2f, 0, 0.4f), new Color(0.2f, 0.5f, 0.25f), "Reciclaje", haciaN);
             Mesa<Papelera>(sala, new Vector3(-5.4f, 0, -9.3f), new Color(0.2f, 0.5f, 0.25f), "Reciclaje", haciaN);
             Mesa<Papelera>(sala, new Vector3(-2.9f, 0, 2.6f), new Color(0.2f, 0.5f, 0.25f), "Reciclaje", haciaE);
-            Mesa<Papelera>(sala, new Vector3(4.9f, 0, 2.3f), new Color(0.2f, 0.5f, 0.25f), "Reciclaje", haciaE);
+            Mesa<Papelera>(sala, new Vector3(5.6f, 0, -1.4f), new Color(0.2f, 0.5f, 0.25f), "Reciclaje", haciaN);   // en el aula, nada más pasar el hueco
 
             // ---- cuadro eléctrico (pared sur de la sala de servidores) ----
             var cuadro = new GameObject("Cuadro eléctrico");
@@ -334,6 +334,7 @@ namespace TallerInformatico.Editor
             gestores.AddComponent<HUD>();
             gestores.AddComponent<Minimapa>();
             gestores.AddComponent<RecortePared>();
+            gestores.AddComponent<EtiquetasLegibles>();
             gestores.AddComponent<JugadoresLocales>();
             gestores.AddComponent<Tutorial>();
             gp.niveles = niveles;
@@ -738,8 +739,8 @@ namespace TallerInformatico.Editor
             arbol.blendParameter = "Velocidad";
             arbol.useAutomaticThresholds = false;
             if (clips.TryGetValue("Quieto", out var q)) arbol.AddChild(q, 0f);
-            if (clips.TryGetValue("Andar", out var a)) arbol.AddChild(a, 3.6f);
-            if (clips.TryGetValue("Correr", out var r)) arbol.AddChild(r, 6f);
+            if (clips.TryGetValue("Andar", out var a)) arbol.AddChild(a, 4.6f);   // la animación va a ritmo normal justo a la velocidad de andar
+            if (clips.TryGetValue("Correr", out var r)) arbol.AddChild(r, 7.4f);
             sm.defaultState = estado;
             if (clips.TryGetValue(clipTrabajar, out var s))
             {

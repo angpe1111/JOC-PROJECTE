@@ -241,7 +241,7 @@ namespace TallerInformatico
             }
             if (j && j.RuletaAbierta) Ruleta(j, W, H);
             GUI.Label(new Rect(20, H - 64, 1600, 60),
-                "WASD andar · Mayús correr · Espacio saltar · E coger/dejar · Clic o F mantener: reparar · Q soltar · G carrito · Tab pieza · V cámara · B bailar · Esc pausa",
+                "WASD andar · Mayús correr · E coger/dejar · Clic o F mantener: reparar · Q soltar · G carrito · Tab pieza · V cámara · B bailar · Esc pausa",
                 pequeno);
             if (Red.Activa)
                 GUI.Label(new Rect(W - 420, H - 64, 400, 30), $"En red · {Jugador.Todos.Count} jugadores", derechaPeq);
@@ -539,7 +539,7 @@ namespace TallerInformatico
                 // el personaje en 3D andando y girando (si no se puede, su foto)
                 Texture foto = Escaparate.Vista(i);
                 if (!foto) foto = Personajes.Retrato(i);
-                if (foto) GUI.DrawTexture(new Rect(r.x + 20, r.y + 20, ancho - 40, ancho - 40), foto, ScaleMode.ScaleAndCrop);
+                if (foto) GUI.DrawTexture(new Rect(r.x + 20, r.y + 20, ancho - 40, ancho - 40), foto, ScaleMode.ScaleToFit);   // sin recortar
                 GUI.Label(new Rect(r.x, r.y + ancho - 10, ancho, 44), Personajes.Nombres[i], sel ? oroCentroTitulo : centrado);
                 GUI.Label(new Rect(r.x + 24, r.y + ancho + 40, ancho - 48, 80), Personajes.Descripciones[i], pequenoCentro);
                 GUI.Label(new Rect(r.x, r.y + r.height - 50, ancho, 34), sel ? "ELEGIDO" : "Pulsa para elegir", sel ? oroCentro : pequenoCentro);
@@ -672,11 +672,11 @@ namespace TallerInformatico
             EstilosMenu();
             GUI.Label(new Rect(0, 80, W, 80), "CONTROLES", grande);
             string[,] filas = {
-                { "WASD", "Andar" }, { "Mayús", "Correr" }, { "Espacio", "Saltar" }, { "Rueda del ratón", "Acercar / alejar la cámara" },
+                { "WASD", "Andar" }, { "Mayús", "Correr" }, { "Rueda del ratón", "Acercar / alejar la cámara" },
                 { "E", "Coger / dejar / meter pieza" }, { "Clic izq. o F (mantener)", "Reparar, fregar, atender..." },
                 { "Q", "Soltar al suelo" }, { "G", "Aparcar el carrito" }, { "Tab", "Cambiar pieza del carrito" },
                 { "V", "Vista: desde arriba / primera / tercera persona" }, { "B (mantener)", "Ruleta de bailes (ratón o 1-8)" }, { "Esc o P", "Pausa" },
-                { "Mando", "Palanca andar · A coger · X reparar · B soltar · Y saltar · LB correr" },
+                { "Mando", "Palanca andar · A coger · X reparar · B soltar · LB correr" },
                 { "Jugador 2", "Flechas · Enter coger · Mayús dcha. reparar · Ctrl dcho. soltar" } };
             float y = 200;
             for (int i = 0; i < filas.GetLength(0); i++)

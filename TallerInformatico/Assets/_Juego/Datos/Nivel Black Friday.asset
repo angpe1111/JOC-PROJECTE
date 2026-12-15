@@ -19,7 +19,7 @@ MonoBehaviour:
   intervaloFinal: 2.2
   maxSimultaneas: 10
   intervaloApagon: 90
-  intervaloFuga: 60
+  intervaloFuga: 0
   intervaloCables: 35
   intervaloTickets: 40
   intervaloMisiones: 25

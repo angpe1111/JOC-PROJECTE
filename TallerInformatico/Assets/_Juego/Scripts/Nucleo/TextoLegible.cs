@@ -1,0 +1,62 @@
+using UnityEngine;
+
+namespace TallerInformatico
+{
+    /// <summary>
+    /// Texto 3D que se lee bien desde lejos: letra del tema (Bahnschrift) en negrita y un contorno oscuro
+    /// hecho con cuatro copias desplazadas detrás. Copia el texto y el color si cambian.
+    /// </summary>
+    [RequireComponent(typeof(TextMesh))]
+    public class TextoLegible : MonoBehaviour
+    {
+        static readonly Vector2[] desplazamientos = { new Vector2(1, 1), new Vector2(-1, 1), new Vector2(1, -1), new Vector2(-1, -1), new Vector2(1.3f, 0), new Vector2(-1.3f, 0), new Vector2(0, 1.3f), new Vector2(0, -1.3f) };
+        TextMesh tm;
+        TextMesh[] sombras;
+        string ultimo;
+        float alfaUltimo = -1;
+
+        /// <summary>Lo pone en un texto (una sola vez).</summary>
+        public static void Aplicar(TextMesh t)
+        {
+            if (!t || t.GetComponent<TextoLegible>() || t.GetComponentInParent<TextoLegible>() != null && t.transform.parent && t.transform.parent.GetComponent<TextoLegible>()) return;
+            t.gameObject.AddComponent<TextoLegible>();
+        }
+
+        void Start()
+        {
+            tm = GetComponent<TextMesh>();
+            var f = Tema.Fuente;
+            if (f)
+            {
+                tm.font = f;
+                GetComponent<MeshRenderer>().sharedMaterial = f.material;
+            }
+            tm.fontStyle = FontStyle.Bold;
+            // más resolución en la letra con el mismo tamaño
+            if (tm.fontSize < 96) { tm.characterSize *= tm.fontSize / 96f; tm.fontSize = 96; }
+            float paso = tm.characterSize * tm.fontSize * 0.0011f;
+            sombras = new TextMesh[desplazamientos.Length];
+            for (int i = 0; i < sombras.Length; i++)
+            {
+                var go = new GameObject("Contorno");
+                go.transform.SetParent(transform, false);
+                go.transform.localPosition = new Vector3(desplazamientos[i].x * paso, desplazamientos[i].y * paso, 0.002f);
+                var s = go.AddComponent<TextMesh>();
+                s.font = tm.font; s.fontSize = tm.fontSize; s.characterSize = tm.characterSize; s.fontStyle = tm.fontStyle;
+                s.anchor = tm.anchor; s.alignment = tm.alignment; s.lineSpacing = tm.lineSpacing;
+                go.GetComponent<MeshRenderer>().sharedMaterial = tm.font ? tm.font.material : GetComponent<MeshRenderer>().sharedMaterial;
+                sombras[i] = s;
+            }
+            Copiar();
+        }
+
+        void LateUpdate() { if (tm && (tm.text != ultimo || !Mathf.Approximately(tm.color.a, alfaUltimo))) Copiar(); }
+
+        void Copiar()
+        {
+            ultimo = tm.text; alfaUltimo = tm.color.a;
+            var c = new Color(0.03f, 0.04f, 0.06f, 0.9f * tm.color.a);
+            foreach (var s in sombras) { if (!s) continue; s.text = tm.text; s.color = c; }
+        }
+    }
+}

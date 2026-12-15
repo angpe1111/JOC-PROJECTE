@@ -33,7 +33,9 @@ namespace TallerInformatico
         public KeyCode dejarCarrito = KeyCode.G;
         public KeyCode cambiarPieza = KeyCode.Tab;
         public KeyCode cambiarVista = KeyCode.V;
-        public KeyCode saltar = KeyCode.Space;
+        public KeyCode saltar = KeyCode.None;
+        [Tooltip("El salto está quitado del juego; activarlo lo vuelve a permitir (sin tecla asignada)")]
+        public bool puedeSaltar;
 
         [Header("Jugadores en el mismo ordenador")]
         [Tooltip("0 = jugador 1 (teclado y ratón), 1 = jugador 2 (flechas)")]
@@ -44,8 +46,15 @@ namespace TallerInformatico
         public int mando = 1;
 
         [Header("Movimiento")]
-        public float velocidad = 3.6f;
-        public float velocidadCorrer = 6f;
+        [Tooltip("Lo rápido que arranca (por segundo, de 0 a 1)")]
+        public float aceleracion = 7f;
+        [Tooltip("Lo rápido que frena")]
+        public float frenada = 11f;
+        [Tooltip("Lo rápido que gira la dirección al cambiarla (radianes por segundo)")]
+        public float giroRapidez = 8f;
+        Vector3 movSuave;
+        public float velocidad = 4.6f;   // a juego con la zancada de la animación de andar
+        public float velocidadCorrer = 7.4f;
         public float sensibilidad = 2.2f;
         [Tooltip("Altura del salto en metros")]
         public float alturaSalto = 1.1f;
@@ -239,7 +248,6 @@ namespace TallerInformatico
         // botones del mando (Xbox): A=0 coger · B=1 soltar · X=2 reparar · Y=3 saltar · LB=4 correr · RB=5 pieza · Back=6 carrito · Start=7 pausa
         bool PulsaAccion => Input.GetKeyDown(accion) || MandoPulsado(0);
         bool MantieneTrabajo => Input.GetKey(trabajar) || (usaRaton && Input.GetMouseButton(0)) || MandoMantenido(2);
-        bool PulsaSaltar => Input.GetKeyDown(saltar) || MandoPulsado(3);
 
         bool Pesado => ConCarrito || (enMano && enMano.Def.velocidadAlLlevar < 0.99f);
 
@@ -281,20 +289,35 @@ namespace TallerInformatico
                     if (Input.GetKey(izquierda)) dir -= lado;
                     var pal = Palanca();
                     if (pal != Vector2.zero) dir += adelante * pal.y + lado * pal.x;
-                    if (vistaCenital && dir.sqrMagnitude > 0.01f)
-                        transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(dir), 900f * Time.deltaTime);
                     corriendo = (Input.GetKey(correr) || MandoMantenido(4)) && !Pesado;
-                    if (PulsaSaltar) Saltar();
                 }
                 if (Input.GetKeyDown(cambiarVista)) SiguienteVista();
                 if (Input.GetKeyDown(soltarSuelo) || MandoPulsado(1)) SoltarAlSuelo();
                 if (Input.GetKeyDown(dejarCarrito) || MandoPulsado(6)) DejarCarrito();
                 if (Input.GetKeyDown(cambiarPieza) || MandoPulsado(5)) CambiarSeleccion();
             }
-            Mover(dir.normalized * (corriendo ? velocidadCorrer / velocidad : 1f), Time.deltaTime);
+            // movimiento fluido: la dirección gira en curva hacia la pulsada y la velocidad sube y baja poco a poco
+            // (con teclado deja de ir solo en 8 direcciones; con mando, la palanca vale en cualquier ángulo e intensidad)
+            var objetivo = dir.sqrMagnitude > 1f ? dir.normalized : dir;
+            float dt = Time.deltaTime;
+            if (objetivo.sqrMagnitude < 0.0001f)
+                movSuave = Vector3.MoveTowards(movSuave, Vector3.zero, frenada * dt);
+            else if (movSuave.sqrMagnitude < 0.0004f)
+                movSuave = Vector3.MoveTowards(movSuave, objetivo, aceleracion * dt);
+            else
+            {
+                // girar la dirección actual hacia la nueva (arco) y ajustar la rapidez
+                float giro = giroRapidez * dt * (Vector3.Dot(movSuave.normalized, objetivo.normalized) < -0.7f ? 1.8f : 1f);
+                var d = Vector3.RotateTowards(movSuave.normalized, objetivo.normalized, giro, 0f);
+                float m = Mathf.MoveTowards(movSuave.magnitude, objetivo.magnitude, (objetivo.magnitude > movSuave.magnitude ? aceleracion : frenada) * dt);
+                movSuave = d * m;
+            }
+            if (vistaCenital && movSuave.sqrMagnitude > 0.01f)
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(movSuave), 1f - Mathf.Exp(-16f * dt));
+            Mover(movSuave * (corriendo ? velocidadCorrer / velocidad : 1f), dt);
             // moverse, saltar, tropezar o ponerse a hacer algo corta el baile
             if (Baile > 0 && (dir.sqrMagnitude > 0.01f || Aturdido > 0 || !jugando || tAire > 0.15f
-                || (jugando && (PulsaAccion || MantieneTrabajo || PulsaSaltar))))
+                || (jugando && (PulsaAccion || MantieneTrabajo))))
                 Bailar(0);
 
             BuscarEstacion();
@@ -462,7 +485,7 @@ namespace TallerInformatico
             cc.enabled = false;
             transform.position = p;
             cc.enabled = true;
-            velVertical = Vector3.zero; velHorizontal = Vector3.zero;
+            velVertical = Vector3.zero; velHorizontal = Vector3.zero; movSuave = Vector3.zero;
             posAnterior = p;
         }
 
@@ -492,6 +515,7 @@ namespace TallerInformatico
         /// <summary>Salta si está en el suelo y no lleva nada pesado.</summary>
         public void Saltar()
         {
+            if (!puedeSaltar) return;   // el salto está quitado del juego
             if (Pesado) { GestorPartida.Instancia?.Aviso("Con esto encima no puedes saltar"); return; }
             if (cc.isGrounded || Mathf.Abs(velVertical.y + 0.5f) < 0.01f) saltoPendiente = true;
         }

@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: Nivel Turno de noche
   m_EditorClassIdentifier: Assembly-CSharp::TallerInformatico.NivelDef
   nombre: Turno de noche
-  descripcion: Poca luz, apagones, goteras y el becario suelto. Vigila los SAI.
+  descripcion: Poca luz, apagones y el becario suelto. Vigila los SAI.
   duracion: 300
   intervaloInicial: 8
   intervaloFinal: 4
   maxSimultaneas: 7
   intervaloApagon: 75
-  intervaloFuga: 55
+  intervaloFuga: 0
   intervaloCables: 50
   intervaloTickets: 0
   intervaloMisiones: 35

@@ -70,6 +70,7 @@ namespace TallerInformatico
             tm.color = color ?? Color.white;
             go.GetComponent<MeshRenderer>().sharedMaterial = Fuente.material;
             go.AddComponent<MirarCamara>();
+            if (Application.isPlaying) go.AddComponent<TextoLegible>();   // los que se crean jugando, ya legibles
             return tm;
         }
 
