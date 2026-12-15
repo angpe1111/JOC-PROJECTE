@@ -597,6 +597,9 @@ namespace TallerInformatico
             if (vistaCenital) primeraPersona = false;
             camara.transform.localPosition = primeraPersona ? Vector3.zero : offsetTerceraPersona;
             camara.transform.localRotation = Quaternion.identity;
+            // en primera persona no se dibuja lo pegado a la cara (la nariz de Raúl asomaba);
+            // las manos y lo que se lleva quedan más lejos (0,5 m) y se siguen viendo
+            camara.nearClipPlane = primeraPersona ? 0.3f : 0.12f;
         }
 
         // ------------------------------------------------------------------ interacción
