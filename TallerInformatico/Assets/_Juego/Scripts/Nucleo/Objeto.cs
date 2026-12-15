@@ -28,29 +28,72 @@ namespace TallerInformatico
             return Usos <= 0;
         }
 
-        static GameObject ModeloPorNombre(string nombre)
+        static string ClaveModelo(string nombre)
         {
             if (string.IsNullOrEmpty(nombre)) return null;
             string n = nombre.ToLowerInvariant();
-            string clave = null;
-            if (n.Contains("ram")) clave = "RAM";
-            else if (n.Contains("ssd")) clave = "SSD";
-            else if (n.Contains("disco")) clave = "HDD";
-            else if (n.Contains("fuente")) clave = "Fuente";
-            else if (n.Contains("ventilador")) clave = "Ventilador";
-            else if (n.Contains("servidor")) clave = "Servidor";
-            return clave != null ? Resources.Load<GameObject>("ModelosPiezas/" + clave) : null;
+            if (n.Contains("ram")) return "RAM";
+            if (n.Contains("ssd")) return "SSD";
+            if (n.Contains("disco")) return "HDD";
+            if (n.Contains("fuente")) return "Fuente";
+            if (n.Contains("ventilador")) return "Ventilador";
+            if (n.Contains("servidor")) return "Servidor";
+            return null;
+        }
+
+        static Bounds LimitesLocales(Transform raiz, GameObject hijo)
+        {
+            var rs = hijo.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) return new Bounds(Vector3.zero, Vector3.one * 0.1f);
+            bool init = false;
+            Bounds b = default;
+            foreach (var r in rs)
+            {
+                var wb = r.bounds;
+                var min = wb.min; var max = wb.max;
+                for (int ix = 0; ix < 2; ix++)
+                for (int iy = 0; iy < 2; iy++)
+                for (int iz = 0; iz < 2; iz++)
+                {
+                    var wp = new Vector3(ix == 0 ? min.x : max.x, iy == 0 ? min.y : max.y, iz == 0 ? min.z : max.z);
+                    var lp = raiz.InverseTransformPoint(wp);
+                    if (!init) { b = new Bounds(lp, Vector3.zero); init = true; }
+                    else b.Encapsulate(lp);
+                }
+            }
+            return b;
         }
 
         void ConstruirVisual()
         {
-            var modelo = Def.prefab ? Def.prefab : ModeloPorNombre(Def.nombre);
+            string clave = Def.prefab ? null : ClaveModelo(Def.nombre);
+            var modelo = Def.prefab ? Def.prefab : (clave != null ? Resources.Load<GameObject>("ModelosPiezas/" + clave) : null);
             if (modelo)
             {
                 var m = Instantiate(modelo, transform);
                 m.transform.localPosition = Vector3.zero;
                 m.transform.localRotation = Quaternion.identity;
                 foreach (var c in m.GetComponentsInChildren<Collider>()) Destroy(c);
+
+                // Tumbar planos (RAM, SSD, HDD) automáticamente: el eje más fino siempre apunta hacia arriba (+Y)
+                if (clave == "RAM" || clave == "SSD" || clave == "HDD")
+                {
+                    var b0 = LimitesLocales(transform, m);
+                    var sz = b0.size;
+                    if (sz.x < sz.y && sz.x <= sz.z)
+                        m.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    else if (sz.z < sz.y && sz.z <= sz.x)
+                        m.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                    // Orientar el lado más largo en horizontal (eje X) para que se vea de frente en la estantería
+                    var b1 = LimitesLocales(transform, m);
+                    if (b1.size.z > b1.size.x * 1.15f)
+                        m.transform.localRotation = Quaternion.Euler(0f, 90f, 0f) * m.transform.localRotation;
+                }
+
+                // Centrar en X/Z y apoyar la base exactamente sobre Y = 0.005 (sin hundirse en la mesa)
+                var b = LimitesLocales(transform, m);
+                m.transform.localPosition = new Vector3(-b.center.x, -b.min.y + 0.005f, -b.center.z);
+
                 // Si es pieza rota/quemada, oscurecer ligeramente para distinguirla al vuelo
                 if (Def.esRoto)
                 {
