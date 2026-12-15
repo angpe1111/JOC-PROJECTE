@@ -61,6 +61,18 @@ namespace TallerInformatico
             return Charco.Crear(donde.Value, fregona, cortocircuito);
         }
 
+        /// <summary>Papeles que escupe la impresora atascada: resbalan como un charco, pero se recogen a mano
+        /// y no estropean nada. Como mucho 4 montones a la vez.</summary>
+        public Charco CrearPapeles(Vector3 donde)
+        {
+            int n = 0;
+            foreach (var c in FindObjectsByType<Charco>()) if (c.EsPapel) n++;
+            if (n >= 4) return null;
+            var p = Charco.Crear(donde, null, null);
+            p.PonerPapel();
+            return p;
+        }
+
         public CableSuelo CrearCable(Vector3? donde = null, float rotY = -1)
         {
             if (!donde.HasValue)

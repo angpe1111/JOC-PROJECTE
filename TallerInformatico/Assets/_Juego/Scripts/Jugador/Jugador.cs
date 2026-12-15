@@ -187,6 +187,7 @@ namespace TallerInformatico
                 mano.localPosition = new Vector3(0.12f, -0.36f, 0.52f);   // al alcance de las dos manos
             }
             CrearCarroVisual();
+            if (!GetComponent<ColorJugador>()) gameObject.AddComponent<ColorJugador>();   // color de la ropa, aro y nombre
             AplicarVista();
             if (!GetComponent<JugadorRed>() || numeroLocal > 0) Teclas.Aplicar(this);   // las teclas elegidas en Controles
             Todos.Add(this);
@@ -274,11 +275,22 @@ namespace TallerInformatico
             if (jugando && !RuletaAbierta)
             {
                 float s = sensibilidad * Opciones.Sensibilidad;
-                if (!vistaCenital) { if (usaRaton) Girar(Input.GetAxis("Mouse X") * s, (Opciones.InvertirY ? 1 : -1) * Input.GetAxis("Mouse Y") * s); }
+                if (!vistaCenital)
+                {
+                    if (usaRaton) Girar(Input.GetAxis("Mouse X") * s, (Opciones.InvertirY ? 1 : -1) * Input.GetAxis("Mouse Y") * s);
+                    // en primera persona, alejar con la rueda vuelve a subir al cielo
+                    if (usaRaton && primeraPersona && Input.mouseScrollDelta.y < 0) { vistaCenital = true; focoListo = false; distanciaCenital = 10f; AplicarVista(true); }
+                }
                 else
                 {
                     if (Mathf.Abs(Pitch) > 0.01f) PonerPitch(0);
-                    if (usaRaton) distanciaCenital = Mathf.Clamp(distanciaCenital - Input.mouseScrollDelta.y * 1.5f, 10f, 30f);
+                    if (usaRaton)
+                    {
+                        // la rueda acerca la cámara; acercándola del todo se baja a primera persona
+                        float rueda = Input.mouseScrollDelta.y;
+                        if (rueda > 0 && distanciaCenital <= 10.01f) { vistaCenital = false; primeraPersona = true; AplicarVista(true); }
+                        else distanciaCenital = Mathf.Clamp(distanciaCenital - rueda * 1.5f, 10f, 30f);
+                    }
                 }
                 if (Aturdido <= 0)
                 {
@@ -396,9 +408,26 @@ namespace TallerInformatico
             if (aturdido && Aturdido <= 0) { Aturdido = 0.8f; AnimarTropiezo(); }
         }
 
+        [Tooltip("Segundos que tarda la cámara en volar de una vista a otra")]
+        public float duracionTransicion = 0.45f;
+        Vector3 transDesdePos; Quaternion transDesdeRot; float transT;
+
         void LateUpdate()
         {
             if (!camara || !EsPropio) return;
+            bool enTransicion = transT > 0;
+            if (enTransicion && primeraPersona && !vistaCenital) { camara.transform.localPosition = Vector3.zero; camara.transform.localRotation = Quaternion.identity; }
+            ColocarCamara();
+            if (!enTransicion) return;
+            // del sitio viejo al nuevo con una curva suave (sin saltos al cambiar de vista)
+            transT = Mathf.Max(0, transT - Time.deltaTime);
+            float k = Mathf.SmoothStep(0, 1, 1 - transT / duracionTransicion);
+            camara.transform.SetPositionAndRotation(Vector3.Lerp(transDesdePos, camara.transform.position, k), Quaternion.Slerp(transDesdeRot, camara.transform.rotation, k));
+            if (transT <= 0 && primeraPersona && !vistaCenital) { camara.transform.localPosition = Vector3.zero; camara.transform.localRotation = Quaternion.identity; }
+        }
+
+        void ColocarCamara()
+        {
             // fin del turno o bailando: la cámara se pone delante para verte
             bool cel = Celebrando || Baile > 0;
             if (cel != VistaDeCelebracion) { VistaDeCelebracion = cel; if (!cel) AplicarVista(); }
@@ -583,13 +612,15 @@ namespace TallerInformatico
             if (vistaCenital) { vistaCenital = false; primeraPersona = true; }
             else if (primeraPersona) primeraPersona = false;
             else { vistaCenital = true; focoListo = false; }
-            AplicarVista();
+            AplicarVista(true);
         }
         /// <summary>Vuelve a aplicar la vista (p. ej. tras cambiar de personaje).</summary>
         public void RefrescarVista() => AplicarVista();
 
-        void AplicarVista()
+        /// <param name="suave">Con transición: la cámara vuela desde donde estaba (V y la rueda del ratón).</param>
+        void AplicarVista(bool suave = false)
         {
+            if (suave && camara && duracionTransicion > 0) { transDesdePos = camara.transform.position; transDesdeRot = camara.transform.rotation; transT = duracionTransicion; }
             if (animator)
                 foreach (var r in animator.GetComponentsInChildren<Renderer>())
                     r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;   // también en primera persona: te ves el cuerpo (CuerpoJugador esconde la cabeza)

@@ -80,6 +80,22 @@ namespace TallerInformatico
         protected virtual void AlPoner(Objeto o) { }
         protected virtual void AlQuitar(Objeto o) { }
 
+        static float paredXCache = -1, paredZCache;
+        /// <summary>Hasta dónde llega la sala (antes estaba escrito a mano: 14 y 9). Se calcula una vez con las
+        /// paredes del mapa (objetos llamados "Pared"), dejando 1,2 m de margen.</summary>
+        static (float, float) Paredes()
+        {
+            if (paredXCache < 0)
+            {
+                float x = 0, z = 0;
+                foreach (var c in FindObjectsByType<Collider>(FindObjectsInactive.Exclude))
+                    if (c.name == "Pared") { x = Mathf.Max(x, Mathf.Abs(c.bounds.center.x)); z = Mathf.Max(z, Mathf.Abs(c.bounds.center.z)); }
+                paredXCache = x > 2f ? x - 1.2f : 14f;
+                paredZCache = z > 2f ? z - 1.2f : 9f;
+            }
+            return (paredXCache, paredZCache);
+        }
+
         /// <summary>Punto donde se coloca un jugador para usarla: delante de la cara libre
         /// (la que no da a la pared más cercana; en el centro, la que mira al centro).</summary>
         public virtual Vector3 PuntoDeUso
@@ -88,7 +104,7 @@ namespace TallerInformatico
             {
                 var p = transform.position;
                 if (frente.sqrMagnitude > 0.01f) return p + new Vector3(frente.x, 0, frente.z).normalized * 1.0f;
-                const float paredX = 14f, paredZ = 9f;
+                var (paredX, paredZ) = Paredes();
                 float dx = paredX - Mathf.Abs(p.x), dz = paredZ - Mathf.Abs(p.z);
                 Vector3 dir;
                 if (Mathf.Min(dx, dz) < 2f)

@@ -65,6 +65,15 @@ namespace TallerInformatico
         public Rect PuntoEncuentro => puntoEncuentro;
         public bool HayAlarma => alarma > 0;
 
+        // qué eventos hay en el turno (NivelDef): se van añadiendo poco a poco
+        bool conProfe = true, conImpresora = true, conExamen = true, conSimulacro = true;
+
+        /// <summary>Activa los eventos del aula que tocan en este turno.</summary>
+        public void Configurar(NivelDef n)
+        {
+            conProfe = n.profe; conImpresora = n.impresora; conExamen = n.examen; conSimulacro = n.simulacro;
+        }
+
         void Awake() { Instancia = this; }
         void OnDestroy() { if (Instancia == this) Instancia = null; }
 
@@ -89,7 +98,7 @@ namespace TallerInformatico
             if (ga) foreach (var s in ga.Rotos) if (s && s.Estado == Servidor.EstadoServidor.Caido && s.tipo != TipoDispositivo.Portatil) algunaCaida = true;
 
             // --- la clase ---
-            if (pcProfe && averiasProfe.Count > 0 && (tClase -= dt) <= 0)
+            if (conProfe && pcProfe && averiasProfe.Count > 0 && (tClase -= dt) <= 0)
             {
                 tClase = cadaClase * Random.Range(0.8f, 1.25f);
                 if (!pcProfe.Roto && ga && ga.Romper(pcProfe, averiasProfe[Random.Range(0, averiasProfe.Count)], true))
@@ -104,20 +113,21 @@ namespace TallerInformatico
                 profeRoto = pcProfe.Roto;
             }
             // --- impresora ---
-            if (impresora && (tAtasco -= dt) <= 0) { tAtasco = cadaAtasco * Random.Range(0.8f, 1.3f); impresora.Atascar(); }
+            if (conImpresora && impresora && (tAtasco -= dt) <= 0) { tAtasco = cadaAtasco * Random.Range(0.8f, 1.3f); impresora.Atascar(); }
             // --- examen online ---
-            if (examen <= 0 && alarma <= 0 && (tExamen -= dt) <= 0)
+            if (conExamen && examen <= 0 && alarma <= 0 && (tExamen -= dt) <= 0)
             {
                 tExamen = cadaExamen * Random.Range(0.9f, 1.3f);
                 EmpezarExamen();
             }
             if (examen > 0)
             {
-                if (ga) foreach (var s in ga.Rotos) if (s && s.tipo == TipoDispositivo.Switch) { examenRoto += dt; break; }
+                // solo cuenta la red CAÍDA (un switch averiado pero aún en pie no corta el examen)
+                if (ga) foreach (var s in ga.Rotos) if (s && s.tipo == TipoDispositivo.Switch && s.Estado == Servidor.EstadoServidor.Caido) { examenRoto += dt; break; }
                 if (examen - dt <= 0) AcabarExamen();
             }
             // --- alarma de incendios ---
-            if (alarma <= 0 && examen <= 0 && (tAlarma -= dt) <= 0)
+            if (conSimulacro && alarma <= 0 && examen <= 0 && (tAlarma -= dt) <= 0)
             {
                 tAlarma = cadaAlarma * Random.Range(0.9f, 1.3f);
                 alarma = duracionAlarma;
@@ -137,10 +147,13 @@ namespace TallerInformatico
             Red.DifundirEventoAula(1, duracionExamen);
             // para que haya tensión: a veces falla un switch justo al empezar
             var ga = GestorAverias.Instancia;
-            if (ga && Random.value < 0.5f)
+            // (una de cada cuatro veces, y una avería que se arregla en el sitio: el cable de "Puerto caído"
+            // está en la otra punta del mapa y no daba tiempo)
+            if (ga && Random.value < 0.25f)
             {
                 var sw = ga.Equipos.FindAll(s => s.tipo == TipoDispositivo.Switch && !s.Roto);
-                if (sw.Count > 0) ga.Romper(sw[Random.Range(0, sw.Count)]);
+                var colgado = ga.averias.Find(a => a && a.dispositivo == TipoDispositivo.Switch && !a.pieza);
+                if (sw.Count > 0) ga.Romper(sw[Random.Range(0, sw.Count)], colgado);
             }
         }
 
@@ -161,6 +174,7 @@ namespace TallerInformatico
                 bool dentro = puntoEncuentro.Contains(new Vector2(j.transform.position.x, j.transform.position.z));
                 if (!dentro) fuera++;
                 else if (j.EsPropio) Logros.Conseguir(Logros.Id.Evacuacion);
+                else if (j.red) j.red.LogroRpc((byte)Logros.Id.Evacuacion);   // el logro, también a los demás
             }
             if (fuera == 0) { gp?.Sumar(15); gp?.Aviso("Simulacro superado: todos en el punto de encuentro  +15"); }
             else { gp?.Sumar(-15 * fuera); gp?.Aviso($"Simulacro: {fuera} sin evacuar  -{15 * fuera}"); }

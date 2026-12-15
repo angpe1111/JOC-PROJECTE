@@ -10,6 +10,10 @@ namespace TallerInformatico
     public class MirarCamara : MonoBehaviour
     {
         public float distanciaVisible = 16f;
+        [Tooltip("Desde arriba, solo se ve si hay un jugador de este ordenador cerca (nombres de mesas, racks y piezas). " +
+                 "Los textos de estado (averías, avisos) lo dejan en false y se ven siempre.")]
+        public bool soloCerca;
+        public float radioCerca = 5f;
         Vector3 escalaBase;
         Renderer[] rs;
         int hijos = -1;
@@ -30,9 +34,24 @@ namespace TallerInformatico
             bool cenital = j && j.vistaCenital;
             transform.localScale = cenital ? escalaBase * Mathf.Clamp(d / 13f, 0.7f, 2.0f)
                                            : escalaBase * Mathf.Clamp(d / 6f, 0.25f, 1.1f);
-            bool ver = cenital || d < distanciaVisible;
+            bool ver = cenital ? (!soloCerca || HayJugadorCerca()) : d < distanciaVisible;
             if (rs == null || rs.Length == 0 || hijos != transform.childCount) { rs = GetComponentsInChildren<Renderer>(); hijos = transform.childCount; }   // (el contorno se añade después)
             foreach (var r in rs) if (r && r.enabled != ver) r.enabled = ver;
+        }
+
+        bool cerca;
+        bool HayJugadorCerca()
+        {
+            // con un poco de margen al salir, para que no parpadee justo en el borde
+            float r2 = cerca ? (radioCerca + 0.8f) * (radioCerca + 0.8f) : radioCerca * radioCerca;
+            cerca = false;
+            foreach (var j in Jugador.Todos)
+            {
+                if (!j || !j.EsPropio) continue;
+                var d = j.transform.position - transform.position; d.y = 0;
+                if (d.sqrMagnitude < r2) { cerca = true; break; }
+            }
+            return cerca;
         }
     }
 }

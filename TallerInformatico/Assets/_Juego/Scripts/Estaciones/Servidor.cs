@@ -22,6 +22,8 @@ namespace TallerInformatico
         public float altura = 2f;
         [Tooltip("Sin luces ni nombre (portátiles de los usuarios)")]
         public bool discreto;
+        [Tooltip("Equipo escondido (p. ej. el servidor del armario del aula): no se avería solo, porque nadie sabría dónde buscarlo")]
+        public bool escondido;
 
         [Header("Rack vacío")]
         public bool empiezaVacio;
@@ -140,6 +142,7 @@ namespace TallerInformatico
             PiezaPuesta = true;
             Progreso = 0;
             CrearLlamas();
+            GestorPartida.Instancia?.CortarRacha();
             GestorPartida.Instancia?.Aviso($"¡FUEGO en {nombreServidor}! Trae el extintor");
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Alarma, transform.position);
         }
@@ -239,11 +242,16 @@ namespace TallerInformatico
 
             if (Contenido) Destroy(Quitar().gameObject);
             bool estabaCaido = Estado == EstadoServidor.Caido;
+            // valor de la tarea (como los pedidos de los juegos de cocina): la avería vale sus puntos,
+            // más una propina si se arregla con tiempo de sobra, más la racha de reparaciones seguidas sin caídas
             int pts = Averia.puntos + Mathf.RoundToInt(Averia.puntos * 0.5f * FraccionRestante);
             if (estabaCaido) pts = Mathf.Max(1, Averia.puntos / 2);
-            gp?.Sumar(pts);
-            TextoFlotante.Crear(transform.position + Vector3.up * (altura + 0.6f), "+" + pts, Tema.Ok);
-            gp?.Aviso($"{nombreServidor} reparado  +{pts}");
+            int racha = 1;
+            if (gp && !estabaCaido && tipo != TipoDispositivo.Portatil) racha = gp.SumarRacha();
+            if (racha > 1) pts += Mathf.RoundToInt(pts * 0.25f * (racha - 1));
+            pts = gp ? gp.Sumar(pts) : pts;
+            TextoFlotante.Crear(transform.position + Vector3.up * (altura + 0.6f), racha > 1 ? $"+{pts}  x{racha}" : "+" + pts, Tema.Ok);
+            gp?.Aviso(racha > 1 ? $"{nombreServidor} reparado  +{pts}  (racha x{racha})" : $"{nombreServidor} reparado  +{pts}");
             if (Averia.piezaRota && j.PuedeCoger) j.Coger(Objeto.Crear(Averia.piezaRota, j.transform.position));
             else if (Averia.piezaRota) EnSuelo.Crear(Objeto.Crear(Averia.piezaRota, transform.position), PuntoDeUso);
             var a = Averia;
@@ -319,11 +327,12 @@ namespace TallerInformatico
                 if (Roto) TiempoAveriado += Time.deltaTime;
                 if (Estado == EstadoServidor.Averiado)
                 {
-                    Restante -= Time.deltaTime;
+                    Restante -= Time.deltaTime * Dificultad.PrisaAverias;
                     if (Restante <= 0)
                     {
                         Restante = 0;
                         Estado = EstadoServidor.Caido;
+                        if (tipo != TipoDispositivo.Portatil) GestorPartida.Instancia?.CortarRacha();
                         GestorPartida.Instancia?.Aviso($"¡{nombreServidor} se ha caído!");
                         GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Alarma, transform.position);
                     }

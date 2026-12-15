@@ -162,6 +162,12 @@ namespace TallerInformatico
             set => PlayerPrefs.SetInt("Taller.op.personaje", Mathf.Clamp(value, 0, Personajes.Cantidad - 1));
         }
         /// <summary>Última IP a la que te uniste.</summary>
+        /// <summary>Color del jugador (índice en ColorJugador.Colores).</summary>
+        public static int ColorJugador
+        {
+            get => PlayerPrefs.GetInt("Taller.op.color", 1);
+            set => PlayerPrefs.SetInt("Taller.op.color", value);
+        }
         public static string UltimaIP
         {
             get => PlayerPrefs.GetString("Taller.op.ip", "192.168.1.");

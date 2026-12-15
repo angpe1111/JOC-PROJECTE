@@ -45,12 +45,11 @@ namespace TallerInformatico
                 case 2:
                     var ga = GestorAverias.Instancia;
                     if (ga) foreach (var s in ga.Rotos) if (s && s.PiezaPuesta) { paso++; break; }
-                    if (j.StatReparaciones > 0) paso = 4;
+                    if (j.StatReparaciones > 0) { paso = 4; tFinal = 7f; }
                     break;
                 case 3: if (j.StatReparaciones > 0) { paso++; tFinal = 7f; } break;
                 case 4: if ((tFinal -= Time.deltaTime) <= 0) Terminar(); break;
             }
-            if (paso == 4 && tFinal <= 0 && j.StatReparaciones > 0 && tFinal == 0) tFinal = 7f;
         }
 
         void Terminar()

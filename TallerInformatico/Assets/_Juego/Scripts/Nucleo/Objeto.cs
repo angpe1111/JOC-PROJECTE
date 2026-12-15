@@ -82,7 +82,7 @@ namespace TallerInformatico
             {
                 Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(0, Def.escala.y / 2, 0), Def.escala, Def.color);
             }
-            Paleta.Etiqueta(transform, Def.nombre, new Vector3(0, Def.escala.y + 0.18f, 0), 0.045f);
+            Paleta.Etiqueta(transform, Def.nombre, new Vector3(0, Def.escala.y + 0.18f, 0), 0.045f).GetComponent<MirarCamara>().soloCerca = true;
         }
 
         /// <summary>Lo coloca en un punto (mano del jugador, encima de una mesa...).</summary>

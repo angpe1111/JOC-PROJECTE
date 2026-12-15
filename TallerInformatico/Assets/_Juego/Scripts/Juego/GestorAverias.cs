@@ -74,12 +74,10 @@ namespace TallerInformatico
         const int PesoMaximo = 3;
         /// <summary>La pérdida de uptime por caído se reduce a la mitad (la sala aguantaba muy poco sin reparar nada).</summary>
         const float SuavizadoPerdida = 0.5f;
-        /// <summary>Jugadores en la partida (1 jugando solo).</summary>
-        static int Jugadores => Red.Activa ? Mathf.Clamp(Jugador.Todos.Count, 1, Red.MaxJugadores) : 1;
-        /// <summary>Con más jugadores se rompen cosas más a menudo: +30 % por cada jugador extra.</summary>
-        public static float RitmoJugadores => 1f + 0.3f * (Jugadores - 1);
-        /// <summary>Con más jugadores puede haber más averías a la vez: +2 por cada jugador extra.</summary>
-        public int MaxSimultaneas => maxSimultaneas + 2 * (Jugadores - 1);
+        /// <summary>Ritmo de averías según jugadores y dificultad (ver <see cref="Dificultad"/>).</summary>
+        public static float RitmoJugadores => Dificultad.RitmoAverias;
+        /// <summary>Averías a la vez: las del nivel, ajustadas a los jugadores y la dificultad (mínimo 3).</summary>
+        public int MaxSimultaneas => Mathf.Max(3, maxSimultaneas + Dificultad.ExtraSimultaneas);
 
         void Update()
         {
@@ -88,7 +86,7 @@ namespace TallerInformatico
 
             int peso = DeSala.Sum(e => e.Estado == Servidor.EstadoServidor.Caido ? (e.EnLlamas ? 2 : 1) : 0);
             // la pérdida tiene un tope, para que la sala no se hunda en un minuto cuando se juntan muchas caídas
-            gp.CambiarUptime(peso > 0 ? -perdidaPorCaido * SuavizadoPerdida * Mathf.Min(peso, PesoMaximo) * Time.deltaTime : recuperacion * Time.deltaTime);
+            gp.CambiarUptime(peso > 0 ? -perdidaPorCaido * SuavizadoPerdida * Dificultad.PerdidaUptime * Mathf.Min(peso, PesoMaximo) * Time.deltaTime : recuperacion * Time.deltaTime);
 
             foreach (var e in Equipos.ToList())
             {
@@ -142,7 +140,8 @@ namespace TallerInformatico
             {
                 var cand = a ?? AveriaAlAzar();
                 if (cand == null) return null;
-                var sanos = Equipos.Where(x => x.Estado == Servidor.EstadoServidor.Funcionando && x.tipo == cand.dispositivo).ToList();
+                // el servidor escondido del armario no se rompe solo: nadie sabría dónde está
+                var sanos = Equipos.Where(x => x.Estado == Servidor.EstadoServidor.Funcionando && x.tipo == cand.dispositivo && !x.escondido).ToList();
                 if (sanos.Count == 0) { if (a != null) return null; continue; }
                 s = sanos[UnityEngine.Random.Range(0, sanos.Count)];
                 a = cand;

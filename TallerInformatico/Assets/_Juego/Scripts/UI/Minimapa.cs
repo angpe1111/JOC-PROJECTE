@@ -238,8 +238,8 @@ namespace TallerInformatico
                 var p = APantalla(j.transform.position, r);
                 var f = j.transform.forward;
                 float ang = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
-                var col = yo ? Color.white : segundo ? Tema.Info : Tema.Hex(0x7FE3D0);
-                Pintar(flecha, p, (yo ? 24 : 20) * esc, Tema.ConAlfa(Color.black, 0.7f), ang);
+                var col = ColorJugador.De(j);   // cada uno con su color (el de la ropa y el aro); el tuyo con borde blanco
+                Pintar(flecha, p, (yo ? 25 : 20) * esc, yo ? Color.white : Tema.ConAlfa(Color.black, 0.7f), ang);
                 Pintar(flecha, p, (yo ? 19 : 16) * esc, col, ang);
             }
 
@@ -248,7 +248,7 @@ namespace TallerInformatico
             {
                 float y = r.yMax + 16, x = r.x;
                 void Entrada(Texture t, Color c, string texto) { Pintar(t, new Vector2(x + 8, y + 9), 14, c); var tx = Idioma.T(texto); GUI.Label(new Rect(x + 22, y, 200, 18), tx, leyenda); x += 30 + tx.Length * 7.5f; }
-                Entrada(flecha, Color.white, "Tú");
+                Entrada(flecha, Jugador.Local ? ColorJugador.De(Jugador.Local) : Color.white, "Tú");
                 Entrada(circulo, Tema.Acento, "Avería");
                 Entrada(circulo, Tema.Peligro, "Caído");
                 Entrada(circulo, Tema.Hex(0xFF8A2A), "Fuego");

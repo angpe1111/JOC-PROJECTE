@@ -70,8 +70,7 @@ namespace TallerInformatico
             var lado = frente.sqrMagnitude > 0.01f ? frente.normalized : Vector3.back;
             var p = transform.position + lado * 1.6f + new Vector3(Random.Range(-1.2f, 1.2f), 0, Random.Range(-0.6f, 0.6f));
             p.y = 0;
-            var c = ge.CrearFuga(p);
-            if (c) foreach (var r in c.GetComponentsInChildren<Renderer>()) r.material.color = new Color(0.95f, 0.95f, 0.9f);
+            ge.CrearPapeles(p);   // papeles, no una gotera (antes salía "¡Hay una gotera!" y hacían cortocircuito)
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Impresora, transform.position);
         }
 
