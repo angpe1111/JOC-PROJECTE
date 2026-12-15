@@ -28,15 +28,30 @@ namespace TallerInformatico
         public const float Radio = 8f;
 
         static Font fuente;
-        /// <summary>Bahnschrift (Windows) o, si no está, Segoe UI / Arial.</summary>
+        static readonly string[] FuentesPreferidas = {
+            "Bahnschrift", "Segoe UI", "Tahoma", "Arial",
+            "Liberation Sans", "Noto Sans", "DejaVu Sans", "Nimbus Sans", "Ubuntu", "Cantarell", "Roboto", "FreeSans"
+        };
+        /// <summary>Fuente de interfaz multiplataforma (Windows + Linux + fallback integrado).</summary>
         public static Font Fuente
         {
             get
             {
                 if (fuente == null)
                 {
-                    try { fuente = Font.CreateDynamicFontFromOSFont(new[] { "Bahnschrift", "Segoe UI", "Tahoma", "Arial" }, TNormal); }
+                    try
+                    {
+                        var instaladas = new System.Collections.Generic.HashSet<string>(
+                            Font.GetOSInstalledFontNames(), System.StringComparer.OrdinalIgnoreCase);
+                        var encontradas = new System.Collections.Generic.List<string>();
+                        foreach (var f in FuentesPreferidas)
+                            if (instaladas.Contains(f)) encontradas.Add(f);
+                        if (encontradas.Count > 0)
+                            fuente = Font.CreateDynamicFontFromOSFont(encontradas.ToArray(), TNormal);
+                    }
                     catch { fuente = null; }
+                    if (fuente == null)
+                        fuente = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 }
                 return fuente;
             }

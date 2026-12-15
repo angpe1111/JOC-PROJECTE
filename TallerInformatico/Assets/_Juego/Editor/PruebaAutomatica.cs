@@ -77,6 +77,26 @@ namespace TallerInformatico.Editor
             Debug.Log("[Taller] Compilación: " + s.result);
         }
 
+        /// <summary>Compila el juego nativo para Linux (x86_64) en Build/TallerInformatico.x86_64.</summary>
+        [MenuItem("Taller/Compilar para Linux")]
+        public static void CompilarLinux()
+        {
+            Directory.CreateDirectory("Build");
+            PlayerSettings.runInBackground = true;
+            PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
+            var opciones = new BuildPlayerOptions
+            {
+                scenes = new[] { CreadorEscena.EscenaRuta },
+                locationPathName = "Build/TallerInformatico.x86_64",
+                target = BuildTarget.StandaloneLinux64,
+                options = BuildOptions.None,
+            };
+            var informe = BuildPipeline.BuildPlayer(opciones);
+            var s = informe.summary;
+            File.WriteAllText(ResultadoCompilar, $"{s.result} · {s.totalErrors} errores · {s.totalWarnings} avisos · {s.totalSize / (1024 * 1024)} MB · {s.totalTime.TotalSeconds:0} s");
+            Debug.Log("[Taller] Compilación Linux: " + s.result);
+        }
+
         [MenuItem("Taller/Prueba de red (necesita compilar antes)")]
         public static void LanzarRed()
         {
