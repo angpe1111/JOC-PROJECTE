@@ -16,7 +16,16 @@ namespace TallerInformatico
                     var c = t.color; c.a = Mathf.Max(c.a, 0.6f); t.color = c;
                     continue;
                 }
-                if (!t.GetComponent<MirarCamara>()) t.gameObject.AddComponent<MirarCamara>();
+                var mc = t.GetComponent<MirarCamara>();
+                if (!mc) mc = t.gameObject.AddComponent<MirarCamara>();
+                // los que ya traen texto al empezar son nombres fijos (mesas, racks, cajas): solo cerca del jugador.
+                // Los de estado empiezan vacíos ("" en Servidor, Teléfono, Cuadro) y se ven siempre.
+                if (!string.IsNullOrEmpty(t.text) && !t.GetComponentInParent<Npc>())
+                {
+                    mc.soloCerca = true;
+                    // los racks van de 0,95 en 0,95 m: con 5 m se veían 6 nombres encima unos de otros; solo el de al lado
+                    if (t.GetComponentInParent<Servidor>()) mc.radioCerca = 1.8f;
+                }
                 TextoLegible.Aplicar(t);
             }
         }

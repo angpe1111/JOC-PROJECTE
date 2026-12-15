@@ -29,8 +29,11 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _AltoZocalo: 0.12
     - _Glossiness: 0.15
     m_Colors:
     - _Color: {r: 0.18325014, g: 0.18292731, b: 0.18862021, a: 1}
+    - _ColorTapa: {r: 0.11, g: 0.12, b: 0.15, a: 1}
+    - _ColorZocalo: {r: 0.3, g: 0.31, b: 0.34, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

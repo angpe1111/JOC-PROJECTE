@@ -19,7 +19,7 @@ namespace TallerInformatico.Editor
     [InitializeOnLoad]
     public static class CreadorEscena
     {
-        const int VERSION = 29;
+        const int VERSION = 30;
         const string Raiz = "Assets/_Juego";
         const string Datos = Raiz + "/Datos";
         const string Mats = Raiz + "/Materiales";
@@ -162,10 +162,12 @@ namespace TallerInformatico.Editor
             var escena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             var luz = new GameObject("Luz").AddComponent<Light>();
-            // luz de tarde que entra por las ventanas: cálida, baja y con sombras largas y suaves
-            luz.type = LightType.Directional; luz.intensity = 0.62f; luz.shadows = LightShadows.Soft; luz.shadowStrength = 0.8f;
+            // luz cálida desde bastante arriba: con las paredes a altura real, una luz baja (48°) tiraba sombras
+            // de 3 m que cruzaban las salas en diagonal y ensuciaban la vista de arriba. A 68° la sombra es corta
+            // (marca el pie de paredes y muebles, que ayuda a leer el volumen) y más suave.
+            luz.type = LightType.Directional; luz.intensity = 0.66f; luz.shadows = LightShadows.Soft; luz.shadowStrength = 0.6f;
             luz.color = new Color(1f, 0.9f, 0.76f);
-            luz.transform.rotation = Quaternion.Euler(48, -38, 0);
+            luz.transform.rotation = Quaternion.Euler(68, -32, 0);
             luz.transform.position = new Vector3(0, 25, 0);   // fuera de la vista (su icono no tapa la cámara)
             // ambiente de tres tonos: cielo frío, paredes neutras y suelo que rebota cálido
             RenderSettings.ambientMode = AmbientMode.Trilight;
@@ -182,6 +184,7 @@ namespace TallerInformatico.Editor
             var col = suelo.gameObject.AddComponent<BoxCollider>();
             col.size = new Vector3(AnchoX * 2 + 1, 0.1f, FondoZ * 2 + 1); col.center = new Vector3(0, -0.05f, 0);
             zonasDeColor = !Aula(suelo);
+            if (!zonasDeColor) SuelosPorSala(suelo);
             if (zonasDeColor)
                 Caja(suelo, new Vector3(0, -0.05f, 0), new Vector3(AnchoX * 2, 0.1f, FondoZ * 2), new Color(0.22f, 0.24f, 0.29f), "Suelo técnico");
             Zona(suelo, "ALMACÉN", new Rect(-14.8f, -4.7f, 7.9f, 4.3f), new Color(0.2f, 0.3f, 0.45f));
@@ -197,6 +200,7 @@ namespace TallerInformatico.Editor
             Pared(new Vector3(AnchoX + 0.2f, 1.5f, 0), new Vector3(0.4f, 3, FondoZ * 2 + 1));
             Pared(new Vector3(-AnchoX - 0.2f, 1.5f, 0), new Vector3(0.4f, 3, FondoZ * 2 + 1));
             DecorarAula(new GameObject("Decoración").transform);
+            DetallesSalas(new GameObject("Detalles de las salas").transform);
             Polvo(new GameObject("Polvo en el aire").transform);
 
             var sala = new GameObject("Sala de servidores").transform;
@@ -1051,11 +1055,14 @@ namespace TallerInformatico.Editor
             }
             Debug.Log($"[Taller] Aula colocada: {b.min} .. {b.max}");
 
+            DespejarAula(go.transform);
+
             var colisiones = new GameObject("Colisiones de muebles").transform;
             colisiones.SetParent(padre, false);
             foreach (var r in go.GetComponentsInChildren<Renderer>())
             {
                 var n = r.gameObject.name;
+                if (!r.gameObject.activeInHierarchy) continue;   // lo que se ha quitado para despejar
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
                 r.receiveShadows = true;
                 if (n.StartsWith("colision_paredes"))
@@ -1103,6 +1110,121 @@ namespace TallerInformatico.Editor
                 if (rb.max.y > 1.3f) cg.AddComponent<Ocultable>().renderers = new[] { r };
             }
             return true;
+        }
+
+        /// <summary>
+        /// El aula del modelo trae 20 mesas y 43 sillas: desde arriba era una mancha de rayas que no se usa para jugar.
+        /// Se dejan 12 mesas (las más cercanas al paso, al norte), sus sillas, y se quitan las sillas de oficina sueltas
+        /// lejos de cualquier mesa. Los tableros y el aluminio brillaban mucho (reflejos blancos): se pasan a mate.
+        /// </summary>
+        static void DespejarAula(Transform aula)
+        {
+            var mesas = new List<Renderer>();
+            foreach (var r in aula.GetComponentsInChildren<Renderer>(true))
+                if (r.gameObject.name.StartsWith("Mesa_Aula")) mesas.Add(r);
+            mesas.Sort((a, b) => b.bounds.center.z.CompareTo(a.bounds.center.z));   // de norte a sur
+            var quedan = new List<Bounds>();
+            for (int i = 0; i < mesas.Count; i++)
+            {
+                if (i < 12) quedan.Add(mesas[i].bounds);
+                else mesas[i].gameObject.SetActive(false);
+            }
+            bool JuntoAMesa(Vector3 p, float margen)
+            {
+                foreach (var b in quedan) { var e = b; e.Expand(margen); e.center = new Vector3(e.center.x, p.y, e.center.z); if (e.Contains(p)) return true; }
+                return false;
+            }
+            int sillas = 0;
+            foreach (var r in aula.GetComponentsInChildren<Renderer>(true))
+            {
+                var n = r.gameObject.name;
+                if (n.StartsWith("Silla_Aula") && !JuntoAMesa(r.bounds.center, 1.2f)) { r.gameObject.SetActive(false); sillas++; }
+            }
+            Debug.Log($"[Taller] Aula despejada: quedan {quedan.Count} mesas, fuera {mesas.Count - quedan.Count} mesas y {sillas} sillas.");
+
+            // mate: copia de cada material con mucho brillo (menos pantallas, cristal y agua)
+            var copias = new Dictionary<Material, Material>();
+            foreach (var r in aula.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.gameObject.name.StartsWith("paredes") || r.gameObject.name.StartsWith("colision")) continue;
+                var mats = r.sharedMaterials; bool cambia = false;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (!m || !m.HasProperty("_Glossiness")) continue;
+                    string mn = m.name.ToLower();
+                    if (mn.Contains("pantalla") || mn.Contains("cristal") || mn.Contains("agua") || mn.Contains("transp") || mn.Contains("led")) continue;
+                    float brillo = m.GetFloat("_Glossiness"), metal = m.HasProperty("_Metallic") ? m.GetFloat("_Metallic") : 0;
+                    if (brillo <= 0.45f && metal <= 0.5f) continue;
+                    if (!copias.TryGetValue(m, out var mate))
+                    {
+                        string ruta = $"{Mats}/Aula mate {m.name}.mat".Replace(":", "");
+                        mate = AssetDatabase.LoadAssetAtPath<Material>(ruta);
+                        if (!mate) { mate = new Material(m); AssetDatabase.CreateAsset(mate, ruta); }
+                        mate.CopyPropertiesFromMaterial(m);
+                        mate.shader = m.shader;
+                        mate.SetFloat("_Glossiness", Mathf.Min(brillo, 0.25f));
+                        if (mate.HasProperty("_Metallic")) mate.SetFloat("_Metallic", Mathf.Min(metal, 0.3f));
+                        EditorUtility.SetDirty(mate);
+                        copias[m] = mate;
+                    }
+                    mats[i] = mate; cambia = true;
+                }
+                if (cambia) r.sharedMaterials = mats;
+            }
+        }
+
+        /// <summary>
+        /// Suelo con textura por sala (el del modelo es un gris liso igual en todas partes): baldosa en el taller y el
+        /// pasillo, suelo técnico perforado en los servidores, hormigón en el almacén y tarima en el aula.
+        /// Son planos a 4 mm sobre el suelo del modelo; las paredes los tapan donde se meten debajo.
+        /// </summary>
+        static void SuelosPorSala(Transform padre)
+        {
+            var t = new GameObject("Suelos por sala").transform; t.SetParent(padre, false);
+            void Plano(string nombre, Rect r, string textura, Color tinte, float metrosPorTextura, float brillo)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                Object.DestroyImmediate(go.GetComponent<Collider>());
+                go.name = "Suelo " + nombre;
+                go.transform.SetParent(t, false);
+                go.transform.position = new Vector3(r.center.x, 0.004f, r.center.y);
+                go.transform.rotation = Quaternion.Euler(90, 0, 0);
+                go.transform.localScale = new Vector3(r.width, r.height, 1);
+                var m = Mat("Suelo " + nombre, tinte);
+                m.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Escenario}/Texturas/{textura}.png");
+                m.mainTextureScale = new Vector2(r.width / metrosPorTextura, r.height / metrosPorTextura);
+                m.SetFloat("_Glossiness", brillo);
+                m.SetFloat("_Metallic", 0);
+                var mr = go.GetComponent<MeshRenderer>();
+                mr.sharedMaterial = m;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = true;
+            }
+            // (x, z, ancho, fondo) — las salas del aula: ver el comentario de "mapa" en Crear()
+            Plano("taller", new Rect(-15f, -0.2f, 10.8f, 10.2f), "T_Suelo_Baldosa", new Color(1.0f, 0.97f, 0.92f), 1.2f, 0.15f);
+            Plano("almacén", new Rect(-15f, -10f, 10.8f, 9.8f), "T_Suelo_Hormigon", new Color(0.95f, 0.95f, 0.97f), 3f, 0.2f);
+            Plano("servidores", new Rect(4.3f, 0.15f, 10.7f, 9.85f), "T_Suelo_Perforada", new Color(0.85f, 0.9f, 1f), 1.2f, 0.25f);
+            Plano("aula", new Rect(4.2f, -10f, 10.8f, 10.2f), "T_Suelo_Madera", new Color(1f, 0.95f, 0.9f), 1.2f, 0.12f);
+            Plano("aseos", new Rect(-4.2f, -10f, 8.4f, 7.7f), "T_Suelo_Baldosa", new Color(0.86f, 0.95f, 0.95f), 0.6f, 0.3f);
+            Plano("cuartos", new Rect(-4.2f, 3.0f, 8.5f, 7.0f), "T_Suelo_Hormigon", new Color(0.8f, 0.82f, 0.86f), 3f, 0.15f);
+            Plano("pasillo", new Rect(-4.3f, -2.3f, 8.6f, 5.3f), "T_Suelo_Baldosa", new Color(0.82f, 0.86f, 0.92f), 0.9f, 0.18f);
+        }
+
+        /// <summary>Detalles pequeños que ayudan a leer cada sala sin llenarla: marcas en el suelo de los servidores y felpudos en los pasos.</summary>
+        static void DetallesSalas(Transform d)
+        {
+            Color amarillo = new Color(0.95f, 0.78f, 0.15f), negro = new Color(0.1f, 0.1f, 0.12f);
+            // servidores: línea amarilla de seguridad delante y detrás de cada fila de racks (pasillo frío / caliente)
+            foreach (var z in new[] { 8.0f, 5.6f, 3.2f })
+                foreach (var lado in new[] { -0.62f, 0.62f })
+                    Caja(d, new Vector3(9.07f, 0.008f, z + lado), new Vector3(7.9f, 0.006f, 0.07f), amarillo, "Línea de seguridad");
+            // franja de peligro junto a los cuadros eléctricos y SAI de la pared este
+            for (int i = 0; i < 12; i++)
+                Caja(d, new Vector3(13.85f, 0.009f, 1.0f + i * 0.72f), new Vector3(0.12f, 0.006f, 0.36f), i % 2 == 0 ? amarillo : negro, "Franja de peligro");
+            // felpudos oscuros en los pasos entre el pasillo y las salas (marcan por dónde se entra)
+            foreach (var (p, tam) in new[] { (new Vector3(-3.8f, 0.007f, 0f), new Vector3(1.0f, 0.01f, 1.8f)), (new Vector3(3.8f, 0.007f, 0f), new Vector3(1.0f, 0.01f, 1.8f)) })
+                Caja(d, p, tam, new Color(0.2f, 0.22f, 0.26f), "Felpudo");
         }
 
         static Bounds Limites(GameObject go)
