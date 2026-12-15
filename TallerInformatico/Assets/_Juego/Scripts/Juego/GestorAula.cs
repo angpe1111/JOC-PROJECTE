@@ -231,6 +231,7 @@ namespace TallerInformatico
             barreras.Clear();
             for (int i = 0; i < tramosObras.Count; i++)
                 if ((cuales & (1 << i)) != 0) barreras.Add(Barrera(tramosObras[i]));
+            if (barreras.Count > 0) Minimapa.Instancia?.HacerFoto();   // que el minimapa enseñe las vallas
         }
 
         static GameObject Barrera(Rect r)

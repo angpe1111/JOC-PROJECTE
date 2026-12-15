@@ -9,7 +9,8 @@ namespace TallerInformatico
     [RequireComponent(typeof(TextMesh))]
     public class TextoLegible : MonoBehaviour
     {
-        static readonly Vector2[] desplazamientos = { new Vector2(1, 1), new Vector2(-1, 1), new Vector2(1, -1), new Vector2(-1, -1), new Vector2(1.3f, 0), new Vector2(-1.3f, 0), new Vector2(0, 1.3f), new Vector2(0, -1.3f) };
+        // 4 copias en diagonal (antes 8): el contorno se lee igual y cuesta la mitad dibujarlo
+        static readonly Vector2[] desplazamientos = { new Vector2(1.2f, 1.2f), new Vector2(-1.2f, 1.2f), new Vector2(1.2f, -1.2f), new Vector2(-1.2f, -1.2f) };
         TextMesh tm;
         TextMesh[] sombras;
         TextoTraducido traduccion;

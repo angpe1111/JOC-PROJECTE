@@ -28,7 +28,7 @@ namespace TallerInformatico
 
         static void Crear()
         {
-            var fuente = FindFirstObjectByType<ModelosJugador>(FindObjectsInactive.Include);
+            var fuente = FindAnyObjectByType<ModelosJugador>(FindObjectsInactive.Include);
             if (!fuente || fuente.modelos == null || fuente.modelos.Length == 0) return;
             var raiz = new GameObject("Escaparate de personajes");
             instancia = raiz.AddComponent<Escaparate>();

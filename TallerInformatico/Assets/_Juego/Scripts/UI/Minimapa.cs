@@ -270,6 +270,6 @@ namespace TallerInformatico
         }
 
         GestorTickets tickets;
-        GestorTickets FindFirstTickets() { if (!tickets) tickets = FindFirstObjectByType<GestorTickets>(); return tickets; }
+        GestorTickets FindFirstTickets() { if (!tickets) tickets = FindAnyObjectByType<GestorTickets>(); return tickets; }
     }
 }

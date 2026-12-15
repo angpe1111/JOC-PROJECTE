@@ -21,6 +21,11 @@ namespace TallerInformatico
         public readonly NetworkVariable<byte> baile = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         /// <summary>Color del jugador (índice en ColorJugador.Colores), para distinguirlo de los demás.</summary>
         public readonly NetworkVariable<byte> color = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        // estadísticas del turno para el resumen final: las cuenta el anfitrión (los metros, cada uno los suyos)
+        public readonly NetworkVariable<int> statReparaciones = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<int> statTropiezos = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<int> statPiezas = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<float> statMetros = new NetworkVariable<float>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         public readonly NetworkVariable<int> trabajandoEn = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
         Jugador jugador;
@@ -112,9 +117,16 @@ namespace TallerInformatico
         void Update()
         {
             if (!IsSpawned) return;
+            if (IsServer)
+            {
+                if (statReparaciones.Value != jugador.StatReparaciones) statReparaciones.Value = jugador.StatReparaciones;
+                if (statTropiezos.Value != jugador.StatTropiezos) statTropiezos.Value = jugador.StatTropiezos;
+                if (statPiezas.Value != jugador.StatPiezas) statPiezas.Value = jugador.StatPiezas;
+            }
             if (IsOwner)
             {
                 if (Mathf.Abs(pitch.Value - jugador.Pitch) > 0.5f) pitch.Value = jugador.Pitch;
+                if (Mathf.Abs(statMetros.Value - jugador.StatMetros) > 1f) statMetros.Value = jugador.StatMetros;
             }
             else
             {

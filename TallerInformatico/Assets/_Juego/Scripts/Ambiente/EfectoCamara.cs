@@ -98,7 +98,7 @@ namespace TallerInformatico
                 QualitySettings.antiAliasing = 0;
                 QualitySettings.lodBias = 0.85f;
                 // Evitar que el suelo, el techo o piezas diminutas se rendericen en el mapa de sombras
-                foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+                foreach (var r in FindObjectsByType<MeshRenderer>())
                 {
                     if (!r || r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.Off) continue;
                     string n = r.gameObject.name;

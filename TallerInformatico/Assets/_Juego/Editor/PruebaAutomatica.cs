@@ -115,7 +115,7 @@ namespace TallerInformatico.Editor
         {
             var escena = EditorSceneManager.OpenScene(CreadorEscena.EscenaRuta);
             var paredes = new System.Collections.Generic.List<Collider>();
-            foreach (var c in Object.FindObjectsByType<Collider>(FindObjectsSortMode.None))
+            foreach (var c in Object.FindObjectsByType<Collider>())
             {
                 if (!c || !c.enabled) continue;
                 if (c.GetComponentInParent<Estacion>()) continue;
@@ -126,7 +126,7 @@ namespace TallerInformatico.Editor
             }
 
             bool tocado = false;
-            var imp = Object.FindFirstObjectByType<Impresora>();
+            var imp = Object.FindAnyObjectByType<Impresora>();
             if (imp)
             {
                 imp.transform.position = new Vector3(5.6f, 0f, -5.1f);
@@ -135,7 +135,7 @@ namespace TallerInformatico.Editor
                 Debug.Log($"[FixEstaciones] Impresora recolocada en {imp.transform.position}");
                 tocado = true;
             }
-            foreach (var est in Object.FindObjectsByType<Estacion>(FindObjectsSortMode.None))
+            foreach (var est in Object.FindObjectsByType<Estacion>())
             {
                 if (!est) continue;
                 var bc = est.GetComponent<BoxCollider>();
@@ -192,7 +192,7 @@ namespace TallerInformatico.Editor
             EditorSceneManager.OpenScene(CreadorEscena.EscenaRuta);
             // Recopilar todos los MeshFilters del escenario (excluyendo Estacion, suelo, techo)
             var mallasPared = new System.Collections.Generic.List<(string nombre, Transform tr, Mesh mesh, Bounds b)>();
-            foreach (var mf in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
+            foreach (var mf in Object.FindObjectsByType<MeshFilter>())
             {
                 if (!mf || !mf.sharedMesh) continue;
                 if (mf.GetComponentInParent<Estacion>()) continue;
@@ -208,7 +208,7 @@ namespace TallerInformatico.Editor
             foreach (var m in mallasPared)
                 Debug.Log($"[MapaParedes] MALLA: {m.nombre} bounds={m.b.min}..{m.b.max}");
 
-            foreach (var srv in Object.FindObjectsByType<Servidor>(FindObjectsSortMode.None))
+            foreach (var srv in Object.FindObjectsByType<Servidor>())
             {
                 if (!srv) continue;
                 var bc = srv.GetComponent<BoxCollider>();
@@ -273,7 +273,7 @@ namespace TallerInformatico.Editor
         {
             var escena = EditorSceneManager.OpenScene(CreadorEscena.EscenaRuta);
             var paredes = new System.Collections.Generic.List<Collider>();
-            foreach (var c in Object.FindObjectsByType<Collider>(FindObjectsSortMode.None))
+            foreach (var c in Object.FindObjectsByType<Collider>())
             {
                 if (!c || !c.enabled) continue;
                 if (c.GetComponentInParent<Estacion>()) continue;
@@ -284,7 +284,7 @@ namespace TallerInformatico.Editor
             }
 
             var aBorrar = new System.Collections.Generic.List<GameObject>();
-            foreach (var srv in Object.FindObjectsByType<Servidor>(FindObjectsSortMode.None))
+            foreach (var srv in Object.FindObjectsByType<Servidor>())
             {
                 if (!srv || srv.tipo != TipoDispositivo.Servidor) continue;
                 var bc = srv.GetComponent<BoxCollider>();

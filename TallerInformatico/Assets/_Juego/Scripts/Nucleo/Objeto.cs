@@ -77,7 +77,7 @@ namespace TallerInformatico
         static GameObject ClonarExtintorDeEscena(Transform padre)
         {
             MeshRenderer cuerpo = null;
-            var todos = FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+            var todos = FindObjectsByType<MeshRenderer>();
             foreach (var r in todos)
             {
                 if (!r || r.GetComponentInParent<Objeto>()) continue;

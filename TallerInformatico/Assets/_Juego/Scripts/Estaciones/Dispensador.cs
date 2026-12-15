@@ -26,13 +26,19 @@ namespace TallerInformatico
             }
         }
 
+        /// <summary>Lo usa el creador de la escena: convierte un objeto decorado (el extintor colgado) en dispensador.</summary>
+        public void ConfigurarDePared(ObjetoDef def, float alto, Vector3 lado)
+        {
+            objeto = def; esDecoradoPared = true; altoMesa = alto; frente = lado;
+        }
+
         static void ActivarExtintoresDePared(ObjetoDef defExtintor)
         {
             var existentes = new System.Collections.Generic.List<Vector3>();
-            foreach (var d0 in FindObjectsByType<Dispensador>(FindObjectsSortMode.None))
+            foreach (var d0 in FindObjectsByType<Dispensador>())
                 if (d0 && d0.objeto == defExtintor) existentes.Add(d0.transform.position);
 
-            foreach (var col in FindObjectsByType<Collider>(FindObjectsSortMode.None))
+            foreach (var col in FindObjectsByType<Collider>())
             {
                 if (!col) continue;
                 string nom = col.gameObject.name.ToLowerInvariant();

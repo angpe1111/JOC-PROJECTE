@@ -66,7 +66,24 @@ namespace TallerInformatico
 
         /// <summary>Panel del tema: redondeado, salvo los que cubren toda la pantalla.</summary>
         // todo el texto de la interfaz pasa por el traductor (Idioma)
-        static void Etiq(Rect r, string t, GUIStyle st) => GUI.Label(r, Idioma.T(t), st);
+        static void Etiq(Rect r, string t, GUIStyle st) => GUI.Label(r, Idioma.T(t), Idioma.DerechaAIzquierda ? Espejo(st) : st);
+
+        // en árabe, lo que va alineado a la izquierda pasa a la derecha (se lee de derecha a izquierda)
+        static readonly System.Collections.Generic.Dictionary<GUIStyle, GUIStyle> espejos = new System.Collections.Generic.Dictionary<GUIStyle, GUIStyle>();
+        static GUIStyle Espejo(GUIStyle st)
+        {
+            if (st == null) return st;
+            TextAnchor a = st.alignment, b;
+            switch (a)
+            {
+                case TextAnchor.UpperLeft: b = TextAnchor.UpperRight; break;
+                case TextAnchor.MiddleLeft: b = TextAnchor.MiddleRight; break;
+                case TextAnchor.LowerLeft: b = TextAnchor.LowerRight; break;
+                default: return st;
+            }
+            if (!espejos.TryGetValue(st, out var e) || e.alignment != b) { e = new GUIStyle(st) { alignment = b }; espejos[st] = e; }
+            return e;
+        }
         static void Etiq(Rect r, string t) => GUI.Label(r, Idioma.T(t));
 
         void Caja(Rect r, Color c) => Tema.Caja(r, c, r.height >= 600 || r.width <= 30 || r.height <= 30 ? Mathf.Min(r.height, r.width) / 2f * (r.height >= 600 ? 0 : 1) : Tema.Radio);
@@ -286,7 +303,7 @@ namespace TallerInformatico
                 Etiq(new Rect(W / 2 - 440, 294, 880, 60), tut.Texto, normalAjustado);   // antes se cortaba por la derecha
             }
             // ---- póster ----
-            if (!poster) poster = FindFirstObjectByType<Poster>();
+            if (!poster) poster = FindAnyObjectByType<Poster>();
             if (poster && gp && gp.Jugando && poster.Fraccion > 0.08f)
             {
                 Etiq(new Rect(0, H / 2 - 120, W, 30), "Leyendo la letra pequeña del póster…", centroNormal);
@@ -355,9 +372,9 @@ namespace TallerInformatico
             Jugador masRep = null, masTrop = null, masPasos = null;
             foreach (var x in lista)
             {
-                if (!masRep || x.StatReparaciones > masRep.StatReparaciones) masRep = x;
-                if (!masTrop || x.StatTropiezos > masTrop.StatTropiezos) masTrop = x;
-                if (!masPasos || x.StatMetros > masPasos.StatMetros) masPasos = x;
+                if (!masRep || x.ReparacionesTotal > masRep.ReparacionesTotal) masRep = x;
+                if (!masTrop || x.TropiezosTotal > masTrop.TropiezosTotal) masTrop = x;
+                if (!masPasos || x.MetrosTotal > masPasos.MetrosTotal) masPasos = x;
             }
             for (int i = 0; i < lista.Count; i++)
             {
@@ -366,10 +383,10 @@ namespace TallerInformatico
                 Caja(r, Tema.Panel);
                 string nombre = x.red ? x.red.NombreMostrado : x.numeroLocal == 1 ? "Jugador 2" : lista.Count > 1 ? "Jugador 1" : "Tú";
                 Etiq(new Rect(r.x + 10, r.y + 6, r.width - 20, 28), nombre, oroNormal);
-                Etiq(new Rect(r.x + 10, r.y + 36, r.width - 20, 24), $"Reparaciones: {x.StatReparaciones}", pequeno);
-                Etiq(new Rect(r.x + 10, r.y + 60, r.width - 20, 24), $"Piezas cogidas: {x.StatPiezas}", pequeno);
-                Etiq(new Rect(r.x + 10, r.y + 84, r.width - 20, 24), $"Tropiezos: {x.StatTropiezos}   ·   {x.StatMetros:0} m", pequeno);
-                string titulo = lista.Count < 2 ? "" : x == masRep && x.StatReparaciones > 0 ? "Manitas del turno" : x == masTrop && x.StatTropiezos > 0 ? "Rey del tropiezo" : x == masPasos ? "Maratoniano" : "";
+                Etiq(new Rect(r.x + 10, r.y + 36, r.width - 20, 24), $"Reparaciones: {x.ReparacionesTotal}", pequeno);
+                Etiq(new Rect(r.x + 10, r.y + 60, r.width - 20, 24), $"Piezas cogidas: {x.PiezasTotal}", pequeno);
+                Etiq(new Rect(r.x + 10, r.y + 84, r.width - 20, 24), $"Tropiezos: {x.TropiezosTotal}   ·   {x.MetrosTotal:0} m", pequeno);
+                string titulo = lista.Count < 2 ? "" : x == masRep && x.ReparacionesTotal > 0 ? "Manitas del turno" : x == masTrop && x.TropiezosTotal > 0 ? "Rey del tropiezo" : x == masPasos ? "Maratoniano" : "";
                 if (titulo != "") Etiq(new Rect(r.x + 10, r.y + 114, r.width - 20, 26), titulo, oroNormal);
             }
         }

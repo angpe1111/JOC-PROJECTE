@@ -29,6 +29,9 @@ namespace TallerInformatico
                 cache.Clear(); Version++;
             }
         }
+        /// <summary>¿El idioma elegido se escribe de derecha a izquierda? (árabe)</summary>
+        public static bool DerechaAIzquierda => Codigos[Actual] == "ar";
+
         /// <summary>Cambia cada vez que se elige otro idioma (los textos 3D se vuelven a traducir).</summary>
         public static int Version { get; private set; }
 

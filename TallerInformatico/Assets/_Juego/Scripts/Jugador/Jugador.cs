@@ -231,6 +231,12 @@ namespace TallerInformatico
         public int StatTropiezos { get; set; }
         public int StatPiezas { get; set; }
         public float StatMetros { get; private set; }
+        // lo que enseña el resumen: en red, lo que cuenta el anfitrión (los clientes no ejecutan las acciones)
+        bool StatsDeRed => red && red.IsSpawned && Red.EsCliente;
+        public int ReparacionesTotal => StatsDeRed ? red.statReparaciones.Value : StatReparaciones;
+        public int TropiezosTotal => StatsDeRed ? red.statTropiezos.Value : StatTropiezos;
+        public int PiezasTotal => StatsDeRed ? red.statPiezas.Value : StatPiezas;
+        public float MetrosTotal => red && red.IsSpawned && !EsPropio ? red.statMetros.Value : StatMetros;
         float tPaso;
 
         // ---- entrada: teclado, ratón y mando ----
@@ -398,6 +404,20 @@ namespace TallerInformatico
             animator.SetBool("EnElAire", aire);
             animator.SetBool("Celebrando", Celebrando);
             animator.SetInteger("Baile", Baile);
+            // andar con algo en las manos (solo si el modelo trae esa animación, p. ej. Raúl)
+            if (TieneParametro("Llevando")) animator.SetBool("Llevando", Lleva != null || ConCarrito);
+        }
+
+        Animator animParametros;
+        readonly System.Collections.Generic.HashSet<string> parametros = new System.Collections.Generic.HashSet<string>();
+        bool TieneParametro(string nombre)
+        {
+            if (animParametros != animator)
+            {
+                animParametros = animator; parametros.Clear();
+                if (animator && animator.runtimeAnimatorController) foreach (var p in animator.parameters) parametros.Add(p.name);
+            }
+            return parametros.Contains(nombre);
         }
 
         void AnimarTropiezo() { if (animator && animator.isActiveAndEnabled) animator.SetTrigger("Tropezar"); }

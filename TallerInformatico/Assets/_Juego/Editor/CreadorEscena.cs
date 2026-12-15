@@ -19,7 +19,7 @@ namespace TallerInformatico.Editor
     [InitializeOnLoad]
     public static class CreadorEscena
     {
-        const int VERSION = 34;   // 33 + quitar SRV-D1..D3, impresora y teléfono fuera de la pared (Guillem)
+        const int VERSION = 36;   // Raúl con Reparar propio y Caminar_Llevando; extintor de pared como estación
         const string Raiz = "Assets/_Juego";
         const string Datos = Raiz + "/Datos";
         const string Mats = Raiz + "/Materiales";
@@ -234,11 +234,13 @@ namespace TallerInformatico.Editor
             Vector3 haciaN = Vector3.forward, haciaS = Vector3.back, haciaE = Vector3.right, haciaO = Vector3.left;
 
             // ---- sala noreste: tres pasillos de 8 racks ----
-            // Servidores en dos salas: A y B arriba a la derecha, C y D abajo a la derecha (sin SRV-D1..D3 que atravesaban la pared)
-            var filas = new[] { ("A", 6.0f, 7.3f, 0), ("B", 6.0f, 4.5f, 0), ("C", 6.9f, -3.4f, 0), ("D", 6.9f, -6.4f, 3) };
-            foreach (var (letra, x0, z, inicio) in filas)
-                for (int i = inicio; i < 6; i++)
-                    Rack(sala, new Vector3(x0 + i * 1.0f, 0, z), $"SRV-{letra}{i + 1}", false, null, null);
+            // 24 servidores en dos salas: A y B arriba a la derecha, C y D abajo a la derecha.
+            // La fila D va más a la derecha y un poco más junta: en su sitio original, D1..D3 se metían en la pared
+            // del cuartito de la esquina (comprobado contra la malla de colisión del aula).
+            var filas = new[] { ("A", 6.0f, 7.3f, 1.0f), ("B", 6.0f, 4.5f, 1.0f), ("C", 6.9f, -3.4f, 1.0f), ("D", 9.4f, -6.4f, 0.95f) };
+            foreach (var (letra, x0, z, paso) in filas)
+                for (int i = 0; i < 6; i++)
+                    Rack(sala, new Vector3(x0 + i * paso, 0, z), $"SRV-{letra}{i + 1}", false, null, null);
             foreach (var srv in sala.GetComponentsInChildren<Servidor>()) srv.gameObject.name = "Servidor " + srv.nombreServidor;
 
             // ---- pared este de la sala de servidores: clima, red y SAI (se usan desde el oeste) ----
@@ -258,8 +260,7 @@ namespace TallerInformatico.Editor
             // los 6 objetos que se pueden coger, en una fila
             var almacen = new ObjetoDef[] { ram, ssd, fuente, vent, usb, bobina };
             for (int i = 0; i < almacen.Length; i++) Disp(sala, new Vector3(-13.6f + i * 1.2f, 0, -1.3f), almacen[i], haciaS);
-            // el extintor, junto a la entrada de la sala de servidores (al lado del de la pared)
-            Disp(sala, new Vector3(9.4f, 0, 0.75f), extintor, haciaN);   // pared sur de la sala de servidores, con sitio alrededor
+            ExtintoresDePared(suelo, sala, extintor);   // el extintor: el que cuelga de la pared junto a la sala de servidores (sin estante aparte)
             foreach (var z in new[] { -6.6f, -7.7f, -8.8f }) Mesa<Estacion>(sala, new Vector3(-14.3f, 0, z), colMesa, "", haciaE);
             Mesa<Telefono>(sala, new Vector3(-4.95f, 0, -4.0f), new Color(0.55f, 0.35f, 0.25f), "Teléfono del jefe", haciaO);
 
@@ -625,7 +626,7 @@ namespace TallerInformatico.Editor
         /// <summary>(nombre, carpeta en Modelos, clip que hace al reparar, brillo del material, momentos de los golpes al reparar)</summary>
         static readonly (string nombre, string clipTrabajar, float brillo, float[] golpes)[] ModelosPersonajes =
         {
-            ("Poxe", "Saludar", 0.35f, new float[0]),
+            ("Poxe", "Reparar", 0.35f, new float[0]),   // antes reparaba con la animación de Saludar
             ("Albert", "Reparar", 0.25f, new[] { 0.075f, 0.325f, 0.575f, 0.825f }),   // directo, cruzado, gancho y uppercut
         };
 
@@ -776,11 +777,29 @@ namespace TallerInformatico.Editor
             if (clips.TryGetValue("Andar", out var a)) arbol.AddChild(a, 4.6f);   // la animación va a ritmo normal justo a la velocidad de andar
             if (clips.TryGetValue("Correr", out var r)) arbol.AddChild(r, 7.4f);
             sm.defaultState = estado;
+            // andar llevando algo (si el modelo trae "Caminar_Llevando"): mismo árbol, con esa animación en vez de Andar
+            UnityEditor.Animations.AnimatorState llevando = null;
+            if (clips.TryGetValue("Caminar_Llevando", out var cl))
+            {
+                ctrl.AddParameter("Llevando", AnimatorControllerParameterType.Bool);
+                llevando = ctrl.CreateBlendTreeInController("Moverse llevando", out var arbolL, 0);
+                arbolL.blendParameter = "Velocidad";
+                arbolL.useAutomaticThresholds = false;
+                if (q) arbolL.AddChild(q, 0f);
+                arbolL.AddChild(cl, 4.6f);
+                if (r) arbolL.AddChild(r, 7.4f);
+                var ida = estado.AddTransition(llevando); ida.AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0, "Llevando"); ida.duration = 0.2f; ida.hasExitTime = false;
+                var vuelta = llevando.AddTransition(estado); vuelta.AddCondition(UnityEditor.Animations.AnimatorConditionMode.IfNot, 0, "Llevando"); vuelta.duration = 0.2f; vuelta.hasExitTime = false;
+            }
             if (clips.TryGetValue(clipTrabajar, out var s))
             {
                 var trabajar = sm.AddState("Trabajando");
                 trabajar.motion = s;
-                var ida = estado.AddTransition(trabajar); ida.AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0, "Trabajando"); ida.duration = 0.15f; ida.hasExitTime = false;
+                foreach (var desde in new[] { estado, llevando })
+                {
+                    if (desde == null) continue;
+                    var ida = desde.AddTransition(trabajar); ida.AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0, "Trabajando"); ida.duration = 0.15f; ida.hasExitTime = false;
+                }
                 var vuelta = trabajar.AddTransition(estado); vuelta.AddCondition(UnityEditor.Animations.AnimatorConditionMode.IfNot, 0, "Trabajando"); vuelta.duration = 0.2f; vuelta.hasExitTime = false;
             }
             ctrl.AddParameter("EnElAire", AnimatorControllerParameterType.Bool);
@@ -1057,6 +1076,28 @@ namespace TallerInformatico.Editor
             }
         }
 
+        /// <summary>Los extintores colgados del aula se cogen con E: se crean aquí (en la escena, igual en todos los ordenadores).</summary>
+        static void ExtintoresDePared(Transform suelo, Transform sala, ObjetoDef extintor)
+        {
+            var aula = BuscarHijo(suelo, "Aula");
+            if (!aula) return;
+            foreach (var r in aula.GetComponentsInChildren<Renderer>())
+            {
+                var n = r.gameObject.name;
+                if (!n.StartsWith("Extintor.") || n.Contains("Nube")) continue;   // el cuerpo; no la manguera ni la palanca
+                var b = r.bounds;
+                var go = new GameObject("Extintor de pared");
+                go.transform.SetParent(sala, false);
+                go.transform.position = new Vector3(b.center.x, 0, b.center.z);
+                var col = go.AddComponent<BoxCollider>();
+                col.isTrigger = true;
+                col.center = new Vector3(0, Mathf.Max(0.6f, b.center.y), 0);
+                col.size = new Vector3(0.85f, 1.2f, 0.85f);
+                // se usa desde delante: el lado abierto (hacia el sur)
+                go.AddComponent<Dispensador>().ConfigurarDePared(extintor, Mathf.Max(0.8f, b.center.y), Vector3.back);
+            }
+        }
+
         static List<Vector3> Puntos(params float[] xz)
         {
             var l = new List<Vector3>();
@@ -1253,9 +1294,9 @@ namespace TallerInformatico.Editor
             Color amarillo = new Color(0.95f, 0.78f, 0.15f), negro = new Color(0.1f, 0.1f, 0.12f);
             // servidores: línea amarilla de seguridad delante y detrás de cada fila de racks (pasillo frío / caliente)
             // (filas de 6: A y B arriba a la derecha, C y D abajo)
-            foreach (var (cx, z) in new[] { (8.5f, 7.3f), (8.5f, 4.5f), (9.4f, -3.4f), (9.4f, -6.4f) })
+            foreach (var (cx, z, largo) in new[] { (8.5f, 7.3f, 6.4f), (8.5f, 4.5f, 6.4f), (9.4f, -3.4f, 6.4f), (11.78f, -6.4f, 6.1f) })
                 foreach (var lado in new[] { -0.62f, 0.62f })
-                    Caja(d, new Vector3(cx, 0.008f, z + lado), new Vector3(6.4f, 0.006f, 0.07f), amarillo, "Línea de seguridad");
+                    Caja(d, new Vector3(cx, 0.008f, z + lado), new Vector3(largo, 0.006f, 0.07f), amarillo, "Línea de seguridad");
             // franja de peligro junto a los cuadros eléctricos y SAI de la pared este
             for (int i = 0; i < 12; i++)
                 Caja(d, new Vector3(13.85f, 0.009f, 1.0f + i * 0.72f), new Vector3(0.12f, 0.006f, 0.36f), i % 2 == 0 ? amarillo : negro, "Franja de peligro");

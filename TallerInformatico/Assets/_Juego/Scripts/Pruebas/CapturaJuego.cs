@@ -48,7 +48,7 @@ namespace TallerInformatico
                     // llevar una pieza en la mano (para ver las manos con IK)
                     if (est.StartsWith("Llevando") && !pieza)
                     {
-                        var disp = FindFirstObjectByType<Dispensador>();
+                        var disp = FindAnyObjectByType<Dispensador>();
                         if (disp && disp.objeto)
                         {
                             pieza = Objeto.Crear(disp.objeto, j.mano.position);

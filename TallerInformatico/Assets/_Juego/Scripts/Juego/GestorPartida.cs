@@ -73,7 +73,7 @@ namespace TallerInformatico
             if (materialParticulas) Ambiente.Particulas = materialParticulas;
             if (prefabJugadorRed) Red.PrefabJugador = prefabJugadorRed;
             // la pizarra de tareas (con su ordenador y la caja del pendrive) se crea aquí, igual en todos los ordenadores
-            if (!FindFirstObjectByType<GestorPizarra>()) new GameObject("Gestor pizarra").AddComponent<GestorPizarra>();
+            if (!FindAnyObjectByType<GestorPizarra>()) new GameObject("Gestor pizarra").AddComponent<GestorPizarra>();
         }
 
         void Start()
