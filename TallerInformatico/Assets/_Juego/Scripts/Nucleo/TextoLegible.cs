@@ -12,6 +12,7 @@ namespace TallerInformatico
         static readonly Vector2[] desplazamientos = { new Vector2(1, 1), new Vector2(-1, 1), new Vector2(1, -1), new Vector2(-1, -1), new Vector2(1.3f, 0), new Vector2(-1.3f, 0), new Vector2(0, 1.3f), new Vector2(0, -1.3f) };
         TextMesh tm;
         TextMesh[] sombras;
+        TextoTraducido traduccion;
         string ultimo;
         float alfaUltimo = -1;
 
@@ -25,6 +26,8 @@ namespace TallerInformatico
         void Start()
         {
             tm = GetComponent<TextMesh>();
+            traduccion = GetComponent<TextoTraducido>() ?? gameObject.AddComponent<TextoTraducido>();
+            traduccion.Actualizar();
             var f = Tema.Fuente;
             if (f)
             {
@@ -50,7 +53,11 @@ namespace TallerInformatico
             Copiar();
         }
 
-        void LateUpdate() { if (tm && (tm.text != ultimo || !Mathf.Approximately(tm.color.a, alfaUltimo))) Copiar(); }
+        void LateUpdate()
+        {
+            if (traduccion) traduccion.Actualizar();   // primero se traduce; luego el contorno copia lo que se ve
+            if (tm && (tm.text != ultimo || !Mathf.Approximately(tm.color.a, alfaUltimo))) Copiar();
+        }
 
         void Copiar()
         {

@@ -8,19 +8,19 @@ namespace TallerInformatico
     /// </summary>
     public static class Teclas
     {
-        public enum Accion { Arriba, Abajo, Izquierda, Derecha, Correr, Coger, Reparar, Soltar, Carrito, Pieza, Vista, Bailes, Mapa }
+        public enum Accion { Arriba, Abajo, Izquierda, Derecha, Correr, Coger, Reparar, Soltar, Carrito, Pieza, Vista, Bailes, Mapa, Reiniciar }
 
         public static readonly string[] Nombres =
         {
             "Andar arriba", "Andar abajo", "Andar izquierda", "Andar derecha", "Correr", "Coger / dejar", "Reparar (mantener)",
-            "Soltar al suelo", "Aparcar el carrito", "Cambiar pieza", "Cambiar de vista", "Ruleta de bailes", "Mapa grande",
+            "Soltar al suelo", "Aparcar el carrito", "Cambiar pieza", "Cambiar de vista", "Ruleta de bailes", "Mapa grande", "Reiniciar turno (x2)",
         };
 
         static readonly KeyCode[,] PorDefecto =
         {
             { KeyCode.W, KeyCode.UpArrow }, { KeyCode.S, KeyCode.DownArrow }, { KeyCode.A, KeyCode.LeftArrow }, { KeyCode.D, KeyCode.RightArrow },
             { KeyCode.LeftShift, KeyCode.None }, { KeyCode.E, KeyCode.Return }, { KeyCode.F, KeyCode.RightShift }, { KeyCode.Q, KeyCode.RightControl },
-            { KeyCode.G, KeyCode.Backspace }, { KeyCode.Tab, KeyCode.End }, { KeyCode.V, KeyCode.None }, { KeyCode.B, KeyCode.None }, { KeyCode.N, KeyCode.None },
+            { KeyCode.G, KeyCode.Backspace }, { KeyCode.Tab, KeyCode.End }, { KeyCode.V, KeyCode.None }, { KeyCode.B, KeyCode.None }, { KeyCode.N, KeyCode.None }, { KeyCode.R, KeyCode.None },
         };
 
         public static int Cantidad => Nombres.Length;
