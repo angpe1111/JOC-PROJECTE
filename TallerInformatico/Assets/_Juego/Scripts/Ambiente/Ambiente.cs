@@ -129,5 +129,29 @@ namespace TallerInformatico
             ps.Play();
             return ps;
         }
+
+        /// <summary>Chorro de espuma blanca CO2 al apagar un servidor en llamas con el extintor.</summary>
+        public static ParticleSystem Espuma(Transform padre, Vector3 pos)
+        {
+            var ps = Sistema(padre, pos, "EspumaExtintor");
+            var main = ps.main;
+            main.loop = true;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.28f, 0.55f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1.8f, 3.4f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.14f, 0.34f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.95f, 0.98f, 1f, 0.85f), new Color(0.82f, 0.9f, 0.98f, 0.55f));
+            main.maxParticles = 80;
+            var em = ps.emission; em.rateOverTime = 45; em.enabled = false;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 22f; sh.radius = 0.08f;
+            var tam = ps.sizeOverLifetime; tam.enabled = true;
+            tam.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 0.5f, 1, 1.5f));
+            var col = ps.colorOverLifetime; col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(new Color(0.85f, 0.92f, 1f), 1) },
+                      new[] { new GradientAlphaKey(0.85f, 0), new GradientAlphaKey(0.45f, 0.6f), new GradientAlphaKey(0, 1) });
+            col.color = g;
+            ps.Play();
+            return ps;
+        }
     }
 }
