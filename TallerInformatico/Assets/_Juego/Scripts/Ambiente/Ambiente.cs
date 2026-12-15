@@ -74,21 +74,24 @@ namespace TallerInformatico
 
         public static ParticleSystem Humo(Transform padre, Vector3 pos)
         {
+            // columna corta y bastante transparente: con varios servidores ardiendo se sigue viendo la sala
             var ps = Sistema(padre, pos, "Humo");
             var main = ps.main;
             main.loop = true;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(1.5f, 2.5f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 1.1f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.4f, 0.9f);
-            main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.15f, 0.15f, 0.15f, 0.7f), new Color(0.3f, 0.3f, 0.3f, 0.5f));
-            main.maxParticles = 80;
-            var em = ps.emission; em.rateOverTime = 14;
-            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.25f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.9f, 1.5f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.35f, 0.7f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.25f, 0.5f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.2f, 0.2f, 0.2f, 0.32f), new Color(0.35f, 0.35f, 0.35f, 0.22f));
+            main.maxParticles = 30;
+            var em = ps.emission; em.rateOverTime = 7;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.18f;
             ps.transform.localRotation = Quaternion.Euler(-90, 0, 0);
+            var tam = ps.sizeOverLifetime; tam.enabled = true;
+            tam.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 0.7f, 1, 1.3f));
             var col = ps.colorOverLifetime; col.enabled = true;
             var g = new Gradient();
-            g.SetKeys(new[] { new GradientColorKey(Color.gray, 0), new GradientColorKey(Color.black, 1) },
-                      new[] { new GradientAlphaKey(0.7f, 0), new GradientAlphaKey(0, 1) });
+            g.SetKeys(new[] { new GradientColorKey(Color.gray, 0), new GradientColorKey(new Color(0.15f, 0.15f, 0.15f), 1) },
+                      new[] { new GradientAlphaKey(0.32f, 0), new GradientAlphaKey(0.18f, 0.5f), new GradientAlphaKey(0, 1) });
             col.color = g;
             ps.Play();
             return ps;

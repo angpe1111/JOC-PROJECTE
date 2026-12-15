@@ -14,6 +14,8 @@ namespace TallerInformatico
                 if (enSuelo)
                 {
                     var c = t.color; c.a = Mathf.Max(c.a, 0.6f); t.color = c;
+                    if (Tema.Fuente) { t.font = Tema.Fuente; t.GetComponent<MeshRenderer>().sharedMaterial = Tema.Fuente.material; }
+                    if (!t.GetComponent<TextoTraducido>()) t.gameObject.AddComponent<TextoTraducido>();
                     continue;
                 }
                 var mc = t.GetComponent<MirarCamara>();

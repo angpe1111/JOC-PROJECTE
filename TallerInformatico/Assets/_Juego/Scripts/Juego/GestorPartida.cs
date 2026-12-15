@@ -110,6 +110,13 @@ namespace TallerInformatico
                     if (CuentaAtrasRestante <= 0) EmpezarYa();
                     break;
                 case Estado.Jugando:
+                    // reiniciar el turno en plena partida: la tecla dos veces seguidas (así no se hace sin querer)
+                    if (!PausaLocal && Input.GetKeyDown(Teclas.Tecla(0, Teclas.Accion.Reiniciar)))
+                    {
+                        if (Time.unscaledTime - ultimoReinicio < 2f) { Repetir(); return; }
+                        ultimoReinicio = Time.unscaledTime;
+                        AvisoLocal($"Pulsa {Teclas.Nombre(Teclas.Tecla(0, Teclas.Accion.Reiniciar))} otra vez para reiniciar el turno");
+                    }
                     Restante -= Time.deltaTime;
                     if (Restante <= 0) { Restante = 0; Terminar(); }
                     break;
@@ -147,6 +154,7 @@ namespace TallerInformatico
         }
 
         Estado antesDePausa;
+        float ultimoReinicio = -10f;
 
         /// <summary>Para el juego (Esc o P) y enseña el menú de pausa.</summary>
         public void Pausar()

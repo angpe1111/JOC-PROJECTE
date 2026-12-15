@@ -22,8 +22,8 @@ namespace TallerInformatico
         // salas: nombre y centro (x, z)
         static readonly (string nombre, Vector2 pos)[] Salas =
         {
-            ("SERVIDORES", new Vector2(9.5f, 5.5f)), ("TALLER", new Vector2(-9.5f, 6.8f)), ("ALMACÉN", new Vector2(-10f, -3.2f)),
-            ("AULA", new Vector2(10f, -5f)), ("PASILLO", new Vector2(0f, 0.6f)), ("ASEOS", new Vector2(0f, -6f)),
+            ("SERVIDORES", new Vector2(8.5f, 5.9f)), ("TALLER", new Vector2(-9.5f, 6.8f)), ("ALMACÉN", new Vector2(-10f, -3.2f)),
+            ("SERVIDORES", new Vector2(9.4f, -4.9f)), ("PASILLO", new Vector2(0f, 0.6f)), ("ASEOS", new Vector2(0f, -6f)),
         };
 
         RenderTexture foto;
@@ -116,7 +116,7 @@ namespace TallerInformatico
         static void Pintar(Texture t, Vector2 c, float tam, Color col, float angulo = 0)
         {
             var antes = GUI.color; var m = GUI.matrix;
-            if (angulo != 0) GUIUtility.RotateAroundPivot(angulo, c);
+            if (angulo != 0) Tema.Girar(angulo, c);
             GUI.color = col;
             GUI.DrawTexture(new Rect(c.x - tam / 2, c.y - tam / 2, tam, tam), t);
             GUI.color = antes; GUI.matrix = m;
@@ -128,7 +128,7 @@ namespace TallerInformatico
             float largo = d.magnitude;
             if (largo < 0.5f) return;
             var antes = GUI.color; var m = GUI.matrix;
-            GUIUtility.RotateAroundPivot(Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, a);
+            Tema.Girar(Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, a);
             GUI.color = col;
             GUI.DrawTexture(new Rect(a.x, a.y - grosor / 2, largo, grosor), blanco);
             GUI.color = antes; GUI.matrix = m;
@@ -165,7 +165,7 @@ namespace TallerInformatico
 
             // nombres de las salas
             foreach (var (nombre, pos) in Salas)
-                GUI.Label(new Rect(APantalla(new Vector3(pos.x, 0, pos.y), r) - new Vector2(70, 10), new Vector2(140, 20)), nombre, sala);
+                GUI.Label(new Rect(APantalla(new Vector3(pos.x, 0, pos.y), r) - new Vector2(70, 10), new Vector2(140, 20)), Idioma.T(nombre), sala);
 
             // lo que se ve en pantalla (el trapecio de la cámara sobre el suelo)
             foreach (var j in Jugador.Todos)
@@ -184,7 +184,13 @@ namespace TallerInformatico
                     var s = APantalla(p, r);
                     esquinas[i] = new Vector2(Mathf.Clamp(s.x, r.xMin, r.xMax), Mathf.Clamp(s.y, r.yMin, r.yMax));
                 }
-                if (ok) for (int i = 0; i < 4; i++) Linea(esquinas[i], esquinas[(i + 1) % 4], 1.5f, Tema.ConAlfa(Tema.Tinta, 0.35f));
+                if (!ok) continue;
+                // rectángulo recto que abarca lo visible (las líneas giradas se descolocaban con la escala del HUD)
+                float x0 = Mathf.Min(esquinas[0].x, esquinas[1].x, esquinas[2].x, esquinas[3].x), x1 = Mathf.Max(esquinas[0].x, esquinas[1].x, esquinas[2].x, esquinas[3].x);
+                float y0 = Mathf.Min(esquinas[0].y, esquinas[1].y, esquinas[2].y, esquinas[3].y), y1 = Mathf.Max(esquinas[0].y, esquinas[1].y, esquinas[2].y, esquinas[3].y);
+                var c = Tema.ConAlfa(Tema.Tinta, 0.35f); float g = 1.5f;
+                Tema.Caja(new Rect(x0, y0, x1 - x0, g), c, 0); Tema.Caja(new Rect(x0, y1 - g, x1 - x0, g), c, 0);
+                Tema.Caja(new Rect(x0, y0, g, y1 - y0), c, 0); Tema.Caja(new Rect(x1 - g, y0, g, y1 - y0), c, 0);
             }
 
             float pulso = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f);
@@ -241,7 +247,7 @@ namespace TallerInformatico
             if (Grande && W > 0)
             {
                 float y = r.yMax + 16, x = r.x;
-                void Entrada(Texture t, Color c, string texto) { Pintar(t, new Vector2(x + 8, y + 9), 14, c); GUI.Label(new Rect(x + 22, y, 200, 18), texto, leyenda); x += 30 + texto.Length * 7.5f; }
+                void Entrada(Texture t, Color c, string texto) { Pintar(t, new Vector2(x + 8, y + 9), 14, c); var tx = Idioma.T(texto); GUI.Label(new Rect(x + 22, y, 200, 18), tx, leyenda); x += 30 + tx.Length * 7.5f; }
                 Entrada(flecha, Color.white, "Tú");
                 Entrada(circulo, Tema.Acento, "Avería");
                 Entrada(circulo, Tema.Peligro, "Caído");
@@ -250,10 +256,10 @@ namespace TallerInformatico
                 Entrada(circulo, Tema.Ok, "B becario");
                 Entrada(circulo, Tema.Info, "? usuario en soporte");
                 Entrada(circulo, Tema.Acento, "! impresora atascada");
-                GUI.Label(new Rect(r.xMax - 260, y, 260, 18), $"{Teclas.Nombre(Teclas.Tecla(0, Teclas.Accion.Mapa))} para cerrar", leyenda);
+                GUI.Label(new Rect(r.xMax - 260, y, 260, 18), Idioma.T($"{Teclas.Nombre(Teclas.Tecla(0, Teclas.Accion.Mapa))} para cerrar"), leyenda);
             }
             else
-                GUI.Label(new Rect(r.x, r.yMax + 6, r.width, 18), $"{Teclas.Nombre(Teclas.Tecla(0, Teclas.Accion.Mapa))}: mapa grande", leyenda);
+                GUI.Label(new Rect(r.x, r.yMax + 6, r.width, 18), Idioma.T($"{Teclas.Nombre(Teclas.Tecla(0, Teclas.Accion.Mapa))}: mapa grande"), leyenda);
         }
 
         void Icono(Vector2 p, string signo, Color c, float esc, float pulso)
