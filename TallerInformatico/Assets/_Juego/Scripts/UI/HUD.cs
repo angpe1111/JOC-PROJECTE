@@ -71,6 +71,28 @@ namespace TallerInformatico
             Tema.Barra(r, f, c);
         }
 
+        // ---- contador de FPS (media suave, se actualiza 4 veces por segundo) ----
+        float fpsAcum, fpsTiempo, fpsMostrado, msMostrado; int fpsCuadros;
+        void Update()
+        {
+            fpsAcum += Time.unscaledDeltaTime; fpsCuadros++;
+            if ((fpsTiempo += Time.unscaledDeltaTime) < 0.25f) return;
+            fpsMostrado = fpsCuadros / Mathf.Max(fpsAcum, 1e-4f); msMostrado = fpsAcum / fpsCuadros * 1000f;
+            fpsAcum = 0; fpsCuadros = 0; fpsTiempo = 0;
+        }
+
+        void ContadorFps(float W, float H)
+        {
+            if (!Opciones.MostrarFps || fpsMostrado <= 0) return;
+            var c = fpsMostrado >= 55 ? Tema.Ok : fpsMostrado >= 30 ? Tema.Acento : Tema.Peligro;
+            var r = new Rect(W - 170, H - 34, 156, 26);
+            Caja(r, Tema.ConAlfa(Tema.Fondo, 0.7f));
+            var antes = derechaPeq.normal.textColor;
+            derechaPeq.normal.textColor = c;
+            GUI.Label(new Rect(r.x, r.y + 4, r.width - 10, 20), $"{fpsMostrado:0} FPS · {msMostrado:0.0} ms", derechaPeq);
+            derechaPeq.normal.textColor = antes;
+        }
+
         void OnGUI()
         {
             Estilos();
@@ -80,6 +102,7 @@ namespace TallerInformatico
             float esc = Screen.height / 1080f;
             GUI.matrix = Matrix4x4.Scale(new Vector3(esc, esc, 1));
             float W = Screen.width / esc, H = 1080f;
+            ContadorFps(W, H);
 
             if (gp && gp.Fase == GestorPartida.Estado.Menu) { if (Red.Activa) Sala(gp, W, H); else Menu(gp, W, H); return; }
             if (gp && gp.EnPausa) { MenuPausa(gp, W, H); return; }
@@ -535,6 +558,7 @@ namespace TallerInformatico
         Pagina volverDePersonaje = Pagina.Inicio;
         bool personajeEnSala;
         Poster poster;
+        string campoFps;
 
         /// <summary>Elegir personaje: una tarjeta con foto por cada uno; se pulsa la tarjeta entera.</summary>
         void PaginaPersonaje(float W, float H, System.Action volver)
@@ -627,6 +651,8 @@ namespace TallerInformatico
             if (inv != Opciones.InvertirY) Opciones.InvertirY = inv; y += 54;
             bool dos = Casilla(new Rect(W / 2 - 380, y, 760, 44), Opciones.DosJugadores, "Dos jugadores en este ordenador (pantalla partida)");
             if (dos != Opciones.DosJugadores) Opciones.DosJugadores = dos; y += 54;
+            bool verFps = Casilla(new Rect(W / 2 - 380, y, 760, 44), Opciones.MostrarFps, "Contador de FPS");
+            if (verFps != Opciones.MostrarFps) Opciones.MostrarFps = verFps; y += 54;
             // ---- pantalla ----
             GUI.Label(new Rect(W / 2 - 380, y, 300, 40), "Pantalla", deslizTexto);
             for (int i = 0; i < 3; i++)
@@ -645,14 +671,28 @@ namespace TallerInformatico
                 if (Boton(new Rect(W / 2 - 60 + i * 112, y, 104, 40), msaa[i] == 0 ? "No" : msaa[i] + "x", Opciones.Suavizado == msaa[i] ? botonPeqSel : botonPeq)) Opciones.Suavizado = msaa[i];
             y += 52;
             GUI.Label(new Rect(W / 2 - 380, y, 300, 40), "FPS máximo", deslizTexto);
-            int[] fps = { 30, 60, 120, 0 };
-            for (int i = 0; i < fps.Length; i++)
             {
-                bool sel = !Opciones.VSync && Opciones.FpsMaximo == fps[i];
-                if (Boton(new Rect(W / 2 - 60 + i * 90, y, 82, 40), fps[i] == 0 ? "Sin lím." : fps[i].ToString(), sel ? botonPeqSel : botonPeq)) { Opciones.FpsMaximo = fps[i]; Opciones.VSync = false; }
+                // barra de 20 a 240 (al final del todo: sin límite) y casilla para escribir el número
+                bool vs = Opciones.VSync;
+                int fpsAhora = Opciones.FpsMaximo;
+                GUI.enabled = !vs;
+                float v = GUI.HorizontalSlider(new Rect(W / 2 - 60, y + 14, 250, 30), fpsAhora <= 0 ? 250f : fpsAhora, 20f, 250f);
+                int nuevoFps = v >= 245f ? 0 : Mathf.RoundToInt(v / 5f) * 5;
+                if (!vs && nuevoFps != fpsAhora && GUIUtility.hotControl != 0) { Opciones.FpsMaximo = nuevoFps; campoFps = null; }
+                if (campoFps == null) campoFps = Opciones.FpsMaximo <= 0 ? "" : Opciones.FpsMaximo.ToString();
+                GUI.SetNextControlName("campoFps");
+                var escrito = GUI.TextField(new Rect(W / 2 + 200, y + 2, 90, 36), campoFps, 4, campoSt);
+                if (escrito != campoFps)
+                {
+                    campoFps = new string(System.Array.FindAll(escrito.ToCharArray(), char.IsDigit));
+                    if (campoFps == "") Opciones.FpsMaximo = 0;
+                    else if (int.TryParse(campoFps, out int n) && n >= 10) Opciones.FpsMaximo = Mathf.Min(n, 999);
+                }
+                GUI.enabled = true;
+                if (Boton(new Rect(W / 2 + 300, y, 80, 40), "VSync", vs ? botonPeqSel : botonPeq)) Opciones.VSync = !vs;
+                GUI.Label(new Rect(W / 2 - 60, y + 34, 330, 22), vs ? "Con VSync manda la pantalla" : Opciones.FpsMaximo <= 0 ? "Sin límite (casilla vacía)" : $"{Opciones.FpsMaximo} FPS", pequeno);
             }
-            if (Boton(new Rect(W / 2 + 300, y, 80, 40), "VSync", Opciones.VSync ? botonPeqSel : botonPeq)) Opciones.VSync = !Opciones.VSync;
-            y += 60;
+            y += 66;
             GUI.Label(new Rect(W / 2 - 380, y, 300, 40), "Calidad gráfica", deslizTexto);
             var nombres = QualitySettings.names;
             for (int i = 0; i < nombres.Length; i++)

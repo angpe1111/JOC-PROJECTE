@@ -87,16 +87,23 @@ namespace TallerInformatico
 
         public static void PonerResolucion(Vector2Int r) { AnchoPantalla = r.x; AltoPantalla = r.y; AplicarPantalla(); }
 
+        /// <summary>¿Se ve el contador de FPS?</summary>
+        public static bool MostrarFps
+        {
+            get => PlayerPrefs.GetInt("Taller.op.verfps", 1) == 1;
+            set => PlayerPrefs.SetInt("Taller.op.verfps", value ? 1 : 0);
+        }
+
         /// <summary>Límite de fotogramas por segundo (0 = sin límite).</summary>
         public static int FpsMaximo
         {
             get => PlayerPrefs.GetInt("Taller.op.fps", 60);
-            set { PlayerPrefs.SetInt("Taller.op.fps", value); AplicarPantalla(); }
+            set { PlayerPrefs.SetInt("Taller.op.fps", value); AplicarFps(); }
         }
         public static bool VSync
         {
             get => PlayerPrefs.GetInt("Taller.op.vsync", 1) == 1;
-            set { PlayerPrefs.SetInt("Taller.op.vsync", value ? 1 : 0); AplicarPantalla(); }
+            set { PlayerPrefs.SetInt("Taller.op.vsync", value ? 1 : 0); AplicarFps(); }
         }
         /// <summary>Suavizado de bordes (MSAA): 0, 2, 4 u 8 muestras.</summary>
         public static int Suavizado
@@ -106,10 +113,16 @@ namespace TallerInformatico
         }
 
         /// <summary>Aplica resolución, modo, FPS, sincronía vertical y suavizado.</summary>
-        public static void AplicarPantalla()
+        /// <summary>Solo el límite de FPS y la sincronía vertical (sin tocar la resolución).</summary>
+        public static void AplicarFps()
         {
             QualitySettings.vSyncCount = VSync ? 1 : 0;
             Application.targetFrameRate = VSync || FpsMaximo <= 0 ? -1 : FpsMaximo;
+        }
+
+        public static void AplicarPantalla()
+        {
+            AplicarFps();
             QualitySettings.antiAliasing = Suavizado;
 #if !UNITY_EDITOR
             var r = ResolucionActual;
