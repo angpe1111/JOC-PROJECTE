@@ -267,7 +267,7 @@ namespace TallerInformatico.Editor
             Caja(pcProfe.transform, new Vector3(0, 0.98f, 0.15f), new Vector3(0.55f, 0.36f, 0.04f), new Color(0.1f, 0.1f, 0.12f), "Monitor");
             Caja(pcProfe.transform, new Vector3(0, 0.98f, 0.125f), new Vector3(0.5f, 0.31f, 0.01f), new Color(0.2f, 0.45f, 0.8f), "Pantalla");
             Caja(pcProfe.transform, new Vector3(0.45f, 0.98f, 0.1f), new Vector3(0.2f, 0.42f, 0.42f), new Color(0.15f, 0.15f, 0.17f), "Torre");
-            var impresora = Mesa<Impresora>(sala, new Vector3(4.75f, 0, -6.4f), new Color(0.6f, 0.6f, 0.65f), "Impresora", haciaE);
+            var impresora = Mesa<Impresora>(sala, new Vector3(5.6f, 0, -5.1f), new Color(0.6f, 0.6f, 0.65f), "Impresora", haciaE);
             Caja(impresora.transform, new Vector3(0, 1.1f, 0), new Vector3(0.6f, 0.36f, 0.5f), new Color(0.85f, 0.86f, 0.88f), "Carcasa");
             Caja(impresora.transform, new Vector3(0.2f, 1.2f, 0), new Vector3(0.25f, 0.02f, 0.4f), Color.white, "Bandeja");
             var luzAtasco = Caja(impresora.transform, new Vector3(-0.1f, 1.3f, 0.2f), new Vector3(0.08f, 0.05f, 0.08f), new Color(1f, 0.1f, 0.1f), "Luz de atasco");
