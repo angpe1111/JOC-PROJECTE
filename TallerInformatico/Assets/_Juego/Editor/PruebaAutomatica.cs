@@ -110,6 +110,52 @@ namespace TallerInformatico.Editor
             EditorApplication.isPlaying = true;
         }
 
+        [MenuItem("Taller/Quitar servidores en paredes y compilar Linux")]
+        public static void QuitarServidoresEnParedesYCompilar()
+        {
+            var escena = EditorSceneManager.OpenScene(CreadorEscena.EscenaRuta);
+            var paredes = new System.Collections.Generic.List<Collider>();
+            foreach (var c in Object.FindObjectsByType<Collider>(FindObjectsSortMode.None))
+            {
+                if (!c || !c.enabled) continue;
+                if (c.GetComponentInParent<Estacion>()) continue;
+                string n = c.gameObject.name.ToLowerInvariant();
+                if (n.Contains("suelo") || n.Contains("techo") || n.Contains("floor") || n.Contains("ceiling")) continue;
+                if (c.bounds.size.y < 1.2f) continue;
+                paredes.Add(c);
+            }
+
+            var aBorrar = new System.Collections.Generic.List<GameObject>();
+            foreach (var srv in Object.FindObjectsByType<Servidor>(FindObjectsSortMode.None))
+            {
+                if (!srv || srv.tipo != TipoDispositivo.Servidor) continue;
+                var bc = srv.GetComponent<BoxCollider>();
+                if (!bc) continue;
+                var sb = bc.bounds;
+                foreach (var r in srv.GetComponentsInChildren<Renderer>()) sb.Encapsulate(r.bounds);
+
+                bool atraviesa = false;
+                var hits = Physics.OverlapBox(sb.center, sb.extents * 0.94f, Quaternion.identity);
+                foreach (var h in hits)
+                    if (paredes.Contains(h)) { atraviesa = true; break; }
+
+                if (atraviesa)
+                {
+                    Debug.Log($"[QuitarParedes] Eliminando {srv.gameObject.name} ({srv.nombreServidor}) en {srv.transform.position}");
+                    aBorrar.Add(srv.gameObject);
+                }
+            }
+
+            foreach (var go in aBorrar) Object.DestroyImmediate(go);
+            if (aBorrar.Count > 0)
+            {
+                EditorSceneManager.MarkSceneDirty(escena);
+                EditorSceneManager.SaveScene(escena);
+                Debug.Log($"[QuitarParedes] Guardada escena sin {aBorrar.Count} servidores.");
+            }
+            CompilarLinux();
+        }
+
         [MenuItem("Taller/Prueba automática")]
         public static void Lanzar()
         {

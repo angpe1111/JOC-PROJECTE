@@ -220,10 +220,10 @@ namespace TallerInformatico.Editor
             Vector3 haciaN = Vector3.forward, haciaS = Vector3.back, haciaE = Vector3.right, haciaO = Vector3.left;
 
             // ---- sala noreste: tres pasillos de 8 racks ----
-            // 24 servidores en dos salas: A y B arriba a la derecha, C y D abajo a la derecha (filas de 6 con pasillos anchos)
-            var filas = new[] { ("A", 6.0f, 7.3f), ("B", 6.0f, 4.5f), ("C", 6.9f, -3.4f), ("D", 6.9f, -6.4f) };
-            foreach (var (letra, x0, z) in filas)
-                for (int i = 0; i < 6; i++)
+            // Servidores en dos salas: A y B arriba a la derecha, C y D abajo a la derecha (sin SRV-D1..D3 que atravesaban la pared)
+            var filas = new[] { ("A", 6.0f, 7.3f, 0), ("B", 6.0f, 4.5f, 0), ("C", 6.9f, -3.4f, 0), ("D", 6.9f, -6.4f, 3) };
+            foreach (var (letra, x0, z, inicio) in filas)
+                for (int i = inicio; i < 6; i++)
                     Rack(sala, new Vector3(x0 + i * 1.0f, 0, z), $"SRV-{letra}{i + 1}", false, null, null);
             foreach (var srv in sala.GetComponentsInChildren<Servidor>()) srv.gameObject.name = "Servidor " + srv.nombreServidor;
 
