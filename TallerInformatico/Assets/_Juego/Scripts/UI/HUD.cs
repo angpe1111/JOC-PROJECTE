@@ -103,9 +103,10 @@ namespace TallerInformatico
             var gp = GestorPartida.Instancia;
             var ga = GestorAverias.Instancia;
             var gm = GestorMisiones.Instancia;
-            float esc = Screen.height / 1080f;
+            // Escalado adaptable a cualquier resolución (720p, 1080p, 2K 2560x1440, 4K, ultrawide o ventana estrecha)
+            float esc = Mathf.Max(0.35f, Mathf.Min(Screen.height / 1080f, Screen.width / 1600f));
             GUI.matrix = Matrix4x4.Scale(new Vector3(esc, esc, 1));
-            float W = Screen.width / esc, H = 1080f;
+            float W = Screen.width / esc, H = Screen.height / esc;
             ContadorFps(W, H);
 
             if (gp && gp.Fase == GestorPartida.Estado.Menu) { if (Red.Activa) Sala(gp, W, H); else Menu(gp, W, H); return; }

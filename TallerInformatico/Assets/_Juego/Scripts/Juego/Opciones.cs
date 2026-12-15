@@ -81,6 +81,8 @@ namespace TallerInformatico
             get
             {
                 if (AnchoPantalla > 0 && AltoPantalla > 0) return new Vector2Int(AnchoPantalla, AltoPantalla);
+                var d = Screen.mainWindowDisplayInfo;
+                if (d.width > 0 && d.height > 0) return new Vector2Int(d.width, d.height);
                 var m = Screen.currentResolution; return new Vector2Int(m.width, m.height);
             }
         }
@@ -120,13 +122,19 @@ namespace TallerInformatico
             Application.targetFrameRate = VSync || FpsMaximo <= 0 ? -1 : FpsMaximo;
         }
 
-        public static void AplicarPantalla()
+        public static void AplicarPantalla(bool forzar = true)
         {
             AplicarFps();
             QualitySettings.antiAliasing = Suavizado;
 #if !UNITY_EDITOR
+            var modo = Modo(ModoPantalla);
+            // Si está en Auto (sin resolución fija) al arrancar en Linux/multi-monitor, respetar la ventana nativa
+            // para no forzar la resolución de otro monitor (ej. portátil 1080p en pantalla 2K).
+            if (!forzar && AnchoPantalla <= 0 && AltoPantalla <= 0 && Screen.fullScreenMode == modo)
+                return;
             var r = ResolucionActual;
-            Screen.SetResolution(r.x, r.y, Modo(ModoPantalla));
+            if (r.x >= 640 && r.y >= 480)
+                Screen.SetResolution(r.x, r.y, modo);
 #endif
         }
 
@@ -173,7 +181,7 @@ namespace TallerInformatico
         {
             AudioListener.volume = VolumenGeneral;
             if (QualitySettings.GetQualityLevel() != Calidad) QualitySettings.SetQualityLevel(Calidad, true);
-            AplicarPantalla();
+            AplicarPantalla(false);
         }
 
         public static void Guardar() => PlayerPrefs.Save();

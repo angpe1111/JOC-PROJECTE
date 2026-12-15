@@ -63,6 +63,7 @@ namespace TallerInformatico.Editor
         public static void Compilar()
         {
             PlayerSettings.runInBackground = true;
+            PlayerSettings.resizableWindow = true;
             PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
             var opciones = new BuildPlayerOptions
             {
@@ -83,6 +84,7 @@ namespace TallerInformatico.Editor
         {
             Directory.CreateDirectory("Build");
             PlayerSettings.runInBackground = true;
+            PlayerSettings.resizableWindow = true;
             PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
             var opciones = new BuildPlayerOptions
             {
