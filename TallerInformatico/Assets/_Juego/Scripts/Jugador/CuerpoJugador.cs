@@ -20,9 +20,11 @@ namespace TallerInformatico
 
         Animator anim;
         Jugador jugador;
-        float ultimoT = -1, pesoIK;
+        float ultimoT = -1, pesoIK, pulsoAgarre;
+        bool sujetabaAntes;
         ParticleSystem chispas;
         Transform[] brazoIzq, brazoDer;   // brazo, antebrazo, mano
+        readonly System.Collections.Generic.List<(Transform hueso, float angX)> dedosAgarre = new System.Collections.Generic.List<(Transform, float)>();
 
         void Awake()
         {
@@ -30,6 +32,27 @@ namespace TallerInformatico
             jugador = GetComponentInParent<Jugador>();
             brazoIzq = new[] { Hueso("LeftArm"), Hueso("LeftForeArm"), Hueso("LeftHand") };
             brazoDer = new[] { Hueso("RightArm"), Hueso("RightForeArm"), Hueso("RightHand") };
+            CachearDedos();
+        }
+
+        void CachearDedos()
+        {
+            dedosAgarre.Clear();
+            string[] lados = { "Left", "Right" };
+            (string dedo, float[] angs)[] mapa = {
+                ("Index",  new[] { 46f, 60f, 42f }),
+                ("Middle", new[] { 50f, 64f, 46f }),
+                ("Ring",   new[] { 54f, 68f, 48f }),
+                ("Pinky",  new[] { 58f, 70f, 50f }),
+                ("Thumb",  new[] { 30f, 36f, 24f }),
+            };
+            foreach (var lado in lados)
+                foreach (var (dedo, angs) in mapa)
+                    for (int i = 0; i < 3; i++)
+                    {
+                        var h = Hueso($"{lado}Hand{dedo}{i + 1}");
+                        if (h) dedosAgarre.Add((h, angs[i]));
+                    }
         }
 
         /// <summary>Hueso por nombre ("Head", "LeftHand"...), con o sin el prefijo de Mixamo.</summary>
@@ -50,21 +73,42 @@ namespace TallerInformatico
         void ManosQueSujetan()
         {
             bool sujeta = jugador && jugador.mano && jugador.EnMano && !jugador.ConCarrito && !jugador.Trabajando && !jugador.Celebrando && jugador.Baile == 0;
-            pesoIK = Mathf.MoveTowards(pesoIK, sujeta ? 1f : 0f, Time.deltaTime * 6f);   // entra y sale suave
+            if (sujeta && !sujetabaAntes) pulsoAgarre = 1f;   // impulso visual al agarrar un objeto
+            sujetabaAntes = sujeta;
+            if (pulsoAgarre > 0f) pulsoAgarre = Mathf.Max(0f, pulsoAgarre - Time.deltaTime * 3.2f);
+
+            pesoIK = Mathf.MoveTowards(pesoIK, sujeta ? 1f : 0f, Time.deltaTime * 8f);   // entra y sale suave
             if (pesoIK <= 0.001f || !jugador || !jugador.EnMano) return;
             var cuerpo = jugador.transform;
             var delante = Vector3.ProjectOnPlane(cuerpo.forward, Vector3.up).normalized;
+
+            // Durante el primer tramo del agarre, las manos se adelantan ligeramente y se abren antes de cerrar sobre la pieza
+            float alcanceExtra = Mathf.Sin(pulsoAgarre * Mathf.PI) * 0.09f;
+            float aperturaExtra = pulsoAgarre > 0.5f ? (pulsoAgarre - 0.5f) * 2f * 0.06f : 0f;
+
             foreach (var (brazo, s) in new[] { (brazoIzq, -1f), (brazoDer, 1f) })
             {
                 if (brazo[0] == null || brazo[1] == null || brazo[2] == null) continue;
                 // cada mano a un lado de la pieza y siempre por delante del pecho
-                var centro = jugador.EnMano.transform.position;
+                var centro = jugador.EnMano.transform.position + delante * alcanceExtra;
                 float fondo = Vector3.Dot(centro - brazo[0].position, delante);
                 if (fondo < 0.28f) centro += delante * (0.28f - fondo);
-                var objetivo = centro + cuerpo.right * (s * separacionManos);
+                var objetivo = centro + cuerpo.right * (s * (separacionManos + aperturaExtra));
                 // el codo hacia fuera y hacia abajo, como cuando se lleva algo de verdad
                 var pista = brazo[0].position + cuerpo.right * (s * 0.35f) - Vector3.up * 0.35f - delante * 0.05f;
                 DosHuesos(brazo[0], brazo[1], brazo[2], objetivo, pista, pesoIK);
+            }
+
+            // Articular los dedos: primero se abren al alcanzar, luego envuelven firmemente la pieza
+            float factorCierre = pulsoAgarre > 0.5f
+                ? Mathf.Lerp(1f, -0.35f, (pulsoAgarre - 0.5f) * 2f)
+                : 1f;
+            float k = pesoIK * factorCierre;
+            for (int i = 0; i < dedosAgarre.Count; i++)
+            {
+                var (hueso, angX) = dedosAgarre[i];
+                if (!hueso) continue;
+                hueso.localRotation = hueso.localRotation * Quaternion.Euler(angX * k, 0f, 0f);
             }
         }
 

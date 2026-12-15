@@ -28,13 +28,40 @@ namespace TallerInformatico
             return Usos <= 0;
         }
 
+        static GameObject ModeloPorNombre(string nombre)
+        {
+            if (string.IsNullOrEmpty(nombre)) return null;
+            string n = nombre.ToLowerInvariant();
+            string clave = null;
+            if (n.Contains("ram")) clave = "RAM";
+            else if (n.Contains("ssd")) clave = "SSD";
+            else if (n.Contains("disco")) clave = "HDD";
+            else if (n.Contains("fuente")) clave = "Fuente";
+            else if (n.Contains("ventilador")) clave = "Ventilador";
+            else if (n.Contains("servidor")) clave = "Servidor";
+            return clave != null ? Resources.Load<GameObject>("ModelosPiezas/" + clave) : null;
+        }
+
         void ConstruirVisual()
         {
-            if (Def.prefab)
+            var modelo = Def.prefab ? Def.prefab : ModeloPorNombre(Def.nombre);
+            if (modelo)
             {
-                var m = Instantiate(Def.prefab, transform);
+                var m = Instantiate(modelo, transform);
                 m.transform.localPosition = Vector3.zero;
+                m.transform.localRotation = Quaternion.identity;
                 foreach (var c in m.GetComponentsInChildren<Collider>()) Destroy(c);
+                // Si es pieza rota/quemada, oscurecer ligeramente para distinguirla al vuelo
+                if (Def.esRoto)
+                {
+                    foreach (var r in m.GetComponentsInChildren<Renderer>())
+                    {
+                        var mats = r.materials;
+                        for (int i = 0; i < mats.Length; i++)
+                            if (mats[i] && mats[i].HasProperty("_Color"))
+                                mats[i].color = Color.Lerp(mats[i].color, new Color(0.28f, 0.2f, 0.18f), 0.55f);
+                    }
+                }
             }
             else if (Def.forma == ObjetoDef.Forma.Torre)
             {
