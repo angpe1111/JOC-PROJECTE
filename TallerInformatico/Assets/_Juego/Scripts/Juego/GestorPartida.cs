@@ -45,6 +45,13 @@ namespace TallerInformatico
         public float Uptime { get; private set; } = 100f;
         public bool SalaCaida { get; private set; }
         public int EstrellasFinales { get; private set; }
+        /// <summary>Dificultad de este turno (la elige el anfitrión; ver <see cref="Dificultad"/>).</summary>
+        public Dificultad.Nivel DificultadPartida { get; private set; } = Dificultad.Nivel.Normal;
+        /// <summary>Reparaciones seguidas sin que se caiga nada (1 = sin racha). Da propina, como los pedidos encadenados.</summary>
+        public int Racha { get; private set; } = 1;
+        public const int RachaMaxima = 4;
+        /// <summary>Segundos que se enseña la tarjeta de "novedades" del turno.</summary>
+        public float TiempoNovedades { get; private set; }
         public bool EsRecord { get; private set; }
         public string MensajeAviso { get; private set; }
         public float TiempoAviso { get; private set; }
@@ -61,9 +68,12 @@ namespace TallerInformatico
             Instancia = this;
             Time.timeScale = 1f;
             Opciones.Aplicar();
+            DificultadPartida = Dificultad.Elegida;
             if (materialBase) Paleta.Base = materialBase;
             if (materialParticulas) Ambiente.Particulas = materialParticulas;
             if (prefabJugadorRed) Red.PrefabJugador = prefabJugadorRed;
+            // la pizarra de tareas (con su ordenador y la caja del pendrive) se crea aquí, igual en todos los ordenadores
+            if (!FindFirstObjectByType<GestorPizarra>()) new GameObject("Gestor pizarra").AddComponent<GestorPizarra>();
         }
 
         void Start()
@@ -81,6 +91,9 @@ namespace TallerInformatico
             if (i < 0 || i >= niveles.Count || !Red.Simula) return;
             var n = niveles[i];
             NivelActual = n;
+            DificultadPartida = Dificultad.Elegida;
+            Racha = 1;
+            TiempoNovedades = string.IsNullOrEmpty(n.novedades) ? 0 : 9f;
             duracion = n.duracion; Restante = duracion;
             GestorAverias.Instancia?.Configurar(n);
             GestorEnergia.Instancia?.Configurar(n.intervaloApagon);
@@ -88,6 +101,8 @@ namespace TallerInformatico
             GestorEventos.Instancia?.Configurar(n);
             GestorTickets.Instancia?.Configurar(n.intervaloTickets);
             if (GestorMisiones.Instancia) GestorMisiones.Instancia.intervalo = n.intervaloMisiones > 0 ? n.intervaloMisiones : 9999f;
+            GestorAula.Instancia?.Configurar(n);
+            GestorPizarra.Instancia?.Configurar(n);
             foreach (var j in FindObjectsByType<Jefe>(FindObjectsInactive.Include)) j.gameObject.SetActive(n.jefe);
             foreach (var b in FindObjectsByType<Becario>(FindObjectsInactive.Include)) b.gameObject.SetActive(n.becario);
             Fase = Estado.CuentaAtras;
@@ -124,6 +139,14 @@ namespace TallerInformatico
                 else Pausar();
             }
             if (TiempoAviso > 0) TiempoAviso -= Time.deltaTime;
+            if (TiempoNovedades > 0 && Fase == Estado.Jugando) TiempoNovedades -= Time.deltaTime;
+        }
+
+        /// <summary>¿Se puede jugar ya este turno? El primero siempre; los demás, con al menos 1 estrella en el anterior.</summary>
+        public bool Desbloqueado(int i)
+        {
+            if (i <= 0 || i >= niveles.Count) return i == 0;
+            return Progreso.Estrellas(niveles[i - 1].nombre) > 0 || Progreso.Estrellas(niveles[i].nombre) > 0;
         }
 
         /// <summary>Salta la cuenta atrás (o el menú, con el primer turno).</summary>
@@ -199,7 +222,19 @@ namespace TallerInformatico
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
-        public void Sumar(int pts) { Puntos = Mathf.Max(0, Puntos + pts); }
+        /// <summary>Suma puntos. Lo que se gana se ajusta a los jugadores y la dificultad
+        /// (<see cref="Dificultad.FactorPuntos"/>); lo que se pierde, no. Devuelve lo sumado de verdad.</summary>
+        public int Sumar(int pts)
+        {
+            if (pts > 0) pts = Mathf.Max(1, Mathf.RoundToInt(pts * Dificultad.FactorPuntos));
+            Puntos = Mathf.Max(0, Puntos + pts);
+            return pts;
+        }
+
+        /// <summary>Una reparación más sin caídas: sube la racha (hasta x4). Devuelve la racha con la que cuenta esta.</summary>
+        public int SumarRacha() { int r = Racha; Racha = Mathf.Min(RachaMaxima, Racha + 1); return r; }
+        /// <summary>Se ha caído algo: se pierde la racha.</summary>
+        public void CortarRacha() { if (Racha > 1 && Jugando) AvisoLocal("¡Racha perdida!"); Racha = 1; }
 
         public void CambiarUptime(float delta)
         {
@@ -232,6 +267,7 @@ namespace TallerInformatico
             w.WriteValueSafe((sbyte)(NivelActual ? niveles.IndexOf(NivelActual) : -1));
             w.WriteValueSafe(Restante); w.WriteValueSafe(CuentaAtrasRestante); w.WriteValueSafe(duracion);
             w.WriteValueSafe(Puntos); w.WriteValueSafe(Uptime); w.WriteValueSafe(SalaCaida); w.WriteValueSafe((byte)EstrellasFinales);
+            w.WriteValueSafe((byte)DificultadPartida); w.WriteValueSafe((byte)Racha); w.WriteValueSafe(TiempoNovedades);
         }
 
         public void LeerRed(FastBufferReader r)
@@ -239,6 +275,8 @@ namespace TallerInformatico
             r.ReadValueSafe(out byte fase); r.ReadValueSafe(out sbyte nivel);
             r.ReadValueSafe(out float restante); r.ReadValueSafe(out float cuenta); r.ReadValueSafe(out duracion);
             r.ReadValueSafe(out int puntos); r.ReadValueSafe(out float uptime); r.ReadValueSafe(out bool caida); r.ReadValueSafe(out byte estrellas);
+            r.ReadValueSafe(out byte dif); r.ReadValueSafe(out byte racha); r.ReadValueSafe(out float novedades);
+            DificultadPartida = (Dificultad.Nivel)dif; Racha = racha; TiempoNovedades = novedades;
             var n = nivel >= 0 && nivel < niveles.Count ? niveles[nivel] : null;
             if (n != NivelActual)
             {

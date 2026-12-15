@@ -27,7 +27,7 @@ namespace TallerInformatico
         public const int MaxJugadores = 4;
         const string MsgFoto = "Taller.Foto", MsgAviso = "Taller.Aviso", MsgSonido = "Taller.Sonido", MsgRecargar = "Taller.Recargar", MsgAula = "Taller.Aula", MsgLogro = "Taller.Logro";
         const float CadaFoto = 1f / 15f;
-        const byte VersionFoto = 2;
+        const byte VersionFoto = 3;   // 3: dificultad, racha, novedades, papeles y pizarra
 
         public enum Accion : byte { Pulsar, SoltarSuelo, DejarCarrito, CambiarSeleccion }
         enum TipoDinamico : byte { EnSuelo, Carrito, Charco, Cable, Cliente }

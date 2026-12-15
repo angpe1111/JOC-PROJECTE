@@ -31,5 +31,20 @@ namespace TallerInformatico
         public int estrella3 = 500;
         [Tooltip("Obras que cortan pasos en este turno (bits: 1 = paso noroeste-suroeste, 2 = entrada oeste de la sala noroeste)")]
         public int obras;
+
+        [Header("Eventos del aula (se van añadiendo turno a turno)")]
+        [Tooltip("El ordenador del profe se cuelga")] public bool profe = true;
+        [Tooltip("La impresora se atasca y escupe papeles")] public bool impresora = true;
+        [Tooltip("Examen online: que no caiga la red")] public bool examen = true;
+        [Tooltip("Simulacro de incendio")] public bool simulacro = true;
+
+        [Header("Pizarra de tareas")]
+        [Tooltip("Las misiones solo se ven en la pizarra del aula (y en el HUD cuando estás cerca)")]
+        public bool pizarra = true;
+        [Tooltip("Segundos entre cuelgues del ordenador de la pizarra (0 = nunca). Se arregla con el pendrive de la copia de seguridad.")]
+        public float intervaloCaidaPizarra = 0f;
+
+        [Tooltip("Lo nuevo de este turno: se enseña al empezar")]
+        [TextArea] public string novedades;
     }
 }

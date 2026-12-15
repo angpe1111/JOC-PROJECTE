@@ -19,6 +19,8 @@ namespace TallerInformatico
         public readonly NetworkVariable<byte> personaje = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         /// <summary>Baile que está haciendo (0 = ninguno).</summary>
         public readonly NetworkVariable<byte> baile = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        /// <summary>Color del jugador (índice en ColorJugador.Colores), para distinguirlo de los demás.</summary>
+        public readonly NetworkVariable<byte> color = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         public readonly NetworkVariable<int> trabajandoEn = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
         Jugador jugador;
@@ -58,6 +60,10 @@ namespace TallerInformatico
             personaje.OnValueChanged += (a, b) => modelos?.Poner(b);
             if (IsOwner) personaje.Value = (byte)Opciones.Personaje;
             modelos?.Poner(personaje.Value);
+            var cj = GetComponent<ColorJugador>();
+            color.OnValueChanged += (a, b) => { cj?.Poner(b); PonerNombre(); };
+            if (IsOwner) color.Value = (byte)ElegirColor();
+            cj?.Poner(color.Value);
             if (IsOwner)
             {
                 Jugador.Local = jugador;
@@ -72,9 +78,33 @@ namespace TallerInformatico
             }
         }
 
+        /// <summary>Mi color guardado; si otro jugador ya lo lleva, el siguiente libre.</summary>
+        int ElegirColor()
+        {
+            int c = Opciones.ColorJugador;
+            for (int intento = 0; intento < ColorJugador.Colores.Length; intento++)
+            {
+                bool usado = false;
+                foreach (var j in Jugador.Todos)
+                    if (j && j.red && j.red != this && j.red.IsSpawned && j.red.color.Value == c) usado = true;
+                if (!usado) return c;
+                c = (c + 1) % ColorJugador.Colores.Length;
+            }
+            return c;
+        }
+
+        /// <summary>El dueño cambia de color (lo ven todos).</summary>
+        public void CambiarColor(int i)
+        {
+            if (!IsOwner) return;
+            color.Value = (byte)Mathf.Clamp(i, 0, ColorJugador.Colores.Length - 1);
+            GetComponent<ColorJugador>()?.Poner(color.Value);
+        }
+
         void PonerNombre()
         {
             if (!etiqueta) return;
+            etiqueta.color = ColorJugador.Colores[Mathf.Clamp(color.Value, 0, ColorJugador.Colores.Length - 1)];
             var n = Nombre;
             etiqueta.text = string.IsNullOrEmpty(n) ? $"Jugador {OwnerClientId + 1}" : NombreMostrado;
         }
@@ -117,6 +147,10 @@ namespace TallerInformatico
         public void AturdirRpc(float segundos) { jugador.Aturdir(segundos); }
 
         /// <summary>Se ha tomado un café en la máquina (lo decide el anfitrión): el dueño va más rápido.</summary>
+        /// <summary>El anfitrión le da un logro a este jugador (p. ej. evacuar en el simulacro).</summary>
+        [Rpc(SendTo.Owner)]
+        public void LogroRpc(byte id) { Logros.Conseguir((Logros.Id)id); }
+
         [Rpc(SendTo.Owner)]
         public void CafeRpc(float segundos) { jugador.CafeLocal(segundos); }
 

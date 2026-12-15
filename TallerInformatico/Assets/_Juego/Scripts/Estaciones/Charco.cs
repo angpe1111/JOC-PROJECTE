@@ -20,6 +20,19 @@ namespace TallerInformatico
         readonly Transform[] gotas = new Transform[3];
 
         public float Progreso => progreso;
+        /// <summary>Papeles de la impresora (no es agua): sin goteo, sin cortocircuito y se recogen a mano.</summary>
+        public bool EsPapel { get; private set; }
+        TextMesh etiqueta;
+
+        /// <summary>Lo convierte en un montón de papeles (lo llama quien lo crea; en red llega con su estado).</summary>
+        public void PonerPapel()
+        {
+            if (EsPapel) return;
+            EsPapel = true;
+            if (agua) foreach (var r in agua.GetComponentsInChildren<Renderer>()) r.sharedMaterial = Paleta.De(new Color(0.95f, 0.95f, 0.9f));
+            foreach (var g in gotas) if (g) g.gameObject.SetActive(false);
+            if (etiqueta) { etiqueta.text = "Papeles"; etiqueta.color = new Color(0.95f, 0.95f, 0.85f); }
+        }
 
         public static Charco Crear(Vector3 pos, ObjetoDef fregona, AveriaDef corto)
         {
@@ -41,8 +54,12 @@ namespace TallerInformatico
             agua = Paleta.Forma(PrimitiveType.Cylinder, transform, new Vector3(0, 0.01f, 0), new Vector3(1.5f, 0.005f, 1.5f), new Color(0.35f, 0.6f, 0.95f)).transform;
             for (int i = 0; i < gotas.Length; i++)
                 gotas[i] = Paleta.Forma(PrimitiveType.Sphere, transform, Vector3.zero, Vector3.one * 0.06f, new Color(0.5f, 0.75f, 1f)).transform;
-            Paleta.Etiqueta(transform, "¡Fuga!", new Vector3(0, 1.2f, 0), 0.05f, new Color(0.5f, 0.8f, 1f));
-            if (Red.Simula) GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Gota, transform.position);
+            etiqueta = Paleta.Etiqueta(transform, "¡Fuga!", new Vector3(0, 1.2f, 0), 0.05f, new Color(0.5f, 0.8f, 1f));
+        }
+
+        void Start()
+        {
+            if (Red.Simula && !EsPapel) GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Gota, transform.position);
         }
 
         void Update()
@@ -51,12 +68,12 @@ namespace TallerInformatico
             if (Red.Simula) vida += Time.deltaTime;
             float crece = Mathf.Min(1f, 0.5f + vida / 20f);
             agua.localScale = new Vector3(1.5f * crece, 0.005f, 1.5f * crece);
-            for (int i = 0; i < gotas.Length; i++)
+            for (int i = 0; i < gotas.Length && !EsPapel; i++)
             {
                 float t = Mathf.Repeat(Time.time * 0.9f + i * 0.33f, 1f);
                 gotas[i].localPosition = new Vector3((i - 1) * 0.25f, 3.1f * (1 - t * t), 0.1f * i);
             }
-            if (Red.Simula && !hizoCorto && vida > segundosHastaCorto && cortocircuito && GestorAverias.Instancia)
+            if (Red.Simula && !EsPapel && !hizoCorto && vida > segundosHastaCorto && cortocircuito && GestorAverias.Instancia)
             {
                 hizoCorto = true;
                 Servidor cerca = null; float mejor = 3.5f;
@@ -73,11 +90,28 @@ namespace TallerInformatico
         public override void Pulsar(Jugador j) { }
         public override bool Acepta(ObjetoDef def) => false;
 
-        public override void EscribirRed(FastBufferWriter w) { base.EscribirRed(w); w.WriteValueSafe(vida); w.WriteValueSafe(progreso); }
-        public override void LeerRed(FastBufferReader r) { base.LeerRed(r); r.ReadValueSafe(out vida); r.ReadValueSafe(out progreso); }
+        public override void EscribirRed(FastBufferWriter w) { base.EscribirRed(w); w.WriteValueSafe(vida); w.WriteValueSafe(progreso); w.WriteValueSafe(EsPapel); }
+        public override void LeerRed(FastBufferReader r)
+        {
+            base.LeerRed(r); r.ReadValueSafe(out vida); r.ReadValueSafe(out progreso);
+            r.ReadValueSafe(out bool papel);
+            if (papel) PonerPapel();
+        }
 
         public override void Trabajar(Jugador j, float dt)
         {
+            if (EsPapel)
+            {
+                // los papeles se recogen a mano (rápido)
+                j.Trabajando = true;
+                progreso += dt / 1.2f;
+                if (progreso < 1f) return;
+                GestorPartida.Instancia?.Sumar(3);
+                GestorPartida.Instancia?.Aviso("Papeles recogidos  +3");
+                GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Coger, transform.position);
+                Destroy(gameObject);
+                return;
+            }
             if (!j.Lleva || j.Lleva.Def != fregona) { GestorPartida.Instancia?.Aviso("Necesitas la fregona"); return; }
             j.Trabajando = true;
             progreso += dt / tiempoSecado;

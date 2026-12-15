@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: "Nivel Turno de ma\xF1ana"
   m_EditorClassIdentifier: Assembly-CSharp::TallerInformatico.NivelDef
   nombre: "Turno de ma\xF1ana"
-  descripcion: 'Tranquilo para empezar: usuarios con tickets, cables por el suelo y el jefe paseando.'
+  descripcion: 'Para empezar: servidores y switches que fallan, cables por el suelo y el jefe paseando.'
   duracion: 300
   intervaloInicial: 9
   intervaloFinal: 4.5
@@ -21,12 +21,19 @@ MonoBehaviour:
   intervaloApagon: 0
   intervaloFuga: 0
   intervaloCables: 60
-  intervaloTickets: 70
-  intervaloMisiones: 35
+  intervaloTickets: 0
+  intervaloMisiones: 0
   jefe: 1
   becario: 0
   luz: 1
-  estrella1: 150
-  estrella2: 300
-  estrella3: 450
+  estrella1: 900
+  estrella2: 1400
+  estrella3: 1900
   obras: 0
+  profe: 0
+  impresora: 0
+  examen: 0
+  simulacro: 0
+  pizarra: 0
+  intervaloCaidaPizarra: 0
+  novedades: "Primer turno. Coge la pieza que pide cada aver\xEDa en el almac\xE9n, m\xE9tela con E y mant\xE9n F para reparar. Si reparas seguido sin que se caiga nada, haces RACHA y cada reparaci\xF3n vale m\xE1s. Cuidado: si corres con algo en la mano por encima de un cable, tropiezas."

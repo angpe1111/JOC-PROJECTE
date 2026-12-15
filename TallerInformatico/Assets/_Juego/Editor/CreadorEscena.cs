@@ -19,7 +19,7 @@ namespace TallerInformatico.Editor
     [InitializeOnLoad]
     public static class CreadorEscena
     {
-        const int VERSION = 30;
+        const int VERSION = 31;
         const string Raiz = "Assets/_Juego";
         const string Datos = Raiz + "/Datos";
         const string Mats = Raiz + "/Materiales";
@@ -132,13 +132,24 @@ namespace TallerInformatico.Editor
             // ================= turnos =================
             var niveles = new List<NivelDef>
             {
-                Niv("Turno de mañana", "Tranquilo para empezar: usuarios con tickets, cables por el suelo y el jefe paseando.", 300, 9f, 4.5f, 6, 0, 0, 60, 70, 35, true, false, 1f, 150, 300, 450),
-                Niv("Turno de noche", "Poca luz, apagones y el becario suelto. Vigila los SAI.", 300, 8f, 4f, 7, 75, 0, 50, 0, 35, false, true, 0.55f, 150, 300, 450),
-                Niv("Black Friday", "Todo a la vez y el doble de rápido. Suerte.", 300, 5f, 2.2f, 10, 90, 0, 35, 40, 25, true, true, 1f, 250, 450, 700),
+                Niv("Turno de mañana", "Para empezar: servidores y switches que fallan, cables por el suelo y el jefe paseando.", 300, 9f, 4.5f, 6, 0, 0, 60, 0, 0, true, false, 1f, 900, 1400, 1900),
+                Niv("Mediodía", "Llegan los usuarios al mostrador, el profe y la impresora dan guerra, y las tareas se leen en la pizarra.", 300, 8.5f, 4.2f, 6, 0, 0, 55, 70, 35, true, false, 1f, 1000, 1550, 2100),
+                Niv("Turno de noche", "Poca luz, apagones y el becario suelto. Vigila los SAI.", 300, 8f, 4f, 7, 75, 0, 50, 0, 35, false, true, 0.55f, 900, 1300, 1800),
+                Niv("Black Friday", "Todo a la vez y más rápido. Mejor con 3 o 4 técnicos (o en Fácil).", 300, 6f, 3f, 9, 90, 0, 35, 40, 25, true, true, 1f, 900, 1250, 1700),
             };
 
-            niveles[1].obras = 1;   // noche: cortado el paso entre las salas oeste
-            niveles[2].obras = 2;   // Black Friday: cortada la entrada oeste de la sala del taller
+            niveles[2].obras = 1;   // noche: cortado el paso entre las salas oeste
+            niveles[3].obras = 2;   // Black Friday: cortada la entrada oeste de la sala del taller
+            // mecánicas nuevas poco a poco: cada turno añade algo a lo anterior (sale en una tarjeta al empezar).
+            // Las estrellas están calculadas con la simulación (Dificultad.FactorPuntos ajusta los puntos al número de jugadores).
+            Mecanicas(niveles[0], false, false, false, false, false, 0,
+                "Primer turno. Coge la pieza que pide cada avería en el almacén, métela con E y mantén F para reparar. Si reparas seguido sin que se caiga nada, haces RACHA y cada reparación vale más. Cuidado: si corres con algo en la mano por encima de un cable, tropiezas.");
+            Mecanicas(niveles[1], true, true, false, false, true, 0,
+                "NUEVO: usuarios con tickets en el mostrador de soporte, el ordenador del profe que se cuelga y la impresora que se atasca (recoge los papeles). Y las TAREAS ya no salen en pantalla: ve a leerlas a la PIZARRA del aula.");
+            Mecanicas(niveles[2], true, true, true, false, true, 70,
+                "NUEVO: poca luz, apagones (rearma el cuadro eléctrico), el becario haciendo trastadas y exámenes online (que no caiga la red). Y el PC de la pizarra puede colgarse: busca el PENDRIVE con la copia en la caja de material.");
+            Mecanicas(niveles[3], true, true, true, true, true, 60,
+                "NUEVO: simulacros de incendio (todos al pasillo central cuando suene la alarma) y obras que cortan pasos. Todo lo demás, a la vez y más rápido.");
 
             // ================= misiones =================
             var misiones = new List<MisionDef>
@@ -277,6 +288,7 @@ namespace TallerInformatico.Editor
             // ---- secreto: servidor escondido al fondo del pasillo norte ----
             Rack(sala, new Vector3(-2.6f, 0, 9.3f), "SRV-ARMARIO", false, null, null);
             var srvArmario = sala.Find("Equipo SRV-ARMARIO")?.GetComponent<Servidor>();
+            if (srvArmario) srvArmario.escondido = true;   // no se avería solo: nadie sabría dónde buscarlo
 
             // ---- lavabo (al sur del pasillo central) y su secreto ----
             Lavabo(new GameObject("Lavabo").transform);
@@ -915,6 +927,12 @@ namespace TallerInformatico.Editor
         }
 
         // ================= v7: SAI, fibra, techo, niveles, partículas =================
+        static void Mecanicas(NivelDef n, bool profe, bool impresora, bool examen, bool simulacro, bool pizarra, float caidaPizarra, string novedades)
+        {
+            n.profe = profe; n.impresora = impresora; n.examen = examen; n.simulacro = simulacro;
+            n.pizarra = pizarra; n.intervaloCaidaPizarra = caidaPizarra; n.novedades = novedades;
+        }
+
         static NivelDef Niv(string nombre, string desc, float dur, float i0, float i1, int max, float apagon, float fuga, float cables,
             float tickets, float misiones, bool jefe, bool becario, float luz, int e1, int e2, int e3)
         {

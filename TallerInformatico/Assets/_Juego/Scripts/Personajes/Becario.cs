@@ -103,12 +103,16 @@ namespace TallerInformatico
                 }
                 if (cerca && ga.Romper(cerca, desenchufado, true)) { gp?.Aviso($"El becario ha desenchufado {cerca.nombreServidor} sin querer"); return; }
             }
-            if (piezasQueDeja.Count > 0)
+            // deja tirada una pieza ROTA (antes eran piezas nuevas: era un regalo, no una trastada).
+            // Hay que llevarla al reciclaje; si se queda en el suelo, estorba.
+            var rotas = new List<ObjetoDef>();
+            if (gp) foreach (var d in gp.catalogoObjetos) if (d && d.esRoto) rotas.Add(d);
+            var def = rotas.Count > 0 ? rotas[Random.Range(0, rotas.Count)] : piezasQueDeja.Count > 0 ? piezasQueDeja[Random.Range(0, piezasQueDeja.Count)] : null;
+            if (def)
             {
-                var def = piezasQueDeja[Random.Range(0, piezasQueDeja.Count)];
                 var p = transform.position - transform.forward * 0.6f; p.y = 0;
                 EnSuelo.Crear(Objeto.Crear(def, p), p);
-                gp?.Aviso($"El becario ha dejado {def.nombre} tirado por el suelo");
+                gp?.Aviso($"El becario ha tirado {def.nombre} por el suelo: ¡al reciclaje!");
             }
         }
     }

@@ -26,7 +26,14 @@ MonoBehaviour:
   jefe: 0
   becario: 1
   luz: 0.55
-  estrella1: 150
-  estrella2: 300
-  estrella3: 450
+  estrella1: 900
+  estrella2: 1300
+  estrella3: 1800
   obras: 1
+  profe: 1
+  impresora: 1
+  examen: 1
+  simulacro: 0
+  pizarra: 1
+  intervaloCaidaPizarra: 70
+  novedades: "NUEVO: poca luz, apagones (rearma el cuadro el\xE9ctrico), el becario haciendo trastadas y ex\xE1menes online (que no caiga la red). Y el PC de la pizarra puede colgarse: busca el PENDRIVE con la copia en la caja de material."

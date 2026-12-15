@@ -65,6 +65,12 @@ namespace TallerInformatico
         Dispensador Disp(string n) => FindObjectsByType<Dispensador>().First(d => d.objeto && d.objeto.nombre == n);
         EstacionProceso Est(TipoEstacion t) => FindObjectsByType<EstacionProceso>().First(e => e.tipo == t);
         MisionDef Mis(TipoMision t) => gm.posibles.First(m => m.tipo == t);
+        // ¿sigue esto en el juego? (en c4e0e02/b07fc8a se quitaron el salto, la fibra, la escalera, la fregona, el filtro,
+        // el diagnóstico, el destornillador y los racks nuevos: esas partes de la prueba se saltan si no están)
+        bool HayDisp(string n) => FindObjectsByType<Dispensador>().Any(d => d.objeto && d.objeto.nombre == n);
+        bool HayAveria(string n) => ga.averias.Any(a => a && a.nombre == n);
+        bool HayEquipo(string n) => ga.Equipos.Any(e => e.nombreServidor == n);
+        void Omitir(string que) => log.AppendLine($"(omitido: {que}: no está en esta versión del juego)");
 
         IEnumerator Start()
         {
@@ -80,13 +86,13 @@ namespace TallerInformatico
             GestorTickets.Instancia?.Configurar(0);
             GestorEnergia.Instancia?.Configurar(0);
             foreach (var jf in FindObjectsByType<Jefe>()) jf.gameObject.SetActive(false);
-            Comprobar(gp.NivelActual && gp.niveles.Count == 3, $"hay 3 turnos y empieza '{(gp.NivelActual ? gp.NivelActual.nombre : "ninguno")}'");
+            Comprobar(gp.NivelActual && gp.niveles.Count == 4, $"hay 4 turnos y empieza '{(gp.NivelActual ? gp.NivelActual.nombre : "ninguno")}'");
             Comprobar(gp.Jugando, "la partida empieza");
-            int srv = ga.Equipos.Count(e => e.tipo == TipoDispositivo.Servidor && !e.empiezaVacio);
+            int srv = ga.Equipos.Count(e => e.tipo == TipoDispositivo.Servidor && !e.empiezaVacio && !e.escondido);   // sin el del armario secreto
             int vac = ga.Equipos.Count(e => e.empiezaVacio);
             int sw = ga.Equipos.Count(e => e.tipo == TipoDispositivo.Switch);
             int cl = ga.Equipos.Count(e => e.tipo == TipoDispositivo.Climatizacion);
-            Comprobar(srv == 24 && vac == 4 && sw == 4 && cl == 2, $"equipos: {srv} servidores, {vac} racks vacíos, {sw} switches, {cl} climatización");
+            Comprobar(srv == 24 && sw == 4 && cl == 2, $"equipos: {srv} servidores, {vac} racks vacíos, {sw} switches, {cl} climatización");
             j = FindAnyObjectByType<Jugador>();
             var reciclaje = FindAnyObjectByType<Papelera>();
 
@@ -95,14 +101,8 @@ namespace TallerInformatico
             for (int i = 0; i < 20; i++) { j.Mover(Vector3.right, Time.deltaTime); yield return null; }
             Comprobar((j.transform.position - antes).x > 0.2f, "el jugador se mueve");
 
-            // --- salto ---
-            float y0 = j.transform.position.y;
-            j.Saltar();
-            float maxY = y0;
-            for (int i = 0; i < 40; i++) { j.Mover(Vector3.zero, Time.deltaTime); maxY = Mathf.Max(maxY, j.transform.position.y); yield return null; }
-            Comprobar(maxY > y0 + 0.4f, $"salta (sube {maxY - y0:0.00} m)");
-            yield return new WaitForSeconds(0.6f);
-            Comprobar(Mathf.Abs(j.transform.position.y - y0) < 0.1f, "vuelve al suelo");
+            // --- salto: se quitó en b07fc8a ---
+            Omitir("el salto (se quitó)");
 
             // --- primera y tercera persona ---
             Comprobar(j.camara && j.camara.CompareTag("MainCamera") && Camera.main == j.camara, "la cámara es la del jugador");
@@ -226,31 +226,35 @@ namespace TallerInformatico
             Comprobar(!gm.activas.Contains(mTel) && gm.Completadas >= 1, "atiende la llamada y completa la misión");
 
             // --- instalar un servidor nuevo ---
-            var mIns = gm.Forzar(Mis(TipoMision.InstalarServidores));
-            var nuevo = Eq("NUEVO-1");
-            Comprobar(nuevo.Estado == Servidor.EstadoServidor.Vacio, "NUEVO-1 empieza vacío");
-            yield return Ir(Disp("SSD vacío")); j.PulsarAccion();
-            Comprobar(Lleva == "SSD vacío", $"coge un SSD vacío (lleva {Lleva}, mira a {NombreMirando})");
-            var clon = Est(TipoEstacion.Clonar);
-            yield return Ir(clon);
-            Comprobar(j.Mirando == clon, $"ve la clonadora delante (mira a {NombreMirando}, en {j.transform.position})");
-            j.PulsarAccion();
-            Comprobar(clon.Contenido && j.Lleva == null, $"deja el SSD en la clonadora (lleva {Lleva}, contenido {(clon.Contenido ? clon.Contenido.Def.nombre : "nada")})");
-            Time.timeScale = 4f;
-            yield return Esperar(() => clon.Contenido && clon.Contenido.Def.nombre == "SSD con SO", 12f);
-            Time.timeScale = 1f;
-            j.PulsarAccion();
-            Comprobar(Lleva == "SSD con SO", "clona el SSD");
-            yield return Ir(nuevo); j.PulsarAccion();
-            yield return Ir(Disp("Servidor nuevo")); j.PulsarAccion();
-            Comprobar(Lleva == "Servidor nuevo", "coge un servidor nuevo del muelle");
-            yield return Ir(nuevo); j.PulsarAccion();
-            yield return Ir(Disp("RAM")); j.PulsarAccion();
-            yield return Ir(nuevo); j.PulsarAccion();
-            Comprobar(!nuevo.FaltanParaInstalar.Any(), "mete las tres piezas en el rack vacío");
-            lim = Time.time + 8f;
-            while (Time.time < lim && nuevo.Estado == Servidor.EstadoServidor.Vacio) { j.MantenerTrabajo(Time.deltaTime); yield return null; }
-            Comprobar(nuevo.Estado == Servidor.EstadoServidor.Funcionando && mIns.progreso == 1, "instala el servidor y cuenta para la misión");
+            if (gm.posibles.Any(m => m.tipo == TipoMision.InstalarServidores) && HayEquipo("NUEVO-1") && HayDisp("Servidor nuevo"))
+            {
+                var mIns = gm.Forzar(Mis(TipoMision.InstalarServidores));
+                var nuevo = Eq("NUEVO-1");
+                Comprobar(nuevo.Estado == Servidor.EstadoServidor.Vacio, "NUEVO-1 empieza vacío");
+                yield return Ir(Disp("SSD vacío")); j.PulsarAccion();
+                Comprobar(Lleva == "SSD vacío", $"coge un SSD vacío (lleva {Lleva}, mira a {NombreMirando})");
+                var clon = Est(TipoEstacion.Clonar);
+                yield return Ir(clon);
+                Comprobar(j.Mirando == clon, $"ve la clonadora delante (mira a {NombreMirando}, en {j.transform.position})");
+                j.PulsarAccion();
+                Comprobar(clon.Contenido && j.Lleva == null, $"deja el SSD en la clonadora (lleva {Lleva}, contenido {(clon.Contenido ? clon.Contenido.Def.nombre : "nada")})");
+                Time.timeScale = 4f;
+                yield return Esperar(() => clon.Contenido && clon.Contenido.Def.nombre == "SSD con SO", 12f);
+                Time.timeScale = 1f;
+                j.PulsarAccion();
+                Comprobar(Lleva == "SSD con SO", "clona el SSD");
+                yield return Ir(nuevo); j.PulsarAccion();
+                yield return Ir(Disp("Servidor nuevo")); j.PulsarAccion();
+                Comprobar(Lleva == "Servidor nuevo", "coge un servidor nuevo del muelle");
+                yield return Ir(nuevo); j.PulsarAccion();
+                yield return Ir(Disp("RAM")); j.PulsarAccion();
+                yield return Ir(nuevo); j.PulsarAccion();
+                Comprobar(!nuevo.FaltanParaInstalar.Any(), "mete las tres piezas en el rack vacío");
+                lim = Time.time + 8f;
+                while (Time.time < lim && nuevo.Estado == Servidor.EstadoServidor.Vacio) { j.MantenerTrabajo(Time.deltaTime); yield return null; }
+                Comprobar(nuevo.Estado == Servidor.EstadoServidor.Funcionando && mIns.progreso == 1, "instala el servidor y cuenta para la misión");
+            }
+            else Omitir("instalar un servidor nuevo");
 
             // --- captura con la sala movida ---
             ga.Romper(Eq("SRV-B2"), Av("Sobrecalentamiento"));
@@ -288,7 +292,7 @@ namespace TallerInformatico
 
             // --- climatización ---
             float t0 = ga.Temperatura;
-            ga.Romper(Eq("CLIMA-1"), Av("Filtro sucio"));
+            ga.Romper(Eq("CLIMA-1"), ga.averias.First(a => a && a.dispositivo == TipoDispositivo.Climatizacion));
             Comprobar(ga.Temperatura > t0 && ga.ClimatizacionRota == 1, $"con el clima roto sube la temperatura ({t0:0} -> {ga.Temperatura:0} °C)");
 
             // --- averías y misiones al azar ---
@@ -319,7 +323,7 @@ namespace TallerInformatico
             Comprobar(suelo && j.Lleva == null, "suelta la RAM al suelo (Q)");
             if (suelo) { yield return Ir(suelo); j.PulsarAccion(); }
             Comprobar(Lleva == "RAM", "la recoge del suelo");
-            yield return Ir(Disp("RAM")); j.PulsarAccion();
+            ManosLibres();   // devolverla al dispensador fallaba: el montón del suelo tarda un frame en borrarse y se veía ese
 
             // --- carrito ---
             var carro = FindAnyObjectByType<Carrito>();
@@ -336,26 +340,38 @@ namespace TallerInformatico
             }
 
             // --- fuga, resbalar y fregona ---
-            var charco = gev.CrearFuga(new Vector3(2.4f, 0, 0.6f));
+            ManosLibres();   // si falló lo del carrito, se quedaba con la RAM y no podía coger la fregona
+            // el mapa del aula cambió de sitio las mesas: se busca un pasillo libre en vez de usar coordenadas fijas
+            var libre = PasilloLibre();
+            log.AppendLine($"(pasillo libre para charco y cable: {libre})");
+            var charco = gev.CrearFuga(libre + new Vector3(0, 0, 1.2f));
+            yield return new WaitForFixedUpdate();   // que la física ya conozca el charco nuevo
             yield return null;
             var cc = j.GetComponent<CharacterController>();
-            cc.enabled = false; j.transform.position = new Vector3(2.4f, 0, 0.6f); cc.enabled = true;
+            cc.enabled = false; j.transform.position = libre + new Vector3(0, 0, 1.2f); cc.enabled = true;
             for (int i = 0; i < 5; i++) { j.Mover(Vector3.forward, Time.deltaTime); yield return null; }
             Comprobar(j.Resbalando, "en el charco resbala");
+            float lim;
+            if (!HayDisp("Fregona")) { Omitir("fregar con la fregona"); if (charco) Destroy(charco.gameObject); charco = null; }
+            else
+            {
             yield return Ir(Disp("Fregona")); j.PulsarAccion();
             Comprobar(Lleva == "Fregona", "coge la fregona");
             yield return Ir(charco);
-            float lim = Time.time + 6f;
+            lim = Time.time + 6f;
             while (charco && Time.time < lim) { j.MantenerTrabajo(Time.deltaTime); yield return null; }
             Comprobar(!charco, "friega el charco");
             yield return Ir(Disp("Fregona")); j.PulsarAccion();
+            }
 
             // --- cable por el suelo: tropezar ---
             ManosLibres();
-            yield return Ir(Disp("Fuente")); j.PulsarAccion();
+            // con una pieza ligera: con la fuente (pesada) vas a 3 m/s y no llegas a la velocidad de tropiezo (4,3), es a propósito
+            yield return Ir(Disp("RAM")); j.PulsarAccion();
             string llevaba = Lleva;
-            var cable = gev.CrearCable(new Vector3(2.4f, 0, 1.2f), 0);
-            cc.enabled = false; j.transform.position = new Vector3(2.4f, 0, -0.6f); j.transform.rotation = Quaternion.identity; cc.enabled = true;
+            if (charco) Destroy(charco.gameObject);
+            var cable = gev.CrearCable(libre + new Vector3(0, 0, 1.8f), 0);
+            cc.enabled = false; j.transform.position = libre; j.transform.rotation = Quaternion.identity; cc.enabled = true;
             yield return null;
             lim = Time.time + 2f; float velMax = 0;
             while (j.Aturdido <= 0 && Time.time < lim) { j.Mover(Vector3.forward * (j.velocidadCorrer / j.velocidad), Time.deltaTime); velMax = Mathf.Max(velMax, j.VelocidadActual); yield return null; }
@@ -401,62 +417,85 @@ namespace TallerInformatico
             Comprobar(ardeVecino, $"el fuego pasa al de al lado ({(ardeVecino ? ardeVecino.nombreServidor : "ninguno")})");
 
             // --- diagnóstico ---
-            ManosLibres();
-            var c5 = Eq("SRV-C5");
-            ga.Romper(c5, Av("Fallo desconocido"));
-            yield return Ir(Disp("Portátil de diagnóstico")); j.PulsarAccion();
-            yield return Ir(c5);
-            yield return Reparar(c5, 5f, () => !c5.Averia || !c5.Averia.diagnostico);
-            Comprobar(c5.Roto && !c5.Averia.diagnostico, $"el diagnóstico descubre la avería ({(c5.Averia ? c5.Averia.nombre : "-")}, lleva {Lleva}, mira a {NombreMirando})");
-            yield return Ir(Disp("Portátil de diagnóstico")); j.PulsarAccion();
+            if (HayDisp("Portátil de diagnóstico") && HayAveria("Fallo desconocido"))
+            {
+                ManosLibres();
+                var c5 = Eq("SRV-C5");
+                ga.Romper(c5, Av("Fallo desconocido"));
+                yield return Ir(Disp("Portátil de diagnóstico")); j.PulsarAccion();
+                yield return Ir(c5);
+                yield return Reparar(c5, 5f, () => !c5.Averia || !c5.Averia.diagnostico);
+                Comprobar(c5.Roto && !c5.Averia.diagnostico, $"el diagnóstico descubre la avería ({(c5.Averia ? c5.Averia.nombre : "-")}, lleva {Lleva}, mira a {NombreMirando})");
+                yield return Ir(Disp("Portátil de diagnóstico")); j.PulsarAccion();
+            }
+            else Omitir("diagnóstico");
 
             // --- destornillador ---
-            ManosLibres();
-            var c6 = Eq("SRV-C6");
-            ga.Romper(c6, Av("Cable suelto"));
-            yield return Ir(Disp("Destornillador")); j.PulsarAccion();
-            int usos = j.Lleva ? j.Lleva.Usos : -9;
-            yield return Ir(c6);
-            float t0 = Time.time;
-            yield return Reparar(c6);
-            float tard = Time.time - t0;
-            Comprobar(!c6.Roto && j.Lleva && j.Lleva.Usos == usos - 1, $"repara con el destornillador y gasta batería ({usos} -> {(j.Lleva ? j.Lleva.Usos : -1)})");
-            Comprobar(tard < Av("Cable suelto").tiempoReparacion * 0.75f, $"el destornillador repara más rápido ({tard:0.0} s)");
-            yield return Ir(Disp("Destornillador")); j.PulsarAccion();
+            if (HayDisp("Destornillador"))
+            {
+                ManosLibres();
+                var c6 = Eq("SRV-C6");
+                ga.Romper(c6, Av("Cable suelto"));
+                yield return Ir(Disp("Destornillador")); j.PulsarAccion();
+                int usos = j.Lleva ? j.Lleva.Usos : -9;
+                yield return Ir(c6);
+                float t0 = Time.time;
+                yield return Reparar(c6);
+                float tard = Time.time - t0;
+                Comprobar(!c6.Roto && j.Lleva && j.Lleva.Usos == usos - 1, $"repara con el destornillador y gasta batería ({usos} -> {(j.Lleva ? j.Lleva.Usos : -1)})");
+                Comprobar(tard < Av("Cable suelto").tiempoReparacion * 0.75f, $"el destornillador repara más rápido ({tard:0.0} s)");
+                yield return Ir(Disp("Destornillador")); j.PulsarAccion();
+            }
+            else Omitir("destornillador");
 
             // --- fibra con escalera ---
-            ManosLibres();
-            var fibra = Eq("FIBRA-1");
-            ga.Romper(fibra, Av("Fibra cortada"));
-            yield return Ir(Disp("Empalmadora")); j.PulsarAccion();
-            yield return Ir(fibra);
-            yield return Reparar(fibra, 1f);
-            Comprobar(fibra.Roto && fibra.Progreso == 0, "sin escalera no llega a la fibra");
-            yield return Ir(Disp("Empalmadora")); j.PulsarAccion();
-            yield return Ir(Disp("Escalera")); j.PulsarAccion();
-            Comprobar(Lleva == "Escalera", $"coge la escalera (lleva {Lleva})");
-            var bajo = fibra.transform.position; bajo.y = 0; bajo.z -= 0.9f;
-            cc.enabled = false; j.transform.position = bajo - Vector3.forward * 0.9f; j.transform.rotation = Quaternion.identity; cc.enabled = true;
-            yield return null;
-            j.SoltarAlSuelo();
-            yield return null;
-            var esc = FindObjectsByType<EnSuelo>().FirstOrDefault(e => e.Contenido && e.Contenido.Def.nombre == "Escalera");
-            Comprobar(esc, "pone la escalera en el suelo");
-            yield return Ir(Disp("Empalmadora")); j.PulsarAccion();
-            if (esc)
+            if (HayEquipo("FIBRA-1") && HayDisp("Escalera") && HayDisp("Empalmadora"))
             {
-                cc.enabled = false; j.transform.position = esc.transform.position + Vector3.up * 0.8f; cc.enabled = true;
-                for (int i = 0; i < 10; i++) { j.Mover(Vector3.zero, Time.deltaTime); yield return null; }
-                Comprobar(j.ojos.position.y > 2.0f, $"subido a la escalera (ojos a {j.ojos.position.y:0.00} m)");
-                var bf = fibra.GetComponent<Collider>().bounds;
-                j.MirarA(bf.center);
-                yield return null; j.BuscarEstacion();
-                yield return Reparar(fibra, 6f);
+                ManosLibres();
+                var fibra = Eq("FIBRA-1");
+                ga.Romper(fibra, Av("Fibra cortada"));
+                yield return Ir(Disp("Empalmadora")); j.PulsarAccion();
+                yield return Ir(fibra);
+                yield return Reparar(fibra, 1f);
+                Comprobar(fibra.Roto && fibra.Progreso == 0, "sin escalera no llega a la fibra");
+                yield return Ir(Disp("Empalmadora")); j.PulsarAccion();
+                yield return Ir(Disp("Escalera")); j.PulsarAccion();
+                Comprobar(Lleva == "Escalera", $"coge la escalera (lleva {Lleva})");
+                // debajo de la fibra, en el lado que tenga sitio (en el aula la fibra pasa por encima de los racks)
+                var bajo = fibra.transform.position; bajo.y = 0; var haciaFibra = Vector3.forward;
+                foreach (var d in new[] { Vector3.back, Vector3.forward, Vector3.left, Vector3.right })
+                {
+                    var cand = new Vector3(fibra.transform.position.x, 0, fibra.transform.position.z) + d * 0.9f;
+                    bool libreE = true;
+                    foreach (var h in Physics.OverlapBox(cand + d * 0.45f + Vector3.up * 1.0f, new Vector3(0.45f, 0.85f, 0.9f), Quaternion.LookRotation(d), ~0, QueryTriggerInteraction.Ignore))
+                        if (!h.GetComponentInParent<Jugador>()) { libreE = false; break; }
+                    if (libreE) { bajo = cand; haciaFibra = -d; break; }
+                }
+                log.AppendLine($"(escalera bajo la fibra en {bajo})");
+                cc.enabled = false; j.transform.position = bajo - haciaFibra * 0.9f; j.transform.rotation = Quaternion.LookRotation(haciaFibra); cc.enabled = true;
+                yield return null;
+                j.SoltarAlSuelo();
+                yield return new WaitForFixedUpdate();
+                yield return null;
+                var esc = FindObjectsByType<EnSuelo>().FirstOrDefault(e => e.Contenido && e.Contenido.Def.nombre == "Escalera");
+                Comprobar(esc, "pone la escalera en el suelo");
+                yield return Ir(Disp("Empalmadora")); j.PulsarAccion();
+                if (esc)
+                {
+                    cc.enabled = false; j.transform.position = esc.transform.position + Vector3.up * 0.8f; cc.enabled = true;
+                    for (int i = 0; i < 10; i++) { j.Mover(Vector3.zero, Time.deltaTime); yield return null; }
+                    Comprobar(j.ojos.position.y > 2.0f, $"subido a la escalera (ojos a {j.ojos.position.y:0.00} m, escalera en {esc.transform.position}, jugador en {j.transform.position}, fibra en {fibra.transform.position})");
+                    var bf = fibra.GetComponent<Collider>().bounds;
+                    j.MirarA(bf.center);
+                    yield return null; j.BuscarEstacion();
+                    yield return Reparar(fibra, 6f);
+                }
+                Comprobar(!fibra.Roto, $"empalma la fibra subido a la escalera (lleva {Lleva}, mira a {NombreMirando}, progreso {fibra.Progreso:0.00})");
+                cc.enabled = false; j.transform.position = new Vector3(-9f, 0, 1f); cc.enabled = true;
+                yield return null;
+                yield return Ir(Disp("Empalmadora")); j.PulsarAccion();
             }
-            Comprobar(!fibra.Roto, $"empalma la fibra subido a la escalera (lleva {Lleva}, mira a {NombreMirando}, progreso {fibra.Progreso:0.00})");
-            cc.enabled = false; j.transform.position = new Vector3(-9f, 0, 1f); cc.enabled = true;
-            yield return null;
-            yield return Ir(Disp("Empalmadora")); j.PulsarAccion();
+            else Omitir("fibra con escalera");
 
             // --- ticket de usuario ---
             gt.AbrirTicket(gt.averiasTicket.First(a => a.nombre == "Portátil lento"));
@@ -472,11 +511,35 @@ namespace TallerInformatico
 
             // --- jefe y becario ---
             var jefe = FindObjectsByType<Jefe>(FindObjectsInactive.Include).FirstOrDefault();
-            if (jefe) { jefe.gameObject.SetActive(true); yield return null; int p0 = gp.Puntos; jefe.Bronca("SRV-X"); Comprobar(jefe.Broncas == 1 && gp.Puntos < p0, "el jefe echa la bronca y quita puntos"); }
+            if (jefe) { jefe.gameObject.SetActive(true); yield return null; gp.Sumar(100); /* con 0 puntos no puede quitar */ int p0 = gp.Puntos, b0 = jefe.Broncas; jefe.Bronca("SRV-X"); Comprobar(jefe.Broncas > b0 && gp.Puntos < p0, $"el jefe echa la bronca y quita puntos ({p0} -> {gp.Puntos})"); }
             else Comprobar(false, "hay jefe");
             var bec = FindObjectsByType<Becario>(FindObjectsInactive.Include).FirstOrDefault();
             if (bec) { bec.gameObject.SetActive(true); yield return null; bec.Travesura(); Comprobar(bec.Travesuras == 1, "el becario hace de las suyas"); }
             else Comprobar(false, "hay becario");
+
+            // --- pizarra de tareas: se cuelga el PC y hay que buscar el pendrive en la caja ---
+            ManosLibres();
+            var gpz = GestorPizarra.Instancia;
+            Comprobar(gpz && gpz.Ordenador && gpz.Caja, "hay pizarra con su ordenador y la caja de material");
+            if (gpz && gpz.Ordenador && gpz.Caja)
+            {
+                gpz.Ordenador.Colgar();
+                Comprobar(gpz.Colgada && gpz.Caja.TienePendrive && gpz.Caja.Cantidad >= 5, $"se cuelga y la caja se llena con el pendrive dentro ({gpz.Caja.Cantidad} cosas)");
+                int sacadas = 0;
+                while (Lleva != GestorPizarra.Pendrive.nombre && gpz.Caja.Cantidad > 0 && sacadas < 10)
+                {
+                    if (j.Lleva) { j.SoltarAlSuelo(); foreach (var e in FindObjectsByType<EnSuelo>()) Destroy(e.gameObject); }
+                    yield return Ir(gpz.Caja); j.PulsarAccion(); sacadas++;
+                    yield return null;
+                }
+                Comprobar(Lleva == GestorPizarra.Pendrive.nombre && sacadas >= 2, $"rebusca en la caja hasta dar con el pendrive ({sacadas} intentos)");
+                yield return Ir(gpz.Ordenador); j.PulsarAccion();
+                Comprobar(gpz.Ordenador.TienePendrive && !j.Lleva, $"mete el pendrive en el PC (mira a {NombreMirando})");
+                int pAntes = gp.Puntos;
+                float lp = Time.time + 6f;
+                while (gpz.Colgada && Time.time < lp) { j.MantenerTrabajo(Time.deltaTime); yield return null; }
+                Comprobar(!gpz.Colgada && gp.Puntos > pAntes, "restaura la copia y la pizarra vuelve");
+            }
 
             // --- tienda, sonido y pantallas ---
             Comprobar(TallerInformatico.Progreso.Precio(TallerInformatico.Progreso.Mejora.Zapatillas) > 0, "la tienda tiene precios");
@@ -488,6 +551,26 @@ namespace TallerInformatico
             yield return new WaitForSeconds(0.6f);
             ScreenCapture.CaptureScreenshot("Temp/captura_novedades.png");
             yield return new WaitForSeconds(0.3f);
+        }
+
+        /// <summary>Busca en el suelo una franja libre de 3,5 m hacia +z (para el charco y el cable).</summary>
+        Vector3 PasilloLibre()
+        {
+            var cc = j.GetComponent<Collider>();
+            for (float z = -6f; z <= 6f; z += 0.5f)
+                for (float x = -12f; x <= 12f; x += 0.5f)
+                {
+                    var c = new Vector3(x, 1.0f, z + 1.6f);
+                    bool ok = true;
+                    foreach (var h in Physics.OverlapBox(c, new Vector3(0.7f, 0.85f, 2.0f), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore))
+                        if (h != cc && !h.GetComponentInParent<Jugador>()) { ok = false; break; }
+                    // y además, mirando desde arriba en toda la franja, que lo primero que se toque sea el suelo (no una mesa)
+                    for (float dx = -0.6f; ok && dx <= 0.61f; dx += 0.3f)
+                        for (float dz = -0.4f; ok && dz <= 3.6f; dz += 0.25f)
+                            if (!Physics.Raycast(new Vector3(x + dx, 3f, z + dz), Vector3.down, out var hit, 4f, ~0, QueryTriggerInteraction.Ignore) || hit.point.y > 0.15f) ok = false;
+                    if (ok) return new Vector3(x, 0, z);
+                }
+            return new Vector3(2.4f, 0, -0.6f);
         }
 
         Estacion reciclajeCerca()

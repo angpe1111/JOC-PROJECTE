@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Nivel Black Friday
   m_EditorClassIdentifier: Assembly-CSharp::TallerInformatico.NivelDef
   nombre: Black Friday
-  descripcion: "Todo a la vez y el doble de r\xE1pido. Suerte."
+  descripcion: "Todo a la vez y m\xE1s r\xE1pido. Mejor con 3 o 4 t\xE9cnicos (o en F\xE1cil)."
   duracion: 300
-  intervaloInicial: 5
-  intervaloFinal: 2.2
-  maxSimultaneas: 10
+  intervaloInicial: 6
+  intervaloFinal: 3
+  maxSimultaneas: 9
   intervaloApagon: 90
   intervaloFuga: 0
   intervaloCables: 35
@@ -26,7 +26,14 @@ MonoBehaviour:
   jefe: 1
   becario: 1
   luz: 1
-  estrella1: 250
-  estrella2: 450
-  estrella3: 700
+  estrella1: 900
+  estrella2: 1250
+  estrella3: 1700
   obras: 2
+  profe: 1
+  impresora: 1
+  examen: 1
+  simulacro: 1
+  pizarra: 1
+  intervaloCaidaPizarra: 60
+  novedades: "NUEVO: simulacros de incendio (todos al pasillo central cuando suene la alarma) y obras que cortan pasos. Todo lo dem\xE1s, a la vez y m\xE1s r\xE1pido."
