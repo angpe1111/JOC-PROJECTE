@@ -11,16 +11,16 @@ namespace TallerInformatico
     {
         public Shader shader;
         [Header("Brillo")]
-        [Range(0, 2)] public float umbral = 0.82f;
-        [Range(0, 3)] public float intensidad = 0.9f;
+        [Range(0, 2)] public float umbral = 0.95f;
+        [Range(0, 3)] public float intensidad = 0.55f;
         [Range(1, 6)] public int pasos = 5;
         [Header("Color")]
-        public float exposicion = 0.95f;
-        public float contraste = 1.15f;
+        public float exposicion = 0.78f;
+        public float contraste = 1.12f;
         public float saturacion = 1.12f;
         public Color sombras = new Color(-0.05f, 0.02f, 0.12f);
         public Color luces = new Color(0.12f, 0.05f, -0.06f);
-        [Range(0, 1)] public float vineta = 0.45f;
+        [Range(0, 1)] public float vineta = 0.55f;
         public Color colorVineta = new Color(0.05f, 0.07f, 0.12f);
 
         Material mat;

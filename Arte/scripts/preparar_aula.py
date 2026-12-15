@@ -2,7 +2,7 @@
 
 - Quita el techo, las luces de techo y los conductos (taparían la cámara).
 - Quita los muebles que el juego pone con su propia lógica (racks, estanterías, mesas de trabajo, SAI...).
-- Baja las paredes a 1,2 m para que se vea a los personajes desde arriba.
+- Separa las paredes (a su altura real) del suelo; el juego las recorta donde tapan al jugador.
 - Abre pasos anchos entre el pasillo central y las cuatro salas, y puertas al lavabo.
 - Exporta a TallerInformatico/Assets/_Juego/Escenario/Aula.fbx (o a la ruta que se pase tras "--").
 
@@ -12,14 +12,14 @@ No guarda el .blend: el original queda igual.
 import sys, os, bpy, bmesh
 from mathutils import Vector
 
-ALTO_PARED = 1.2
+ALTO_PARED = None   # None = paredes a su altura real (el juego las recorta donde tapan al jugador)
 
 # lo que pone el juego (o estorba desde arriba)
 QUITAR = (
     'roof', 'Techo', 'Panel_Luz', 'Fluorescente', 'Conducto', 'Bandeja_Cables',
     'Rack_Servidores', 'Mesa_Trabajo', 'Estanteria_Almacen', 'Caja_Carton', 'Caja_Archivo', 'Pale',
     'Climatizacion_CRAC', 'SAI', 'Caja_Servidor_Nuevo', 'Carrito_Piezas', 'Switch_Red', 'Bobina_Cable',
-    'Extintor', 'Escalera_Tijera', 'Contenedor_Reciclaje', 'RAM', 'Portatil_Diagnostico',
+    'Extintor.002', 'Extintor.003', 'Extintor_Nube', 'Escalera_Tijera', 'Contenedor_Reciclaje', 'RAM', 'Portatil_Diagnostico',
     'Mostrador_Soporte', 'Mesa_Telefono', 'Telefono', 'Cuadro_Electrico', 'Fregona', 'Television_CRT.002',
     'Mesa_Puesto_Control.001', 'Monitor.001', 'Monitor.002', 'Fuente_Alimentacion', 'Destornillador_Electrico',
     'SSD', 'Ventilador',
@@ -48,6 +48,28 @@ for nombre in [o.name for o in sc.objects]:
     o = bpy.data.objects.get(nombre)
     if o and nombre.startswith(QUITAR):
         quitar(o)
+
+# ---- solo arquitectura: fuera todos los muebles y objetos menos el extintor junto a los servidores ----
+SOLO_EXTINTOR = False   # True = solo arquitectura y el extintor de los servidores
+if SOLO_EXTINTOR:
+    conservar = set()
+    def con_hijos(o):
+        conservar.add(o.name)
+        for h in o.children:
+            if not h.name.startswith('Extintor_Nube'):   # la nube del disparo no se ve en reposo
+                con_hijos(h)
+    for n in ('planta_quarta', 'Extintor.001', 'Cartel_Extintor.001'):
+        o = bpy.data.objects.get(n)
+        if o:
+            con_hijos(o)
+            while o.parent:   # sus padres también (si no, se moverían)
+                o = o.parent
+                conservar.add(o.name)
+    for nombre in [o.name for o in sc.objects]:
+        o = bpy.data.objects.get(nombre)
+        if o and nombre not in conservar:
+            bpy.data.objects.remove(o, do_unlink=True)
+    print(f"[aula] objetos que quedan: {sorted(conservar)}")
 
 # ---- paredes: abrir pasos y bajarlas ----
 suelo = bpy.data.objects['planta_quarta']
@@ -82,9 +104,20 @@ bmc.to_mesh(mc); bmc.free()
 oc = bpy.data.objects.new('colision_paredes', mc)
 sc.collection.objects.link(oc)
 
-for v in bm.verts:
-    if v.co.z > ALTO_PARED:
-        v.co.z = ALTO_PARED
+if ALTO_PARED:
+    for v in bm.verts:
+        if v.co.z > ALTO_PARED:
+            v.co.z = ALTO_PARED
+# paredes en su propio objeto ("paredes"): el juego les pone un material que se recorta junto al jugador
+bmp = bm.copy()
+bmesh.ops.delete(bmp, geom=[f for f in bmp.faces if max(v.co.z for v in f.verts) < 0.15], context='FACES')
+mp = bpy.data.meshes.new('paredes')
+bmp.to_mesh(mp); bmp.free()
+for m in suelo.data.materials:
+    mp.materials.append(m)
+op = bpy.data.objects.new('paredes', mp)
+sc.collection.objects.link(op)
+bmesh.ops.delete(bm, geom=[f for f in bm.faces if max(v.co.z for v in f.verts) >= 0.15], context='FACES')
 bm.to_mesh(suelo.data)
 bm.free()
 print(f"[aula] pasos abiertos: {len(borrar)} caras de pared quitadas")

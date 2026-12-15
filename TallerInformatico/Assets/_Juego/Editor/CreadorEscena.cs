@@ -19,7 +19,7 @@ namespace TallerInformatico.Editor
     [InitializeOnLoad]
     public static class CreadorEscena
     {
-        const int VERSION = 22;
+        const int VERSION = 26;
         const string Raiz = "Assets/_Juego";
         const string Datos = Raiz + "/Datos";
         const string Mats = Raiz + "/Materiales";
@@ -114,6 +114,9 @@ namespace TallerInformatico.Editor
                 if (a.nombre == "Fallo desconocido") a.diagnostico = true;
                 if (a.nombre == "Fibra cortada") a.necesitaAltura = true;
             }
+            // solo 6 objetos para coger (RAM, SSD, fuente, ventilador, USB y bobina) más el extintor:
+            // fuera las averías que pedían otra cosa (filtro, batería, portátil de diagnóstico, empalmadora)
+            averias.RemoveAll(a => a.pieza == filtro || a.pieza == bateria || a.pieza == diag || a.pieza == empalme);
             var sinCorriente = Av("Sin corriente", S, null, false, null, 1f, 40f, 5, 0f);
             var corto = Av("Cortocircuito", S, fuente, false, fuenteQuem, 3f, 45f, 20, 0f);
             var desenchufado = Av("Desenchufado", S, null, false, null, 1f, 30f, 5, 0f);
@@ -130,8 +133,8 @@ namespace TallerInformatico.Editor
             var niveles = new List<NivelDef>
             {
                 Niv("Turno de mañana", "Tranquilo para empezar: usuarios con tickets, cables por el suelo y el jefe paseando.", 300, 9f, 4.5f, 6, 0, 0, 60, 70, 35, true, false, 1f, 150, 300, 450),
-                Niv("Turno de noche", "Poca luz, apagones, goteras y el becario suelto. Vigila los SAI.", 300, 8f, 4f, 7, 75, 55, 50, 0, 35, false, true, 0.55f, 150, 300, 450),
-                Niv("Black Friday", "Todo a la vez y el doble de rápido. Suerte.", 300, 5f, 2.2f, 10, 90, 60, 35, 40, 25, true, true, 1f, 250, 450, 700),
+                Niv("Turno de noche", "Poca luz, apagones y el becario suelto. Vigila los SAI.", 300, 8f, 4f, 7, 75, 0, 50, 0, 35, false, true, 0.55f, 150, 300, 450),
+                Niv("Black Friday", "Todo a la vez y el doble de rápido. Suerte.", 300, 5f, 2.2f, 10, 90, 0, 35, 40, 25, true, true, 1f, 250, 450, 700),
             };
 
             niveles[1].obras = 1;   // noche: cortado el paso entre las salas oeste
@@ -141,7 +144,6 @@ namespace TallerInformatico.Editor
             var misiones = new List<MisionDef>
             {
                 Mis("Parchea 4 servidores", "Graba un USB de seguridad y pásalo por los servidores marcados.", TipoMision.ArreglarEquipos, 4, parche, 0, 130f, 60, 20),
-                Mis("Instala 2 servidores", "Trae servidores del muelle a los racks vacíos con RAM y SSD con SO.", TipoMision.InstalarServidores, 2, null, 0, 160f, 80, 20),
                 Mis("Recicla 5 piezas rotas", "Lleva piezas estropeadas al reciclaje.", TipoMision.Reciclar, 5, null, 0, 120f, 35, 10),
                 Mis("Uptime al 95 %", "Mantén la sala por encima del 95 % durante 40 segundos.", TipoMision.MantenerUptime, 40, null, 95f, 100f, 40, 10),
                 Mis("Llamada del jefe", "Atiende el teléfono de la oficina.", TipoMision.AtenderLlamada, 1, null, 0, 30f, 20, 15),
@@ -161,15 +163,15 @@ namespace TallerInformatico.Editor
 
             var luz = new GameObject("Luz").AddComponent<Light>();
             // luz de tarde que entra por las ventanas: cálida, baja y con sombras largas y suaves
-            luz.type = LightType.Directional; luz.intensity = 0.95f; luz.shadows = LightShadows.Soft; luz.shadowStrength = 0.8f;
+            luz.type = LightType.Directional; luz.intensity = 0.62f; luz.shadows = LightShadows.Soft; luz.shadowStrength = 0.8f;
             luz.color = new Color(1f, 0.9f, 0.76f);
             luz.transform.rotation = Quaternion.Euler(48, -38, 0);
             luz.transform.position = new Vector3(0, 25, 0);   // fuera de la vista (su icono no tapa la cámara)
             // ambiente de tres tonos: cielo frío, paredes neutras y suelo que rebota cálido
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.36f, 0.42f, 0.55f);
-            RenderSettings.ambientEquatorColor = new Color(0.3f, 0.3f, 0.33f);
-            RenderSettings.ambientGroundColor = new Color(0.22f, 0.19f, 0.17f);
+            RenderSettings.ambientSkyColor = new Color(0.24f, 0.28f, 0.37f);
+            RenderSettings.ambientEquatorColor = new Color(0.19f, 0.19f, 0.21f);
+            RenderSettings.ambientGroundColor = new Color(0.13f, 0.11f, 0.1f);
 
 
 
@@ -183,14 +185,11 @@ namespace TallerInformatico.Editor
             if (zonasDeColor)
                 Caja(suelo, new Vector3(0, -0.05f, 0), new Vector3(AnchoX * 2, 0.1f, FondoZ * 2), new Color(0.22f, 0.24f, 0.29f), "Suelo técnico");
             Zona(suelo, "ALMACÉN", new Rect(-14.8f, -4.7f, 7.9f, 4.3f), new Color(0.2f, 0.3f, 0.45f));
-            Zona(suelo, "MUELLE", new Rect(-9.2f, -8.6f, 3.4f, 2.2f), new Color(0.45f, 0.38f, 0.15f));
             Zona(suelo, "TALLER", new Rect(-14.8f, 8.0f, 9.0f, 1.9f), new Color(0.35f, 0.28f, 0.45f));
             Zona(suelo, "SOPORTE", new Rect(-7.4f, 4.1f, 2.4f, 2.4f), new Color(0.4f, 0.25f, 0.2f));
             Zona(suelo, "RED", new Rect(13.4f, 0.2f, 1.5f, 9.6f), new Color(0.2f, 0.4f, 0.3f));
             Rotulo(suelo, "PASILLO A", new Vector3(9f, 0.02f, 6.8f));
             Rotulo(suelo, "PASILLO B", new Vector3(9f, 0.02f, 4.4f));
-            Rotulo(suelo, "RACKS NUEVOS", new Vector3(9.4f, 0.02f, 2.0f));
-            Rotulo(suelo, "PIEZAS", new Vector3(7.0f, 0.02f, -0.6f));
             Rotulo(suelo, "ASEOS", new Vector3(0, 0.02f, -2.0f));
             // límites exteriores (el aula trae sus paredes; estas son por si acaso)
             Pared(new Vector3(0, 1.5f, FondoZ + 0.2f), new Vector3(AnchoX * 2 + 1, 3, 0.4f));
@@ -210,9 +209,6 @@ namespace TallerInformatico.Editor
                 for (int i = 0; i < 8; i++)
                     Rack(sala, new Vector3(5.75f + i * 0.95f, 0, z), $"SRV-{letra}{i + 1}", false, null, null);
             foreach (var srv in sala.GetComponentsInChildren<Servidor>()) srv.gameObject.name = "Servidor " + srv.nombreServidor;
-            int v = 1;   // racks vacíos para instalar servidores nuevos
-            for (int i = 0; i < 4; i++)
-                Rack(sala, new Vector3(8.0f + i * 0.95f, 0, 1.0f), $"NUEVO-{v++}", true, new List<ObjetoDef> { srvNuevo, ram, ssdSO }, null);
 
             // ---- pared este de la sala de servidores: clima, red y SAI (se usan desde el oeste) ----
             Clima(sala, new Vector3(14.45f, 0, 8.9f), "CLIMA-1", 90);
@@ -228,20 +224,17 @@ namespace TallerInformatico.Editor
             for (int x = -1; x <= 1; x++) Mesa<Estacion>(sala, new Vector3(x, 0, -1.2f), colMesa, "", haciaN);
 
             // ---- sala suroeste: almacén (dos filas de cajas) y muelle ----
-            var almacen = new ObjetoDef[] { ram, ssd, fuente, vent, usb, bobina, filtro };
-            for (int i = 0; i < almacen.Length; i++) Disp(sala, new Vector3(-14.2f + i * 1.1f, 0, -1.3f), almacen[i], haciaS);
-            var almacen2 = new ObjetoDef[] { extintor, bateria, fregona, dest, diag, empalme, escalera };
-            for (int i = 0; i < almacen2.Length; i++) Disp(sala, new Vector3(-14.2f + i * 1.1f, 0, -4.0f), almacen2[i], haciaN);
-            Disp(sala, new Vector3(-8.4f, 0, -7.5f), srvNuevo, haciaN);
-            Disp(sala, new Vector3(-7.3f, 0, -7.5f), srvNuevo, haciaN);
-            Disp(sala, new Vector3(-6.2f, 0, -7.5f), extintor, haciaN);
+            // los 6 objetos que se pueden coger, en una fila
+            var almacen = new ObjetoDef[] { ram, ssd, fuente, vent, usb, bobina };
+            for (int i = 0; i < almacen.Length; i++) Disp(sala, new Vector3(-13.6f + i * 1.2f, 0, -1.3f), almacen[i], haciaS);
+            // el extintor, junto a la entrada de la sala de servidores (al lado del de la pared)
+            Disp(sala, new Vector3(6.0f, 0, 1.1f), extintor, haciaS);
             foreach (var z in new[] { -6.6f, -7.7f, -8.8f }) Mesa<Estacion>(sala, new Vector3(-14.3f, 0, z), colMesa, "", haciaE);
             Mesa<Telefono>(sala, new Vector3(-4.6f, 0, -4.0f), new Color(0.55f, 0.35f, 0.25f), "Teléfono del jefe", haciaO);
 
             // ---- sala noroeste: taller en la pared norte y mesas en la oeste ----
             Proceso(sala, new Vector3(-13.8f, 0, 9.4f), "Clonar SO", TipoEstacion.Clonar, pClonar, false, new Color(0.55f, 0.3f, 0.85f));
             Proceso(sala, new Vector3(-12.6f, 0, 9.4f), "Clonar SO", TipoEstacion.Clonar, pClonar, false, new Color(0.55f, 0.3f, 0.85f));
-            Proceso(sala, new Vector3(-11.4f, 0, 9.4f), "Cargador", TipoEstacion.Cargar, pCargar, false, new Color(0.95f, 0.75f, 0.15f));
             Proceso(sala, new Vector3(-10.2f, 0, 9.4f), "Grabar USB", TipoEstacion.GrabarUSB, pGrabar, false, new Color(0.85f, 0.3f, 0.35f));
             Proceso(sala, new Vector3(-9.0f, 0, 9.4f), "Grabar USB", TipoEstacion.GrabarUSB, pGrabar, false, new Color(0.85f, 0.3f, 0.35f));
             Proceso(sala, new Vector3(-7.8f, 0, 9.4f), "Crimpadora", TipoEstacion.Crimpar, pCrimpar, true, new Color(0.25f, 0.55f, 0.9f));
@@ -249,8 +242,6 @@ namespace TallerInformatico.Editor
             foreach (var z in new[] { 6.7f, 5.5f, 4.3f, 3.1f }) Mesa<Estacion>(sala, new Vector3(-14.4f, 0, z), colMesa, "", haciaE);
 
             // ---- sala sureste, junto al paso: piezas de uso frecuente cerca de los servidores ----
-            var rapido = new ObjetoDef[] { ram, fuente, vent, filtro };
-            for (int i = 0; i < rapido.Length; i++) Disp(sala, new Vector3(5.4f + i * 1.1f, 0, -1.6f), rapido[i], haciaN);
             Mesa<Estacion>(sala, new Vector3(9.8f, 0, -1.6f), colMesa, "", haciaN);
 
             // ---- aula (sala sureste): ordenador del profe, impresora y póster ----
@@ -305,9 +296,7 @@ namespace TallerInformatico.Editor
             }
             cuadro.AddComponent<CuadroElectrico>();
             // ---- fibra en lo alto (hace falta la escalera) ----
-            Fibra(sala, new Vector3(7.5f, 2.35f, 6.8f), "FIBRA-1");
-            Fibra(sala, new Vector3(11.0f, 2.35f, 6.8f), "FIBRA-2");
-            Fibra(sala, new Vector3(9.0f, 2.35f, 4.4f), "FIBRA-3");
+            // (sin fibra: la empalmadora y la escalera ya no están)
             // ---- mostrador de soporte (sala noroeste; el técnico atiende desde el oeste, los usuarios llegan por el este) ----
             var mostr = Equipo(sala, new Vector3(-5.85f, 0, 5.3f), "SOPORTE", TipoDispositivo.Portatil, 0.95f, new Vector3(1.4f, 0.95f, 0.8f), 90);
             mostr.discreto = true;
@@ -344,6 +333,7 @@ namespace TallerInformatico.Editor
             gm.posibles = misiones;
             gestores.AddComponent<HUD>();
             gestores.AddComponent<Minimapa>();
+            gestores.AddComponent<RecortePared>();
             gestores.AddComponent<JugadoresLocales>();
             gestores.AddComponent<Tutorial>();
             gp.niveles = niveles;
@@ -973,7 +963,7 @@ namespace TallerInformatico.Editor
             {
                 var go = new GameObject(n); go.transform.SetParent(t, false); go.transform.position = p;
                 var luz = go.AddComponent<Light>();
-                luz.type = LightType.Point; luz.color = c; luz.intensity = i; luz.range = r; luz.shadows = LightShadows.None;
+                luz.type = LightType.Point; luz.color = c; luz.intensity = i * 0.65f; luz.range = r; luz.shadows = LightShadows.None;
                 luz.renderMode = LightRenderMode.Auto;
                 l.Add(luz);
             }
@@ -1074,6 +1064,32 @@ namespace TallerInformatico.Editor
                     mc.sharedMesh = mf ? mf.sharedMesh : null;
                     Object.DestroyImmediate(r);
                     if (mf) Object.DestroyImmediate(mf);
+                    continue;
+                }
+                if (n.StartsWith("paredes"))
+                {
+                    // paredes a su altura real con hueco junto al jugador (Taller/ParedRecortable)
+                    var sh = AssetDatabase.LoadAssetAtPath<Shader>(Raiz + "/Shaders/ParedRecortable.shader");
+                    if (sh)
+                    {
+                        var mats = r.sharedMaterials;
+                        for (int i = 0; i < mats.Length; i++)
+                        {
+                            var orig = mats[i];
+                            string ruta = $"{Mats}/Pared aula {(orig ? orig.name : i.ToString())}.mat".Replace(":", "");
+                            var m = AssetDatabase.LoadAssetAtPath<Material>(ruta);
+                            if (!m) { m = new Material(sh); AssetDatabase.CreateAsset(m, ruta); }
+                            m.shader = sh;
+                            if (orig)
+                            {
+                                m.mainTexture = orig.HasProperty("_MainTex") ? orig.mainTexture : null;
+                                m.color = orig.HasProperty("_Color") ? orig.color : Color.white;
+                            }
+                            EditorUtility.SetDirty(m);
+                            mats[i] = m;
+                        }
+                        r.sharedMaterials = mats;
+                    }
                     continue;
                 }
                 if (n.StartsWith("planta_quarta") || n.StartsWith("Silla") || n.StartsWith("Cartel") || n.StartsWith("Planta.")) continue;

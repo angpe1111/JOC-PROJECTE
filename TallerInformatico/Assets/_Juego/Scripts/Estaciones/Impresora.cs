@@ -12,6 +12,8 @@ namespace TallerInformatico
         public float tiempoArreglo = 2.5f;
         public float cadaPapel = 7f;
         public int puntos = 15;
+        [Tooltip("¿Escupe papeles que resbalan? (hace falta la fregona para quitarlos)")]
+        public bool escupePapeles;
 
         public bool Atascada { get; private set; }
         public float Progreso { get; private set; }
@@ -57,7 +59,7 @@ namespace TallerInformatico
         void Update()
         {
             if (luz && luz.activeSelf != Atascada) luz.SetActive(Atascada);
-            if (!Atascada || !Red.Simula) return;
+            if (!Atascada || !Red.Simula || !escupePapeles) return;
             var gp = GestorPartida.Instancia;
             if (gp && !gp.Jugando) return;
             tPapel -= Time.deltaTime;
