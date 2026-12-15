@@ -35,7 +35,7 @@ namespace TallerInformatico
             {
                 if (fuente == null)
                 {
-                    try { fuente = Font.CreateDynamicFontFromOSFont(new[] { "Bahnschrift", "Segoe UI", "Arial" }, TNormal); }
+                    try { fuente = Font.CreateDynamicFontFromOSFont(new[] { "Bahnschrift", "Segoe UI", "Tahoma", "Arial" }, TNormal); }
                     catch { fuente = null; }
                 }
                 return fuente;
@@ -112,6 +112,13 @@ namespace TallerInformatico
             // "paso" al pasar por encima y "hundido" al pulsar
             s.contentOffset = Vector2.zero;
             return s;
+        }
+
+        /// <summary>Gira lo que se dibuje después alrededor de un punto (coordenadas del HUD).
+        /// GUIUtility.RotateAroundPivot se descoloca cuando GUI.matrix ya tiene escala; esto no.</summary>
+        public static void Girar(float grados, Vector2 pivote)
+        {
+            GUI.matrix = GUI.matrix * Matrix4x4.TRS(pivote, Quaternion.Euler(0, 0, grados), Vector3.one) * Matrix4x4.TRS(-pivote, Quaternion.identity, Vector3.one);
         }
 
         /// <summary>Etiqueta del sistema con la fuente del tema.</summary>

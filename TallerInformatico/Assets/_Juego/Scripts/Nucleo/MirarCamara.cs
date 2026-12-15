@@ -32,7 +32,7 @@ namespace TallerInformatico
             float d = Vector3.Distance(cam.transform.position, transform.position);
             var j = Jugador.Local;
             bool cenital = j && j.vistaCenital;
-            transform.localScale = cenital ? escalaBase * Mathf.Clamp(d / 9f, 0.8f, 3.2f)
+            transform.localScale = cenital ? escalaBase * Mathf.Clamp(d / 13f, 0.7f, 2.0f)
                                            : escalaBase * Mathf.Clamp(d / 6f, 0.25f, 1.1f);
             bool ver = cenital ? (!soloCerca || HayJugadorCerca()) : d < distanciaVisible;
             if (rs == null || rs.Length == 0 || hijos != transform.childCount) { rs = GetComponentsInChildren<Renderer>(); hijos = transform.childCount; }   // (el contorno se añade después)

@@ -54,6 +54,21 @@ namespace TallerInformatico
         readonly List<Objeto> puestas = new List<Objeto>();
         readonly List<Transform> llamas = new List<Transform>();
         Light luzAlarma;
+        GameObject etiquetaNombre;
+        float revisarNombre;
+
+        /// <summary>Desde arriba, el nombre del equipo solo se ve si falla o si hay alguien cerca (si no, los de una fila se amontonan).</summary>
+        void VerNombre()
+        {
+            if (!etiquetaNombre || Time.time < revisarNombre) return;
+            revisarNombre = Time.time + 0.25f;
+            var local = Jugador.Local;
+            bool ver = !local || !local.vistaCenital || Roto || Estado == EstadoServidor.Vacio;
+            if (!ver)
+                foreach (var j in Jugador.Todos)
+                    if (j && j.EsPropio && (j.transform.position - transform.position).sqrMagnitude < 3.5f * 3.5f) { ver = true; break; }
+            if (etiquetaNombre.activeSelf != ver) etiquetaNombre.SetActive(ver);
+        }
         ParticleSystem chispas, humo;
         bool usoDestornillador;
 
@@ -70,7 +85,7 @@ namespace TallerInformatico
                 leds[i] = Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(-0.3f + i * 0.2f, altura - 0.25f, -0.46f),
                     new Vector3(0.1f, 0.06f, 0.02f), Color.green).GetComponent<Renderer>();
             texto = Paleta.Etiqueta(transform, "", new Vector3(0, altura + 0.55f, 0), 0.06f, new Color(1f, 0.85f, 0.2f));
-            if (!discreto) Paleta.Etiqueta(transform, nombreServidor, new Vector3(0, altura + 0.25f, 0), 0.04f, new Color(0.7f, 0.9f, 1f));
+            if (!discreto) etiquetaNombre = Paleta.Etiqueta(transform, nombreServidor, new Vector3(0, altura + 0.25f, 0), 0.04f, new Color(0.7f, 0.9f, 1f)).gameObject;
             barra = BarraProgreso.Crear(transform, new Vector3(0, altura + 0.9f, 0));
 
             if (empiezaVacio)
@@ -343,6 +358,7 @@ namespace TallerInformatico
             foreach (var l in leds) l.sharedMaterial = m;
 
             Efectos();
+            VerNombre();
 
             // texto y barra
             if (Estado == EstadoServidor.Vacio)

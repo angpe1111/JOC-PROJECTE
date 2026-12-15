@@ -25,6 +25,7 @@ QUITAR = (
     'SSD', 'Ventilador',
     'Mesa_Aula.021', 'Mesa_Aula.022', 'Monitor_Lenovo.001', 'Monitor_Lenovo.002', 'Torre_PC.001', 'Torre_PC.002',
     'Teclado', 'Raton',   # mesa del profe: la pone el juego (se cuelga en plena clase)
+    'Mesa_Aula', 'Silla_Aula', 'Monitor_Lenovo', 'Torre_PC', 'Placa_ESP32',   # sala de abajo a la derecha: ahí van racks
 ) + tuple(f'Monitor.{i:03d}' for i in range(3, 11))
 
 # pasos que se abren (x0, x1, y0, y1) en coordenadas de Blender
