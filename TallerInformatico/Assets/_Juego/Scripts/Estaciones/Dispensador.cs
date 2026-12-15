@@ -34,7 +34,9 @@ namespace TallerInformatico
 
             foreach (var col in FindObjectsByType<Collider>(FindObjectsSortMode.None))
             {
-                if (!col || !col.gameObject.name.ToLowerInvariant().Contains("extintor")) continue;
+                if (!col) continue;
+                string nom = col.gameObject.name.ToLowerInvariant();
+                if (!nom.Contains("extintor") || nom.Contains("cartel")) continue;
                 if (col.GetComponentInParent<Dispensador>()) continue;
 
                 var b = col.bounds;
