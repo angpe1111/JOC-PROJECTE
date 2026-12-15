@@ -64,15 +64,24 @@ Shader "Hidden/Taller/EfectoCamara"
     // 2: ampliar y sumar encima (Tent suave)
     half4 fragArriba(v2f i) : SV_Target { return half4(Tent9(i.uv, 0.75), 1.0); }
 
+    float2 DepthUV(float2 uv)
+    {
+        #if UNITY_UV_STARTS_AT_TOP
+        if (_MainTex_TexelSize.y < 0) uv.y = 1.0 - uv.y;
+        #endif
+        return uv;
+    }
+
     // 3: SSAO rápido por profundidad (sombras de contacto en esquinas, mesas y racks)
     half4 fragAO(v2f i) : SV_Target
     {
-        float rawDepth = SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, i.uv);
+        float2 duv = DepthUV(i.uv);
+        float rawDepth = SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, duv);
         float z = LinearEyeDepth(rawDepth);
         if (z > 40.0 || z < 0.05) return half4(1, 1, 1, 1);
 
         // ruido de gradiente intercalado (sin banding)
-        float2 px = i.uv * _ScreenParams.xy;
+        float2 px = duv * _ScreenParams.xy;
         float angle = frac(52.9829189 * frac(dot(px, float2(0.06711056, 0.00583715)))) * 6.2831853;
         float ca = cos(angle), sa = sin(angle);
         float2x2 rot = float2x2(ca, -sa, sa, ca);
@@ -94,7 +103,7 @@ Shader "Hidden/Taller/EfectoCamara"
         for (int k = 0; k < 8; k++)
         {
             float2 off = mul(rot, dirs[k]) * rad * aspect;
-            float sz = LinearEyeDepth(SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, i.uv + off));
+            float sz = LinearEyeDepth(SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, duv + off));
             float diff = z - sz;
             // oclusión solo si el vecino está más cerca pero dentro del rango local
             float rangeCheck = smoothstep(maxDiff, maxDiff * 0.15, abs(diff));
@@ -110,7 +119,8 @@ Shader "Hidden/Taller/EfectoCamara"
     // 4: desenfoque bilateral del AO (conserva bordes nítidos)
     half4 fragBlurAO(v2f i) : SV_Target
     {
-        float centerZ = LinearEyeDepth(SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, i.uv));
+        float2 duv = DepthUV(i.uv);
+        float centerZ = LinearEyeDepth(SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, duv));
         float2 t = _MainTex_TexelSize.xy * 1.5;
         float sum = tex2D(_MainTex, i.uv).r;
         float wsum = 1.0;
@@ -123,7 +133,8 @@ Shader "Hidden/Taller/EfectoCamara"
         for (int k = 0; k < 4; k++)
         {
             float2 suv = i.uv + offs[k] * t;
-            float sz = LinearEyeDepth(SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, suv));
+            float2 sduv = DepthUV(suv);
+            float sz = LinearEyeDepth(SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, sduv));
             float w = exp(-abs(centerZ - sz) * 3.5);
             sum += tex2D(_MainTex, suv).r * w;
             wsum += w;

@@ -124,8 +124,11 @@ namespace TallerInformatico
             if (usarAO)
             {
                 int aw = Mathf.Max(src.width / 2, 64), ah = Mathf.Max(src.height / 2, 64);
-                aoRaw = RenderTexture.GetTemporary(aw, ah, 0, RenderTextureFormat.RHalf);
-                aoBlur = RenderTexture.GetTemporary(aw, ah, 0, RenderTextureFormat.RHalf);
+                var aoFmt = SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RHalf)
+                    ? RenderTextureFormat.RHalf
+                    : RenderTextureFormat.ARGB32;
+                aoRaw = RenderTexture.GetTemporary(aw, ah, 0, aoFmt);
+                aoBlur = RenderTexture.GetTemporary(aw, ah, 0, aoFmt);
                 Graphics.Blit(src, aoRaw, mat, 3);
                 Graphics.Blit(aoRaw, aoBlur, mat, 4);
                 mat.SetTexture("_AO", aoBlur);
