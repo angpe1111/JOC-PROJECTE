@@ -51,18 +51,20 @@ namespace TallerInformatico
             cam.allowHDR = true;
             cam.depthTextureMode |= DepthTextureMode.Depth;
 
-            // Ajustes pensados para interiores: sombras más nítidas en 32 m y más luces por píxel
+            // Ajustes equilibrados para interiores y 2K/portátil: sombras nítidas en 32 m con 2 cascadas y 8 luces
             int q = QualitySettings.GetQualityLevel();
             if (q >= 3)
             {
-                QualitySettings.pixelLightCount = Mathf.Max(QualitySettings.pixelLightCount, 12);
-                QualitySettings.shadowDistance = Mathf.Clamp(QualitySettings.shadowDistance, 28f, 36f);
+                QualitySettings.pixelLightCount = Mathf.Min(Mathf.Max(QualitySettings.pixelLightCount, 8), 8);
+                QualitySettings.shadowCascades = 2;
+                QualitySettings.shadowDistance = Mathf.Clamp(QualitySettings.shadowDistance, 26f, 32f);
                 QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
             }
             else
             {
-                QualitySettings.pixelLightCount = Mathf.Max(QualitySettings.pixelLightCount, 6);
-                QualitySettings.shadowDistance = Mathf.Clamp(QualitySettings.shadowDistance, 22f, 32f);
+                QualitySettings.pixelLightCount = Mathf.Max(QualitySettings.pixelLightCount, 4);
+                QualitySettings.shadowCascades = 1;
+                QualitySettings.shadowDistance = Mathf.Clamp(QualitySettings.shadowDistance, 20f, 28f);
             }
 
             // Profundidad atmosférica sutil si la escena aún no la tiene activa
@@ -113,10 +115,12 @@ namespace TallerInformatico
             mat.SetColor("_ColorVineta", colorVineta);
             mat.SetFloat("_Pulso", pulso);
 
-            // 1) Cadena de Bloom (Tent downsample + additive upsample)
+            // 1) Cadena de Bloom (en 2K/4K o pantalla partida usar 3-4 pasos para mantener 60+ FPS)
             int w = src.width / 2, h = src.height / 2;
             var fmt = src.format;
-            int maxPasos = q >= 3 ? pasos : Mathf.Min(pasos, 3);
+            bool altaRes = src.height > 1100;
+            bool pantallaPartida = cam && (cam.rect.width < 0.9f || cam.rect.height < 0.9f);
+            int maxPasos = q >= 3 ? (altaRes || pantallaPartida ? Mathf.Min(pasos, 4) : pasos) : Mathf.Min(pasos, 3);
             int n = 0;
             cadena[0] = RenderTexture.GetTemporary(w, h, 0, fmt);
             Graphics.Blit(src, cadena[0], mat, 0);
@@ -130,11 +134,12 @@ namespace TallerInformatico
             for (int i = n - 1; i > 0; i--) Graphics.Blit(cadena[i], cadena[i - 1], mat, 2);
             mat.SetTexture("_Brillo", cadena[0]);
 
-            // 2) SSAO a mitad de resolución con desenfoque bilateral
+            // 2) SSAO escalado según resolución (1/3 en 2K/4K, 1/2 en 1080p) con desenfoque bilateral
             RenderTexture aoRaw = null, aoBlur = null;
             if (usarAO)
             {
-                int aw = Mathf.Max(src.width / 2, 64), ah = Mathf.Max(src.height / 2, 64);
+                int div = altaRes ? 3 : 2;
+                int aw = Mathf.Max(src.width / div, 64), ah = Mathf.Max(src.height / div, 64);
                 var aoFmt = SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RHalf)
                     ? RenderTextureFormat.RHalf
                     : RenderTextureFormat.ARGB32;

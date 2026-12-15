@@ -122,7 +122,7 @@ namespace TallerInformatico
         /// <summary>Suavizado de bordes (MSAA): 0, 2, 4 u 8 muestras.</summary>
         public static int Suavizado
         {
-            get => PlayerPrefs.GetInt("Taller.op.msaa", 4);
+            get => PlayerPrefs.GetInt("Taller.op.msaa", 2);
             set { PlayerPrefs.SetInt("Taller.op.msaa", value); AplicarPantalla(); }
         }
 
