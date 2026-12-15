@@ -97,6 +97,17 @@ namespace TallerInformatico
             derechaPeq.normal.textColor = antes;
         }
 
+        readonly System.Collections.Generic.List<Servidor> rotosCache = new System.Collections.Generic.List<Servidor>(16);
+
+        static int CompararRotos(Servidor a, Servidor b)
+        {
+            int c = b.EnLlamas.CompareTo(a.EnLlamas);
+            if (c != 0) return c;
+            c = (b.Estado == Servidor.EstadoServidor.Caido).CompareTo(a.Estado == Servidor.EstadoServidor.Caido);
+            if (c != 0) return c;
+            return a.Restante.CompareTo(b.Restante);
+        }
+
         void OnGUI()
         {
             Estilos();
@@ -116,10 +127,15 @@ namespace TallerInformatico
             if (ga)
             {
                 float x = 20;
-                var rotos = ga.Rotos.OrderByDescending(s => s.EnLlamas).ThenByDescending(s => s.Estado == Servidor.EstadoServidor.Caido)
-                    .ThenBy(s => s.Restante).Take(Mathf.Max(1, Mathf.FloorToInt((W - 380) / 200)));
-                foreach (var s in rotos)
+                rotosCache.Clear();
+                var eqs = ga.Equipos;
+                for (int i = 0; i < eqs.Count; i++)
+                    if (eqs[i] && eqs[i].Roto) rotosCache.Add(eqs[i]);
+                rotosCache.Sort(CompararRotos);
+                int maxVer = Mathf.Min(rotosCache.Count, Mathf.Max(1, Mathf.FloorToInt((W - 380) / 200)));
+                for (int i = 0; i < maxVer; i++)
                 {
+                    var s = rotosCache[i];
                     bool caido = s.Estado == Servidor.EstadoServidor.Caido;
                     var r = new Rect(x, 20, 188, 104);
                     Caja(r, s.EnLlamas ? Tema.Hex(0x4A2608, 0.94f) : caido ? Tema.PeligroOscuro : Tema.Panel);

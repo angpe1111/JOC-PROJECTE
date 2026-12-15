@@ -160,7 +160,7 @@ namespace TallerInformatico
                 if (AnchoPantalla > 0 && AltoPantalla > 0 && AltoPantalla < Screen.height)
                     Escala3D = Mathf.Clamp((float)AltoPantalla / Screen.height, 0.5f, 1f);
                 else if (AnchoPantalla <= 0 && EsGraficaIntegrada && Screen.height > 1100)
-                    Escala3D = 0.75f;   // 1080p interno fluido con interfaz nativa 2K
+                    Escala3D = 0.67f;   // ~960p interno muy fluido con interfaz nativa 2K
                 else
                     Escala3D = 1f;
                 return;

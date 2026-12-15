@@ -89,13 +89,22 @@ namespace TallerInformatico
             bool integrada = Opciones.EsGraficaIntegrada;
             if (integrada)
             {
-                QualitySettings.pixelLightCount = 4;
+                QualitySettings.pixelLightCount = 2;
                 QualitySettings.shadowCascades = 1;
-                QualitySettings.shadowDistance = 26f;
-                QualitySettings.shadowResolution = ShadowResolution.Medium;
+                QualitySettings.shadowDistance = 22f;
+                QualitySettings.shadowResolution = ShadowResolution.Low;
                 QualitySettings.softParticles = false;
                 QualitySettings.realtimeReflectionProbes = false;
                 QualitySettings.antiAliasing = 0;
+                QualitySettings.lodBias = 0.85f;
+                // Evitar que el suelo, el techo o piezas diminutas se rendericen en el mapa de sombras
+                foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+                {
+                    if (!r || r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.Off) continue;
+                    string n = r.gameObject.name;
+                    if (n.Contains("Suelo") || n.Contains("Techo") || r.bounds.size.sqrMagnitude < 0.20f)
+                        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
             }
             else if (q >= 3)
             {
@@ -171,12 +180,12 @@ namespace TallerInformatico
             mat.SetColor("_ColorVineta", colorVineta);
             mat.SetFloat("_Pulso", pulso);
 
-            // 1) Cadena de Bloom ligera (3 pasos a 1/4 de res en 2K -> 4x más rápida en gráficas integradas)
+            // 1) Cadena de Bloom ligera (2 pasos en gráfica integrada, 3 en dedicada)
             bool altaRes = src.height > 1100;
             int divBloom = altaRes ? 4 : 2;
             int w = Mathf.Max(src.width / divBloom, 32), h = Mathf.Max(src.height / divBloom, 32);
             var fmt = src.format;
-            int maxPasos = 3;
+            int maxPasos = Opciones.EsGraficaIntegrada ? 2 : 3;
             int n = 0;
             cadena[0] = RenderTexture.GetTemporary(w, h, 0, fmt);
             Graphics.Blit(src, cadena[0], mat, 0);
