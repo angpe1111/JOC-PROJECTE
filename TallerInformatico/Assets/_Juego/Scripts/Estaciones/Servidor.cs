@@ -69,7 +69,8 @@ namespace TallerInformatico
                     if (j && j.EsPropio && (j.transform.position - transform.position).sqrMagnitude < 3.5f * 3.5f) { ver = true; break; }
             if (etiquetaNombre.activeSelf != ver) etiquetaNombre.SetActive(ver);
         }
-        ParticleSystem chispas, humo;
+        ParticleSystem chispas, humo, espuma;
+        float tiempoEspuma;
         bool usoDestornillador;
 
         protected override void Awake()
@@ -169,6 +170,20 @@ namespace TallerInformatico
                 if (j.Lleva != null) GestorPartida.Instancia?.Aviso($"{nombreServidor} funciona bien");
                 return;
             }
+            if (EnLlamas)
+            {
+                if (j.Lleva != null && Averia && j.Lleva.Def == Averia.pieza)
+                {
+                    // Pulsar E con el extintor también rocía espuma y ayuda a apagar el fuego
+                    Trabajar(j, 0.45f);
+                    if (EnLlamas) GestorPartida.Instancia?.Aviso("Mantén F (o clic izq.) para apagar el fuego con el extintor");
+                }
+                else
+                {
+                    GestorPartida.Instancia?.Aviso("¡Coge el extintor (E) para apagar el fuego!");
+                }
+                return;
+            }
             if (PiezaPuesta)
             {
                 if (j.Lleva != null && !Averia.herramienta && !j.Lleva.Def.aceleraReparacion) GestorPartida.Instancia?.Aviso("Ya tiene la pieza: mantén Reparar");
@@ -194,6 +209,12 @@ namespace TallerInformatico
                 return;
             }
             if (!Averia.herramienta && j.Lleva && j.Lleva.Def.aceleraReparacion) { dt *= 2f; usoDestornillador = true; }
+            if (EnLlamas)
+            {
+                if (!espuma) espuma = Ambiente.Espuma(transform, new Vector3(0, altura * 0.65f, 0));
+                if (j) espuma.transform.LookAt(transform.position + Vector3.up * (altura * 0.6f));
+                tiempoEspuma = 0.25f;
+            }
             Progreso += dt / Mathf.Max(0.1f, Averia.tiempoReparacion);
             j.Trabajando = true;
             if (Progreso >= 1f) Reparado(j);
@@ -397,6 +418,11 @@ namespace TallerInformatico
             if (chispas) { var em = chispas.emission; em.enabled = Estado == EstadoServidor.Averiado; }
             if (EnLlamas && !humo) humo = Ambiente.Humo(transform, new Vector3(0, altura + 0.2f, 0));
             if (humo) { var em = humo.emission; em.enabled = EnLlamas; }
+            if (espuma)
+            {
+                if (tiempoEspuma > 0f) tiempoEspuma -= Time.deltaTime;
+                var emE = espuma.emission; emE.enabled = EnLlamas && tiempoEspuma > 0f;
+            }
         }
 
         // ------------------------------------------------------------------ red

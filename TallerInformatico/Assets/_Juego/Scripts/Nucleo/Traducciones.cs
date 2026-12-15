@@ -529,6 +529,9 @@ namespace TallerInformatico
             new[] { "Sacas {0}… no es el pendrive. Suéltalo (Q) y sigue buscando", "Treus {0}… no és el pendrive. Deixa-ho (Q) i continua buscant", "You pull out {0}… not the USB stick. Drop it (Q) and keep looking", "Дістаєш {0}… це не флешка. Поклади (Q) і шукай далі", "تُخرج {0}… ليست الذاكرة المحمولة. ضعها (Q) وواصل البحث" },
             new[] { "Papeles recogidos  +3", "Papers recollits  +3", "Paper picked up  +3", "Папір зібрано  +3", "جُمعت الأوراق  +3" },
             new[] { "El becario ha tirado {0} por el suelo: ¡al reciclaje!", "El becari ha llençat {0} per terra: al reciclatge!", "The intern dumped {0} on the floor: to the recycling!", "Стажер кинув {0} на підлогу: на переробку!", "رمى المتدرب {0} على الأرض: إلى إعادة التدوير!" },
+            // ---------------- extintores de la pared (Guillem) ----------------
+            new[] { "Mantén F (o clic izq.) para apagar el fuego con el extintor", "Mantén F (o clic esq.) per apagar el foc amb l'extintor", "Hold F (or left click) to put out the fire with the extinguisher", "Утримуй F (або лівий клік), щоб загасити вогонь вогнегасником", "اضغط مطولًا على F (أو النقر الأيسر) لإطفاء الحريق بالطفاية" },
+            new[] { "¡Coge el extintor (E) para apagar el fuego!", "Agafa l'extintor (E) per apagar el foc!", "Grab the extinguisher (E) to put out the fire!", "Візьми вогнегасник (E), щоб загасити вогонь!", "خذ الطفاية (E) لإطفاء الحريق!" },
             // bailes
             new[] { "Pantallazo azul", "Pantallada blava", "Blue screen", "Синій екран", "الشاشة الزرقاء" },
             new[] { "Reiniciar", "Reiniciar", "Reboot", "Перезавантаження", "إعادة التشغيل" },

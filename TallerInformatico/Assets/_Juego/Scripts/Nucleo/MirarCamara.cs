@@ -24,9 +24,17 @@ namespace TallerInformatico
             rs = GetComponentsInChildren<Renderer>();
         }
 
+        static Camera camCache;
+        static int frameCache = -1;
+
         void LateUpdate()
         {
-            var cam = Camera.main;
+            if (frameCache != Time.frameCount || !camCache)
+            {
+                camCache = Camera.main;
+                frameCache = Time.frameCount;
+            }
+            var cam = camCache;
             if (!cam) return;
             transform.rotation = cam.transform.rotation;
             float d = Vector3.Distance(cam.transform.position, transform.position);

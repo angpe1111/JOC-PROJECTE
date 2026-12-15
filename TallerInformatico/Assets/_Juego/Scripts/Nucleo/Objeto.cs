@@ -28,6 +28,16 @@ namespace TallerInformatico
             return Usos <= 0;
         }
 
+        static readonly System.Collections.Generic.Dictionary<string, Texture2D> cacheTex = new System.Collections.Generic.Dictionary<string, Texture2D>();
+
+        static Texture2D CargarTextura(string mname)
+        {
+            if (cacheTex.TryGetValue(mname, out var t)) return t;
+            t = Resources.Load<Texture2D>("ModelosPiezas/Textures/" + mname);
+            cacheTex[mname] = t;
+            return t;
+        }
+
         static string ClaveModelo(string nombre)
         {
             if (string.IsNullOrEmpty(nombre)) return null;
@@ -64,8 +74,80 @@ namespace TallerInformatico
             return b;
         }
 
+        static GameObject ClonarExtintorDeEscena(Transform padre)
+        {
+            MeshRenderer cuerpo = null;
+            var todos = FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+            foreach (var r in todos)
+            {
+                if (!r || r.GetComponentInParent<Objeto>()) continue;
+                string n = r.gameObject.name.ToLowerInvariant();
+                if (!n.StartsWith("extintor")) continue;
+                if (n.Contains("cartel") || n.Contains("colisi") || n.Contains("manguera") || n.Contains("palanca") || n.Contains("pasador")) continue;
+                cuerpo = r;
+                if (n == "extintor") break;
+            }
+            if (!cuerpo) return null;
+
+            var centroRef = cuerpo.bounds.center;
+            var partes = new System.Collections.Generic.List<MeshRenderer>();
+            Bounds bTotal = cuerpo.bounds;
+            foreach (var r in todos)
+            {
+                if (!r || r.GetComponentInParent<Objeto>()) continue;
+                string n = r.gameObject.name.ToLowerInvariant();
+                if (!n.StartsWith("extintor")) continue;
+                if (n.Contains("cartel") || n.Contains("colisi")) continue;
+                if (Vector3.Distance(r.bounds.center, centroRef) > 0.85f) continue;
+                var mf = r.GetComponent<MeshFilter>();
+                if (!mf || !mf.sharedMesh) continue;
+                partes.Add(r);
+                bTotal.Encapsulate(r.bounds);
+            }
+            if (partes.Count == 0) return null;
+
+            var raiz = new GameObject("ModeloExtintor");
+            raiz.transform.position = new Vector3(bTotal.center.x, bTotal.min.y, bTotal.center.z);
+            raiz.transform.rotation = Quaternion.identity;
+            raiz.transform.localScale = Vector3.one;
+
+            foreach (var r in partes)
+            {
+                var mfOrig = r.GetComponent<MeshFilter>();
+                var parte = new GameObject(r.gameObject.name);
+                parte.transform.position = r.transform.position;
+                parte.transform.rotation = r.transform.rotation;
+                parte.transform.localScale = r.transform.lossyScale;
+                parte.transform.SetParent(raiz.transform, true);
+
+                var mf = parte.AddComponent<MeshFilter>();
+                mf.sharedMesh = mfOrig.sharedMesh;
+                var mr = parte.AddComponent<MeshRenderer>();
+                mr.sharedMaterials = r.sharedMaterials;
+            }
+
+            raiz.transform.SetParent(padre, false);
+            raiz.transform.localPosition = Vector3.zero;
+            raiz.transform.localRotation = Quaternion.identity;
+
+            float alto = bTotal.size.y;
+            if (alto > 0.01f && (alto > 0.72f || alto < 0.35f))
+                raiz.transform.localScale = Vector3.one * (0.55f / alto);
+
+            var bLoc = LimitesLocales(padre, raiz);
+            raiz.transform.localPosition = new Vector3(-bLoc.center.x, -bLoc.min.y + 0.005f, -bLoc.center.z);
+            return raiz;
+        }
+
         void ConstruirVisual()
         {
+            bool esExtintor = !Def.prefab && Def.nombre != null && Def.nombre.ToLowerInvariant().Contains("extintor");
+            if (esExtintor && ClonarExtintorDeEscena(transform) != null)
+            {
+                Paleta.Etiqueta(transform, Def.nombre, new Vector3(0, Def.escala.y + 0.18f, 0), 0.045f);
+                return;
+            }
+
             string clave = Def.prefab ? null : ClaveModelo(Def.nombre);
             var modelo = Def.prefab ? Def.prefab : (clave != null ? Resources.Load<GameObject>("ModelosPiezas/" + clave) : null);
             if (modelo)
@@ -94,16 +176,25 @@ namespace TallerInformatico
                 var b = LimitesLocales(transform, m);
                 m.transform.localPosition = new Vector3(-b.center.x, -b.min.y + 0.005f, -b.center.z);
 
-                // Si es pieza rota/quemada, oscurecer ligeramente para distinguirla al vuelo
-                if (Def.esRoto)
+                // Aplicar texturas reales extraídas en Resources/ModelosPiezas/Textures/ para que nunca salgan blancos
+                foreach (var r in m.GetComponentsInChildren<Renderer>())
                 {
-                    foreach (var r in m.GetComponentsInChildren<Renderer>())
+                    var mats = r.materials;
+                    for (int i = 0; i < mats.Length; i++)
                     {
-                        var mats = r.materials;
-                        for (int i = 0; i < mats.Length; i++)
-                            if (mats[i] && mats[i].HasProperty("_Color"))
-                                mats[i].color = Color.Lerp(mats[i].color, new Color(0.28f, 0.2f, 0.18f), 0.55f);
+                        var mat = mats[i];
+                        if (!mat) continue;
+                        string mname = mat.name.Replace(" (Instance)", "").Trim();
+                        var tex = CargarTextura(mname);
+                        if (tex)
+                        {
+                            mat.mainTexture = tex;
+                            if (mat.HasProperty("_Color")) mat.color = Color.white;
+                        }
+                        if (Def.esRoto && mat.HasProperty("_Color"))
+                            mat.color = Color.Lerp(mat.color, new Color(0.28f, 0.2f, 0.18f), 0.55f);
                     }
+                    r.materials = mats;
                 }
             }
             else if (Def.forma == ObjetoDef.Forma.Torre)

@@ -7,16 +7,67 @@ namespace TallerInformatico
     {
         public ObjetoDef objeto;
 
+        [HideInInspector] public bool esDecoradoPared;
+
         protected override void Awake()
         {
             base.Awake();
-            if (objeto)
+            if (objeto && !esDecoradoPared)
             {
                 // muestra de la pieza encima de la caja
                 var muestra = Objeto.Crear(objeto, ancla.position);
                 muestra.Colocar(ancla);
                 muestra.enabled = false;
                 var et = muestra.transform.Find("Etiqueta"); if (et) et.gameObject.SetActive(false);
+
+                // Hacer cogibles también los extintores 3D colgados en las paredes del escenario
+                if (objeto.nombre != null && objeto.nombre.ToLowerInvariant().Contains("extintor"))
+                    ActivarExtintoresDePared(objeto);
+            }
+        }
+
+        static void ActivarExtintoresDePared(ObjetoDef defExtintor)
+        {
+            var existentes = new System.Collections.Generic.List<Vector3>();
+            foreach (var d0 in FindObjectsByType<Dispensador>(FindObjectsSortMode.None))
+                if (d0 && d0.objeto == defExtintor) existentes.Add(d0.transform.position);
+
+            foreach (var col in FindObjectsByType<Collider>(FindObjectsSortMode.None))
+            {
+                if (!col) continue;
+                string nom = col.gameObject.name.ToLowerInvariant();
+                if (!nom.Contains("extintor") || nom.Contains("cartel")) continue;
+                if (col.GetComponentInParent<Dispensador>()) continue;
+
+                var b = col.bounds;
+                if (b.size.sqrMagnitude < 0.001f) continue;
+                var posBase = new Vector3(b.center.x, 0f, b.center.z);
+
+                bool yaHayUno = false;
+                for (int i = 0; i < existentes.Count; i++)
+                {
+                    var dx = existentes[i].x - posBase.x;
+                    var dz = existentes[i].z - posBase.z;
+                    if (dx * dx + dz * dz < 1.0f) { yaHayUno = true; break; }
+                }
+                if (yaHayUno) continue;
+
+                var go = new GameObject("Extintor_Pared");
+                go.transform.position = posBase;
+                var box = go.AddComponent<BoxCollider>();
+                box.isTrigger = true;
+                box.center = new Vector3(0f, Mathf.Max(0.6f, b.center.y), 0f);
+                box.size = new Vector3(
+                    Mathf.Max(0.85f, b.size.x + 0.35f),
+                    Mathf.Max(1.2f, b.size.y + 0.3f),
+                    Mathf.Max(0.85f, b.size.z + 0.35f));
+
+                var d = go.AddComponent<Dispensador>();
+                d.esDecoradoPared = true;
+                d.objeto = defExtintor;
+                d.altoMesa = Mathf.Max(0.8f, b.center.y);
+                if (d.ancla) d.ancla.localPosition = new Vector3(0f, d.altoMesa, 0f);
+                existentes.Add(posBase);
             }
         }
 

@@ -16,7 +16,7 @@ Shader "Taller/ParedRecortable"
     {
         Tags { "RenderType"="Opaque" }
         CGPROGRAM
-        #pragma surface surf Standard fullforwardshadows
+        #pragma surface surf Standard approxview halfasview
         #pragma target 3.0
         sampler2D _MainTex;
         fixed4 _Color, _ColorTapa, _ColorZocalo;

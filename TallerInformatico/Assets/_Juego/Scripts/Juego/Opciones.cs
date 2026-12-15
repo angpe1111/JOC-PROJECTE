@@ -62,16 +62,27 @@ namespace TallerInformatico
             set { PlayerPrefs.SetInt("Taller.op.alto", value); }
         }
 
-        /// <summary>Resoluciones distintas del monitor, de menor a mayor (sin repetir por frecuencia).</summary>
+        /// <summary>Resoluciones disponibles (incluye 720p, 1080p, 2K 2560x1440, 4K y las del monitor actual).</summary>
         public static Vector2Int[] Resoluciones()
         {
             var l = new System.Collections.Generic.List<Vector2Int>();
-            foreach (var r in Screen.resolutions)
+            void Anadir(int w, int h)
             {
-                var v = new Vector2Int(r.width, r.height);
-                if (v.y >= 600 && !l.Contains(v)) l.Add(v);
+                if (w < 800 || h < 600) return;
+                var v = new Vector2Int(w, h);
+                if (!l.Contains(v)) l.Add(v);
             }
-            if (l.Count == 0) l.Add(new Vector2Int(Screen.width, Screen.height));
+            foreach (var r in Screen.resolutions) Anadir(r.width, r.height);
+            foreach (var d in Display.displays) Anadir(d.systemWidth, d.systemHeight);
+            Anadir(Screen.width, Screen.height);
+            var info = Screen.mainWindowDisplayInfo;
+            Anadir(info.width, info.height);
+            // Estándares comunes (para que 2K/HD siempre aparezcan incluso en multi-monitor XWayland)
+            Anadir(1280, 720);
+            Anadir(1600, 900);
+            Anadir(1920, 1080);
+            Anadir(2560, 1440);
+            Anadir(3840, 2160);
             l.Sort((a, b) => (a.x * a.y).CompareTo(b.x * b.y));
             return l.ToArray();
         }
@@ -81,6 +92,9 @@ namespace TallerInformatico
             get
             {
                 if (AnchoPantalla > 0 && AltoPantalla > 0) return new Vector2Int(AnchoPantalla, AltoPantalla);
+                if (Screen.width >= 800 && Screen.height >= 600) return new Vector2Int(Screen.width, Screen.height);
+                var d = Screen.mainWindowDisplayInfo;
+                if (d.width > 0 && d.height > 0) return new Vector2Int(d.width, d.height);
                 var m = Screen.currentResolution; return new Vector2Int(m.width, m.height);
             }
         }
@@ -108,7 +122,7 @@ namespace TallerInformatico
         /// <summary>Suavizado de bordes (MSAA): 0, 2, 4 u 8 muestras.</summary>
         public static int Suavizado
         {
-            get => PlayerPrefs.GetInt("Taller.op.msaa", 4);
+            get => PlayerPrefs.GetInt("Taller.op.msaa", 2);
             set { PlayerPrefs.SetInt("Taller.op.msaa", value); AplicarPantalla(); }
         }
 
@@ -120,13 +134,41 @@ namespace TallerInformatico
             Application.targetFrameRate = VSync || FpsMaximo <= 0 ? -1 : FpsMaximo;
         }
 
-        public static void AplicarPantalla()
+        /// <summary>Escala interna de renderizado 3D (0.5 a 1.0). Permite jugar en HD dentro de un monitor 2K sin buguear la ventana.</summary>
+        public static float Escala3D { get; private set; } = 1f;
+
+        public static bool EsGraficaIntegrada =>
+            SystemInfo.graphicsDeviceName != null &&
+            (SystemInfo.graphicsDeviceName.IndexOf("Intel", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+             SystemInfo.graphicsDeviceName.IndexOf("Vega", System.StringComparison.OrdinalIgnoreCase) >= 0);
+
+        public static void AplicarPantalla(bool forzar = true)
         {
             AplicarFps();
-            QualitySettings.antiAliasing = Suavizado;
+            // En gráficas integradas (ej. Intel Iris Xe) en 2K, evitar MSAA pesado con HDR
+            int msaa = EsGraficaIntegrada && Screen.height > 1100 ? 0 : Suavizado;
+            QualitySettings.antiAliasing = msaa;
 #if !UNITY_EDITOR
+            var modo = Modo(ModoPantalla);
+            if (modo == FullScreenMode.FullScreenWindow && Screen.width >= 800 && Screen.height >= 600)
+            {
+                if (Screen.fullScreenMode != modo)
+                    Screen.SetResolution(Screen.width, Screen.height, modo);
+
+                // Si el usuario elige una resolución menor (ej. 1080p o 720p) en un monitor 2K en Sin bordes,
+                // NO cambiamos el tamaño de la ventana (que en Linux/Hyprland rompe el viewport): escalamos el 3D internamente.
+                if (AnchoPantalla > 0 && AltoPantalla > 0 && AltoPantalla < Screen.height)
+                    Escala3D = Mathf.Clamp((float)AltoPantalla / Screen.height, 0.5f, 1f);
+                else if (AnchoPantalla <= 0 && EsGraficaIntegrada && Screen.height > 1100)
+                    Escala3D = 0.67f;   // ~960p interno muy fluido con interfaz nativa 2K
+                else
+                    Escala3D = 1f;
+                return;
+            }
+            Escala3D = 1f;
             var r = ResolucionActual;
-            Screen.SetResolution(r.x, r.y, Modo(ModoPantalla));
+            if (r.x >= 640 && r.y >= 480)
+                Screen.SetResolution(r.x, r.y, modo);
 #endif
         }
 
@@ -179,7 +221,7 @@ namespace TallerInformatico
         {
             AudioListener.volume = VolumenGeneral;
             if (QualitySettings.GetQualityLevel() != Calidad) QualitySettings.SetQualityLevel(Calidad, true);
-            AplicarPantalla();
+            AplicarPantalla(false);
         }
 
         public static void Guardar() => PlayerPrefs.Save();

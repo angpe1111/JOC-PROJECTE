@@ -19,7 +19,7 @@ namespace TallerInformatico.Editor
     [InitializeOnLoad]
     public static class CreadorEscena
     {
-        const int VERSION = 33;   // 32 + feat/mejoras-y-modelos (Guillem)
+        const int VERSION = 34;   // 33 + quitar SRV-D1..D3, impresora y teléfono fuera de la pared (Guillem)
         const string Raiz = "Assets/_Juego";
         const string Datos = Raiz + "/Datos";
         const string Mats = Raiz + "/Materiales";
@@ -234,10 +234,10 @@ namespace TallerInformatico.Editor
             Vector3 haciaN = Vector3.forward, haciaS = Vector3.back, haciaE = Vector3.right, haciaO = Vector3.left;
 
             // ---- sala noreste: tres pasillos de 8 racks ----
-            // 24 servidores en dos salas: A y B arriba a la derecha, C y D abajo a la derecha (filas de 6 con pasillos anchos)
-            var filas = new[] { ("A", 6.0f, 7.3f), ("B", 6.0f, 4.5f), ("C", 6.9f, -3.4f), ("D", 6.9f, -6.4f) };
-            foreach (var (letra, x0, z) in filas)
-                for (int i = 0; i < 6; i++)
+            // Servidores en dos salas: A y B arriba a la derecha, C y D abajo a la derecha (sin SRV-D1..D3 que atravesaban la pared)
+            var filas = new[] { ("A", 6.0f, 7.3f, 0), ("B", 6.0f, 4.5f, 0), ("C", 6.9f, -3.4f, 0), ("D", 6.9f, -6.4f, 3) };
+            foreach (var (letra, x0, z, inicio) in filas)
+                for (int i = inicio; i < 6; i++)
                     Rack(sala, new Vector3(x0 + i * 1.0f, 0, z), $"SRV-{letra}{i + 1}", false, null, null);
             foreach (var srv in sala.GetComponentsInChildren<Servidor>()) srv.gameObject.name = "Servidor " + srv.nombreServidor;
 
@@ -261,7 +261,7 @@ namespace TallerInformatico.Editor
             // el extintor, junto a la entrada de la sala de servidores (al lado del de la pared)
             Disp(sala, new Vector3(9.4f, 0, 0.75f), extintor, haciaN);   // pared sur de la sala de servidores, con sitio alrededor
             foreach (var z in new[] { -6.6f, -7.7f, -8.8f }) Mesa<Estacion>(sala, new Vector3(-14.3f, 0, z), colMesa, "", haciaE);
-            Mesa<Telefono>(sala, new Vector3(-4.6f, 0, -4.0f), new Color(0.55f, 0.35f, 0.25f), "Teléfono del jefe", haciaO);
+            Mesa<Telefono>(sala, new Vector3(-4.95f, 0, -4.0f), new Color(0.55f, 0.35f, 0.25f), "Teléfono del jefe", haciaO);
 
             // ---- sala noroeste: taller en la pared norte y mesas en la oeste ----
             Proceso(sala, new Vector3(-13.8f, 0, 9.4f), "Clonar SO", TipoEstacion.Clonar, pClonar, false, new Color(0.55f, 0.3f, 0.85f));
@@ -281,7 +281,7 @@ namespace TallerInformatico.Editor
             Caja(pcProfe.transform, new Vector3(0, 0.98f, 0.15f), new Vector3(0.55f, 0.36f, 0.04f), new Color(0.1f, 0.1f, 0.12f), "Monitor");
             Caja(pcProfe.transform, new Vector3(0, 0.98f, 0.125f), new Vector3(0.5f, 0.31f, 0.01f), new Color(0.2f, 0.45f, 0.8f), "Pantalla");
             Caja(pcProfe.transform, new Vector3(0.45f, 0.98f, 0.1f), new Vector3(0.2f, 0.42f, 0.42f), new Color(0.15f, 0.15f, 0.17f), "Torre");
-            var impresora = Mesa<Impresora>(sala, new Vector3(4.75f, 0, -6.4f), new Color(0.6f, 0.6f, 0.65f), "Impresora", haciaE);
+            var impresora = Mesa<Impresora>(sala, new Vector3(5.6f, 0, -5.1f), new Color(0.6f, 0.6f, 0.65f), "Impresora", haciaE);
             Caja(impresora.transform, new Vector3(0, 1.1f, 0), new Vector3(0.6f, 0.36f, 0.5f), new Color(0.85f, 0.86f, 0.88f), "Carcasa");
             Caja(impresora.transform, new Vector3(0.2f, 1.2f, 0), new Vector3(0.25f, 0.02f, 0.4f), Color.white, "Bandeja");
             var luzAtasco = Caja(impresora.transform, new Vector3(-0.1f, 1.3f, 0.2f), new Vector3(0.08f, 0.05f, 0.08f), new Color(1f, 0.1f, 0.1f), "Luz de atasco");
