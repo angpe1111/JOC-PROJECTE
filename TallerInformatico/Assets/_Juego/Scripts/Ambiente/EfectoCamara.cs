@@ -32,6 +32,7 @@ namespace TallerInformatico
         Material mat;
         Camera cam;
         readonly RenderTexture[] cadena = new RenderTexture[8];
+        RenderTexture rt3D;
         float pulso, apagonSuave;
         int ultimoAncho, ultimoAlto;
 
@@ -45,6 +46,37 @@ namespace TallerInformatico
             }
         }
 
+        void OnPreRender()
+        {
+            if (!cam) cam = GetComponent<Camera>();
+            // Solo escalar la cámara principal a pantalla completa (no pantalla partida)
+            bool puedeEscalar = cam && cam.rect.width > 0.95f && cam.rect.height > 0.95f;
+            float esc = puedeEscalar ? Opciones.Escala3D : 1f;
+            if (esc < 0.98f)
+            {
+                int rw = Mathf.Max(640, Mathf.RoundToInt(Screen.width * esc));
+                int rh = Mathf.Max(360, Mathf.RoundToInt(Screen.height * esc));
+                if (!rt3D || rt3D.width != rw || rt3D.height != rh)
+                {
+                    if (rt3D) rt3D.Release();
+                    rt3D = new RenderTexture(rw, rh, 24, RenderTextureFormat.DefaultHDR)
+                    {
+                        filterMode = FilterMode.Bilinear,
+                        antiAliasing = 1
+                    };
+                    rt3D.Create();
+                }
+                cam.targetTexture = rt3D;
+            }
+            else if (rt3D)
+            {
+                cam.targetTexture = null;
+                rt3D.Release();
+                Destroy(rt3D);
+                rt3D = null;
+            }
+        }
+
         void Awake()
         {
             cam = GetComponent<Camera>();
@@ -52,9 +84,20 @@ namespace TallerInformatico
             // NO activar DepthTextureMode.Depth por defecto: en Built-in Forward obliga a renderizar toda la escena 2 veces
             cam.depthTextureMode = DepthTextureMode.None;
 
-            // Ajustes equilibrados para interiores y 2K/portátil: sombras nítidas en 32 m con 2 cascadas y 6 luces
+            // Ajustes optimizados para gráficas integradas (Iris Xe) y portátiles en 2K
             int q = QualitySettings.GetQualityLevel();
-            if (q >= 3)
+            bool integrada = Opciones.EsGraficaIntegrada;
+            if (integrada)
+            {
+                QualitySettings.pixelLightCount = 4;
+                QualitySettings.shadowCascades = 1;
+                QualitySettings.shadowDistance = 26f;
+                QualitySettings.shadowResolution = ShadowResolution.Medium;
+                QualitySettings.softParticles = false;
+                QualitySettings.realtimeReflectionProbes = false;
+                QualitySettings.antiAliasing = 0;
+            }
+            else if (q >= 3)
             {
                 QualitySettings.pixelLightCount = 6;
                 QualitySettings.shadowCascades = 2;
@@ -79,12 +122,24 @@ namespace TallerInformatico
             }
         }
 
-        void OnDestroy() { if (mat) Destroy(mat); }
+        void OnDestroy()
+        {
+            if (cam && cam.targetTexture == rt3D) cam.targetTexture = null;
+            if (rt3D) { rt3D.Release(); Destroy(rt3D); rt3D = null; }
+            if (mat) Destroy(mat);
+        }
 
         void OnRenderImage(RenderTexture src, RenderTexture dst)
         {
+            // Si renderizamos en rt3D escalado, devolver el resultado final directo a la pantalla nativa (dst = null)
+            RenderTexture destinoFinal = dst;
+            if (cam && rt3D && cam.targetTexture == rt3D)
+            {
+                cam.targetTexture = null;
+                destinoFinal = null;
+            }
             if (!shader) shader = Shader.Find("Hidden/Taller/EfectoCamara");
-            if (!shader || !shader.isSupported) { Graphics.Blit(src, dst); return; }
+            if (!shader || !shader.isSupported) { Graphics.Blit(src, destinoFinal); return; }
             if (!mat) mat = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
             if (!cam) cam = GetComponent<Camera>();
 
@@ -151,8 +206,8 @@ namespace TallerInformatico
                 mat.SetTexture("_AO", aoBlur);
             }
 
-            // 3) Composición final
-            Graphics.Blit(src, dst, mat, 5);
+            // 3) Composición final (escala suavemente a la resolución nativa de pantalla si rt3D está activo)
+            Graphics.Blit(src, destinoFinal, mat, 5);
 
             for (int i = 0; i < n; i++) { RenderTexture.ReleaseTemporary(cadena[i]); cadena[i] = null; }
             if (aoRaw) RenderTexture.ReleaseTemporary(aoRaw);

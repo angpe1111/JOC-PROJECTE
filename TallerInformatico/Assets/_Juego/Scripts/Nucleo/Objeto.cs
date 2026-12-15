@@ -28,6 +28,16 @@ namespace TallerInformatico
             return Usos <= 0;
         }
 
+        static readonly System.Collections.Generic.Dictionary<string, Texture2D> cacheTex = new System.Collections.Generic.Dictionary<string, Texture2D>();
+
+        static Texture2D CargarTextura(string mname)
+        {
+            if (cacheTex.TryGetValue(mname, out var t)) return t;
+            t = Resources.Load<Texture2D>("ModelosPiezas/Textures/" + mname);
+            cacheTex[mname] = t;
+            return t;
+        }
+
         static string ClaveModelo(string nombre)
         {
             if (string.IsNullOrEmpty(nombre)) return null;
@@ -103,7 +113,7 @@ namespace TallerInformatico
                         var mat = mats[i];
                         if (!mat) continue;
                         string mname = mat.name.Replace(" (Instance)", "").Trim();
-                        var tex = Resources.Load<Texture2D>("ModelosPiezas/Textures/" + mname);
+                        var tex = CargarTextura(mname);
                         if (tex)
                         {
                             mat.mainTexture = tex;

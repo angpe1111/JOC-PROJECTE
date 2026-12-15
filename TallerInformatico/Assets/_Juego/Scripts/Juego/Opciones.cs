@@ -134,22 +134,38 @@ namespace TallerInformatico
             Application.targetFrameRate = VSync || FpsMaximo <= 0 ? -1 : FpsMaximo;
         }
 
+        /// <summary>Escala interna de renderizado 3D (0.5 a 1.0). Permite jugar en HD dentro de un monitor 2K sin buguear la ventana.</summary>
+        public static float Escala3D { get; private set; } = 1f;
+
+        public static bool EsGraficaIntegrada =>
+            SystemInfo.graphicsDeviceName != null &&
+            (SystemInfo.graphicsDeviceName.IndexOf("Intel", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+             SystemInfo.graphicsDeviceName.IndexOf("Vega", System.StringComparison.OrdinalIgnoreCase) >= 0);
+
         public static void AplicarPantalla(bool forzar = true)
         {
             AplicarFps();
-            QualitySettings.antiAliasing = Suavizado;
+            // En gráficas integradas (ej. Intel Iris Xe) en 2K, evitar MSAA pesado con HDR
+            int msaa = EsGraficaIntegrada && Screen.height > 1100 ? 0 : Suavizado;
+            QualitySettings.antiAliasing = msaa;
 #if !UNITY_EDITOR
             var modo = Modo(ModoPantalla);
-            // En pantalla sin bordes al arrancar, adaptarse siempre al tamaño real de la ventana/monitor
-            // (evita que una resolución vieja de 1080p guardada rompa un monitor 2K 2560x1440 o viceversa).
-            if (!forzar && modo == FullScreenMode.FullScreenWindow && Screen.width >= 800 && Screen.height >= 600)
+            if (modo == FullScreenMode.FullScreenWindow && Screen.width >= 800 && Screen.height >= 600)
             {
-                AnchoPantalla = Screen.width;
-                AltoPantalla = Screen.height;
                 if (Screen.fullScreenMode != modo)
                     Screen.SetResolution(Screen.width, Screen.height, modo);
+
+                // Si el usuario elige una resolución menor (ej. 1080p o 720p) en un monitor 2K en Sin bordes,
+                // NO cambiamos el tamaño de la ventana (que en Linux/Hyprland rompe el viewport): escalamos el 3D internamente.
+                if (AnchoPantalla > 0 && AltoPantalla > 0 && AltoPantalla < Screen.height)
+                    Escala3D = Mathf.Clamp((float)AltoPantalla / Screen.height, 0.5f, 1f);
+                else if (AnchoPantalla <= 0 && EsGraficaIntegrada && Screen.height > 1100)
+                    Escala3D = 0.75f;   // 1080p interno fluido con interfaz nativa 2K
+                else
+                    Escala3D = 1f;
                 return;
             }
+            Escala3D = 1f;
             var r = ResolucionActual;
             if (r.x >= 640 && r.y >= 480)
                 Screen.SetResolution(r.x, r.y, modo);
