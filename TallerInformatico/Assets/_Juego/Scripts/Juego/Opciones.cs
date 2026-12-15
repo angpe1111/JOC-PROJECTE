@@ -62,16 +62,27 @@ namespace TallerInformatico
             set { PlayerPrefs.SetInt("Taller.op.alto", value); }
         }
 
-        /// <summary>Resoluciones distintas del monitor, de menor a mayor (sin repetir por frecuencia).</summary>
+        /// <summary>Resoluciones disponibles (incluye 720p, 1080p, 2K 2560x1440, 4K y las del monitor actual).</summary>
         public static Vector2Int[] Resoluciones()
         {
             var l = new System.Collections.Generic.List<Vector2Int>();
-            foreach (var r in Screen.resolutions)
+            void Anadir(int w, int h)
             {
-                var v = new Vector2Int(r.width, r.height);
-                if (v.y >= 600 && !l.Contains(v)) l.Add(v);
+                if (w < 800 || h < 600) return;
+                var v = new Vector2Int(w, h);
+                if (!l.Contains(v)) l.Add(v);
             }
-            if (l.Count == 0) l.Add(new Vector2Int(Screen.width, Screen.height));
+            foreach (var r in Screen.resolutions) Anadir(r.width, r.height);
+            foreach (var d in Display.displays) Anadir(d.systemWidth, d.systemHeight);
+            Anadir(Screen.width, Screen.height);
+            var info = Screen.mainWindowDisplayInfo;
+            Anadir(info.width, info.height);
+            // Estándares comunes (para que 2K/HD siempre aparezcan incluso en multi-monitor XWayland)
+            Anadir(1280, 720);
+            Anadir(1600, 900);
+            Anadir(1920, 1080);
+            Anadir(2560, 1440);
+            Anadir(3840, 2160);
             l.Sort((a, b) => (a.x * a.y).CompareTo(b.x * b.y));
             return l.ToArray();
         }
@@ -81,6 +92,7 @@ namespace TallerInformatico
             get
             {
                 if (AnchoPantalla > 0 && AltoPantalla > 0) return new Vector2Int(AnchoPantalla, AltoPantalla);
+                if (Screen.width >= 800 && Screen.height >= 600) return new Vector2Int(Screen.width, Screen.height);
                 var d = Screen.mainWindowDisplayInfo;
                 if (d.width > 0 && d.height > 0) return new Vector2Int(d.width, d.height);
                 var m = Screen.currentResolution; return new Vector2Int(m.width, m.height);
@@ -128,10 +140,16 @@ namespace TallerInformatico
             QualitySettings.antiAliasing = Suavizado;
 #if !UNITY_EDITOR
             var modo = Modo(ModoPantalla);
-            // Si está en Auto (sin resolución fija) al arrancar en Linux/multi-monitor, respetar la ventana nativa
-            // para no forzar la resolución de otro monitor (ej. portátil 1080p en pantalla 2K).
-            if (!forzar && AnchoPantalla <= 0 && AltoPantalla <= 0 && Screen.fullScreenMode == modo)
+            // En pantalla sin bordes al arrancar, adaptarse siempre al tamaño real de la ventana/monitor
+            // (evita que una resolución vieja de 1080p guardada rompa un monitor 2K 2560x1440 o viceversa).
+            if (!forzar && modo == FullScreenMode.FullScreenWindow && Screen.width >= 800 && Screen.height >= 600)
+            {
+                AnchoPantalla = Screen.width;
+                AltoPantalla = Screen.height;
+                if (Screen.fullScreenMode != modo)
+                    Screen.SetResolution(Screen.width, Screen.height, modo);
                 return;
+            }
             var r = ResolucionActual;
             if (r.x >= 640 && r.y >= 480)
                 Screen.SetResolution(r.x, r.y, modo);

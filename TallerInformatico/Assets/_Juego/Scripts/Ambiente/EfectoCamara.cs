@@ -33,6 +33,17 @@ namespace TallerInformatico
         Camera cam;
         readonly RenderTexture[] cadena = new RenderTexture[8];
         float pulso, apagonSuave;
+        int ultimoAncho, ultimoAlto;
+
+        void Update()
+        {
+            if (cam && (Screen.width != ultimoAncho || Screen.height != ultimoAlto))
+            {
+                ultimoAncho = Screen.width;
+                ultimoAlto = Screen.height;
+                cam.ResetAspect();
+            }
+        }
 
         void Awake()
         {
