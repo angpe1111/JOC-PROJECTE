@@ -188,6 +188,7 @@ namespace TallerInformatico
             }
             CrearCarroVisual();
             AplicarVista();
+            if (!GetComponent<JugadorRed>() || numeroLocal > 0) Teclas.Aplicar(this);   // las teclas elegidas en Controles
             Todos.Add(this);
             if (!GetComponent<JugadorRed>() && numeroLocal == 0) Local = this;   // jugando solo (el 2.º jugador del mismo PC no)
             posAnterior = transform.position;

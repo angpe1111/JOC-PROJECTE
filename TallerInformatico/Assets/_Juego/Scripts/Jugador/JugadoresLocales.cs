@@ -27,10 +27,7 @@ namespace TallerInformatico
             var j2 = copia.GetComponent<Jugador>();
             j2.numeroLocal = 1;
             j2.usaRaton = false;
-            j2.arriba = KeyCode.UpArrow; j2.abajo = KeyCode.DownArrow; j2.izquierda = KeyCode.LeftArrow; j2.derecha = KeyCode.RightArrow;
-            j2.accion = KeyCode.Return; j2.trabajar = KeyCode.RightShift; j2.soltarSuelo = KeyCode.RightControl;
-            j2.dejarCarrito = KeyCode.Backspace; j2.cambiarPieza = KeyCode.End; j2.correr = KeyCode.None; j2.saltar = KeyCode.None;
-            j2.cambiarVista = KeyCode.None; j2.ruleta = KeyCode.None;
+            j2.saltar = KeyCode.None;   // el resto de teclas: las del jugador 2 en Controles (Teclas.Aplicar al despertar)
             // mandos: con dos, uno cada uno; con uno, para el jugador 2
             j1.mando = mandos >= 2 ? 1 : 0;
             j2.mando = mandos >= 2 ? 2 : mandos == 1 ? 1 : 0;

@@ -53,6 +53,7 @@ namespace TallerInformatico
         {
             DontDestroyOnLoad(gameObject);   // sobrevive a las recargas de la sala (repetir turno)
             jugador.PrepararRed(IsOwner);
+            if (IsOwner) Teclas.Aplicar(jugador);   // el mío, con las teclas elegidas en Controles
             var modelos = GetComponent<ModelosJugador>();
             personaje.OnValueChanged += (a, b) => modelos?.Poner(b);
             if (IsOwner) personaje.Value = (byte)Opciones.Personaje;

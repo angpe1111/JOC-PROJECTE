@@ -207,7 +207,7 @@ namespace TallerInformatico
             }
             // ---- minimapa (abajo a la derecha) ----
             var mm = Minimapa.Instancia;
-            if (mm && gp && gp.Jugando) mm.Dibujar(new Rect(W - 400, H - 360, 375, 250));
+            if (mm && gp && gp.Jugando && !mm.Grande) mm.Dibujar(new Rect(W - 400, H - 360, 375, 250));
             // ---- eventos del aula (examen, alarma) ----
             var gau = GestorAula.Instancia;
             if (gau && gp && gp.Jugando && gau.Banner != null)
@@ -239,9 +239,10 @@ namespace TallerInformatico
                 GUI.Label(new Rect(W / 2 - 290, H - 296, 580, 34), "¡LOGRO!  " + Logros.Nombres[li], oroCentro);
                 GUI.Label(new Rect(W / 2 - 290, H - 260, 580, 34), Logros.Descripciones[li], pequenoCentro);
             }
+            if (mm && gp && gp.Jugando && mm.Grande) mm.Dibujar(Rect.zero, W, H);   // mapa grande, encima de todo
             if (j && j.RuletaAbierta) Ruleta(j, W, H);
             GUI.Label(new Rect(20, H - 64, 1600, 60),
-                "WASD andar · Mayús correr · E coger/dejar · Clic o F mantener: reparar · Q soltar · G carrito · Tab pieza · V cámara · B bailar · Esc pausa",
+                LineaControles(),
                 pequeno);
             if (Red.Activa)
                 GUI.Label(new Rect(W - 420, H - 64, 400, 30), $"En red · {Jugador.Todos.Count} jugadores", derechaPeq);
@@ -267,6 +268,19 @@ namespace TallerInformatico
                 }
                 if (j.Resbalando) GUI.Label(new Rect(x0, H / 2 + 100, W, 30), "¡Resbala!", resbalaSt);
             if (j.ConCafe) GUI.Label(new Rect(x0, H - 150, W, 30), "Café: vas más rápido", centroNormal);
+        }
+
+        string lineaControles; float tLinea;
+        /// <summary>Resumen de controles con las teclas elegidas (se rehace cada pocos segundos).</summary>
+        string LineaControles()
+        {
+            if (lineaControles != null && Time.unscaledTime < tLinea) return lineaControles;
+            tLinea = Time.unscaledTime + 2f;
+            string T(Teclas.Accion a) => Teclas.Nombre(Teclas.Tecla(0, a));
+            lineaControles = $"{T(Teclas.Accion.Arriba)}{T(Teclas.Accion.Izquierda)}{T(Teclas.Accion.Abajo)}{T(Teclas.Accion.Derecha)} andar · {T(Teclas.Accion.Correr)} correr · {T(Teclas.Accion.Coger)} coger/dejar · "
+                + $"Clic o {T(Teclas.Accion.Reparar)} mantener: reparar · {T(Teclas.Accion.Soltar)} soltar · {T(Teclas.Accion.Carrito)} carrito · {T(Teclas.Accion.Pieza)} pieza · "
+                + $"{T(Teclas.Accion.Vista)} cámara · {T(Teclas.Accion.Bailes)} bailar · Esc pausa";
+            return lineaControles;
         }
 
         /// <summary>Resumen por jugador al acabar: quién arregló más, quién tropezó más...</summary>
@@ -667,26 +681,46 @@ namespace TallerInformatico
             if (Boton(new Rect(W / 2 - 160, y + 10, 320, 60), "Volver")) pagina = Pagina.Inicio;
         }
 
+        // tecla que se está cambiando: (jugador, acción) o jugador = -1
+        int cambiandoJugador = -1; Teclas.Accion cambiandoAccion;
+
         void PaginaControles(float W, float H, System.Action volver)
         {
             EstilosMenu();
-            GUI.Label(new Rect(0, 80, W, 80), "CONTROLES", grande);
-            string[,] filas = {
-                { "WASD", "Andar" }, { "Mayús", "Correr" }, { "Rueda del ratón", "Acercar / alejar la cámara" },
-                { "E", "Coger / dejar / meter pieza" }, { "Clic izq. o F (mantener)", "Reparar, fregar, atender..." },
-                { "Q", "Soltar al suelo" }, { "G", "Aparcar el carrito" }, { "Tab", "Cambiar pieza del carrito" },
-                { "V", "Vista: desde arriba / primera / tercera persona" }, { "B (mantener)", "Ruleta de bailes (ratón o 1-8)" }, { "Esc o P", "Pausa" },
-                { "Mando", "Palanca andar · A coger · X reparar · B soltar · LB correr" },
-                { "Jugador 2", "Flechas · Enter coger · Mayús dcha. reparar · Ctrl dcho. soltar" } };
-            float y = 200;
-            for (int i = 0; i < filas.GetLength(0); i++)
+            GUI.Label(new Rect(0, 40, W, 70), "CONTROLES", grande);
+            // capturar la tecla nueva
+            var e = Event.current;
+            if (cambiandoJugador >= 0 && e.type == EventType.KeyDown && e.keyCode != KeyCode.None)
             {
-                Caja(new Rect(W / 2 - 400, y, 800, 44), i % 2 == 0 ? Tema.Panel : Tema.ConAlfa(Tema.Panel, 0.7f));
-                GUI.Label(new Rect(W / 2 - 380, y + 6, 330, 34), filas[i, 0], oroNormal);
-                GUI.Label(new Rect(W / 2 - 40, y + 6, 430, 34), filas[i, 1], normal);
-                y += 48;
+                if (e.keyCode != KeyCode.Escape && e.keyCode != KeyCode.P) Teclas.Poner(cambiandoJugador, cambiandoAccion, e.keyCode);
+                cambiandoJugador = -1;
+                e.Use();
             }
-            if (Boton(new Rect(W / 2 - 160, y + 20, 320, 60), "Volver")) volver();
+            if (cambiandoJugador >= 0 && e.type == EventType.MouseDown && e.button == 1) { Teclas.Poner(cambiandoJugador, cambiandoAccion, KeyCode.None); cambiandoJugador = -1; e.Use(); }
+
+            float x0 = W / 2 - 470, colA = x0 + 380, colB = x0 + 650, ancho = 250, y = 120;
+            GUI.Label(new Rect(x0 + 20, y, 340, 34), "Acción", oroNormal);
+            GUI.Label(new Rect(colA, y, ancho, 34), "Jugador 1", oroCentro);
+            GUI.Label(new Rect(colB, y, ancho, 34), "Jugador 2", oroCentro);
+            y += 40;
+            for (int i = 0; i < Teclas.Cantidad; i++)
+            {
+                var a = (Teclas.Accion)i;
+                Caja(new Rect(x0, y, 940, 48), i % 2 == 0 ? Tema.Panel : Tema.ConAlfa(Tema.Panel, 0.7f));
+                GUI.Label(new Rect(x0 + 20, y + 8, 340, 34), Teclas.Nombres[i], normal);
+                for (int jg = 0; jg < 2; jg++)
+                {
+                    bool esta = cambiandoJugador == jg && cambiandoAccion == a;
+                    var r = new Rect(jg == 0 ? colA : colB, y + 5, ancho, 38);
+                    string txt = esta ? "Pulsa una tecla…" : Teclas.Nombre(Teclas.Tecla(jg, a));
+                    if (Boton(r, txt, esta ? botonPeqSel : botonPeq)) { cambiandoJugador = jg; cambiandoAccion = a; }
+                }
+                y += 52;
+            }
+            GUI.Label(new Rect(x0, y + 4, 940, 30), "Pulsa una casilla y luego la tecla nueva · clic derecho la deja vacía · Esc cancela · si la tecla ya se usaba, se intercambian", pequeno);
+            GUI.Label(new Rect(x0, y + 30, 940, 30), "Fijos: rueda del ratón acerca/aleja · clic izquierdo también repara · Esc o P pausa · mando: palanca, A coger, X reparar, B soltar, LB correr", pequeno);
+            if (Boton(new Rect(W / 2 - 330, y + 70, 300, 60), "Restablecer")) { Teclas.Restablecer(); cambiandoJugador = -1; }
+            if (Boton(new Rect(W / 2 + 30, y + 70, 300, 60), "Volver")) { cambiandoJugador = -1; volver(); }
         }
 
         void MenuPausa(GestorPartida gp, float W, float H)
