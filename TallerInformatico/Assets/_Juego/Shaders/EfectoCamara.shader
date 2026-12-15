@@ -45,11 +45,10 @@ Shader "Hidden/Taller/EfectoCamara"
         return s * (1.0 / 16.0);
     }
 
-    // 0: umbral HDR con rodilla suave + promedio anti-flicker
+    // 0: umbral HDR con rodilla suave (rápido 4 muestras)
     half4 fragFiltro(v2f i) : SV_Target
     {
-        half3 c = Tent9(i.uv, 1.0);
-        // limitar picos extremos para evitar parpadeo en chispas/LEDs
+        half3 c = Caja4(i.uv, 1.0);
         c = min(c, half3(8.0, 8.0, 8.0));
         half br = max(c.r, max(c.g, c.b));
         half rq = clamp(br - _Umbral + _Rodilla, 0.0, 2.0 * _Rodilla);
@@ -58,11 +57,11 @@ Shader "Hidden/Taller/EfectoCamara"
         return half4(c * k, 1.0);
     }
 
-    // 1: reducir y desenfocar (Tent)
-    half4 fragAbajo(v2f i) : SV_Target { return half4(Tent9(i.uv, 1.0), 1.0); }
+    // 1: reducir y desenfocar
+    half4 fragAbajo(v2f i) : SV_Target { return half4(Caja4(i.uv, 1.0), 1.0); }
 
-    // 2: ampliar y sumar encima (Tent suave)
-    half4 fragArriba(v2f i) : SV_Target { return half4(Tent9(i.uv, 0.75), 1.0); }
+    // 2: ampliar y sumar encima
+    half4 fragArriba(v2f i) : SV_Target { return half4(Caja4(i.uv, 0.5), 1.0); }
 
     float2 DepthUV(float2 uv)
     {

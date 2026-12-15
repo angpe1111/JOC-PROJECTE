@@ -16,10 +16,10 @@ namespace TallerInformatico
         [Range(0, 3)] public float intensidad = 0.62f;
         [Range(1, 6)] public int pasos = 5;
         [Header("Oclusión ambiental (SSAO)")]
-        [Range(0, 1.5f)] public float fuerzaAO = 0.55f;
+        [Range(0, 1.5f)] public float fuerzaAO = 0.0f;   // desactivado por defecto: en Built-in Forward duplica todos los draw calls
         [Range(0.1f, 2f)] public float radioAO = 0.65f;
         [Header("Nitidez y detalle")]
-        [Range(0, 1)] public float nitidez = 0.25f;
+        [Range(0, 1)] public float nitidez = 0.0f;
         [Header("Color")]
         public float exposicion = 0.92f;
         public float contraste = 1.10f;
@@ -49,22 +49,23 @@ namespace TallerInformatico
         {
             cam = GetComponent<Camera>();
             cam.allowHDR = true;
-            cam.depthTextureMode |= DepthTextureMode.Depth;
+            // NO activar DepthTextureMode.Depth por defecto: en Built-in Forward obliga a renderizar toda la escena 2 veces
+            cam.depthTextureMode = DepthTextureMode.None;
 
-            // Ajustes equilibrados para interiores y 2K/portátil: sombras nítidas en 32 m con 2 cascadas y 8 luces
+            // Ajustes equilibrados para interiores y 2K/portátil: sombras nítidas en 32 m con 2 cascadas y 6 luces
             int q = QualitySettings.GetQualityLevel();
             if (q >= 3)
             {
-                QualitySettings.pixelLightCount = Mathf.Min(Mathf.Max(QualitySettings.pixelLightCount, 8), 8);
+                QualitySettings.pixelLightCount = 6;
                 QualitySettings.shadowCascades = 2;
-                QualitySettings.shadowDistance = Mathf.Clamp(QualitySettings.shadowDistance, 26f, 32f);
+                QualitySettings.shadowDistance = 30f;
                 QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
             }
             else
             {
-                QualitySettings.pixelLightCount = Mathf.Max(QualitySettings.pixelLightCount, 4);
+                QualitySettings.pixelLightCount = 4;
                 QualitySettings.shadowCascades = 1;
-                QualitySettings.shadowDistance = Mathf.Clamp(QualitySettings.shadowDistance, 20f, 28f);
+                QualitySettings.shadowDistance = 24f;
             }
 
             // Profundidad atmosférica sutil si la escena aún no la tiene activa
@@ -115,12 +116,12 @@ namespace TallerInformatico
             mat.SetColor("_ColorVineta", colorVineta);
             mat.SetFloat("_Pulso", pulso);
 
-            // 1) Cadena de Bloom (en 2K/4K o pantalla partida usar 3-4 pasos para mantener 60+ FPS)
-            int w = src.width / 2, h = src.height / 2;
-            var fmt = src.format;
+            // 1) Cadena de Bloom ligera (3 pasos a 1/4 de res en 2K -> 4x más rápida en gráficas integradas)
             bool altaRes = src.height > 1100;
-            bool pantallaPartida = cam && (cam.rect.width < 0.9f || cam.rect.height < 0.9f);
-            int maxPasos = q >= 3 ? (altaRes || pantallaPartida ? Mathf.Min(pasos, 4) : pasos) : Mathf.Min(pasos, 3);
+            int divBloom = altaRes ? 4 : 2;
+            int w = Mathf.Max(src.width / divBloom, 32), h = Mathf.Max(src.height / divBloom, 32);
+            var fmt = src.format;
+            int maxPasos = 3;
             int n = 0;
             cadena[0] = RenderTexture.GetTemporary(w, h, 0, fmt);
             Graphics.Blit(src, cadena[0], mat, 0);
