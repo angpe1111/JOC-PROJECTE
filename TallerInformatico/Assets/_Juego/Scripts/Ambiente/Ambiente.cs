@@ -8,6 +8,28 @@ namespace TallerInformatico
         public static Material Particulas;
         public static Material MaterialParticulas => MatParticulas;
 
+        static Texture2D texParticula;
+        static Texture2D TexturaSuave()
+        {
+            if (texParticula) return texParticula;
+            const int N = 64;
+            texParticula = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[N * N];
+            float inv = 2f / (N - 1);
+            for (int y = 0; y < N; y++)
+            for (int x = 0; x < N; x++)
+            {
+                float dx = x * inv - 1f, dy = y * inv - 1f;
+                float r = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = Mathf.Clamp01(1f - r);
+                a = a * a * (3f - 2f * a);   // smoothstep radial
+                px[y * N + x] = new Color(1f, 1f, 1f, a);
+            }
+            texParticula.SetPixels(px);
+            texParticula.Apply(false, true);
+            return texParticula;
+        }
+
         static Material MatParticulas
         {
             get
@@ -18,6 +40,13 @@ namespace TallerInformatico
                     if (!sh) sh = Shader.Find("Legacy Shaders/Particles/Alpha Blended Premultiply");
                     if (!sh) sh = Shader.Find("Sprites/Default");
                     Particulas = new Material(sh);
+                    Particulas.mainTexture = TexturaSuave();
+                    // Modo Alpha Blend limpio en Particles/Standard Unlit
+                    Particulas.SetFloat("_Mode", 2f);
+                    Particulas.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                    Particulas.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                    Particulas.SetInt("_ZWrite", 0);
+                    Particulas.renderQueue = 3000;
                 }
                 return Particulas;
             }
@@ -54,12 +83,16 @@ namespace TallerInformatico
         public static ParticleSystem Chispas(Transform padre, Vector3 pos)
         {
             var ps = Sistema(padre, pos, "Chispas");
+            var rend = ps.GetComponent<ParticleSystemRenderer>();
+            rend.renderMode = ParticleSystemRenderMode.Stretch;
+            rend.velocityScale = 0.08f;
+            rend.lengthScale = 1.6f;
             var main = ps.main;
             main.duration = 1f; main.loop = true;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(0.2f, 0.45f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(1.5f, 3f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.02f, 0.05f);
-            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.9f, 0.4f), new Color(1f, 0.6f, 0.1f));
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.22f, 0.48f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1.6f, 3.4f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.025f, 0.055f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1.8f, 1.4f, 0.45f), new Color(1.6f, 0.7f, 0.12f));
             main.gravityModifier = 1.5f;
             main.maxParticles = 60;
             var em = ps.emission;
