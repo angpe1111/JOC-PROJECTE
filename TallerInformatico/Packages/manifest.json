@@ -1,19 +1,23 @@
 {
-    "dependencies":  {
-                         "com.unity.netcode.gameobjects":  "2.14.0",
-                         "com.unity.modules.ai":  "1.0.0",
-                         "com.unity.modules.animation":  "1.0.0",
-                         "com.unity.modules.audio":  "1.0.0",
-                         "com.unity.modules.hierarchycore":  "1.0.0",
-                         "com.unity.modules.imageconversion":  "1.0.0",
-                         "com.unity.modules.imgui":  "1.0.0",
-                         "com.unity.modules.jsonserialize":  "1.0.0",
-                         "com.unity.modules.particlesystem":  "1.0.0",
-                         "com.unity.modules.physics":  "1.0.0",
-                         "com.unity.modules.screencapture":  "1.0.0",
-                         "com.unity.modules.ui":  "1.0.0",
-                         "com.unity.modules.uielements":  "1.0.0",
-                         "com.unity.modules.umbra":  "1.0.0",
-                         "com.unity.modules.unitywebrequest":  "1.0.0"
-                     }
+  "dependencies": {
+    "com.unity.services.multiplayer": "2.5.1",
+    "com.unity.netcode.gameobjects": "3.2.1",
+    "com.unity.modules.ai": "1.0.0",
+    "com.unity.modules.animation": "1.0.0",
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.hierarchycore": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.localizationruntime": "1.0.0",
+    "com.unity.modules.particlesystem": "1.0.0",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.screencapture": "1.0.0",
+    "com.unity.modules.smartstrings": "1.0.0",
+    "com.unity.modules.spritemask": "1.0.0",
+    "com.unity.modules.ui": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.umbra": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0"
+  }
 }

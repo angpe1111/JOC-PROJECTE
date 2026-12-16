@@ -5,7 +5,7 @@ namespace TallerInformatico
 {
     /// <summary>
     /// Minimapa (abajo a la derecha) y mapa grande (tecla "Mapa", N por defecto).
-    /// Encima de una foto del aula hecha desde arriba al empezar: nombres de las salas, lo que ve la cámara,
+    /// Encima de un plano del aula generado al cargar la escena: nombres de las salas, lo que ve la cámara,
     /// los jugadores como flechas, las averías con un anillo que late y los eventos del aula.
     /// Lo dibuja el HUD con <see cref="Dibujar"/>.
     /// </summary>
@@ -26,16 +26,16 @@ namespace TallerInformatico
             ("SERVIDORES", new Vector2(9.4f, -4.9f)), ("PASILLO", new Vector2(0f, 0.6f)), ("ASEOS", new Vector2(0f, -6f)),
         };
 
-        RenderTexture foto;
+        Texture2D foto;
         readonly List<Npc> npcs = new List<Npc>();
         float buscarNpcs;
         static Texture2D blanco, circulo, anillo, flecha;
         GUIStyle sala, leyenda, letra;
 
         void Awake() { Instancia = this; }
-        void OnDestroy() { if (Instancia == this) Instancia = null; if (foto) foto.Release(); }
+        void OnDestroy() { if (Instancia == this) Instancia = null; if (foto) Destroy(foto); }
 
-        void Start() { HacerFoto(); }
+        void Start() { GenerarPlano(); }
 
         void Update()
         {
@@ -45,30 +45,68 @@ namespace TallerInformatico
             if (Grande && gp && !gp.Jugando) Grande = false;
         }
 
-        /// <summary>Foto ortográfica del mapa (sin personajes, textos ni partículas).</summary>
-        public void HacerFoto()
+        // Una textura estática por escena. Cada texel representa 12,5 cm en el aula.
+        const int Ancho = 240, Alto = 160;
+        readonly Vector2[] esquinas = new Vector2[4];
+        static readonly Vector3[] vp = { Vector3.zero, Vector3.right, new Vector3(1,1), Vector3.up };
+
+        void GenerarPlano()
         {
-            if (foto == null) foto = new RenderTexture(1200, 800, 16) { name = "Minimapa", antiAliasing = 4 };
-            var go = new GameObject("Cámara minimapa");
-            var cam = go.AddComponent<Camera>();
-            cam.orthographic = true;
-            cam.orthographicSize = mundo.height / 2f;
-            cam.aspect = mundo.width / mundo.height;
-            cam.transform.SetPositionAndRotation(new Vector3(mundo.center.x, 30f, mundo.center.y), Quaternion.Euler(90, 0, 0));
-            cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = Tema.Fondo;
-            cam.nearClipPlane = 0.5f; cam.farClipPlane = 40f;
-            cam.targetTexture = foto;
-            cam.enabled = false;
-            var ocultos = new List<Renderer>();
-            void Ocultar(Renderer r) { if (r && r.enabled) { r.enabled = false; ocultos.Add(r); } }
-            foreach (var j in Jugador.Todos) if (j) foreach (var r in j.GetComponentsInChildren<Renderer>()) Ocultar(r);
-            foreach (var n in FindObjectsByType<Npc>(FindObjectsInactive.Exclude)) foreach (var r in n.GetComponentsInChildren<Renderer>()) Ocultar(r);
-            foreach (var t in FindObjectsByType<TextMesh>(FindObjectsInactive.Exclude)) Ocultar(t.GetComponent<Renderer>());
-            foreach (var p in FindObjectsByType<ParticleSystemRenderer>(FindObjectsInactive.Exclude)) Ocultar(p);
-            cam.Render();
-            foreach (var r in ocultos) if (r) r.enabled = true;
-            Destroy(go);
+            var px = new Color32[Ancho * Alto];
+            for (int i = 0; i < px.Length; i++) px[i] = new Color32(42,59,76,255);
+            void Bloque(Bounds b, Color32 color)
+            {
+                int x0 = Mathf.FloorToInt(Ancho * Mathf.InverseLerp(mundo.xMin,mundo.xMax,b.min.x));
+                int x1 = Mathf.CeilToInt(Ancho * Mathf.InverseLerp(mundo.xMin,mundo.xMax,b.max.x));
+                int y0 = Mathf.FloorToInt(Alto * Mathf.InverseLerp(mundo.yMin,mundo.yMax,b.min.z));
+                int y1 = Mathf.CeilToInt(Alto * Mathf.InverseLerp(mundo.yMin,mundo.yMax,b.max.z));
+                for (int y=y0; y<y1; y++)
+                    for (int x=x0; x<x1; x++) px[y*Ancho+x]=color;
+            }
+            foreach (var b in FindObjectsByType<BoxCollider>())
+                if (b.enabled && b.name.StartsWith("Colisión ") && b.bounds.max.y > .45f)
+                    Bloque(b.bounds, new Color32(75,97,117,255));
+            foreach (var e in FindObjectsByType<Estacion>())
+            {
+                if (e is EnSuelo || e is Carrito || !e.TryGetComponent<BoxCollider>(out var b)) continue;
+                Bloque(b.bounds, e is Servidor ? new Color32(51,140,159,255) :
+                    e is Dispensador ? new Color32(93,160,135,255) : new Color32(97,117,139,255));
+            }
+            // Consultar solo la malla de colisión, sin techo, recortes ni luces del escenario.
+            foreach (var muro in FindObjectsByType<MeshCollider>())
+            {
+                if (!muro.enabled || !muro.name.StartsWith("colision_paredes")) continue;
+                var caja = muro.bounds;
+                for (int y=0; y<Alto; y++)
+                for (int x=0; x<Ancho; x++)
+                {
+                    float wx = mundo.xMin+(x+.5f)*mundo.width/Ancho;
+                    float wz = mundo.yMin+(y+.5f)*mundo.height/Alto;
+                    if (wx<caja.min.x || wx>caja.max.x || wz<caja.min.z || wz>caja.max.z) continue;
+                    var rayo = new Ray(new Vector3(wx,caja.max.y+.1f,wz),Vector3.down);
+                    if (muro.Raycast(rayo,out var hit,caja.size.y+.2f) && hit.point.y>.35f)
+                        px[y*Ancho+x]=new Color32(167,189,205,255);
+                }
+            }
+            foto = new Texture2D(Ancho,Alto,TextureFormat.RGBA32,false)
+                { name="Plano del taller", wrapMode=TextureWrapMode.Clamp, filterMode=FilterMode.Bilinear };
+            foto.SetPixels32(px);
+            foto.Apply(false,true);
+        }
+
+        void DibujarObras(Rect r)
+        {
+            var aula=GestorAula.Instancia;
+            if (!aula) return;
+            for (int i=0; i<aula.tramosObras.Count; i++)
+            {
+                if (!aula.TramoCerrado(i)) continue;
+                var b=aula.tramosObras[i];
+                var centro=APantalla(new Vector3(b.center.x,0,b.center.y),r);
+                float ancho=Mathf.Max(4,r.width*b.width/mundo.width);
+                float alto=Mathf.Max(4,r.height*b.height/mundo.height);
+                Tema.Caja(new Rect(centro.x-ancho/2,centro.y-alto/2,ancho,alto),Tema.Hex(0xFFB338),0);
+            }
         }
 
         // ------------------------------------------------------------------ dibujo
@@ -138,7 +176,7 @@ namespace TallerInformatico
         {
             if (sala == null)
             {
-                sala = Tema.Texto(14, Tema.ConAlfa(Tema.Tinta, 0.55f), true, TextAnchor.MiddleCenter);
+                sala = Tema.Texto(14, Tema.ConAlfa(Tema.Tinta, 0.98f), true, TextAnchor.MiddleCenter);
                 leyenda = Tema.Texto(13, Tema.Apagado, false, TextAnchor.MiddleLeft);
                 letra = Tema.Texto(11, Tema.Fondo, true, TextAnchor.MiddleCenter);
             }
@@ -161,7 +199,8 @@ namespace TallerInformatico
             Estilos(Mathf.Clamp(esc, 1f, 2.2f));
 
             Tema.Marco(new Rect(r.x - 6, r.y - 6, r.width + 12, r.height + 12), Tema.Panel, Tema.Linea);
-            if (foto) GUI.DrawTexture(r, foto, ScaleMode.StretchToFill, false, 0, new Color(0.78f, 0.8f, 0.86f, 1f), 0, 4f);
+            if (foto) GUI.DrawTexture(r, foto, ScaleMode.StretchToFill, false, 0, Color.white, 0, 4f);
+            DibujarObras(r);
 
             // nombres de las salas
             foreach (var (nombre, pos) in Salas)
@@ -172,8 +211,6 @@ namespace TallerInformatico
             {
                 if (!j || !j.EsPropio || !j.camara || !j.vistaCenital) continue;
                 var cam = j.camara;
-                var esquinas = new Vector2[4];
-                var vp = new[] { new Vector3(0, 0), new Vector3(1, 0), new Vector3(1, 1), new Vector3(0, 1) };
                 bool ok = true;
                 for (int i = 0; i < 4; i++)
                 {

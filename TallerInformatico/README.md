@@ -3,11 +3,13 @@
 Juego en primera persona de caos estilo cocina, pero en una sala de servidores: los equipos se van
 averiando y hay que arreglarlos con piezas y herramientas antes de que se caigan o se incendien.
 
-Proyecto de Unity 6 (6000.6.11f1), pipeline integrado (Built-in), sin paquetes de terceros.
+Proyecto de Unity 6 (6000.7.0f1), pipeline integrado (Built-in), sin paquetes de terceros.
 El personaje es **Poxe** (`Assets/_Juego/Modelos/Poxe`) y la sala está modelada en Blender
 (`Assets/_Juego/Escenario`, original en `Arte/Escenario/Sala_Servidores.blend`).
 
 ## Cómo abrirlo
+
+Antes de abrir Unity, ejecuta `git lfs pull` desde la raíz para descargar los modelos y las texturas.
 
 1. Unity Hub → *Add* → *Add project from disk* → esta carpeta (`TallerInformatico`).
 2. Al abrirse se crea sola la escena `Assets/_Juego/Escenas/Taller.unity`.
@@ -27,10 +29,10 @@ El personaje es **Poxe** (`Assets/_Juego/Modelos/Poxe`) y la sala está modelada
 ## Multijugador (red local)
 
 Hasta 4 jugadores en la misma red (wifi o cable), sin internet ni servicios de pago
-(Netcode for GameObjects 2.14 + Unity Transport, puerto UDP 7777).
+(Netcode for GameObjects 3.2.1 + Unity Transport, puerto UDP 7777).
 
-1. Uno entra en **Multijugador → Crear partida**. Le sale su IP (p. ej. `192.168.1.35`).
-2. Los demás, en **Multijugador**, escriben esa IP y le dan a **Unirse**.
+1. Uno entra en **Multijugador → Red local → Crear partida local**. Le sale su IP (p. ej. `192.168.1.35`).
+2. Los demás, en **Multijugador → Red local**, escriben esa IP y le dan a **Unirse**.
 3. Cuando estén todos, el anfitrión elige el turno.
 
 - Todos tienen que tener **la misma versión** del juego.
@@ -106,3 +108,15 @@ Assets/_Juego/
 apagón, carrito, fregona, cable, diagnóstico, escalera, tickets, jefe, becario...) y escribe el
 resultado en la consola y en `Temp/resultado_prueba_taller.txt`. Pásala después de cambiar código.
 Unity tiene que estar en primer plano mientras se ejecuta.
+
+## Novedades y pruebas de la versión 0.6
+
+- Para jugar por internet, abre **Multijugador → Online**, crea una sala y comparte el código de seis caracteres con hasta tres amigos. El anfitrión elige el turno. Todos deben usar la misma versión.
+- El modo online usa autenticación anónima y Unity Relay mediante DTLS. La configuración apunta al proyecto de Unity Cloud de la build. Coordina con el equipo cualquier cambio de vinculación. No se necesitan credenciales de administrador para jugar.
+- Para jugar por LAN, elige **Multijugador → Red local**. Para dos jugadores en un PC, activa la pantalla partida en **Opciones**.
+
+## Compilar y comprobar
+
+Usa **Taller → Compilar para Windows**. El resultado se guarda en `Build/`. Distribuye la carpeta completa salvo las copias de seguridad de Unity marcadas con `DontShip`.
+
+Con la build recién generada, ejecuta **Taller → Prueba de red (necesita compilar antes)** para probar la conexión local entre el editor y el ejecutable. Para probar Relay, crea antes un archivo vacío `Temp/prueba_con_relay` dentro del proyecto. La prueba consume ese archivo y guarda el informe en `Temp/resultado_red.txt`. Consulta el informe antes de cerrar Unity.

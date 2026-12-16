@@ -223,6 +223,7 @@ namespace TallerInformatico
             gp?.Aviso($"¡Pillado! El becario, para que no te chives, te trae: {pieza.nombre}");
         }
 
+        public bool TramoCerrado(int i) => obrasPuestas >= 0 && (obrasPuestas & (1 << i)) != 0;
         void Obras(int cuales)
         {
             if (cuales == obrasPuestas) return;
@@ -231,7 +232,6 @@ namespace TallerInformatico
             barreras.Clear();
             for (int i = 0; i < tramosObras.Count; i++)
                 if ((cuales & (1 << i)) != 0) barreras.Add(Barrera(tramosObras[i]));
-            if (barreras.Count > 0) Minimapa.Instancia?.HacerFoto();   // que el minimapa enseñe las vallas
         }
 
         static GameObject Barrera(Rect r)

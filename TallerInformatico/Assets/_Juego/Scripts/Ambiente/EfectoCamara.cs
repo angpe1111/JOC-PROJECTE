@@ -154,7 +154,7 @@ namespace TallerInformatico
 
             // Escalar postproceso según nivel de calidad (Low/Very Low sin SSAO)
             int q = QualitySettings.GetQualityLevel();
-            bool usarAO = q >= 2 && fuerzaAO > 0.001f;
+            bool usarAO = q >= 3 && !Opciones.EsGraficaIntegrada && cam.rect.width > 0.95f;
             if (usarAO && (cam.depthTextureMode & DepthTextureMode.Depth) == 0)
                 cam.depthTextureMode |= DepthTextureMode.Depth;
 
@@ -167,16 +167,16 @@ namespace TallerInformatico
             mat.SetFloat("_Umbral", umbral);
             mat.SetFloat("_Rodilla", Mathf.Max(0.05f, umbral * 0.5f));
             mat.SetFloat("_Intensidad", intensidad * (1f + apagonSuave * 0.65f));
-            mat.SetFloat("_FuerzaAO", usarAO ? fuerzaAO : 0f);
+            mat.SetFloat("_FuerzaAO", usarAO ? Mathf.Max(0.38f, fuerzaAO) : 0f);
             mat.SetFloat("_RadioAO", radioAO);
-            mat.SetFloat("_Nitidez", q >= 2 ? nitidez : 0f);
+            mat.SetFloat("_Nitidez", q >= 2 ? Mathf.Max(0.22f, nitidez) : 0f);
             mat.SetFloat("_Aberracion", Mathf.Clamp01(pulso * 1.8f + apagonSuave * 0.25f));
-            mat.SetFloat("_Exposicion", exposicion * Mathf.Lerp(1f, 0.84f, apagonSuave));
+            mat.SetFloat("_Exposicion", exposicion * Mathf.Lerp(1.19f, 0.84f, apagonSuave));
             mat.SetFloat("_Contraste", contraste);
-            mat.SetFloat("_Saturacion", Mathf.Lerp(saturacion, 0.72f, apagonSuave));
+            mat.SetFloat("_Saturacion", Mathf.Lerp(saturacion * 1.08f, 0.72f, apagonSuave));
             mat.SetColor("_Sombras", Color.Lerp(sombras, new Color(-0.08f, 0.0f, 0.18f), apagonSuave));
             mat.SetColor("_Luces", luces);
-            mat.SetFloat("_Vineta", Mathf.Lerp(vineta, 0.68f, apagonSuave));
+            mat.SetFloat("_Vineta", Mathf.Lerp(vineta * 0.73f, 0.68f, apagonSuave));
             mat.SetColor("_ColorVineta", colorVineta);
             mat.SetFloat("_Pulso", pulso);
 

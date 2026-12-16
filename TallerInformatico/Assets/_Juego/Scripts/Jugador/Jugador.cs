@@ -238,6 +238,11 @@ namespace TallerInformatico
         public int PiezasTotal => StatsDeRed ? red.statPiezas.Value : StatPiezas;
         public float MetrosTotal => red && red.IsSpawned && !EsPropio ? red.statMetros.Value : StatMetros;
         float tPaso;
+        public static float PasosPorSegundo(float v)
+        {
+            if (v <= 4.6f) return 2.85f * Mathf.Sqrt(Mathf.Max(0,v)/4.6f);
+            return Mathf.Min(5.2f,2.85f+(v-4.6f)*.45f);
+        }
 
         // ---- entrada: teclado, ratón y mando ----
         KeyCode Boton(int n) => mando > 0 ? (KeyCode)((int)KeyCode.Joystick1Button0 + (mando - 1) * 20 + n) : KeyCode.None;
@@ -340,6 +345,7 @@ namespace TallerInformatico
                 Bailar(0);
 
             BuscarEstacion();
+            if (Mirando) Mirando.AnimarMarco();
             if (PideAlAnfitrion)
             {
                 // lo que se pidió reparar desde el último fotograma (teclado o prueba) se le dice al anfitrión
@@ -363,9 +369,9 @@ namespace TallerInformatico
         {
             if (velActual < 0.5f || tAire > 0.15f) { tPaso = 0; return; }
             StatMetros += velActual * Time.deltaTime;
-            tPaso -= Time.deltaTime;
+            tPaso -= Time.deltaTime * PasosPorSegundo(velActual);
             if (tPaso > 0) return;
-            tPaso = velActual > 4.5f ? 0.3f : 0.45f;
+            tPaso += 1f;
             GestorSonido.Instancia?.TocarLocal(GestorSonido.Sonido.Paso, transform.position);
         }
 
@@ -395,7 +401,7 @@ namespace TallerInformatico
         void Animar()
         {
             if (!animator) return;
-            animator.SetFloat("Velocidad", velActual, 0.1f, Time.deltaTime);
+            animator.SetFloat("Velocidad", velActual, velActual < 0.35f ? 0.045f : 0.095f, Time.deltaTime);
             animator.SetBool("Trabajando", Trabajando);
             // en el aire: el mío lo sabe por el CharacterController; los de los demás, mirando si hay suelo debajo
             bool aire;
@@ -430,6 +436,7 @@ namespace TallerInformatico
 
         [Tooltip("Segundos que tarda la cámara en volar de una vista a otra")]
         public float duracionTransicion = 0.45f;
+        float zoomSuave;
         Vector3 transDesdePos; Quaternion transDesdeRot; float transT;
 
         void LateUpdate()
@@ -450,10 +457,29 @@ namespace TallerInformatico
         {
             // fin del turno o bailando: la cámara se pone delante para verte
             bool cel = Celebrando || Baile > 0;
-            if (cel != VistaDeCelebracion) { VistaDeCelebracion = cel; if (!cel) AplicarVista(); }
+            if (cel != VistaDeCelebracion)
+            {
+                VistaDeCelebracion = cel;
+                if (!cel) AplicarVista(true);
+                else
+                {
+                    transDesdePos = camara.transform.position;
+                    transDesdeRot = camara.transform.rotation;
+                    transT = duracionTransicion;
+                }
+            }
             if (cel)
             {
-                camara.transform.position = transform.position + transform.forward * 2.3f + Vector3.up * 1.35f;
+                // Elevar la cámara si una mesa se interpone durante el baile.
+                Vector3 centro = transform.position + Vector3.up * 1.05f;
+                Vector3 offset = transform.forward * 2.65f + Vector3.up * 0.52f;
+                for (int i=0; i<5; i++)
+                {
+                    if (!Physics.SphereCast(centro,0.17f,offset.normalized,out var obstaculo,offset.magnitude,~0,QueryTriggerInteraction.Ignore)
+                        || obstaculo.transform.IsChildOf(transform)) break;
+                    offset = transform.forward * (2.5f-i*.39f) + Vector3.up * (1.1f+i*.41f);
+                }
+                camara.transform.position = centro + offset;
                 camara.transform.rotation = Quaternion.LookRotation(transform.position + Vector3.up * 1.0f - camara.transform.position);
                 return;
             }
@@ -463,8 +489,10 @@ namespace TallerInformatico
                 var objetivo = transform.position + Vector3.up * 0.9f;
                 focoCamara = focoListo ? Vector3.Lerp(focoCamara, objetivo, 1f - Mathf.Exp(-6f * Time.deltaTime)) : objetivo;
                 focoListo = true;
+                zoomSuave = zoomSuave <= 0 || transT > 0 ? distanciaCenital :
+                    Mathf.Lerp(zoomSuave, distanciaCenital, 1f - Mathf.Exp(-13f * Time.deltaTime));
                 var rot = Quaternion.Euler(inclinacionCenital, 0, 0);
-                camara.transform.SetPositionAndRotation(focoCamara - rot * Vector3.forward * distanciaCenital, rot);
+                camara.transform.SetPositionAndRotation(focoCamara - rot * Vector3.forward * zoomSuave, rot);
                 OcultarLoQueTapa();
                 return;
             }
@@ -693,9 +721,14 @@ namespace TallerInformatico
                 var haciaE = p - transform.position; haciaE.y = 0;
                 if (haciaE.sqrMagnitude > 0.04f && Vector3.Dot(haciaE.normalized, adelante) < 0.1f) continue;
                 float punt = plano.magnitude + Mathf.Abs(d.y) * 0.3f;
+                // No ampliar el alcance. Desempatar por dirección y estabilizar el foco entre vecinos.
+                if (punt >= 1.6f) continue;
+                float lateral = Mathf.Abs(Vector3.Dot(haciaE, transform.right));
+                punt += lateral * 0.24f;
+                if (e == Mirando) punt -= Trabajando ? 0.32f : 0.09f;
                 if (punt < mejorPunt && Alcanza(e)) { mejorPunt = punt; mejor = e; }
             }
-            return mejorPunt < 1.6f ? mejor : null;
+            return mejor;
         }
 
         public void PulsarAccion()

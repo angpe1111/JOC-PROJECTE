@@ -250,7 +250,7 @@ namespace TallerInformatico
 
             // ---- punto de mira y lo que se puede hacer ----
             var j = Jugador.Local;
-            if (j && j.primeraPersona && gp && gp.Jugando)
+            if (j && !j.vistaCenital && j.primeraPersona && gp && gp.Jugando)
             {
                 Caja(new Rect(W / 2 - 2, H / 2 - 12, 4, 24), new Color(1, 1, 1, 0.8f));
                 Caja(new Rect(W / 2 - 12, H / 2 - 2, 24, 4), new Color(1, 1, 1, 0.8f));
@@ -287,20 +287,21 @@ namespace TallerInformatico
                 Etiq(new Rect(0, 200, W, 44), gau.Banner, centrado);
             }
             // ---- lo nuevo de este turno ----
-            if (gp && gp.Jugando && gp.TiempoNovedades > 0 && gp.NivelActual && !string.IsNullOrEmpty(gp.NivelActual.novedades))
+            bool mostrarAyuda = (!j || !j.VistaDeCelebracion) && (!gau || gau.Banner == null);
+            if (mostrarAyuda && (!Tutorial.Instancia || Tutorial.Instancia.Texto == null) && gp && gp.Jugando && gp.TiempoNovedades > 0 && gp.NivelActual && !string.IsNullOrEmpty(gp.NivelActual.novedades))
             {
-                var rn = new Rect(W / 2 - 460, 380, 920, 150);
+                var rn = new Rect(W / 2 - 460, 196, 920, 150);
                 Caja(rn, Tema.AcentoOscuro);
                 Etiq(new Rect(rn.x + 20, rn.y + 10, 880, 34), $"NUEVO EN ESTE TURNO  ·  {gp.NivelActual.nombre}  ·  {Dificultad.Nombres[(int)gp.DificultadPartida]}", oroNormal);
                 Etiq(new Rect(rn.x + 20, rn.y + 46, 880, 100), gp.NivelActual.novedades, normalAjustado);
             }
             // ---- tutorial ----
             var tut = Tutorial.Instancia;
-            if (tut && gp && gp.Jugando && tut.Texto != null)
+            if (mostrarAyuda && tut && gp && gp.Jugando && tut.Texto != null)
             {
-                Caja(new Rect(W / 2 - 460, 260, 920, 96), Tema.Panel);
-                Etiq(new Rect(W / 2 - 440, 266, 880, 26), $"TUTORIAL  {tut.Paso + 1}/{tut.Pasos}   (T para saltarlo)", oroNormal);
-                Etiq(new Rect(W / 2 - 440, 294, 880, 60), tut.Texto, normalAjustado);   // antes se cortaba por la derecha
+                Caja(new Rect(W / 2 - 460, 196, 920, 96), Tema.Panel);
+                Etiq(new Rect(W / 2 - 440, 202, 880, 26), $"TUTORIAL  {tut.Paso + 1}/{tut.Pasos}   (T para saltarlo)", oroNormal);
+                Etiq(new Rect(W / 2 - 440, 230, 880, 60), tut.Texto, normalAjustado);   // antes se cortaba por la derecha
             }
             // ---- póster ----
             if (!poster) poster = FindAnyObjectByType<Poster>();
@@ -496,38 +497,61 @@ namespace TallerInformatico
         }
 
         // ------------------------------------------------------------------ multijugador
-        string campoNombre, campoIP;
+        string campoNombre, campoIP, codigoEntrada = "";
+        bool online = true;
+        float copiadoHasta;
 
         void PaginaMultijugador(float W, float H)
         {
             campoNombre ??= Opciones.Nombre;
             campoIP ??= Opciones.UltimaIP;
-            var campo = campoSt;
-            Etiq(new Rect(0, 80, W, 80), "MULTIJUGADOR", grande);
-            Etiq(new Rect(0, 165, W, 40), $"En la misma red (wifi o cable), hasta {Red.MaxJugadores} jugadores. Gratis: no usa internet.", subtituloPeq);
-            float x = W / 2 - 300, y = 240;
-            Etiq(new Rect(x, y, 200, 44), "Tu nombre", deslizTexto);
-            campoNombre = GUI.TextField(new Rect(x + 200, y, 400, 44), campoNombre, 24, campo); y += 80;
-
-            Caja(new Rect(x - 20, y - 10, 640, 150), Tema.Panel);
-            Etiq(new Rect(x, y, 600, 34), "Crear partida (eres el anfitrión)", titulo);
-            Etiq(new Rect(x, y + 36, 600, 30), "Los demás se unen con tu IP. Tu ordenador lleva la partida.", pequeno);
-            if (Boton(new Rect(x, y + 74, 600, 56), "Crear partida")) { Opciones.Nombre = campoNombre; Opciones.Guardar(); Red.CrearPartida(); }
-            y += 175;
-
-            Caja(new Rect(x - 20, y - 10, 640, 150), Tema.Panel);
-            Etiq(new Rect(x, y, 600, 34), "Unirse a una partida", titulo);
-            Etiq(new Rect(x, y + 40, 180, 34), "IP del anfitrión", deslizTexto);
-            campoIP = GUI.TextField(new Rect(x + 180, y + 36, 420, 40), campoIP, 15, campo);
-            if (Boton(new Rect(x, y + 84, 600, 56), "Unirse"))
+            float x = W/2 - 300;
+            Etiq(new Rect(0, 60, W, 80), "MULTIJUGADOR", grande);
+            if (Red.EstadoRelay != null)
             {
-                Opciones.Nombre = campoNombre; Opciones.UltimaIP = campoIP; Opciones.Guardar();
-                Red.Unirse(campoIP);
+                Etiq(new Rect(0, 340, W, 55), Red.EstadoRelay, centrado);
+                if (Boton(new Rect(W/2-160,430,320,58),"Cancelar")) Red.CancelarRelay();
+                return;
             }
-            y += 180;
-            if (!string.IsNullOrEmpty(Red.UltimoError))
-                Etiq(new Rect(0, y, W, 34), Red.UltimoError, errorSt);
-            if (Boton(new Rect(W / 2 - 160, y + 50, 320, 60), "Volver")) { Red.UltimoError = null; pagina = Pagina.Inicio; }
+            if (Boton(new Rect(x,155,292,52),"Online",online ? botonPeqSel : botonPeq))
+            { online=true; Red.UltimoError=null; GUI.FocusControl(null); }
+            if (Boton(new Rect(x+308,155,292,52),"Red local",online ? botonPeq : botonPeqSel))
+            { online=false; Red.UltimoError=null; GUI.FocusControl(null); }
+            Etiq(new Rect(0,216,W,38),online ? "Por internet · Hasta 4 jugadores · Unity Relay" :
+                "Hasta 4 jugadores en la misma red wifi o por cable",subtituloPeq);
+            Etiq(new Rect(x,265,185,44),"Tu nombre",deslizTexto);
+            campoNombre=GUI.TextField(new Rect(x+190,265,410,44),campoNombre,24,campoSt);
+            Caja(new Rect(x-20,336,640,145),Tema.Panel);
+            Etiq(new Rect(x,345,600,34),online ? "Invita a tus amigos con un código" : "Comparte tu IP con los demás",titulo);
+            if (Boton(new Rect(x,399,600,58),online ? "Crear sala online" : "Crear partida local"))
+            {
+                Opciones.Nombre=campoNombre; Opciones.Guardar();
+                if (online) _ = Red.ConectarRelay(true); else Red.CrearPartida();
+            }
+            Caja(new Rect(x-20,501,640,189),Tema.Panel);
+            Etiq(new Rect(x,510,600,34),"Unirse a una partida",titulo);
+            Etiq(new Rect(x,551,195,40),online ? "Código de sala" : "IP del anfitrión",deslizTexto);
+            if (online)
+            {
+                codigoEntrada=GUI.TextField(new Rect(x+200,551,250,42),codigoEntrada,12,campoSt).ToUpperInvariant();
+                if (Boton(new Rect(x+462,551,138,42),"Pegar",botonPeq))
+                {
+                    string portapapeles=GUIUtility.systemCopyBuffer.Trim().ToUpperInvariant();
+                    if (portapapeles.Length==6 && portapapeles.All(char.IsLetterOrDigit))
+                    { codigoEntrada=portapapeles; Red.UltimoError=null; GUI.FocusControl(null); }
+                    else Red.UltimoError="Copia primero un código de 6 caracteres.";
+                }
+            }
+            else campoIP=GUI.TextField(new Rect(x+200,551,400,42),campoIP,15,campoSt);
+            if (Boton(new Rect(x,610,600,56),"Unirse"))
+            {
+                Opciones.Nombre=campoNombre;
+                if (!online) Opciones.UltimaIP=campoIP;
+                Opciones.Guardar();
+                if (online) _ = Red.ConectarRelay(false,codigoEntrada); else Red.Unirse(campoIP);
+            }
+            if (!string.IsNullOrEmpty(Red.UltimoError)) Etiq(new Rect(0,706,W,38),Red.UltimoError,errorSt);
+            if (Boton(new Rect(W/2-160,760,320,60),"Volver")) { Red.UltimoError=null; pagina=Pagina.Inicio; }
         }
 
         /// <summary>Sala de espera de la partida en red: el anfitrión elige turno; los demás esperan.</summary>
@@ -542,12 +566,18 @@ namespace TallerInformatico
             if (Red.EsCliente && !Red.Conectado)
             {
                 Etiq(new Rect(0, 300, W, 80), "Conectando...", grande);
-                Etiq(new Rect(0, 400, W, 40), $"con {Opciones.UltimaIP}", centrado);
+                Etiq(new Rect(0, 400, W, 40), Red.Online ? "Sala " + Red.CodigoSala : $"con {Opciones.UltimaIP}", centrado);
                 if (Boton(new Rect(W / 2 - 160, 480, 320, 60), "Cancelar")) Red.Salir();
                 return;
             }
             Etiq(new Rect(0, 70, W, 80), Red.EsServidor ? "TU PARTIDA" : "EN LA PARTIDA", grande);
-            if (Red.EsServidor)
+            if (Red.Online)
+            {
+                Etiq(new Rect(W/2-360,155,460,55),"Código de sala   " + Red.CodigoSala,centrado);
+                if (Boton(new Rect(W/2+110,155,230,50),Time.unscaledTime<copiadoHasta ? "Copiado" : "Copiar código",botonPeq))
+                { GUIUtility.systemCopyBuffer=Red.CodigoSala; copiadoHasta=Time.unscaledTime+2; }
+            }
+            else            if (Red.EsServidor)
             {
                 if (ips == null || Time.unscaledTime > tIPs) { ips = Red.MisIPs(); tIPs = Time.unscaledTime + 3f; }
                 if (ips.Count == 0) Etiq(new Rect(0, 160, W, 40), "No encuentro tu IP: ¿estás conectado a una red?", centrado);
@@ -608,7 +638,7 @@ namespace TallerInformatico
             float y = 430, ancho = 460;
             if (!string.IsNullOrEmpty(Red.UltimoError)) Etiq(new Rect(x, y - 30, ancho, 30), Red.UltimoError, errorSt);
             if (Boton(new Rect(x, y, ancho, 74), "Jugar", botonGrande)) pagina = Pagina.Turnos; y += 90;
-            if (Boton(new Rect(x, y, ancho, 58), "Multijugador (red local)")) { Red.UltimoError = null; pagina = Pagina.Multijugador; } y += 68;
+            if (Boton(new Rect(x, y, ancho, 58), "Multijugador")) { Red.UltimoError = null; pagina = Pagina.Multijugador; } y += 68;
             if (Boton(new Rect(x, y, ancho, 58), $"Personaje: {Personajes.Nombres[Opciones.Personaje]}")) { volverDePersonaje = Pagina.Inicio; pagina = Pagina.Personaje; } y += 68;
             if (Boton(new Rect(x, y, ancho / 2 - 5, 58), $"Tienda · {Progreso.Dinero} €")) pagina = Pagina.Tienda;
             if (Boton(new Rect(x + ancho / 2 + 5, y, ancho / 2 - 5, 58), $"Logros {Logros.Conseguidos}/{Logros.Cantidad}")) pagina = Pagina.Logros; y += 68;
