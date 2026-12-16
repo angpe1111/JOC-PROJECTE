@@ -30,12 +30,37 @@ namespace TallerInformatico
             }
             // marco amarillo que aparece cuando un jugador la está mirando
             var col = GetComponent<BoxCollider>();
-            resalte = Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(0, altoMesa - 0.02f, 0),
-                new Vector3(col.size.x + 0.08f, 0.06f, col.size.z + 0.08f), new Color(1f, 0.85f, 0.1f));
-            resalte.SetActive(false);
+            centroMarco = new Vector3(col.center.x, altoMesa + 0.015f, col.center.z);
+            tamMarco = col.size;
         }
 
-        public void Resaltar(bool si) { if (resalte && resalte.activeSelf != si) resalte.SetActive(si); }
+        Vector3 centroMarco, tamMarco;
+        public void Resaltar(bool si)
+        {
+            if (si && !resalte)
+            {
+                resalte = new GameObject("Esquinas de selección");
+                resalte.transform.SetParent(transform, false);
+                var oro = new Color(1f,0.62f,0.045f);
+                for (int x = -1; x <= 1; x += 2)
+                for (int z = -1; z <= 1; z += 2)
+                for (int eje = 0; eje < 2; eje++)
+                {
+                    float dx = eje == 0 ? Mathf.Min(0.34f,tamMarco.x*0.32f) : 0.055f;
+                    float dz = eje == 1 ? Mathf.Min(0.34f,tamMarco.z*0.32f) : 0.055f;
+                    Vector3 p = new Vector3(x*(tamMarco.x+0.12f-dx),0,z*(tamMarco.z+0.12f-dz))*0.5f;
+                    var barra = Paleta.Forma(PrimitiveType.Cube,resalte.transform,p,new Vector3(dx,0.065f,dz),oro);
+                    barra.GetComponent<Renderer>().sharedMaterial = Paleta.Luz(oro,1.35f);
+                }
+                resalte.transform.localPosition = centroMarco;
+            }
+            if (resalte && resalte.activeSelf != si) resalte.SetActive(si);
+        }
+
+        public void AnimarMarco()
+        {
+            if (resalte) resalte.transform.localPosition = centroMarco + Vector3.up*(0.022f*Mathf.Sin(Time.time*5f));
+        }
 
         /// <summary>Botón de acción (coger / dejar).</summary>
         public virtual void Pulsar(Jugador j)

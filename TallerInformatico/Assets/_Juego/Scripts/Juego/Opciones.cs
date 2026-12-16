@@ -39,7 +39,7 @@ namespace TallerInformatico
         public static int Calidad
         {
             get => Mathf.Clamp(PlayerPrefs.GetInt("Taller.op.calidad", QualitySettings.GetQualityLevel()), 0, QualitySettings.names.Length - 1);
-            set { int v = Mathf.Clamp(value, 0, QualitySettings.names.Length - 1); PlayerPrefs.SetInt("Taller.op.calidad", v); QualitySettings.SetQualityLevel(v, true); }
+            set { int v = Mathf.Clamp(value, 0, QualitySettings.names.Length - 1); PlayerPrefs.SetInt("Taller.op.calidad", v); QualitySettings.SetQualityLevel(v, true); AplicarPreferenciasGraficas(); }
         }
         /// <summary>Modo de pantalla: 0 pantalla completa, 1 ventana sin bordes, 2 ventana.</summary>
         public static int ModoPantalla
@@ -111,19 +111,19 @@ namespace TallerInformatico
         /// <summary>Límite de fotogramas por segundo (0 = sin límite).</summary>
         public static int FpsMaximo
         {
-            get => PlayerPrefs.GetInt("Taller.op.fps", 60);
+            get => PlayerPrefs.GetInt("Taller.op.fps", 0);
             set { PlayerPrefs.SetInt("Taller.op.fps", value); AplicarFps(); }
         }
         public static bool VSync
         {
-            get => PlayerPrefs.GetInt("Taller.op.vsync", 1) == 1;
+            get => PlayerPrefs.GetInt("Taller.op.vsync", 0) == 1;
             set { PlayerPrefs.SetInt("Taller.op.vsync", value ? 1 : 0); AplicarFps(); }
         }
         /// <summary>Suavizado de bordes (MSAA): 0, 2, 4 u 8 muestras.</summary>
         public static int Suavizado
         {
             get => PlayerPrefs.GetInt("Taller.op.msaa", 2);
-            set { PlayerPrefs.SetInt("Taller.op.msaa", value); AplicarPantalla(); }
+            set { PlayerPrefs.SetInt("Taller.op.msaa", value); AplicarPreferenciasGraficas(); }
         }
 
         /// <summary>Aplica resolución, modo, FPS, sincronía vertical y suavizado.</summary>
@@ -142,12 +142,20 @@ namespace TallerInformatico
             (SystemInfo.graphicsDeviceName.IndexOf("Intel", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
              SystemInfo.graphicsDeviceName.IndexOf("Vega", System.StringComparison.OrdinalIgnoreCase) >= 0);
 
-        public static void AplicarPantalla(bool forzar = true)
+        // Cambiar de perfil en Unity también cambia VSync y MSAA. Restaurar las
+        // preferencias después de SetQualityLevel sin renegociar la resolución.
+        public static bool PermiteMSAA => QualitySettings.GetQualityLevel() > 0 &&
+            !(EsGraficaIntegrada && Screen.height > 1100);
+
+        static void AplicarPreferenciasGraficas()
         {
             AplicarFps();
-            // En gráficas integradas (ej. Intel Iris Xe) en 2K, evitar MSAA pesado con HDR
-            int msaa = EsGraficaIntegrada && Screen.height > 1100 ? 0 : Suavizado;
-            QualitySettings.antiAliasing = msaa;
+            QualitySettings.antiAliasing = PermiteMSAA ? Suavizado : 0;
+        }
+
+        public static void AplicarPantalla(bool forzar = true)
+        {
+            AplicarPreferenciasGraficas();
 #if !UNITY_EDITOR
             var modo = Modo(ModoPantalla);
             if (modo == FullScreenMode.FullScreenWindow && Screen.width >= 800 && Screen.height >= 600)

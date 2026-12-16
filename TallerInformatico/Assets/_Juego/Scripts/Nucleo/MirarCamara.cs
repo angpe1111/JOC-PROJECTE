@@ -43,6 +43,7 @@ namespace TallerInformatico
             transform.localScale = cenital ? escalaBase * Mathf.Clamp(d / 13f, 0.7f, 2.0f)
                                            : escalaBase * Mathf.Clamp(d / 6f, 0.25f, 1.1f);
             bool ver = cenital ? (!soloCerca || HayJugadorCerca()) : d < distanciaVisible;
+            if (j && j.VistaDeCelebracion && soloCerca) ver = false;
             if (rs == null || rs.Length == 0 || hijos != transform.childCount) { rs = GetComponentsInChildren<Renderer>(); hijos = transform.childCount; }   // (el contorno se añade después)
             foreach (var r in rs) if (r && r.enabled != ver) r.enabled = ver;
         }

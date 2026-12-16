@@ -85,7 +85,16 @@ namespace TallerInformatico
         IEnumerator Anfitrion()
         {
             var gp = GestorPartida.Instancia;
-            Comprobar(Red.CrearPartida(true), "crea la partida (anfitrión)");
+            bool relay = File.Exists("Temp/prueba_con_relay");
+            if (relay)
+            {
+                File.Delete("Temp/prueba_con_relay");
+                var tarea = Red.ConectarRelay(true);
+                while (!tarea.IsCompleted) yield return null;
+                Comprobar(tarea.Result && Red.Online, "crea una sala en Unity Relay " + Red.UltimoError);
+                if (!tarea.Result) { yield return Terminar(); yield break; }
+            }
+            else Comprobar(Red.CrearPartida(true), "crea la partida (anfitrión)");
             yield return null;
             Comprobar(Jugador.Local && Jugador.Local.red && Jugador.Local.red.IsOwner, "el anfitrión tiene su jugador de red");
             Comprobar(Jugador.Todos.Count == 1, $"el jugador de un solo jugador se quita ({Jugador.Todos.Count} jugadores)");
@@ -94,7 +103,8 @@ namespace TallerInformatico
             var salidaCliente = Path.GetFullPath(salida);
             if (File.Exists(salidaCliente)) File.Delete(salidaCliente);
             if (!File.Exists(exe)) { Comprobar(false, "no encuentro " + exe + " (compila antes)"); yield return Terminar(); yield break; }
-            proceso = System.Diagnostics.Process.Start(exe, $"-prueba-red-cliente 127.0.0.1 \"{salidaCliente}\" -screen-fullscreen 0 -screen-width 960 -screen-height 540 -logFile \"{Path.GetFullPath("Temp/cliente.log")}\"");
+            string destino = relay ? "relay:" + Red.CodigoSala : "127.0.0.1";
+            proceso = System.Diagnostics.Process.Start(exe, $"-prueba-red-cliente {destino} \"{salidaCliente}\" -screen-fullscreen 0 -screen-width 960 -screen-height 540 -logFile \"{Path.GetFullPath("Temp/cliente.log")}\"");
 
             float lim = Time.realtimeSinceStartup + 60f;
             while (NetworkManager.Singleton.ConnectedClientsIds.Count < 2 && Time.realtimeSinceStartup < lim) yield return null;
@@ -181,7 +191,8 @@ namespace TallerInformatico
             j.MirarA(new Vector3(b.center.x, y, b.center.z));
             yield return null;
             j.BuscarEstacion();
-            yield return new WaitForSeconds(0.3f);   // que le llegue al anfitrión dónde está
+            // El teletransporte de prueba salta la interpolación habitual. Dar tiempo al envío y recepción de la pose.
+            yield return new WaitForSecondsRealtime(1.0f);
             j.BuscarEstacion();
             if (j.Mirando != e) log.AppendLine($"(aviso: al ir a {e.name} mira a {(j.Mirando ? j.Mirando.name : "nada")})");
         }
@@ -195,7 +206,14 @@ namespace TallerInformatico
         IEnumerator Cliente()
         {
             yield return new WaitForSeconds(0.5f);
-            Comprobar(Red.Unirse(ipAnfitrion), "se une a " + ipAnfitrion);
+            if (ipAnfitrion.StartsWith("relay:"))
+            {
+                var tarea = Red.ConectarRelay(false,ipAnfitrion.Substring(6));
+                while (!tarea.IsCompleted) yield return null;
+                Comprobar(tarea.Result, "se une por código de Relay " + Red.UltimoError);
+                if (!tarea.Result) { Guardar(true); Application.Quit(); yield break; }
+            }
+            else Comprobar(Red.Unirse(ipAnfitrion), "se une a " + ipAnfitrion);
             yield return Esperar(() => Red.Conectado && J && J.red, 30f);
             Comprobar(Red.Conectado, "conectado al anfitrión");
             Comprobar(J && J.red && J.red.IsOwner, "tiene su propio jugador de red");
@@ -256,11 +274,11 @@ namespace TallerInformatico
             }
             ScreenCapture.CaptureScreenshot(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(salida)), "captura_red_cliente.png"));
             yield return new WaitForSeconds(0.5f);
+            recargada = false;
             log.AppendLine("FASE1");
             Guardar(false);
 
             // el anfitrión repite el turno: la sala se recarga en los dos
-            recargada = false;
             yield return Esperar(() => recargada, 40f);
             Comprobar(recargada, "se recarga la sala cuando el anfitrión repite el turno");
             yield return Esperar(() => GestorPartida.Instancia && GestorPartida.Instancia.Fase != GestorPartida.Estado.Menu, 10f);

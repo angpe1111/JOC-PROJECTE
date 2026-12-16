@@ -19,6 +19,9 @@ namespace TallerInformatico
         public float separacionManos = 0.12f;
 
         Animator anim;
+        Transform cabeza, pecho;
+        float mirada, inclinacion, respiracion;
+        Light relleno;
         Jugador jugador;
         float ultimoT = -1, pesoIK, pulsoAgarre;
         bool sujetabaAntes;
@@ -32,7 +35,18 @@ namespace TallerInformatico
             jugador = GetComponentInParent<Jugador>();
             brazoIzq = new[] { Hueso("LeftArm"), Hueso("LeftForeArm"), Hueso("LeftHand") };
             brazoDer = new[] { Hueso("RightArm"), Hueso("RightForeArm"), Hueso("RightHand") };
+            PrepararMarcha();
             CachearDedos();
+            cabeza = Hueso("Head");
+            pecho = Hueso("Spine2");
+            if (jugador && !Opciones.EsGraficaIntegrada)
+            {
+                relleno = new GameObject("Rebote del taller").AddComponent<Light>();
+                relleno.transform.SetParent(transform, false);
+                relleno.type = LightType.Point;
+                relleno.range = 4.4f;
+                relleno.shadows = LightShadows.None;
+            }
         }
 
         void CachearDedos()
@@ -63,8 +77,102 @@ namespace TallerInformatico
             return null;
         }
 
+        // Raúl: los clips originales apenas desplazan los pies en el eje de avance.
+        // Aplicar la zancada después del Animator y antes del agarre de objetos.
+        Transform[] piernaIzq, piernaDer;
+        float fasePaso, pesoPaso, velocidadSuave;
+        bool esRaul;
+
+        void PrepararMarcha()
+        {
+            var modelos = GetComponentInParent<ModelosJugador>();
+            esRaul = modelos && modelos.modelos.Length > 0 && modelos.modelos[0] == anim;
+            if (!esRaul) return;
+            piernaIzq = new[] { Hueso("LeftUpLeg"), Hueso("LeftLeg"), Hueso("LeftFoot") };
+            piernaDer = new[] { Hueso("RightUpLeg"), Hueso("RightLeg"), Hueso("RightFoot") };
+            // El Animator debe reponer la pose antes de los ajustes aditivos de cada fotograma.
+            anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        }
+
+        void Marcha()
+        {
+            if (!esRaul || !jugador || !anim.isActiveAndEnabled) return;
+            var j = jugador;
+            var estado = anim.GetCurrentAnimatorStateInfo(0);
+            if ((!estado.IsName("Moverse") && !estado.IsName("Moverse llevando")) ||
+                j.Trabajando || j.Celebrando || j.Aturdido > 0 || j.Resbalando ||
+                j.Baile != 0 || anim.GetBool("EnElAire"))
+            {
+                pesoPaso = velocidadSuave = 0;
+                return;
+            }
+            float dt = Time.deltaTime;
+            float v = Mathf.Clamp(j.VelocidadActual,0,11);
+            velocidadSuave = Mathf.Lerp(velocidadSuave,v,1-Mathf.Exp(-16*dt));
+            float carrera = Mathf.SmoothStep(0,1,Mathf.InverseLerp(4.6f,7.4f,velocidadSuave));
+            pesoPaso = Mathf.MoveTowards(pesoPaso, Mathf.InverseLerp(.08f,1.3f,v), dt*7);
+            if (pesoPaso <= 0) { fasePaso = 0; return; }
+            float pasos = Jugador.PasosPorSegundo(velocidadSuave);
+            fasePaso = Mathf.Repeat(fasePaso + dt*pasos*.5f,1);
+            float amplitud = Mathf.Lerp(.15f,.34f,Mathf.InverseLerp(0,4.6f,velocidadSuave)) + .12f*carrera;
+            Zancada(piernaIzq,brazoIzq,fasePaso,amplitud,carrera);
+            Zancada(piernaDer,brazoDer,Mathf.Repeat(fasePaso+.5f,1),amplitud,carrera);
+        }
+
+        void Zancada(Transform[] pierna, Transform[] brazo, float fase, float amplitud, float carrera)
+        {
+            if (!pierna[0] || !pierna[1] || !pierna[2]) return;
+            var raiz = jugador.transform;
+            float onda = Mathf.Cos(fase*Mathf.PI*2);
+            float vuelo = Mathf.Max(0,-Mathf.Sin(fase*Mathf.PI*2));
+            var pie = pierna[2];
+            var rot = pie.rotation;
+            Vector3 meta = raiz.InverseTransformPoint(pierna[0].position);
+            meta.z = amplitud*onda;
+            meta.y = .105f + vuelo*vuelo*Mathf.Lerp(.145f,.325f,carrera);
+            DosHuesos(pierna[0],pierna[1],pie,raiz.TransformPoint(meta),pierna[0].position+raiz.forward,pesoPaso);
+            pie.rotation = Quaternion.AngleAxis(vuelo*(13+16*carrera)*pesoPaso,raiz.right)*rot;
+            if (jugador.ConCarrito || jugador.EnMano || !brazo[0] || !brazo[1]) return;
+            brazo[0].rotation = Quaternion.AngleAxis(onda*(18+13*carrera)*pesoPaso,raiz.right)*brazo[0].rotation;
+            brazo[1].rotation = Quaternion.AngleAxis(-(10+25*carrera)*pesoPaso,raiz.right)*brazo[1].rotation;
+        }
+
         void LateUpdate()
         {
+            if (jugador)
+            {
+                var j = jugador;
+                if (relleno)
+                {
+                    relleno.enabled = QualitySettings.GetQualityLevel() >= 2 && j.EsPropio &&
+                        !(GestorEnergia.Instancia && GestorEnergia.Instancia.Apagon);
+                    relleno.transform.position = j.transform.position + Vector3.up * 2.45f
+                        + j.transform.right * 0.7f + j.transform.forward * 0.85f;
+                    relleno.color = Color.Lerp(relleno.color, j.Trabajando ?
+                        new Color(0.38f,0.85f,1f) : new Color(1f,0.84f,0.65f), 1f-Mathf.Exp(-9f*Time.deltaTime));
+                    relleno.intensity = j.Trabajando ? 1.65f : 1.05f;
+                }
+                // El Animator repone la pose antes de aplicar estos offsets en espacio mundo.
+                if (anim.isActiveAndEnabled && anim.cullingMode == AnimatorCullingMode.AlwaysAnimate &&
+                    !j.Trabajando && !j.Celebrando && j.Baile == 0 && j.Aturdido <= 0 && !j.Resbalando &&
+                    !(j.primeraPersona && j.EsPropio))
+                {
+                    float k = 1f - Mathf.Exp(-8f * Time.deltaTime);
+                    float giro = 0;
+                    if (j.Mirando)
+                    {
+                        Vector3 hacia = j.Mirando.transform.position - j.transform.position;
+                        hacia.y = 0;
+                        giro = Mathf.Clamp(Vector3.SignedAngle(j.transform.forward, hacia, Vector3.up), -26f, 26f);
+                    }
+                    mirada = Mathf.Lerp(mirada, giro, k);
+                    inclinacion = Mathf.Lerp(inclinacion, Mathf.InverseLerp(3,7,j.VelocidadActual)*5f,k);
+                    respiracion += Time.deltaTime * 2.8f;
+                    if (pecho) pecho.rotation = Quaternion.AngleAxis(inclinacion + 0.85f*Mathf.Sin(respiracion),j.transform.right)*pecho.rotation;
+                    if (cabeza) cabeza.rotation = Quaternion.AngleAxis(mirada,Vector3.up)*cabeza.rotation;
+                }
+            }
+            Marcha();
             ManosQueSujetan();
             ComprobarGolpes();
         }
@@ -89,8 +197,10 @@ namespace TallerInformatico
             if (empujaCarro)
             {
                 // Manos apoyadas y agarrando el manillar del carrito (carro local z=0.85, asa y=1.0 z=-0.3 -> z=0.55)
-                foreach (var (brazo, s) in new[] { (brazoIzq, -1f), (brazoDer, 1f) })
+                for (int lado = 0; lado < 2; lado++)
                 {
+                    var brazo = lado == 0 ? brazoIzq : brazoDer;
+                    float s = lado == 0 ? -1f : 1f;
                     if (brazo[0] == null || brazo[1] == null || brazo[2] == null) continue;
                     var objetivo = cuerpo.TransformPoint(new Vector3(s * 0.24f, 0.96f, 0.55f));
                     var pista = brazo[0].position + cuerpo.right * (s * 0.30f) - Vector3.up * 0.35f - delante * 0.08f;
@@ -103,8 +213,10 @@ namespace TallerInformatico
                 float alcanceExtra = Mathf.Sin(pulsoAgarre * Mathf.PI) * 0.09f;
                 float aperturaExtra = pulsoAgarre > 0.5f ? (pulsoAgarre - 0.5f) * 2f * 0.06f : 0f;
 
-                foreach (var (brazo, s) in new[] { (brazoIzq, -1f), (brazoDer, 1f) })
+                for (int lado = 0; lado < 2; lado++)
                 {
+                    var brazo = lado == 0 ? brazoIzq : brazoDer;
+                    float s = lado == 0 ? -1f : 1f;
                     if (brazo[0] == null || brazo[1] == null || brazo[2] == null) continue;
                     // cada mano a un lado de la pieza y siempre por delante del pecho
                     var centro = jugador.EnMano.transform.position + delante * alcanceExtra;

@@ -1,3 +1,8 @@
+using System.Threading.Tasks;
+using Unity.Services.Core;
+using Unity.Services.Authentication;
+using Unity.Services.Relay;
+using Unity.Services.Relay.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,8 +17,8 @@ using UnityEngine.SceneManagement;
 namespace TallerInformatico
 {
     /// <summary>
-    /// Multijugador en red local (hasta 4), sin servidores de internet ni servicios de pago.
-    /// Uno crea la partida (anfitrión) y los demás se unen con su IP.
+    /// Multijugador LAN o Unity Relay (hasta 4).
+    /// Uno crea la partida (anfitrión) y los demás se unen con su IP local o código de sala.
     ///
     /// Cómo funciona: el anfitrión es el único que simula la partida (averías, tiempos, puntos, piezas...).
     /// Cada jugador mueve a su propio personaje (NetworkTransform) y le pide al anfitrión lo que quiere hacer
@@ -74,6 +79,95 @@ namespace TallerInformatico
         readonly Dictionary<(ulong, string), float> ultimoAviso = new Dictionary<(ulong, string), float>();
 
         // ------------------------------------------------------------------ arrancar y parar
+        // La LAN y el juego local nunca necesitan inicializar los servicios online.
+        public static string CodigoSala { get; private set; }
+        public static bool Online => !string.IsNullOrEmpty(CodigoSala);
+        public static string EstadoRelay { get; private set; }
+        static int intentoRelay;
+
+        public static void CancelarRelay()
+        {
+            intentoRelay++;
+            EstadoRelay = null;
+        }
+
+        public static async Task<bool> ConectarRelay(bool crear, string codigo = "")
+        {
+            if (EstadoRelay != null || Activa) return false;
+            UltimoError = null;
+            codigo = (codigo ?? "").Trim().ToUpperInvariant();
+            if (!crear && (codigo.Length != 6 || !codigo.All(c => (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))))
+            {
+                UltimoError = "Introduce el código de 6 caracteres de la sala.";
+                return false;
+            }
+            int intento = ++intentoRelay;
+            var cierre = Application.exitCancellationToken;
+            bool Cancelado() => intento != intentoRelay || cierre.IsCancellationRequested;
+            try
+            {
+                EstadoRelay = "Conectando con Unity…";
+                if (UnityServices.State != ServicesInitializationState.Initialized)
+                    await UnityServices.InitializeAsync();
+                if (Cancelado()) return false;
+                if (!AuthenticationService.Instance.IsSignedIn)
+                    await AuthenticationService.Instance.SignInAnonymouslyAsync();
+                if (Cancelado()) return false;
+                EstadoRelay = crear ? "Creando sala…" : "Buscando sala…";
+                Unity.Networking.Transport.Relay.RelayServerData datos;
+                if (crear)
+                {
+                    var plaza = await RelayService.Instance.CreateAllocationAsync(MaxJugadores - 1);
+                    if (Cancelado()) return false;
+                    codigo = await RelayService.Instance.GetJoinCodeAsync(plaza.AllocationId);
+                    datos = AllocationUtils.ToRelayServerData(plaza, "dtls");
+                }
+                else
+                {
+                    var plaza = await RelayService.Instance.JoinAllocationAsync(codigo);
+                    datos = AllocationUtils.ToRelayServerData(plaza, "dtls");
+                }
+                if (Cancelado() || Activa || !PrefabJugador) return false;
+                Asegurar();
+                saliendoAPosta = false;
+                Indexar();
+                NM.NetworkConfig.ConnectionData = Huella();
+                NM.GetComponent<UnityTransport>().SetRelayServerData(datos);
+                CodigoSala = codigo;
+                if (!(crear ? NM.StartHost() : NM.StartClient()))
+                {
+                    UltimoError = "No se pudo iniciar la conexión online.";
+                    CodigoSala = null;
+                    return false;
+                }
+                Registrar();
+                QuitarJugadorSolo();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                if (Cancelado()) return false;
+                CodigoSala = null;
+                UltimoError = "No se pudo conectar. Comprueba internet e inténtalo de nuevo.";
+                if (ex is RelayServiceException relay)
+                {
+                    switch (relay.Reason)
+                    {
+                        case RelayExceptionReason.JoinCodeNotFound:
+                        case RelayExceptionReason.AllocationNotFound:
+                        case RelayExceptionReason.EntityNotFound:
+                            UltimoError = "Código incorrecto o sala cerrada."; break;
+                        case RelayExceptionReason.Conflict:
+                            UltimoError = "La sala está llena o ya no admite jugadores."; break;
+                        default: UltimoError = "Relay no disponible (" + relay.Reason + ")."; break;
+                    }
+                }
+                Debug.LogWarning("[Taller] " + EstadoRelay + " " + ex.GetType().Name + " " +
+                    (ex is RequestFailedException fallo ? fallo.ErrorCode.ToString() : ""));
+                return false;
+            }
+            finally { if (intento == intentoRelay) EstadoRelay = null; }
+        }
         static void Asegurar()
         {
             if (Instancia) return;
@@ -113,6 +207,7 @@ namespace TallerInformatico
             saliendoAPosta = false;
             Indexar();
             NM.NetworkConfig.ConnectionData = Huella();
+            CodigoSala = null;
             NM.GetComponent<UnityTransport>().SetConnectionData("127.0.0.1", Puerto, soloLocal ? "127.0.0.1" : "0.0.0.0");
             if (!NM.StartHost()) { UltimoError = $"No se ha podido crear la partida (¿el puerto {Puerto} está ocupado?)"; return false; }
             Registrar();
@@ -133,6 +228,7 @@ namespace TallerInformatico
             saliendoAPosta = false;
             Indexar();
             NM.NetworkConfig.ConnectionData = Huella();
+            CodigoSala = null;
             NM.GetComponent<UnityTransport>().SetConnectionData(ip, Puerto);
             if (!NM.StartClient()) { UltimoError = "No se ha podido conectar"; return false; }
             Registrar();
@@ -219,10 +315,11 @@ namespace TallerInformatico
         {
             Progreso.Remoto = null;
             Anotar($"cliente parado (era anfitrión: {eraAnfitrion}, a posta: {saliendoAPosta}, motivo: {(NM ? NM.DisconnectReason : "-")})");
+            bool eraOnline = Online; CodigoSala = null;
             if (eraAnfitrion) return;
             if (saliendoAPosta) { saliendoAPosta = false; return; }   // Salir() ya vuelve al menú
             // nos han echado, no había partida o se ha ido el anfitrión: a la página de Multijugador con el motivo
-            UltimoError = Traducir(NM ? NM.DisconnectReason : null);
+            UltimoError = eraOnline && (!NM || string.IsNullOrEmpty(NM.DisconnectReason)) ? "Se perdió la conexión con la sala." : Traducir(NM ? NM.DisconnectReason : null);
             AbrirMultijugador = true;
             if (Instancia) Instancia.Invoke(nameof(VolverAlMenu), 0.1f);
         }
