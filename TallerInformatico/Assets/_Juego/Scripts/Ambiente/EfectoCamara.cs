@@ -33,6 +33,7 @@ namespace TallerInformatico
         Camera cam;
         readonly RenderTexture[] cadena = new RenderTexture[8];
         RenderTexture rt3D;
+        RenderTextureFormat rt3DFormato;
         float pulso, apagonSuave;
         int ultimoAncho, ultimoAlto;
 
@@ -46,20 +47,33 @@ namespace TallerInformatico
             }
         }
 
+        bool usarAO;
+        void OnPreCull()
+        {
+            int nivel = QualitySettings.GetQualityLevel();
+            cam.allowHDR = nivel > 0;
+            usarAO = nivel >= 3 && !Opciones.EsGraficaIntegrada && cam.rect.width > 0.95f;
+            if (usarAO) cam.depthTextureMode |= DepthTextureMode.Depth;
+            else cam.depthTextureMode &= ~DepthTextureMode.Depth;
+        }
+
         void OnPreRender()
         {
             if (!cam) cam = GetComponent<Camera>();
             // Solo escalar la cámara principal a pantalla completa (no pantalla partida)
             bool puedeEscalar = cam && cam.rect.width > 0.95f && cam.rect.height > 0.95f;
             float esc = puedeEscalar ? Opciones.Escala3D : 1f;
+            if (puedeEscalar && !cam.allowHDR) esc *= 0.75f;
+            var formato = cam.allowHDR ? RenderTextureFormat.DefaultHDR : RenderTextureFormat.Default;
             if (esc < 0.98f)
             {
                 int rw = Mathf.Max(640, Mathf.RoundToInt(Screen.width * esc));
                 int rh = Mathf.Max(360, Mathf.RoundToInt(Screen.height * esc));
-                if (!rt3D || rt3D.width != rw || rt3D.height != rh)
+                if (!rt3D || rt3D.width != rw || rt3D.height != rh || rt3DFormato != formato)
                 {
-                    if (rt3D) rt3D.Release();
-                    rt3D = new RenderTexture(rw, rh, 24, RenderTextureFormat.DefaultHDR)
+                    if (rt3D) { rt3D.Release(); Destroy(rt3D); }
+                    rt3DFormato = formato;
+                    rt3D = new RenderTexture(rw, rh, 24, formato)
                     {
                         filterMode = FilterMode.Bilinear,
                         antiAliasing = 1
@@ -80,46 +94,6 @@ namespace TallerInformatico
         void Awake()
         {
             cam = GetComponent<Camera>();
-            cam.allowHDR = true;
-            // NO activar DepthTextureMode.Depth por defecto: en Built-in Forward obliga a renderizar toda la escena 2 veces
-            cam.depthTextureMode = DepthTextureMode.None;
-
-            // Ajustes optimizados para gráficas integradas (Iris Xe) y portátiles en 2K
-            int q = QualitySettings.GetQualityLevel();
-            bool integrada = Opciones.EsGraficaIntegrada;
-            if (integrada)
-            {
-                QualitySettings.pixelLightCount = 2;
-                QualitySettings.shadowCascades = 1;
-                QualitySettings.shadowDistance = 22f;
-                QualitySettings.shadowResolution = ShadowResolution.Low;
-                QualitySettings.softParticles = false;
-                QualitySettings.realtimeReflectionProbes = false;
-                QualitySettings.antiAliasing = 0;
-                QualitySettings.lodBias = 0.85f;
-                // Evitar que el suelo, el techo o piezas diminutas se rendericen en el mapa de sombras
-                foreach (var r in FindObjectsByType<MeshRenderer>())
-                {
-                    if (!r || r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.Off) continue;
-                    string n = r.gameObject.name;
-                    if (n.Contains("Suelo") || n.Contains("Techo") || r.bounds.size.sqrMagnitude < 0.20f)
-                        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                }
-            }
-            else if (q >= 3)
-            {
-                QualitySettings.pixelLightCount = 6;
-                QualitySettings.shadowCascades = 2;
-                QualitySettings.shadowDistance = 30f;
-                QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
-            }
-            else
-            {
-                QualitySettings.pixelLightCount = 4;
-                QualitySettings.shadowCascades = 1;
-                QualitySettings.shadowDistance = 24f;
-            }
-
             // Profundidad atmosférica sutil si la escena aún no la tiene activa
             if (!RenderSettings.fog)
             {
@@ -154,10 +128,6 @@ namespace TallerInformatico
 
             // Escalar postproceso según nivel de calidad (Low/Very Low sin SSAO)
             int q = QualitySettings.GetQualityLevel();
-            bool usarAO = q >= 3 && !Opciones.EsGraficaIntegrada && cam.rect.width > 0.95f;
-            if (usarAO && (cam.depthTextureMode & DepthTextureMode.Depth) == 0)
-                cam.depthTextureMode |= DepthTextureMode.Depth;
-
             // estado de la sala: apagón y uptime bajo
             var ge = GestorEnergia.Instancia; var gp = GestorPartida.Instancia;
             apagonSuave = Mathf.MoveTowards(apagonSuave, ge && ge.Apagon ? 1f : 0f, Time.unscaledDeltaTime * 1.5f);
@@ -187,17 +157,22 @@ namespace TallerInformatico
             var fmt = src.format;
             int maxPasos = Opciones.EsGraficaIntegrada ? 2 : 3;
             int n = 0;
-            cadena[0] = RenderTexture.GetTemporary(w, h, 0, fmt);
-            Graphics.Blit(src, cadena[0], mat, 0);
-            for (n = 1; n < maxPasos && n < cadena.Length; n++)
+            if (q == 0) mat.SetTexture("_Brillo", Texture2D.blackTexture);
+            else
             {
-                w /= 2; h /= 2;
-                if (w < 4 || h < 4) break;
-                cadena[n] = RenderTexture.GetTemporary(w, h, 0, fmt);
-                Graphics.Blit(cadena[n - 1], cadena[n], mat, 1);
+                if (q == 1) maxPasos = 1;
+                cadena[0] = RenderTexture.GetTemporary(w, h, 0, fmt);
+                Graphics.Blit(src, cadena[0], mat, 0);
+                for (n = 1; n < maxPasos && n < cadena.Length; n++)
+                {
+                    w /= 2; h /= 2;
+                    if (w < 4 || h < 4) break;
+                    cadena[n] = RenderTexture.GetTemporary(w, h, 0, fmt);
+                    Graphics.Blit(cadena[n - 1], cadena[n], mat, 1);
+                }
+                for (int i = n - 1; i > 0; i--) Graphics.Blit(cadena[i], cadena[i - 1], mat, 2);
+                mat.SetTexture("_Brillo", cadena[0]);
             }
-            for (int i = n - 1; i > 0; i--) Graphics.Blit(cadena[i], cadena[i - 1], mat, 2);
-            mat.SetTexture("_Brillo", cadena[0]);
 
             // 2) SSAO escalado según resolución (1/3 en 2K/4K, 1/2 en 1080p) con desenfoque bilateral
             RenderTexture aoRaw = null, aoBlur = null;

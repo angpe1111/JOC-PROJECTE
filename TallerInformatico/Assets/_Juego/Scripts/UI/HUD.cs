@@ -790,9 +790,13 @@ namespace TallerInformatico
             if (Boton(new Rect(W / 2 + 320, y, 60, 40), ">", botonPeq) && ir < res.Length - 1) Opciones.PonerResolucion(res[ir + 1]);
             y += 52;
             Etiq(new Rect(W / 2 - 380, y, 300, 40), "Suavizado de bordes", deslizTexto);
+            if (!Opciones.PermiteMSAA) Etiq(new Rect(W/2-60,y,480,40),"Desactivado por rendimiento",pequeno);
+            else
+            {
             int[] msaa = { 0, 2, 4, 8 };
             for (int i = 0; i < msaa.Length; i++)
                 if (Boton(new Rect(W / 2 - 60 + i * 112, y, 104, 40), msaa[i] == 0 ? "No" : msaa[i] + "x", Opciones.Suavizado == msaa[i] ? botonPeqSel : botonPeq)) Opciones.Suavizado = msaa[i];
+            }
             y += 52;
             Etiq(new Rect(W / 2 - 380, y, 300, 40), "FPS máximo", deslizTexto);
             {
@@ -800,9 +804,10 @@ namespace TallerInformatico
                 bool vs = Opciones.VSync;
                 int fpsAhora = Opciones.FpsMaximo;
                 GUI.enabled = !vs;
-                float v = GUI.HorizontalSlider(new Rect(W / 2 - 60, y + 14, 250, 30), fpsAhora <= 0 ? 250f : fpsAhora, 20f, 250f);
+                float inicial = fpsAhora <= 0 ? 250f : Mathf.Clamp(fpsAhora,20,250);
+                float v = GUI.HorizontalSlider(new Rect(W / 2 - 60, y + 14, 250, 30), inicial, 20f, 250f);
                 int nuevoFps = v >= 245f ? 0 : Mathf.RoundToInt(v / 5f) * 5;
-                if (!vs && nuevoFps != fpsAhora && GUIUtility.hotControl != 0) { Opciones.FpsMaximo = nuevoFps; campoFps = null; }
+                if (!vs && v != inicial && nuevoFps != fpsAhora) { Opciones.FpsMaximo = nuevoFps; campoFps = null; }
                 if (campoFps == null) campoFps = Opciones.FpsMaximo <= 0 ? "" : Opciones.FpsMaximo.ToString();
                 GUI.SetNextControlName("campoFps");
                 var escrito = GUI.TextField(new Rect(W / 2 + 200, y + 2, 90, 36), campoFps, 4, campoSt);
