@@ -47,7 +47,28 @@ namespace TallerInformatico
             }
         }
 
+        int perfil = -1;
         bool usarAO;
+
+        // Solo al cambiar de perfil. Una captura de la sala, nunca una por fotograma.
+        void LateUpdate()
+        {
+            int q = QualitySettings.GetQualityLevel();
+            if (perfil == q) return;
+            perfil = q;
+            foreach (var luz in FindObjectsByType<Light>())
+                if (luz.type == LightType.Directional && luz.shadows != LightShadows.None)
+                    luz.shadowResolution = UnityEngine.Rendering.LightShadowResolution.FromQualitySettings;
+
+            if (q < 3 || Opciones.EsGraficaIntegrada) return;
+            foreach (var sonda in FindObjectsByType<ReflectionProbe>())
+            {
+                if (sonda.mode != UnityEngine.Rendering.ReflectionProbeMode.Realtime) continue;
+                sonda.resolution = q == 5 ? 512 : q == 4 ? 256 : 128;
+                sonda.intensity = q == 5 ? 1.12f : q == 4 ? 0.90f : 0.72f;
+                sonda.RenderProbe();
+            }
+        }
         void OnPreCull()
         {
             int nivel = QualitySettings.GetQualityLevel();
@@ -63,7 +84,7 @@ namespace TallerInformatico
             // Solo escalar la cámara principal a pantalla completa (no pantalla partida)
             bool puedeEscalar = cam && cam.rect.width > 0.95f && cam.rect.height > 0.95f;
             float esc = puedeEscalar ? Opciones.Escala3D : 1f;
-            if (puedeEscalar && !cam.allowHDR) esc *= 0.75f;
+            if (puedeEscalar && !cam.allowHDR) esc *= 0.70f;
             var formato = cam.allowHDR ? RenderTextureFormat.DefaultHDR : RenderTextureFormat.Default;
             if (esc < 0.98f)
             {
@@ -135,11 +156,13 @@ namespace TallerInformatico
             pulso = peligro * (0.12f + 0.1f * Mathf.Sin(Time.unscaledTime * 5f));
 
             mat.SetFloat("_Umbral", umbral);
+            mat.SetFloat("_Suavizar", QualitySettings.antiAliasing > 0 ? (q == 5 ? 0.78f : q == 4 ? 0.38f : 0f) : 0f);
+            mat.SetFloat("_DetalleAO", q == 5 ? 1f : 0f);
             mat.SetFloat("_Rodilla", Mathf.Max(0.05f, umbral * 0.5f));
-            mat.SetFloat("_Intensidad", intensidad * (1f + apagonSuave * 0.65f));
-            mat.SetFloat("_FuerzaAO", usarAO ? Mathf.Max(0.38f, fuerzaAO) : 0f);
-            mat.SetFloat("_RadioAO", radioAO);
-            mat.SetFloat("_Nitidez", q >= 2 ? Mathf.Max(0.22f, nitidez) : 0f);
+            mat.SetFloat("_Intensidad", intensidad * (q == 1 ? 0.45f : q == 2 ? 0.65f : q == 3 ? 0.8f : q == 4 ? 0.92f : 1f) * (1f + apagonSuave * 0.65f));
+            mat.SetFloat("_FuerzaAO", usarAO ? Mathf.Max(q == 5 ? 1.10f : q == 4 ? 0.72f : 0.40f, fuerzaAO) : 0f);
+            mat.SetFloat("_RadioAO", radioAO * (q == 5 ? 1.25f : 1f));
+            mat.SetFloat("_Nitidez", q >= 2 ? Mathf.Max(0.12f + (q - 2) * 0.08f, nitidez) : 0f);
             mat.SetFloat("_Aberracion", Mathf.Clamp01(pulso * 1.8f + apagonSuave * 0.25f));
             mat.SetFloat("_Exposicion", exposicion * Mathf.Lerp(1.19f, 0.84f, apagonSuave));
             mat.SetFloat("_Contraste", contraste);
@@ -150,12 +173,12 @@ namespace TallerInformatico
             mat.SetColor("_ColorVineta", colorVineta);
             mat.SetFloat("_Pulso", pulso);
 
-            // 1) Cadena de Bloom ligera (2 pasos en gráfica integrada, 3 en dedicada)
+            // 1) Bloom progresivo, hasta dos pasos en integrada
             bool altaRes = src.height > 1100;
-            int divBloom = altaRes ? 4 : 2;
+            int divBloom = altaRes || q == 1 ? 4 : 2;
             int w = Mathf.Max(src.width / divBloom, 32), h = Mathf.Max(src.height / divBloom, 32);
             var fmt = src.format;
-            int maxPasos = Opciones.EsGraficaIntegrada ? 2 : 3;
+            int maxPasos = Mathf.Min(pasos, Opciones.EsGraficaIntegrada ? 2 : q);
             int n = 0;
             if (q == 0) mat.SetTexture("_Brillo", Texture2D.blackTexture);
             else
@@ -174,11 +197,11 @@ namespace TallerInformatico
                 mat.SetTexture("_Brillo", cadena[0]);
             }
 
-            // 2) SSAO escalado según resolución (1/3 en 2K/4K, 1/2 en 1080p) con desenfoque bilateral
+            // 2) SSAO progresivo según calidad y resolución con desenfoque bilateral
             RenderTexture aoRaw = null, aoBlur = null;
             if (usarAO)
             {
-                int div = altaRes ? 3 : 2;
+                int div = (q == 5 ? 1 : q == 4 ? 2 : 3) + (altaRes ? 1 : 0);
                 int aw = Mathf.Max(src.width / div, 64), ah = Mathf.Max(src.height / div, 64);
                 var aoFmt = SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RHalf)
                     ? RenderTextureFormat.RHalf

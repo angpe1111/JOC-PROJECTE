@@ -14,7 +14,7 @@ Shader "Hidden/Taller/EfectoCamara"
 
     float _Umbral, _Rodilla, _Intensidad;
     float _Exposicion, _Contraste, _Saturacion, _Vineta, _Pulso;
-    float _FuerzaAO, _RadioAO, _Nitidez, _Aberracion;
+    float _Suavizar, _DetalleAO, _FuerzaAO, _RadioAO, _Nitidez, _Aberracion;
     float4 _Sombras, _Luces, _ColorVineta;
 
     struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
@@ -107,9 +107,16 @@ Shader "Hidden/Taller/EfectoCamara"
             // oclusión solo si el vecino está más cerca pero dentro del rango local
             float rangeCheck = smoothstep(maxDiff, maxDiff * 0.15, abs(diff));
             occ += step(bias, diff) * rangeCheck;
+            // Ultra: segundo anillo rotado para contactos cortos y contornos finos.
+            if (_DetalleAO > 0.5)
+            {
+                float2 corto = float2(-off.y, off.x) * 0.48;
+                float d = z - LinearEyeDepth(SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, duv + corto));
+                occ += step(bias * 0.55, d) * (1.0 - smoothstep(maxDiff * 0.1, maxDiff * 0.7, abs(d)));
+            }
         }
 
-        float ao = 1.0 - saturate((occ / 8.0) * _FuerzaAO);
+        float ao = 1.0 - saturate((occ / (8.0 + 8.0 * _DetalleAO)) * _FuerzaAO);
         // desvanecer AO suavemente a lo lejos
         ao = lerp(ao, 1.0, smoothstep(22.0, 38.0, z));
         return half4(ao, ao, ao, 1.0);
@@ -178,7 +185,20 @@ Shader "Hidden/Taller/EfectoCamara"
             half3 avg = (n + s + e + w) * 0.25;
             // limitar el realce para no crear halos en bordes HDR
             half3 sharp = c + (c - avg) * _Nitidez;
-            c = clamp(sharp, mn * 0.85, mx * 1.15);
+            half3 detalle = clamp(sharp, mn * 0.85, mx * 1.15);
+            // Reducir dientes de sierra sin difuminar la interfaz ni las zonas planas.
+            if (_Suavizar > 0.0)
+            {
+                half3 luma = half3(0.2126, 0.7152, 0.0722);
+                half contrasteLocal = dot(mx - mn, luma);
+                half2 grad = half2(dot(e - w, luma), dot(n - s, luma));
+                float2 tangente = float2(-grad.y, grad.x) * rsqrt(dot(grad, grad) + 0.0001);
+                float2 delta = tangente * t * 0.85;
+                half3 linea = 0.5 * (tex2D(_MainTex, i.uv + delta).rgb + tex2D(_MainTex, i.uv - delta).rgb);
+                half borde = smoothstep(0.045, 0.24, contrasteLocal);
+                detalle = lerp(detalle, lerp(c, clamp(linea, mn, mx), 0.70), borde * _Suavizar);
+            }
+            c = detalle;
         }
 
         // aplicar SSAO teñido ligeramente al azul ambiente (evita negros sucios)
