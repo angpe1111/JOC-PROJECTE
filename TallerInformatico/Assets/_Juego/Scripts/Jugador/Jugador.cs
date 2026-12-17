@@ -373,6 +373,27 @@ namespace TallerInformatico
             if (tPaso > 0) return;
             tPaso += 1f;
             GestorSonido.Instancia?.TocarLocal(GestorSonido.Sonido.Paso, transform.position);
+            PolvoAlCorrer();
+        }
+
+        ParticleSystem polvo;
+        float tPolvo;
+        /// <summary>Al correr, cada paso levanta una nubecita de polvo (también se ve en los demás jugadores).</summary>
+        void PolvoAlCorrer()
+        {
+            if (velActual < 5.2f) return;
+            if (!polvo) polvo = Ambiente.PolvoPasos(transform);
+            polvo.Emit(QualitySettings.GetQualityLevel() == 0 ? 1 : 3);
+        }
+
+        /// <summary>Los jugadores de los demás no pasan por Pasos(): mismo ritmo de pasos, solo para el polvo.</summary>
+        void PolvoRemoto()
+        {
+            if (velActual < 5.2f) { tPolvo = 0; return; }
+            tPolvo -= Time.deltaTime * PasosPorSegundo(velActual);
+            if (tPolvo > 0) return;
+            tPolvo += 1f;
+            PolvoAlCorrer();
         }
 
         /// <summary>Personaje de otro jugador: se mueve solo (le llega por la red). En el anfitrión, además repara lo que pida.</summary>
@@ -396,6 +417,7 @@ namespace TallerInformatico
             else Trabajando = trabajandoEspejo;
             if (red) Baile = red.baile.Value;
             Animar();
+            PolvoRemoto();
         }
 
         void Animar()

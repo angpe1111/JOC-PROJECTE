@@ -19,7 +19,7 @@ namespace TallerInformatico.Editor
     [InitializeOnLoad]
     public static class CreadorEscena
     {
-        const int VERSION = 36;   // Raúl con Reparar propio y Caminar_Llevando; extintor de pared como estación
+        const int VERSION = 37;   // 36 + un estante de extintor en cada sala de servidores
         const string Raiz = "Assets/_Juego";
         const string Datos = Raiz + "/Datos";
         const string Mats = Raiz + "/Materiales";
@@ -260,7 +260,10 @@ namespace TallerInformatico.Editor
             // los 6 objetos que se pueden coger, en una fila
             var almacen = new ObjetoDef[] { ram, ssd, fuente, vent, usb, bobina };
             for (int i = 0; i < almacen.Length; i++) Disp(sala, new Vector3(-13.6f + i * 1.2f, 0, -1.3f), almacen[i], haciaS);
-            ExtintoresDePared(suelo, sala, extintor);   // el extintor: el que cuelga de la pared junto a la sala de servidores (sin estante aparte)
+            ExtintoresDePared(suelo, sala, extintor);   // el extintor que cuelga de la pared junto a la sala de servidores
+            // con uno solo para 24 servidores el fuego (que salta al vecino cada 18 s) se descontrolaba: uno más en cada sala
+            Disp(sala, new Vector3(9.4f, 0, 0.75f), extintor, haciaN);    // sala de arriba (filas A y B), pared sur
+            Disp(sala, new Vector3(13.6f, 0, -3.4f), extintor, haciaO);   // sala de abajo (filas C y D), al final de la fila C
             foreach (var z in new[] { -6.6f, -7.7f, -8.8f }) Mesa<Estacion>(sala, new Vector3(-14.3f, 0, z), colMesa, "", haciaE);
             Mesa<Telefono>(sala, new Vector3(-4.95f, 0, -4.0f), new Color(0.55f, 0.35f, 0.25f), "Teléfono del jefe", haciaO);
 

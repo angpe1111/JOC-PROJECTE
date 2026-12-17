@@ -130,6 +130,33 @@ namespace TallerInformatico
             return ps;
         }
 
+        /// <summary>Nubecitas de polvo a los pies al correr (se sueltan con Emit en cada paso).</summary>
+        public static ParticleSystem PolvoPasos(Transform padre)
+        {
+            var ps = Sistema(padre, new Vector3(0, 0.06f, -0.15f), "Polvo al correr");
+            var main = ps.main;
+            main.loop = true;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;   // la nube se queda atrás
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.6f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.25f, 0.7f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.24f);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.86f, 0.84f, 0.8f, 0.55f), new Color(0.7f, 0.68f, 0.64f, 0.4f));
+            main.gravityModifier = -0.05f;
+            main.maxParticles = 40;
+            var em = ps.emission; em.enabled = false;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Hemisphere; sh.radius = 0.12f;
+            var tam = ps.sizeOverLifetime; tam.enabled = true;
+            tam.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0, 0.6f, 1, 1.8f));
+            var col = ps.colorOverLifetime; col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
+                      new[] { new GradientAlphaKey(0.9f, 0), new GradientAlphaKey(0.5f, 0.4f), new GradientAlphaKey(0, 1) });
+            col.color = g;
+            ps.Play();
+            return ps;
+        }
+
         /// <summary>Chorro de espuma blanca CO2 al apagar un servidor en llamas con el extintor.</summary>
         public static ParticleSystem Espuma(Transform padre, Vector3 pos)
         {

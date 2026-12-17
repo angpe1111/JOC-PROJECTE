@@ -74,7 +74,36 @@ namespace TallerInformatico
             return b;
         }
 
+        // El modelo del extintor se copia de la escena una sola vez (antes se recorría todo el mapa cada vez que se cogía uno).
+        static GameObject plantillaExtintor;
+        static UnityEngine.SceneManagement.Scene escenaSinExtintor;
+
         static GameObject ClonarExtintorDeEscena(Transform padre)
+        {
+            var escena = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            if (!plantillaExtintor)
+            {
+                if (escenaSinExtintor == escena) return null;
+                plantillaExtintor = CrearPlantillaExtintor();
+                if (!plantillaExtintor) { escenaSinExtintor = escena; return null; }
+            }
+            var raiz = Instantiate(plantillaExtintor, padre, false);
+            raiz.name = "ModeloExtintor";
+            raiz.SetActive(true);
+            raiz.transform.localPosition = Vector3.zero;
+            raiz.transform.localRotation = Quaternion.identity;
+            raiz.transform.localScale = Vector3.one;
+            float alto = plantillaAlto;
+            if (alto > 0.01f && (alto > 0.72f || alto < 0.35f))
+                raiz.transform.localScale = Vector3.one * (0.55f / alto);
+            var bLoc = LimitesLocales(padre, raiz);
+            raiz.transform.localPosition = new Vector3(-bLoc.center.x, -bLoc.min.y + 0.005f, -bLoc.center.z);
+            return raiz;
+        }
+
+        static float plantillaAlto;
+
+        static GameObject CrearPlantillaExtintor()
         {
             MeshRenderer cuerpo = null;
             var todos = FindObjectsByType<MeshRenderer>();
@@ -106,7 +135,8 @@ namespace TallerInformatico
             }
             if (partes.Count == 0) return null;
 
-            var raiz = new GameObject("ModeloExtintor");
+            var raiz = new GameObject("Plantilla extintor");
+            raiz.SetActive(false);
             raiz.transform.position = new Vector3(bTotal.center.x, bTotal.min.y, bTotal.center.z);
             raiz.transform.rotation = Quaternion.identity;
             raiz.transform.localScale = Vector3.one;
@@ -126,17 +156,24 @@ namespace TallerInformatico
                 mr.sharedMaterials = r.sharedMaterials;
             }
 
-            raiz.transform.SetParent(padre, false);
-            raiz.transform.localPosition = Vector3.zero;
-            raiz.transform.localRotation = Quaternion.identity;
-
-            float alto = bTotal.size.y;
-            if (alto > 0.01f && (alto > 0.72f || alto < 0.35f))
-                raiz.transform.localScale = Vector3.one * (0.55f / alto);
-
-            var bLoc = LimitesLocales(padre, raiz);
-            raiz.transform.localPosition = new Vector3(-bLoc.center.x, -bLoc.min.y + 0.005f, -bLoc.center.z);
+            plantillaAlto = bTotal.size.y;
             return raiz;
+        }
+
+        // Materiales con textura y tinte, compartidos entre todas las piezas iguales
+        // (antes cada pieza creaba copias nuevas con r.materials que nunca se borraban).
+        static readonly System.Collections.Generic.Dictionary<(Material, Texture2D, Color), Material> cacheMats =
+            new System.Collections.Generic.Dictionary<(Material, Texture2D, Color), Material>();
+
+        static Material MaterialPieza(Material original, Texture2D tex, Color tinte)
+        {
+            var clave = (original, tex, tinte);
+            if (cacheMats.TryGetValue(clave, out var m) && m) return m;
+            m = new Material(original) { name = original.name + " (pieza)" };
+            if (tex) m.mainTexture = tex;
+            if (m.HasProperty("_Color")) m.color = tinte;
+            cacheMats[clave] = m;
+            return m;
         }
 
         void ConstruirVisual()
@@ -176,25 +213,23 @@ namespace TallerInformatico
                 var b = LimitesLocales(transform, m);
                 m.transform.localPosition = new Vector3(-b.center.x, -b.min.y + 0.005f, -b.center.z);
 
-                // Aplicar texturas reales extraídas en Resources/ModelosPiezas/Textures/ para que nunca salgan blancos
+                // Aplicar texturas reales extraídas en Resources/ModelosPiezas/Textures/ para que nunca salgan blancos.
+                // Las piezas que comparten modelo (SSD vacío / SSD con SO) se tiñen con su color para distinguirlas.
+                bool tenir = clave == "SSD";
                 foreach (var r in m.GetComponentsInChildren<Renderer>())
                 {
-                    var mats = r.materials;
+                    var mats = r.sharedMaterials;
                     for (int i = 0; i < mats.Length; i++)
                     {
                         var mat = mats[i];
                         if (!mat) continue;
-                        string mname = mat.name.Replace(" (Instance)", "").Trim();
-                        var tex = CargarTextura(mname);
-                        if (tex)
-                        {
-                            mat.mainTexture = tex;
-                            if (mat.HasProperty("_Color")) mat.color = Color.white;
-                        }
-                        if (Def.esRoto && mat.HasProperty("_Color"))
-                            mat.color = Color.Lerp(mat.color, new Color(0.28f, 0.2f, 0.18f), 0.55f);
+                        var tex = CargarTextura(mat.name.Replace(" (Instance)", "").Trim());
+                        Color c = tex ? Color.white : (mat.HasProperty("_Color") ? mat.color : Color.white);
+                        if (tenir) c = Color.Lerp(c, Def.color, 0.65f);
+                        if (Def.esRoto) c = Color.Lerp(c, new Color(0.28f, 0.2f, 0.18f), 0.55f);
+                        mats[i] = MaterialPieza(mat, tex, c);
                     }
-                    r.materials = mats;
+                    r.sharedMaterials = mats;
                 }
             }
             else if (Def.forma == ObjetoDef.Forma.Torre)

@@ -140,6 +140,7 @@ namespace TallerInformatico
                     leidaHasta = Time.time + memoria;
 
             if ((tTexto -= Time.deltaTime) <= 0) { tTexto = 0.4f; EscribirPizarra(); }
+            CaraVisible();
 
             if (!gp || !gp.Jugando || !Red.Simula || !activa) return;
             if (intervaloCaida > 0 && Ordenador && !Ordenador.Colgado && (tCaida -= Time.deltaTime) <= 0)
@@ -156,6 +157,21 @@ namespace TallerInformatico
         {
             foreach (var o in FindObjectsByType<Objeto>()) if (o && o.Def == Pendrive) return true;
             return false;
+        }
+
+        /// <summary>El texto está en las dos caras de la pizarra: desde arriba se veían las dos a la vez, una encima de otra.
+        /// Solo se enseña la que mira hacia la cámara.</summary>
+        void CaraVisible()
+        {
+            var cam = Camera.main;
+            if (!cam) return;
+            foreach (var t in textos)
+            {
+                if (!t) continue;
+                var r = t.GetComponent<Renderer>();
+                bool ver = Vector3.Dot(t.transform.forward, cam.transform.position - t.transform.position) < 0f;
+                if (r.enabled != ver) r.enabled = ver;
+            }
         }
 
         readonly StringBuilder sb = new StringBuilder();

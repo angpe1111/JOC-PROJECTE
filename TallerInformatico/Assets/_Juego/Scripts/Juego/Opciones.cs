@@ -77,12 +77,11 @@ namespace TallerInformatico
             Anadir(Screen.width, Screen.height);
             var info = Screen.mainWindowDisplayInfo;
             Anadir(info.width, info.height);
-            // Estándares comunes (para que 2K/HD siempre aparezcan incluso en multi-monitor XWayland)
-            Anadir(1280, 720);
-            Anadir(1600, 900);
-            Anadir(1920, 1080);
-            Anadir(2560, 1440);
-            Anadir(3840, 2160);
+            // Estándares comunes (para que 2K/HD siempre aparezcan incluso en multi-monitor XWayland),
+            // pero solo los que caben en la pantalla: una ventana de 4K en un monitor de 1080p se sale por los lados.
+            int maxW = Mathf.Max(info.width, Screen.currentResolution.width), maxH = Mathf.Max(info.height, Screen.currentResolution.height);
+            foreach (var (w, h) in new[] { (1280, 720), (1600, 900), (1920, 1080), (2560, 1440), (3840, 2160) })
+                if (maxW <= 0 || (w <= maxW && h <= maxH)) Anadir(w, h);
             l.Sort((a, b) => (a.x * a.y).CompareTo(b.x * b.y));
             return l.ToArray();
         }
@@ -116,7 +115,8 @@ namespace TallerInformatico
         }
         public static bool VSync
         {
-            get => PlayerPrefs.GetInt("Taller.op.vsync", 0) == 1;
+            // por defecto con sincronía vertical: sin límite la gráfica va al 100 % para nada (y el portátil se calienta)
+            get => PlayerPrefs.GetInt("Taller.op.vsync", 1) == 1;
             set { PlayerPrefs.SetInt("Taller.op.vsync", value ? 1 : 0); AplicarFps(); }
         }
         /// <summary>Suavizado de bordes (MSAA): 0, 2, 4 u 8 muestras.</summary>
