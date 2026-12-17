@@ -50,6 +50,7 @@ namespace TallerInformatico
             if (n.Contains("servidor")) return "Servidor";
             if (n.Contains("bobina")) return "Bobina";
             if (n.Contains("usb")) return "USB";
+            if (n.Contains("cable") && n.Contains("roto")) return "CableRJ45_Roto";
             if (n.Contains("rj45") || n.Contains("cable")) return "CableRJ45";
             return null;
         }
@@ -236,10 +237,44 @@ namespace TallerInformatico
                             if (mname == "USB_Cuerpo") c = new Color(0.92f, 0.18f, 0.18f);
                             else if (mname == "USB_LED") c = new Color(1f, 0.28f, 0.22f);
                         }
-                        if (Def.esRoto) c = Color.Lerp(c, new Color(0.28f, 0.2f, 0.18f), 0.55f);
+                        if (Def.esRoto && clave != "CableRJ45_Roto") c = Color.Lerp(c, new Color(0.28f, 0.2f, 0.18f), 0.55f);   // el cable roto ya trae su aspecto
                         mats[i] = MaterialPieza(mat, tex, c);
                     }
                     r.sharedMaterials = mats;
+                }
+
+                // Indicador luminoso claro para distinguir "SSD con SO" de "SSD vacío"
+                if (clave == "SSD" && Def.nombre != null && Def.nombre.ToLowerInvariant().Contains("con so"))
+                {
+                    float topY = b.size.y + 0.010f;
+                    var colLed = new Color(0.68f, 0.32f, 1f);
+                    var colOk = new Color(0.2f, 1f, 0.55f);
+                    // Barra LED emisiva morada a lo largo del SSD + punto verde de sistema listo
+                    var barra = Paleta.Forma(PrimitiveType.Cube, transform,
+                        new Vector3(0f, topY, b.size.z * 0.22f),
+                        new Vector3(Mathf.Max(0.14f, b.size.x * 0.72f), 0.012f, 0.022f), colLed);
+                    barra.name = "LED_SO";
+                    var mb = barra.GetComponent<Renderer>().material;
+                    mb.EnableKeyword("_EMISSION");
+                    mb.SetColor("_EmissionColor", colLed * 2.4f);
+
+                    var punto = Paleta.Forma(PrimitiveType.Cube, transform,
+                        new Vector3(Mathf.Max(0.06f, b.size.x * 0.30f), topY + 0.002f, -b.size.z * 0.22f),
+                        new Vector3(0.024f, 0.014f, 0.024f), colOk);
+                    punto.name = "LED_SO_OK";
+                    var mp = punto.GetComponent<Renderer>().material;
+                    mp.EnableKeyword("_EMISSION");
+                    mp.SetColor("_EmissionColor", colOk * 2.6f);
+
+                    var luzGo = new GameObject("Luz_SO");
+                    luzGo.transform.SetParent(transform, false);
+                    luzGo.transform.localPosition = new Vector3(0f, topY + 0.06f, 0f);
+                    var luz = luzGo.AddComponent<Light>();
+                    luz.type = LightType.Point;
+                    luz.color = colLed;
+                    luz.range = 0.75f;
+                    luz.intensity = 1.8f;
+                    luz.shadows = LightShadows.None;
                 }
             }
             else if (Def.forma == ObjetoDef.Forma.Torre)
