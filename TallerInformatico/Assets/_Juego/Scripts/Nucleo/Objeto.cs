@@ -48,6 +48,9 @@ namespace TallerInformatico
             if (n.Contains("fuente")) return "Fuente";
             if (n.Contains("ventilador")) return "Ventilador";
             if (n.Contains("servidor")) return "Servidor";
+            if (n.Contains("bobina")) return "Bobina";
+            if (n.Contains("usb")) return "USB";
+            if (n.Contains("rj45") || n.Contains("cable")) return "CableRJ45";
             return null;
         }
 
@@ -223,9 +226,16 @@ namespace TallerInformatico
                     {
                         var mat = mats[i];
                         if (!mat) continue;
-                        var tex = CargarTextura(mat.name.Replace(" (Instance)", "").Trim());
+                        string mname = mat.name.Replace(" (Instance)", "").Trim();
+                        var tex = CargarTextura(mname);
                         Color c = tex ? Color.white : (mat.HasProperty("_Color") ? mat.color : Color.white);
                         if (tenir) c = Color.Lerp(c, Def.color, 0.65f);
+                        // el USB de seguridad, rojo (el vacío se queda con su color)
+                        if (clave == "USB" && Def.nombre != null && Def.nombre.ToLowerInvariant().Contains("seguridad"))
+                        {
+                            if (mname == "USB_Cuerpo") c = new Color(0.92f, 0.18f, 0.18f);
+                            else if (mname == "USB_LED") c = new Color(1f, 0.28f, 0.22f);
+                        }
                         if (Def.esRoto) c = Color.Lerp(c, new Color(0.28f, 0.2f, 0.18f), 0.55f);
                         mats[i] = MaterialPieza(mat, tex, c);
                     }

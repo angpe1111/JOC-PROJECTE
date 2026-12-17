@@ -1,0 +1,54 @@
+
+newmtl USB_Cuerpo
+Ka 0.1 0.1 0.1
+Kd 0.8600 0.8800 0.9200
+Ks 0.4000 0.4000 0.4200
+Ns 55.0
+d 1.0
+illum 2
+map_Kd Textures/USB_Cuerpo.png
+
+newmtl USB_Goma
+Ka 0.1 0.1 0.1
+Kd 0.1400 0.1500 0.1800
+Ks 0.1200 0.1200 0.1200
+Ns 18.0
+d 1.0
+illum 2
+map_Kd Textures/USB_Goma.png
+
+newmtl USB_Metal
+Ka 0.1 0.1 0.1
+Kd 0.8200 0.8500 0.9000
+Ks 0.8000 0.8000 0.8500
+Ns 96.0
+d 1.0
+illum 2
+map_Kd Textures/USB_Metal.png
+
+newmtl USB_Interior
+Ka 0.1 0.1 0.1
+Kd 0.1000 0.4600 0.9400
+Ks 0.2500 0.2500 0.3000
+Ns 40.0
+d 1.0
+illum 2
+map_Kd Textures/USB_Interior.png
+
+newmtl USB_Oro
+Ka 0.1 0.1 0.1
+Kd 0.9500 0.7800 0.2200
+Ks 0.7500 0.6000 0.2000
+Ns 96.0
+d 1.0
+illum 2
+map_Kd Textures/USB_Oro.png
+
+newmtl USB_LED
+Ka 0.1 0.1 0.1
+Kd 0.2000 0.9200 0.6200
+Ks 0.4000 0.4000 0.4000
+Ns 64.0
+d 1.0
+illum 2
+map_Kd Textures/USB_LED.png
