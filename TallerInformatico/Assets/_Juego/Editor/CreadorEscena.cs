@@ -19,7 +19,7 @@ namespace TallerInformatico.Editor
     [InitializeOnLoad]
     public static class CreadorEscena
     {
-        const int VERSION = 41;   // 38 de Nailespector (muebles del aula) + compras: almacén limitado, encargado y furgoneta (cajas guardadas)
+        const int VERSION = 42;   // 38 de Nailespector (muebles del aula) + compras: almacén limitado, encargado y furgoneta (cajas guardadas)
         const string Raiz = "Assets/_Juego";
         const string Datos = Raiz + "/Datos";
         const string Mats = Raiz + "/Materiales";
@@ -1384,8 +1384,19 @@ namespace TallerInformatico.Editor
             {
                 Forma(t, PrimitiveType.Cylinder, p, new Vector3(diam, ancho / 2, diam), negro, "Rueda").transform.localRotation = Quaternion.Euler(0, 0, 90);
             }
+            // muebles del aula (Resources/ModelosEscenario, exportar_props.py): todos tienen el frente hacia -z local,
+            // así que rotY 0 = mira a -z, 180 = a +z, 90 = a -x, 270 = a +x. Si el modelo no está, se usan los cubos de siempre.
+            bool Hay(string modelo) => AssetDatabase.LoadAssetAtPath<GameObject>($"{Raiz}/Resources/ModelosEscenario/{modelo}.fbx");
+            bool Mueble(Transform padre, string modelo, Vector3 p, float rotY, Vector3? colision = null, string nombre = null)
+            {
+                var t = Hijo(padre, nombre ?? modelo.Replace("Prop_", ""), p, rotY);
+                if (!Modelo(modelo, t, Vector3.zero)) { Object.DestroyImmediate(t.gameObject); return false; }
+                if (colision is Vector3 c) Colision(t, c, new Vector3(0, c.y / 2, 0));
+                return true;
+            }
             void Monitor(Transform padre, Vector3 p, float rotY)   // la pantalla mira hacia -z local antes de girar
             {
+                if (Mueble(padre, "Prop_Monitor", p, rotY)) return;
                 var m = Hijo(padre, "Monitor", p, rotY);
                 Forma(m, PrimitiveType.Cube, new Vector3(0, 0.22f, 0), new Vector3(0.52f, 0.33f, 0.04f), negro, "Marco");
                 Forma(m, PrimitiveType.Cube, new Vector3(0, 0.22f, -0.022f), new Vector3(0.47f, 0.28f, 0.01f), pantalla, "Pantalla");
@@ -1393,6 +1404,7 @@ namespace TallerInformatico.Editor
             }
             void Silla(Transform padre, Vector3 p, float rotY)   // el respaldo queda en +z local
             {
+                if (Mueble(padre, "Prop_SillaOficina", p, rotY, null, "Silla")) return;
                 var s = Hijo(padre, "Silla", p, rotY);
                 Forma(s, PrimitiveType.Cylinder, new Vector3(0, 0.22f, 0), new Vector3(0.06f, 0.22f, 0.06f), negro, "Pata");
                 Forma(s, PrimitiveType.Cylinder, new Vector3(0, 0.03f, 0), new Vector3(0.5f, 0.02f, 0.5f), negro, "Base");
@@ -1401,6 +1413,7 @@ namespace TallerInformatico.Editor
             }
             void Planta(Transform padre, Vector3 p)
             {
+                if (Mueble(padre, "Prop_Planta", p, r.Next(360), new Vector3(0.4f, 0.5f, 0.4f))) return;
                 var pl = Hijo(padre, "Planta", p);
                 Forma(pl, PrimitiveType.Cylinder, new Vector3(0, 0.2f, 0), new Vector3(0.38f, 0.2f, 0.38f), new Color(0.45f, 0.3f, 0.22f), "Maceta", true);
                 for (int i = 0; i < 5; i++)
@@ -1413,6 +1426,26 @@ namespace TallerInformatico.Editor
             Color Carton() => Color.Lerp(carton, new Color(0.8f, 0.68f, 0.5f), (float)r.NextDouble() * 0.6f);
             void Estanteria(Transform padre, Vector3 p, float rotY, float largo, float alto, int baldas, bool cajas)
             {
+                // con modelo: módulos de 1,21 m uno al lado del otro, con cajas de cartón y de archivo en las baldas
+                if (Hay("Prop_EstanteriaAlmacen"))
+                {
+                    var g = Hijo(padre, "Estantería", p, rotY);
+                    int n = Mathf.Max(1, Mathf.RoundToInt(largo / 1.21f));
+                    Colision(g, new Vector3(n * 1.21f, 2.0f, 0.51f), new Vector3(0, 1.0f, 0));
+                    g.gameObject.AddComponent<Ocultable>();
+                    for (int m = 0; m < n; m++)
+                    {
+                        float mx = (m - (n - 1) / 2f) * 1.21f;
+                        Mueble(g, "Prop_EstanteriaAlmacen", new Vector3(mx, 0, 0), 0, null, "Módulo");
+                        if (!cajas) continue;
+                        foreach (var y in new[] { 0.09f, 0.51f, 0.93f, 1.35f })
+                            for (int k = 0; k < 2; k++)
+                                if (r.Next(5) > 0)
+                                    Mueble(g, r.Next(3) == 0 ? "Prop_CajaArchivo" : "Prop_CajaCarton",
+                                        new Vector3(mx - 0.28f + k * 0.56f + (float)r.NextDouble() * 0.06f, y + 0.01f, (float)r.NextDouble() * 0.06f), 180 + r.Next(-8, 9), null, "Caja");
+                    }
+                    return;
+                }
                 var e = Hijo(padre, "Estantería", p, rotY);
                 Colision(e, new Vector3(largo, alto, 0.5f), new Vector3(0, alto / 2, 0));
                 e.gameObject.AddComponent<Ocultable>();   // desde arriba no tapa al que pase detrás
@@ -1431,6 +1464,19 @@ namespace TallerInformatico.Editor
             }
             void Pale(Transform padre, Vector3 p, float rotY, int alturas)
             {
+                if (Hay("Prop_Pale") && Hay("Prop_CajaCarton"))
+                {
+                    var gp = Hijo(padre, "Palé con cajas", p, rotY);
+                    Colision(gp, new Vector3(1.2f, 0.14f + alturas * 0.31f, 0.8f), new Vector3(0, (0.14f + alturas * 0.31f) / 2, 0));
+                    gp.gameObject.AddComponent<Ocultable>();
+                    Mueble(gp, "Prop_Pale", Vector3.zero, 0, null, "Palé");
+                    for (int i = 0; i < alturas; i++)
+                        foreach (var sx in new[] { -0.4f, 0f, 0.4f })
+                            foreach (var sz in new[] { -0.17f, 0.17f })
+                                if (i == 0 || r.Next(4) > 0)
+                                    Mueble(gp, "Prop_CajaCarton", new Vector3(sx, 0.14f + i * 0.31f, sz), r.Next(-6, 7) + (r.Next(2) * 180), null, "Caja");
+                    return;
+                }
                 var g = Hijo(padre, "Palé con cajas", p, rotY);
                 Bloque(g, new Vector3(0, 0.07f, 0), new Vector3(1.2f, 0.14f, 1.0f), pale, "Palé");
                 for (int i = 0; i < alturas; i++)
@@ -1473,46 +1519,71 @@ namespace TallerInformatico.Editor
 
             // ================= laboratorio (arriba en el centro, antes los cubículos) =================
             var lab = Hijo(d, "Laboratorio", Vector3.zero);
-            var piz = Hijo(lab, "Pizarra", new Vector3(-0.9f, 0, 9.8f));
-            Forma(piz, PrimitiveType.Cube, new Vector3(0, 1.45f, 0.01f), new Vector3(2.3f, 1.2f, 0.03f), gris, "Marco");
-            Forma(piz, PrimitiveType.Cube, new Vector3(0, 1.45f, -0.01f), new Vector3(2.2f, 1.1f, 0.02f), Color.white, "Tablero");
-            Forma(piz, PrimitiveType.Cube, new Vector3(-0.5f, 1.75f, -0.025f), new Vector3(0.9f, 0.04f, 0.005f), azul, "Trazo");
-            Forma(piz, PrimitiveType.Cube, new Vector3(0.35f, 1.5f, -0.025f), new Vector3(0.7f, 0.04f, 0.005f), new Color(0.85f, 0.25f, 0.25f), "Trazo");
-            Forma(piz, PrimitiveType.Cube, new Vector3(-0.2f, 1.25f, -0.025f), new Vector3(1.1f, 0.04f, 0.005f), azul, "Trazo");
-            Forma(piz, PrimitiveType.Cube, new Vector3(0, 0.87f, -0.06f), new Vector3(2.0f, 0.04f, 0.1f), gris, "Repisa");
-            var fuente = Hijo(lab, "Fuente de agua", new Vector3(0.75f, 0, 9.55f));
-            Bloque(fuente, new Vector3(0, 0.5f, 0), new Vector3(0.36f, 1.0f, 0.36f), blanco, "Cuerpo");
-            Forma(fuente, PrimitiveType.Cylinder, new Vector3(0, 1.22f, 0), new Vector3(0.3f, 0.22f, 0.3f), new Color(0.45f, 0.7f, 0.95f), "Garrafa");
+            if (!Mueble(lab, "Prop_Pizarra", new Vector3(-0.9f, 0, 9.6f), 0, new Vector3(1.34f, 1.77f, 0.5f)))
+            {
+                var piz = Hijo(lab, "Pizarra", new Vector3(-0.9f, 0, 9.8f));
+                Forma(piz, PrimitiveType.Cube, new Vector3(0, 1.45f, 0.01f), new Vector3(2.3f, 1.2f, 0.03f), gris, "Marco");
+                Forma(piz, PrimitiveType.Cube, new Vector3(0, 1.45f, -0.01f), new Vector3(2.2f, 1.1f, 0.02f), Color.white, "Tablero");
+                Forma(piz, PrimitiveType.Cube, new Vector3(0, 0.87f, -0.06f), new Vector3(2.0f, 0.04f, 0.1f), gris, "Repisa");
+            }
+            if (!Mueble(lab, "Prop_FuenteAgua", new Vector3(0.75f, 0, 9.55f), 0, new Vector3(0.36f, 1.45f, 0.4f), "Fuente de agua"))
+            {
+                var fuente = Hijo(lab, "Fuente de agua", new Vector3(0.75f, 0, 9.55f));
+                Bloque(fuente, new Vector3(0, 0.5f, 0), new Vector3(0.36f, 1.0f, 0.36f), blanco, "Cuerpo");
+                Forma(fuente, PrimitiveType.Cylinder, new Vector3(0, 1.22f, 0), new Vector3(0.3f, 0.22f, 0.3f), new Color(0.45f, 0.7f, 0.95f), "Garrafa");
+            }
             Estanteria(lab, new Vector3(2.35f, 0, 9.6f), 0, 1.5f, 1.8f, 4, true);
-            // grupo de cuatro puestos con mampara en medio
-            foreach (var sx in new[] { -0.6f, 0.6f })
+            // grupo de cuatro puestos con mampara en medio (escritorios del aula: 1,4 x 0,7)
+            bool conEscritorios = Hay("Prop_Escritorio");
+            float ancho = conEscritorios ? 0.72f : 0.6f;
+            foreach (var sx in new[] { -ancho, ancho })
                 foreach (var (z, giro) in new[] { (6.45f, 180f), (5.35f, 0f) })
                 {
-                    Bloque(lab, new Vector3(sx, 0.74f, z), new Vector3(1.15f, 0.05f, 0.7f), maderaClara, "Mesa");
-                    foreach (var px in new[] { -0.52f, 0.52f })
-                        Forma(lab, PrimitiveType.Cube, new Vector3(sx + px, 0.36f, z), new Vector3(0.05f, 0.72f, 0.62f), gris, "Pata");
-                    Monitor(lab, new Vector3(sx, 0.765f, z + (giro == 0 ? 0.2f : -0.2f)), giro);
-                    Forma(lab, PrimitiveType.Cube, new Vector3(sx, 0.775f, z + (giro == 0 ? -0.08f : 0.08f)), new Vector3(0.4f, 0.02f, 0.14f), negro, "Teclado");
+                    if (conEscritorios)
+                    {
+                        Mueble(lab, "Prop_Escritorio", new Vector3(sx, 0, z), giro, new Vector3(1.4f, 0.74f, 0.7f), "Mesa");
+                        Mueble(lab, "Prop_Teclado", new Vector3(sx, 0.74f, z + (giro == 0 ? -0.1f : 0.1f)), giro);
+                        Mueble(lab, "Prop_Raton", new Vector3(sx + 0.3f, 0.74f, z + (giro == 0 ? -0.1f : 0.1f)), giro);
+                        Mueble(lab, "Prop_TorrePC", new Vector3(sx - 0.5f, 0, z), giro + 90);
+                    }
+                    else
+                    {
+                        Bloque(lab, new Vector3(sx, 0.74f, z), new Vector3(1.15f, 0.05f, 0.7f), maderaClara, "Mesa");
+                        foreach (var px in new[] { -0.52f, 0.52f })
+                            Forma(lab, PrimitiveType.Cube, new Vector3(sx + px, 0.36f, z), new Vector3(0.05f, 0.72f, 0.62f), gris, "Pata");
+                        Forma(lab, PrimitiveType.Cube, new Vector3(sx, 0.775f, z + (giro == 0 ? -0.08f : 0.08f)), new Vector3(0.4f, 0.02f, 0.14f), negro, "Teclado");
+                    }
+                    Monitor(lab, new Vector3(sx, conEscritorios ? 0.74f : 0.765f, z + (giro == 0 ? 0.2f : -0.2f)), giro);
                     Silla(lab, new Vector3(sx, 0, z + (giro == 0 ? -0.72f : 0.72f)), giro);
                 }
-            Forma(lab, PrimitiveType.Cube, new Vector3(0, 0.95f, 5.9f), new Vector3(2.4f, 0.5f, 0.04f), new Color(0.35f, 0.5f, 0.6f), "Mampara");
+            Forma(lab, PrimitiveType.Cube, new Vector3(0, 0.95f, 5.9f), new Vector3(ancho * 4f, 0.5f, 0.04f), new Color(0.35f, 0.5f, 0.6f), "Mampara");
             // bancos de trabajo a los lados: electrónica y un dron a medio montar
             var bancoE = Hijo(lab, "Banco de trabajo", new Vector3(2.5f, 0, 6.4f), 90);
-            Bloque(bancoE, new Vector3(0, 0.88f, 0), new Vector3(2.0f, 0.06f, 0.75f), madera, "Tablero");
-            Forma(bancoE, PrimitiveType.Cube, new Vector3(0, 0.43f, 0.3f), new Vector3(1.9f, 0.85f, 0.05f), gris, "Faldón");
+            if (Modelo("Mesa_Trabajo", bancoE, Vector3.zero)) Colision(bancoE, new Vector3(1.6f, 0.9f, 0.75f), new Vector3(0, 0.45f, 0));
+            else
+            {
+                Bloque(bancoE, new Vector3(0, 0.88f, 0), new Vector3(2.0f, 0.06f, 0.75f), madera, "Tablero");
+                Forma(bancoE, PrimitiveType.Cube, new Vector3(0, 0.43f, 0.3f), new Vector3(1.9f, 0.85f, 0.05f), gris, "Faldón");
+            }
             Forma(bancoE, PrimitiveType.Cube, new Vector3(-0.5f, 0.95f, 0), new Vector3(0.5f, 0.06f, 0.06f), negro, "Dron");
             Forma(bancoE, PrimitiveType.Cube, new Vector3(-0.5f, 0.95f, 0), new Vector3(0.06f, 0.06f, 0.5f), negro, "Dron");
             foreach (var (hx, hz) in new[] { (-0.25f, 0f), (-0.75f, 0f), (-0.5f, 0.25f), (-0.5f, -0.25f) })
                 Forma(bancoE, PrimitiveType.Cylinder, new Vector3(hx, 0.99f, hz), new Vector3(0.18f, 0.005f, 0.18f), new Color(0.85f, 0.25f, 0.2f), "Hélice");
             Forma(bancoE, PrimitiveType.Cube, new Vector3(0.35f, 0.98f, -0.1f), new Vector3(0.3f, 0.14f, 0.22f), new Color(0.85f, 0.6f, 0.1f), "Multímetro");
             Forma(bancoE, PrimitiveType.Cube, new Vector3(0.75f, 0.96f, 0.1f), new Vector3(0.25f, 0.1f, 0.2f), new Color(0.15f, 0.35f, 0.75f), "Soldador");
-            var bancoO = Hijo(lab, "Banco de electrónica", new Vector3(-2.85f, 0, 5.6f), 90);
-            Bloque(bancoO, new Vector3(0, 0.88f, 0), new Vector3(1.8f, 0.06f, 0.75f), madera, "Tablero");
-            Forma(bancoO, PrimitiveType.Cube, new Vector3(0, 0.43f, -0.3f), new Vector3(1.7f, 0.85f, 0.05f), gris, "Faldón");
+            var bancoO = Hijo(lab, "Banco de electrónica", new Vector3(-2.85f, 0, 5.6f), 270);   // el frente, hacia el centro del laboratorio
+            if (Modelo("Mesa_Trabajo", bancoO, Vector3.zero)) Colision(bancoO, new Vector3(1.6f, 0.9f, 0.75f), new Vector3(0, 0.45f, 0));
+            else
+            {
+                Bloque(bancoO, new Vector3(0, 0.88f, 0), new Vector3(1.8f, 0.06f, 0.75f), madera, "Tablero");
+                Forma(bancoO, PrimitiveType.Cube, new Vector3(0, 0.43f, 0.3f), new Vector3(1.7f, 0.85f, 0.05f), gris, "Faldón");
+            }
             Forma(bancoO, PrimitiveType.Cube, new Vector3(-0.45f, 1.06f, 0.05f), new Vector3(0.45f, 0.3f, 0.3f), new Color(0.75f, 0.77f, 0.8f), "Osciloscopio");
             Forma(bancoO, PrimitiveType.Cube, new Vector3(-0.45f, 1.06f, -0.11f), new Vector3(0.28f, 0.2f, 0.01f), new Color(0.1f, 0.6f, 0.4f), "Pantalla");
-            for (int i = 0; i < 3; i++)
-                Forma(bancoO, PrimitiveType.Cube, new Vector3(0.15f + i * 0.25f, 0.92f, 0), new Vector3(0.2f, 0.015f, 0.14f), new Color(0.1f, 0.45f, 0.25f), "Placa");
+            if (!Mueble(bancoO, "Prop_ESP32", new Vector3(0.35f, 0.9f, 0), 0, null, "Placa ESP32"))
+                for (int i = 0; i < 3; i++)
+                    Forma(bancoO, PrimitiveType.Cube, new Vector3(0.15f + i * 0.25f, 0.92f, 0), new Vector3(0.2f, 0.015f, 0.14f), new Color(0.1f, 0.45f, 0.25f), "Placa");
+            Mueble(bancoO, "Prop_TorrePC", new Vector3(0.65f, 0, 0.1f), 0, null, "Torre");
             Planta(lab, new Vector3(2.95f, 0, 8.4f));
             Planta(lab, new Vector3(-3.1f, 0, 7.8f));
 
@@ -1535,8 +1606,9 @@ namespace TallerInformatico.Editor
             Forma(van, PrimitiveType.Cube, new Vector3(0, 1.25f, 1.755f), new Vector3(1.6f, 0.45f, 0.01f), cristal, "Parabrisas");
             Forma(van, PrimitiveType.Cube, new Vector3(0, 1.0f, -0.45f), new Vector3(1.87f, 0.16f, 2.72f), azul, "Franja");
             Forma(van, PrimitiveType.Cube, new Vector3(0, 1.2f, -1.8f), new Vector3(1.7f, 1.6f, 0.02f), negro, "Interior");
-            for (int kc = 0; kc < 4; kc++)   // cajas que se ven dentro
-                Forma(van, PrimitiveType.Cube, new Vector3(-0.45f + (kc % 2) * 0.9f, 0.55f + (kc / 2) * 0.4f, -1.4f), new Vector3(0.55f, 0.36f, 0.5f), Carton(), "Caja");
+            for (int kc = 0; kc < 6; kc++)   // cajas que se ven dentro
+                if (!Mueble(van, "Prop_CajaCarton", new Vector3(-0.5f + (kc % 3) * 0.5f, 0.4f + (kc / 3) * 0.31f, -1.45f), r.Next(-8, 9), null, "Caja") && kc < 4)
+                    Forma(van, PrimitiveType.Cube, new Vector3(-0.45f + (kc % 2) * 0.9f, 0.55f + (kc / 2) * 0.4f, -1.4f), new Vector3(0.55f, 0.36f, 0.5f), Carton(), "Caja");
             var abiertas = Hijo(van, "Puertas abiertas", Vector3.zero);
             Forma(abiertas, PrimitiveType.Cube, new Vector3(-0.96f, 1.2f, -2.25f), new Vector3(0.04f, 1.6f, 0.88f), blanco, "Puerta");
             Forma(abiertas, PrimitiveType.Cube, new Vector3(0.96f, 1.2f, -2.25f), new Vector3(0.04f, 1.6f, 0.88f), blanco, "Puerta");
@@ -1584,6 +1656,16 @@ namespace TallerInformatico.Editor
             Pale(mu, new Vector3(2.6f, 0, -6.9f), 90, 1);
             foreach (var (bx, bz, c) in new[] { (2.75f, -8.3f, new Color(0.2f, 0.4f, 0.7f)), (2.75f, -9.0f, new Color(0.2f, 0.4f, 0.7f)), (2.1f, -9.35f, new Color(0.55f, 0.4f, 0.25f)) })
                 Forma(mu, PrimitiveType.Cylinder, new Vector3(bx, 0.45f, bz), new Vector3(0.55f, 0.45f, 0.55f), c, "Bidón", true);
+            // material recién llegado: cajas de servidor apiladas y bobinas de cable
+            if (Hay("Prop_CajaServidor"))
+            {
+                var pilaSrv = Hijo(mu, "Cajas de servidor", new Vector3(2.55f, 0, -4.35f), 90);
+                Colision(pilaSrv, new Vector3(0.8f, 0.75f, 0.61f), new Vector3(0, 0.375f, 0));
+                for (int kc = 0; kc < 3; kc++)
+                    Mueble(pilaSrv, "Prop_CajaServidor", new Vector3(0, kc * 0.25f, 0), r.Next(-5, 6), null, "Caja de servidor");
+            }
+            foreach (var (bx, bz) in new[] { (2.1f, -8.6f), (2.35f, -8.75f) })
+                Mueble(mu, "Prop_Bobina", new Vector3(bx, 0, bz), r.Next(360), null, "Bobina");
             // zona de carga pintada en el suelo y vallas entre el pasillo y el muelle (paso en medio)
             Franjas(mu, new Vector3(-0.5f, 0, -7.3f), new Vector3(1.9f, 0, -7.3f), 0.12f);
             Franjas(mu, new Vector3(-0.5f, 0, -9.7f), new Vector3(1.9f, 0, -9.7f), 0.12f);
@@ -1596,6 +1678,15 @@ namespace TallerInformatico.Editor
             // ================= almacén: estanterías de cajas al fondo =================
             foreach (var z in new[] { -3.8f, -5.8f, -7.8f })
                 Estanteria(d, new Vector3(-11.1f, 0, z), 0, 3.0f, 1.8f, 4, true);
+            // cajas en el suelo, pendientes de colocar
+            foreach (var (cx, cz, alto) in new[] { (-9.3f, -4.8f, 2), (-9.25f, -6.8f, 1) })
+            {
+                if (!Hay("Prop_CajaCarton")) break;
+                var pila = Hijo(d, "Cajas sin colocar", new Vector3(cx, 0, cz), r.Next(360));
+                Colision(pila, new Vector3(0.42f, alto * 0.3f, 0.34f), new Vector3(0, alto * 0.15f, 0));
+                for (int kc = 0; kc < alto; kc++)
+                    Mueble(pila, kc == 1 ? "Prop_CajaArchivo" : "Prop_CajaCarton", new Vector3(0, kc * 0.3f, 0), r.Next(-10, 11), null, "Caja");
+            }
 
             // ================= taller de reparación: mostrador bajo la sala de servidores y cola de clientes =================
             var rec = Hijo(d, "Taller de reparación", Vector3.zero);

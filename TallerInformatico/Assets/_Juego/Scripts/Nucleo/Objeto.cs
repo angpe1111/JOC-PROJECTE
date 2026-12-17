@@ -189,7 +189,7 @@ namespace TallerInformatico
                 return;
             }
 
-            string clave = Def.prefab ? null : ClaveModelo(Def.nombre);
+            string clave = Def.prefab || Def.contenidoCaja ? null : ClaveModelo(Def.nombre);   // las cajas del pedido son cajas, no la pieza que llevan
             var modelo = Def.prefab ? Def.prefab : (clave != null ? Resources.Load<GameObject>("ModelosPiezas/" + clave) : null);
             if (modelo)
             {

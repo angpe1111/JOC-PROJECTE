@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa2cb77afa8a7714591616c344ecf21d, type: 3}
+  m_Name: Pieza Caja de Bobina de cable
+  m_EditorClassIdentifier: Assembly-CSharp::TallerInformatico.ObjetoDef
+  nombre: Caja de Bobina de cable
+  color: {r: 0.72, g: 0.55, b: 0.34, a: 1}
+  forma: 4
+  escala: {x: 0.45, y: 0.32, z: 0.38}
+  esRoto: 0
+  velocidadAlLlevar: 0.8
+  solidoEnSuelo: 0
+  aceleraReparacion: 0
+  usos: 0
+  gastado: {fileID: 0}
+  contenidoCaja: {fileID: 11400000, guid: 9edfd848b7fdc734cb8d71e5aa024fc2, type: 2}
+  unidadesCaja: 4
+  prefab: {fileID: 0}

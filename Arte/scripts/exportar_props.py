@@ -17,6 +17,28 @@ PROPS = [
     ('Prop_Mostrador', ['Mostrador_Soporte.001']),
     ('Prop_Carrito',   ['Carrito_Piezas.001']),
     ('Prop_Caja',      ['Caja_Carton_Abierta.001']),
+    # laboratorio
+    ('Prop_Escritorio',    ['Mesa_Aula.001']),
+    ('Prop_PuestoControl', ['Mesa_Puesto_Control.001']),
+    ('Prop_SillaOficina',  ['Silla_Oficina.001']),
+    ('Prop_Monitor',       ['Monitor_Lenovo.001']),
+    ('Prop_Teclado',       ['Teclado.001']),
+    ('Prop_Raton',         ['Raton.001']),
+    ('Prop_TorrePC',       ['Torre_PC.001']),
+    ('Prop_Pizarra',       ['Pizarra.001']),
+    ('Prop_FuenteAgua',    ['Fuente_Agua.001']),
+    ('Prop_Planta',        ['Planta.001']),
+    ('Prop_ArmarioAlto',   ['Armario_Alto_Aula.001']),
+    ('Prop_ArmarioBajo',   ['Armario_Bajo_Aula.001']),
+    ('Prop_TV',            ['Television_CRT.001']),
+    ('Prop_ESP32',         ['Placa_ESP32.001']),
+    # almacén y muelle
+    ('Prop_EstanteriaAlmacen', ['Estanteria_Almacen.001']),
+    ('Prop_CajaCarton',    ['Caja_Carton.001']),
+    ('Prop_CajaArchivo',   ['Caja_Archivo.001']),
+    ('Prop_Pale',          ['Pale.001']),
+    ('Prop_CajaServidor',  ['Caja_Servidor_Nuevo.001']),
+    ('Prop_Bobina',        ['Bobina_Cable.001']),
 ]
 
 aqui = os.path.dirname(os.path.abspath(__file__))

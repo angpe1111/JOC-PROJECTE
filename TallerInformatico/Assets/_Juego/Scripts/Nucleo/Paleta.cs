@@ -117,6 +117,27 @@ namespace TallerInformatico
             { "Prop_pcb", (new Color(0.02f, 0.22f, 0.07f), 0f, 0.55f, false) },
             { "Prop_rojo", (new Color(0.7f, 0.03f, 0.02f), 0.1f, 0.65f, false) },
             { "Prop_verde", (new Color(0.05f, 0.45f, 0.15f), 0f, 0.5f, false) },
+            // muebles del laboratorio, almacén y muelle (exportar_props.py)
+            { "Prop_Blanco", (new Color(0.85f, 0.85f, 0.83f), 0f, 0.5f, false) },
+            { "Prop_Carton", (new Color(0.55f, 0.37f, 0.18f), 0f, 0.15f, false) },
+            { "Prop_Cinta", (new Color(0.72f, 0.58f, 0.32f), 0f, 0.7f, false) },
+            { "Prop_Negro", (new Color(0.015f, 0.015f, 0.015f), 0f, 0.5f, false) },
+            { "Prop_Rojo", (new Color(0.7f, 0.03f, 0.02f), 0.1f, 0.65f, false) },
+            { "Prop_agua", (new Color(0.3f, 0.55f, 0.9f), 0f, 0.95f, false) },
+            { "Prop_aluminio", (new Color(0.78f, 0.79f, 0.8f), 0.9f, 0.65f, false) },
+            { "Prop_blanco_mueble", (new Color(0.86f, 0.86f, 0.84f), 0f, 0.5f, false) },
+            { "Prop_canto", (new Color(0.36f, 0.37f, 0.39f), 0.2f, 0.5f, false) },
+            { "Prop_hoja", (new Color(0.08f, 0.38f, 0.1f), 0f, 0.4f, false) },
+            { "Prop_led_azul", (new Color(0.1f, 0.4f, 1f), 0f, 0.5f, true) },
+            { "Prop_naranja", (new Color(0.95f, 0.35f, 0.03f), 0f, 0.55f, false) },
+            { "Prop_pantalla_off", (new Color(0.01f, 0.012f, 0.015f), 0f, 0.9f, false) },
+            { "Prop_pantalla_verde", (new Color(0.05f, 0.6f, 0.2f), 0f, 0.8f, true) },
+            { "Prop_plastico_negro", (new Color(0.025f, 0.025f, 0.028f), 0f, 0.45f, false) },
+            { "Prop_tablero", (new Color(0.78f, 0.79f, 0.8f), 0f, 0.55f, false) },
+            { "Prop_tela", (new Color(0.08f, 0.09f, 0.12f), 0f, 0.1f, false) },
+            { "Prop_terracota", (new Color(0.6f, 0.25f, 0.12f), 0f, 0.2f, false) },
+            { "Prop_tierra", (new Color(0.18f, 0.11f, 0.06f), 0f, 0.05f, false) },
+            { "Prop_transp", (new Color(0.8f, 0.85f, 0.9f), 0f, 0.9f, false) },
         };
 
         /// <summary>Nombre del material sin " (Instance)" ni el ".001" de Blender.</summary>
