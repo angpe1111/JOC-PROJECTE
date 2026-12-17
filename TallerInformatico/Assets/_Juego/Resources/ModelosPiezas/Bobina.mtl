@@ -1,0 +1,27 @@
+
+newmtl Bobina_Material_010
+Ka 0.1 0.1 0.1
+Kd 0.0005 0.0005 0.0005
+Ks 0.2 0.2 0.2
+Ns 32.0
+d 1.0
+illum 2
+map_Kd Textures/Bobina_Material_010.png
+
+newmtl Bobina_Material_011
+Ka 0.1 0.1 0.1
+Kd 0.8000 0.8000 0.8000
+Ks 0.2 0.2 0.2
+Ns 32.0
+d 1.0
+illum 2
+map_Kd Textures/Bobina_Material_011.png
+
+newmtl Bobina_Material_012
+Ka 0.1 0.1 0.1
+Kd 1.0000 1.0000 1.0000
+Ks 0.2 0.2 0.2
+Ns 32.0
+d 1.0
+illum 2
+map_Kd Textures/Bobina_Material_012.png

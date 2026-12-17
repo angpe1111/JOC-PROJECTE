@@ -48,6 +48,9 @@ namespace TallerInformatico
             if (n.Contains("fuente")) return "Fuente";
             if (n.Contains("ventilador")) return "Ventilador";
             if (n.Contains("servidor")) return "Servidor";
+            if (n.Contains("bobina")) return "Bobina";
+            if (n.Contains("usb")) return "USB";
+            if (n.Contains("rj45") || n.Contains("cable")) return "CableRJ45";
             return null;
         }
 
@@ -190,6 +193,11 @@ namespace TallerInformatico
                         {
                             mat.mainTexture = tex;
                             if (mat.HasProperty("_Color")) mat.color = Color.white;
+                        }
+                        if (clave == "USB" && Def.nombre != null && Def.nombre.ToLowerInvariant().Contains("seguridad") && mat.HasProperty("_Color"))
+                        {
+                            if (mname == "USB_Cuerpo") mat.color = new Color(0.92f, 0.18f, 0.18f);
+                            else if (mname == "USB_LED") mat.color = new Color(1f, 0.28f, 0.22f);
                         }
                         if (Def.esRoto && mat.HasProperty("_Color"))
                             mat.color = Color.Lerp(mat.color, new Color(0.28f, 0.2f, 0.18f), 0.55f);
