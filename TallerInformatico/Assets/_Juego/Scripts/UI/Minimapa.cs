@@ -23,7 +23,8 @@ namespace TallerInformatico
         static readonly (string nombre, Vector2 pos)[] Salas =
         {
             ("SERVIDORES", new Vector2(8.5f, 5.9f)), ("TALLER", new Vector2(-9.5f, 6.8f)), ("ALMACÉN", new Vector2(-10f, -3.2f)),
-            ("SERVIDORES", new Vector2(9.4f, -4.9f)), ("PASILLO", new Vector2(0f, 0.6f)), ("ASEOS", new Vector2(0f, -6f)),
+            ("SERVIDORES", new Vector2(11.7f, -7.1f)), ("PASILLO", new Vector2(0f, 0.6f)), ("MUELLE", new Vector2(0f, -6f)),
+            ("LABORATORIO", new Vector2(0f, 6.6f)), ("RECEPCIÓN", new Vector2(10.3f, -2.6f)), ("ASEO", new Vector2(6.5f, -8f)),
         };
 
         Texture2D foto;

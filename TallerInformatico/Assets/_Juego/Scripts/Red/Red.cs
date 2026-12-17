@@ -17,7 +17,7 @@ using UnityEngine.SceneManagement;
 namespace TallerInformatico
 {
     /// <summary>
-    /// Multijugador LAN o Unity Relay (hasta 4).
+    /// Multijugador LAN o Unity Relay (hasta 6).
     /// Uno crea la partida (anfitrión) y los demás se unen con su IP local o código de sala.
     ///
     /// Cómo funciona: el anfitrión es el único que simula la partida (averías, tiempos, puntos, piezas...).
@@ -29,12 +29,12 @@ namespace TallerInformatico
     public class Red : MonoBehaviour
     {
         public const ushort Puerto = 7777;
-        public const int MaxJugadores = 4;
+        public const int MaxJugadores = 6;
         const string MsgFoto = "Taller.Foto", MsgAviso = "Taller.Aviso", MsgSonido = "Taller.Sonido", MsgRecargar = "Taller.Recargar", MsgAula = "Taller.Aula", MsgLogro = "Taller.Logro";
         const float CadaFoto = 1f / 15f;
         const byte VersionFoto = 3;   // 3: dificultad, racha, novedades, papeles y pizarra
 
-        public enum Accion : byte { Pulsar, SoltarSuelo, DejarCarrito, CambiarSeleccion }
+        public enum Accion : byte { Pulsar, SoltarSuelo, DejarCarrito, CambiarSeleccion, Vendedor }
         enum TipoDinamico : byte { EnSuelo, Carrito, Charco, Cable, Cliente }
 
         public static Red Instancia { get; private set; }
@@ -490,6 +490,10 @@ namespace TallerInformatico
                     case Accion.SoltarSuelo: j.EjecutarSoltarAlSuelo(); break;
                     case Accion.DejarCarrito: j.EjecutarDejarCarrito(); break;
                     case Accion.CambiarSeleccion: j.EjecutarCambiarSeleccion(); break;
+                    case Accion.Vendedor:
+                        var pv = PuestoVendedor.Instancia;
+                        if (pv && j.Alcanza(pv, 3.5f)) pv.Encargar(j, objetivo);
+                        break;
                 }
             }
         }

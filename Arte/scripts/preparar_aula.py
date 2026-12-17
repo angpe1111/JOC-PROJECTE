@@ -26,6 +26,7 @@ QUITAR = (
     'Mesa_Aula.021', 'Mesa_Aula.022', 'Monitor_Lenovo.001', 'Monitor_Lenovo.002', 'Torre_PC.001', 'Torre_PC.002',
     'Teclado', 'Raton',   # mesa del profe: la pone el juego (se cuelga en plena clase)
     'Mesa_Aula', 'Silla_Aula', 'Monitor_Lenovo', 'Torre_PC', 'Placa_ESP32',   # sala de abajo a la derecha: ahí van racks
+    'Cartel_Salida.001', 'Canaleta_Enchufes.001', 'Canaleta_Enchufes.002',   # colgaban de paredes que ya no están
 ) + tuple(f'Monitor.{i:03d}' for i in range(3, 11))
 
 # pasos que se abren (x0, x1, y0, y1) en coordenadas de Blender
@@ -36,6 +37,12 @@ PASOS = [
     (3.2, 7.5, -0.3, 0.5),      # sala noreste <-> sala sureste
     (-2.8, -1.8, -2.8, -2.0),   # puerta del lavabo (váter)
     (1.6, 2.6, -2.8, -2.0),     # puerta del lavabo (lavamanos)
+    # mapa nuevo (como la imagen de referencia):
+    (-1.95, 3.05, 3.0, 9.85),   # cubículos de arriba en el centro -> laboratorio abierto
+    (-4.35, 3.3, -9.85, -2.0),  # aseos -> muelle de carga abierto
+    (7.3, 8.3, -6.4, -5.8),     # puerta del aseo nuevo (cuartito de la esquina sureste)
+    (14.6, 15.4, -3.4, -1.8),   # entrada de clientes (pared este)
+    (-3.7, -1.1, -10.6, -9.4),  # persiana del muelle: por aquí entra la furgoneta
 ]
 
 sc = bpy.context.scene

@@ -22,4 +22,6 @@ MonoBehaviour:
   aceleraReparacion: 0
   usos: 0
   gastado: {fileID: 0}
+  contenidoCaja: {fileID: 0}
+  unidadesCaja: 0
   prefab: {fileID: 0}

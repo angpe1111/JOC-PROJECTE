@@ -755,6 +755,7 @@ namespace TallerInformatico
 
         public void PulsarAccion()
         {
+            if (Mirando is PuestoVendedor pv) { pv.Abrir(this); return; }   // el catálogo se abre en este ordenador
             if (PideAlAnfitrion) { if (Mirando) red.Pedir(Red.Accion.Pulsar, Red.Ref(Mirando)); return; }
             using (Red.Como(this)) EjecutarPulsar();
         }
@@ -777,6 +778,13 @@ namespace TallerInformatico
         {
             if (PideAlAnfitrion) { red.Pedir(Red.Accion.DejarCarrito, 0); return; }
             using (Red.Como(this)) EjecutarDejarCarrito();
+        }
+
+        /// <summary>Un clic en el catálogo del vendedor (añadir, quitar o hacer el pedido): lo hace el anfitrión.</summary>
+        public void PedirAlVendedor(int codigo)
+        {
+            if (PideAlAnfitrion) { red.Pedir(Red.Accion.Vendedor, codigo); return; }
+            using (Red.Como(this)) PuestoVendedor.Instancia?.Encargar(this, codigo);
         }
 
         public void CambiarSeleccion()

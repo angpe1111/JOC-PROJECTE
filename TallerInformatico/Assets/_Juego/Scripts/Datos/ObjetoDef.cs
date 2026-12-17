@@ -23,6 +23,10 @@ namespace TallerInformatico
         [Tooltip("Usos antes de gastarse (0 = infinitos). Al gastarse se convierte en 'gastado'.")]
         public int usos;
         public ObjetoDef gastado;
+        [Tooltip("Si es una caja del pedido: la pieza que trae (se vacía en la estantería de esa pieza)")]
+        public ObjetoDef contenidoCaja;
+        [Tooltip("Cuántas piezas trae la caja")]
+        public int unidadesCaja;
         [Tooltip("Opcional: modelo propio. Si está vacío se usa una forma simple de color.")]
         public GameObject prefab;
     }

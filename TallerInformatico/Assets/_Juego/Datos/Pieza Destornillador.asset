@@ -22,4 +22,6 @@ MonoBehaviour:
   aceleraReparacion: 1
   usos: 6
   gastado: {fileID: 11400000, guid: a6f52a6867c90124d9dfd7192ee22b89, type: 2}
+  contenidoCaja: {fileID: 0}
+  unidadesCaja: 0
   prefab: {fileID: 0}

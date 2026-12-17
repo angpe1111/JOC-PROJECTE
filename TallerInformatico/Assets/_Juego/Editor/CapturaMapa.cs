@@ -36,6 +36,8 @@ namespace TallerInformatico.Editor
 
         [MenuItem("Taller/Capturas del mapa")]
         static void Menu() => Capturar("manual");
+        /// <summary>Para lanzarlo sin ventana: Unity -batchmode -executeMethod TallerInformatico.Editor.CapturaMapa.EnSegundoPlano</summary>
+        public static void EnSegundoPlano() => Capturar("fondo");
 
         static void Capturar(string etiqueta)
         {

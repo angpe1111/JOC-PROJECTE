@@ -1,11 +1,26 @@
+using Unity.Netcode;
 using UnityEngine;
 
 namespace TallerInformatico
 {
-    /// <summary>Caja de piezas: da una pieza nueva cada vez. Si le devuelves una igual, la guarda.</summary>
+    /// <summary>
+    /// Hueco de estantería del almacén: tiene un número limitado de piezas (se ven las cajitas que quedan).
+    /// Coger gasta una; devolver una igual la guarda si cabe; vaciar encima una caja del pedido suma sus piezas.
+    /// Los extintores de pared no se gastan.
+    /// </summary>
     public class Dispensador : Estacion
     {
         public ObjetoDef objeto;
+        [Tooltip("Piezas al empezar el turno")]
+        public int existencias = 4;
+        [Tooltip("Lo que cabe en el hueco")]
+        public int maximo = 8;
+
+        /// <summary>Los extintores son herramienta, no pieza: no se gastan (ni los de pared ni los de estante).</summary>
+        public bool Ilimitado => esDecoradoPared || (objeto && objeto.nombre != null && objeto.nombre.ToLowerInvariant().Contains("extintor"));
+        GameObject[] cajitas;
+        TextMesh contador;
+        int mostradas = -1;
 
         [HideInInspector] public bool esDecoradoPared;
 
@@ -19,6 +34,7 @@ namespace TallerInformatico
                 muestra.Colocar(ancla);
                 muestra.enabled = false;
                 var et = muestra.transform.Find("Etiqueta"); if (et) et.gameObject.SetActive(false);
+                CrearHuecos();
 
                 // Hacer cogibles también los extintores 3D colgados en las paredes del escenario
                 if (objeto.nombre != null && objeto.nombre.ToLowerInvariant().Contains("extintor"))
@@ -77,14 +93,75 @@ namespace TallerInformatico
             }
         }
 
+        /// <summary>Cajitas de cartón que se ven en el hueco (una por pieza) y el contador "4/8".</summary>
+        void CrearHuecos()
+        {
+            if (Ilimitado) return;
+            cajitas = new GameObject[maximo];
+            var c = Color.Lerp(objeto.color, new Color(0.7f, 0.54f, 0.34f), 0.55f);
+            for (int i = 0; i < maximo; i++)
+            {
+                int col = i % 4, fila = (i / 4) % 2, capa = i / 8;
+                var p = new Vector3(-0.3f + col * 0.2f, altoMesa + 0.06f + capa * 0.11f, 0.12f + fila * 0.16f);
+                cajitas[i] = Paleta.Forma(PrimitiveType.Cube, transform, p, new Vector3(0.16f, 0.1f, 0.13f), c);
+                cajitas[i].name = "Hueco";
+                var col0 = cajitas[i].GetComponent<Collider>(); if (col0) Destroy(col0);
+            }
+            contador = Paleta.Etiqueta(transform, "", new Vector3(0, altoMesa + 0.55f, 0), 0.08f, Color.white);
+            Mostrar();
+        }
+
+        void Mostrar()
+        {
+            if (cajitas == null || mostradas == existencias) return;
+            mostradas = existencias;
+            for (int i = 0; i < cajitas.Length; i++) if (cajitas[i]) cajitas[i].SetActive(i < existencias);
+            if (contador)
+            {
+                contador.text = $"{existencias}/{maximo}";
+                contador.color = existencias == 0 ? new Color(1f, 0.3f, 0.25f) : existencias <= 2 ? new Color(1f, 0.75f, 0.2f) : Color.white;
+            }
+        }
+
+        void Update() => Mostrar();
+
         public override void Pulsar(Jugador j)
         {
             if (!objeto) return;
-            if (!j.ConCarrito && j.Lleva && j.Lleva.Def == objeto) { Destroy(j.Soltar().gameObject); return; }   // devolverla
-            if (j.PuedeCoger) j.Coger(Objeto.Crear(objeto, ancla.position));
-            else GestorPartida.Instancia?.Aviso(j.ConCarrito ? "El carrito está lleno" : "Ya llevas algo en la mano");
+            var gp = GestorPartida.Instancia;
+            var lleva = j.Lleva;
+            // una caja del pedido: se vacía aquí si es de esta pieza y cabe entera
+            if (lleva && lleva.Def.contenidoCaja)
+            {
+                if (Ilimitado) return;
+                if (lleva.Def.contenidoCaja != objeto) { gp?.Aviso($"Esta caja va en la estantería de {lleva.Def.contenidoCaja.nombre}"); return; }
+                int libres = maximo - existencias;
+                if (libres <= 0) { gp?.Aviso("La estantería está llena"); return; }
+                if (lleva.Def.unidadesCaja > libres) { gp?.Aviso($"No cabe la caja: solo hay sitio para {libres}"); return; }
+                existencias += lleva.Def.unidadesCaja;
+                Destroy(j.Soltar().gameObject);
+                GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Coger, transform.position);
+                return;
+            }
+            if (!j.ConCarrito && lleva && lleva.Def == objeto)   // devolverla
+            {
+                if (!Ilimitado && existencias >= maximo) { gp?.Aviso("La estantería está llena"); return; }
+                if (!Ilimitado) existencias++;
+                Destroy(j.Soltar().gameObject);
+                return;
+            }
+            if (!Ilimitado && existencias <= 0) { gp?.Aviso($"No quedan: {objeto.nombre}. Pedidlo al encargado del muelle"); return; }
+            if (j.PuedeCoger)
+            {
+                if (!Ilimitado) existencias--;
+                j.Coger(Objeto.Crear(objeto, ancla.position));
+            }
+            else gp?.Aviso(j.ConCarrito ? "El carrito está lleno" : "Ya llevas algo en la mano");
         }
 
         public override bool Acepta(ObjetoDef def) => false;
+
+        public override void EscribirRed(FastBufferWriter w) { base.EscribirRed(w); w.WriteValueSafe((byte)Mathf.Clamp(existencias, 0, 255)); }
+        public override void LeerRed(FastBufferReader r) { base.LeerRed(r); r.ReadValueSafe(out byte e); existencias = e; }
     }
 }

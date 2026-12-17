@@ -40,7 +40,7 @@ namespace TallerInformatico
             {
                 int n = 0;
                 foreach (var j in Jugador.Todos) if (j) n++;
-                return Mathf.Clamp(n, 1, 4);
+                return Mathf.Clamp(n, 1, Red.MaxJugadores);
             }
         }
 
@@ -50,7 +50,7 @@ namespace TallerInformatico
             get
             {
                 // el nivel está pensado para 3 técnicos: con menos, llegan más despacio
-                float porJugadores = Jugadores switch { 1 => 0.4f, 2 => 0.7f, 3 => 1f, _ => 1.15f };
+                float porJugadores = Jugadores switch { 1 => 0.4f, 2 => 0.7f, 3 => 1f, 4 => 1.15f, 5 => 1.3f, _ => 1.45f };
                 float porDificultad = Actual switch { Nivel.Facil => 0.75f, Nivel.Dificil => 1.3f, _ => 1f };
                 return porJugadores * porDificultad;
             }
@@ -75,7 +75,7 @@ namespace TallerInformatico
             {
                 // es la inversa del ritmo de averías: con menos jugadores se rompen menos cosas, pero cada una vale más,
                 // así el total del equipo sale parecido jugando 1, 2, 3 o 4 (comprobado con la simulación)
-                float porJugadores = Jugadores switch { 1 => 2.5f, 2 => 1.45f, 3 => 1f, _ => 0.87f };
+                float porJugadores = Jugadores switch { 1 => 2.5f, 2 => 1.45f, 3 => 1f, 4 => 0.87f, 5 => 0.78f, _ => 0.7f };
                 float porDificultad = Actual switch { Nivel.Facil => 1.2f, Nivel.Dificil => 0.9f, _ => 1f };
                 return porJugadores * porDificultad;
             }

@@ -61,7 +61,7 @@ namespace TallerInformatico
         public bool PausaLocal { get; private set; }
         public bool EnPausa => Fase == Estado.Pausa || PausaLocal;
         /// <summary>¿Puede moverse y usar cosas el jugador?</summary>
-        public bool ControlActivo => Jugando && !PausaLocal;
+        public bool ControlActivo => Jugando && !PausaLocal && !PuestoVendedor.Abierta;   // con el catálogo del vendedor abierto no se anda
 
         void Awake()
         {
@@ -114,7 +114,7 @@ namespace TallerInformatico
             if (Red.EsCliente)
             {
                 // el tiempo, los puntos y el final los decide el anfitrión
-                if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.JoystickButton7)) { if (EnPausa) Reanudar(); else Pausar(); }
+                if (!PuestoVendedor.Abierta && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.JoystickButton7))) { if (EnPausa) Reanudar(); else Pausar(); }
                 if (TiempoAviso > 0) TiempoAviso -= Time.deltaTime;
                 return;
             }
@@ -140,7 +140,7 @@ namespace TallerInformatico
                     if (Input.GetKeyDown(KeyCode.M)) Menu();
                     break;
             }
-            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.JoystickButton7))
+            if (!PuestoVendedor.Abierta && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.JoystickButton7)))
             {
                 if (EnPausa) Reanudar();
                 else Pausar();
