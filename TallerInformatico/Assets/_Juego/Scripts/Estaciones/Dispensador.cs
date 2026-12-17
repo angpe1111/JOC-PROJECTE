@@ -159,6 +159,15 @@ namespace TallerInformatico
             else gp?.Aviso(j.ConCarrito ? "El carrito está lleno" : "Ya llevas algo en la mano");
         }
 
+        /// <summary>Mete n piezas (lo que quepa). Devuelve cuántas ha metido. Lo usa el mozo de almacén.</summary>
+        public int Rellenar(int n)
+        {
+            if (Ilimitado || n <= 0) return 0;
+            int mete = Mathf.Min(n, maximo - existencias);
+            if (mete > 0) existencias += mete;
+            return Mathf.Max(0, mete);
+        }
+
         public override bool Acepta(ObjetoDef def) => false;
 
         public override void EscribirRed(FastBufferWriter w) { base.EscribirRed(w); w.WriteValueSafe((byte)Mathf.Clamp(existencias, 0, 255)); }

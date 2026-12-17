@@ -220,12 +220,23 @@ namespace TallerInformatico
             if (Progreso >= 1f) Reparado(j);
         }
 
+        /// <summary>¿Puede terminarlo un técnico contratado? (con la pieza puesta, sin fuego, sin escalera ni herramienta)</summary>
+        public bool PuedeAyudante => Roto && PiezaPuesta && !EnLlamas && Averia && !Averia.herramienta && !Averia.necesitaAltura;
+
+        /// <summary>Lo que hace el técnico contratado (<see cref="Ayudante"/>) cada frame que repara.</summary>
+        public void TrabajarAyudante(float dt)
+        {
+            if (!PuedeAyudante) return;
+            Progreso += dt / Mathf.Max(0.1f, Averia.tiempoReparacion);
+            if (Progreso >= 1f) Reparado(null);
+        }
+
         void Reparado(Jugador j)
         {
             if (j) j.StatReparaciones++;
             var gp = GestorPartida.Instancia;
             var son = GestorSonido.Instancia;
-            if (usoDestornillador && j.Lleva && j.Lleva.Def.aceleraReparacion && j.Lleva.Gastar() && j.Lleva.Def.gastado)
+            if (usoDestornillador && j && j.Lleva && j.Lleva.Def.aceleraReparacion && j.Lleva.Gastar() && j.Lleva.Def.gastado)
             {
                 j.Cambiar(j.Lleva.Def.gastado);
                 gp?.Aviso("El destornillador se ha quedado sin batería");
@@ -273,7 +284,7 @@ namespace TallerInformatico
             pts = gp ? gp.Sumar(pts) : pts;
             TextoFlotante.Crear(transform.position + Vector3.up * (altura + 0.6f), racha > 1 ? $"+{pts}  x{racha}" : "+" + pts, Tema.Ok);
             gp?.Aviso(racha > 1 ? $"{nombreServidor} reparado  +{pts}  (racha x{racha})" : $"{nombreServidor} reparado  +{pts}");
-            if (Averia.piezaRota && j.PuedeCoger) j.Coger(Objeto.Crear(Averia.piezaRota, j.transform.position));
+            if (Averia.piezaRota && j && j.PuedeCoger) j.Coger(Objeto.Crear(Averia.piezaRota, j.transform.position));
             else if (Averia.piezaRota) EnSuelo.Crear(Objeto.Crear(Averia.piezaRota, transform.position), PuntoDeUso);
             var a = Averia;
             Averia = null;

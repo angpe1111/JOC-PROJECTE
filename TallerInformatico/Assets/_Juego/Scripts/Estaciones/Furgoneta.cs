@@ -140,6 +140,23 @@ namespace TallerInformatico
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Coger, transform.position);
         }
 
+        /// <summary>¿Queda alguna caja que cumpla esto? (lo usa el mozo de almacén)</summary>
+        public bool TieneCaja(System.Func<ObjetoDef, bool> sirve)
+        {
+            if (Estado != Fase.Aparcada) return false;
+            foreach (var c in carga) if (c && sirve(c)) return true;
+            return false;
+        }
+
+        /// <summary>El mozo de almacén saca una caja que cumpla esto (la última que haya). Null si no hay.</summary>
+        public ObjetoDef SacarCaja(System.Func<ObjetoDef, bool> sirve)
+        {
+            if (!Red.Simula || Estado != Fase.Aparcada) return null;
+            for (int i = carga.Count - 1; i >= 0; i--)
+                if (carga[i] && sirve(carga[i])) { var c = carga[i]; carga.RemoveAt(i); return c; }
+            return null;
+        }
+
         public override bool Acepta(ObjetoDef def) => false;
 
         // ------------------------------------------------------------------ red

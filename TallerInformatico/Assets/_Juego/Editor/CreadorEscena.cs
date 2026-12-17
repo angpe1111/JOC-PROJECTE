@@ -19,7 +19,7 @@ namespace TallerInformatico.Editor
     [InitializeOnLoad]
     public static class CreadorEscena
     {
-        const int VERSION = 44;   // 38 de Nailespector (muebles del aula) + compras: almacén limitado, encargado y furgoneta (cajas guardadas)
+        const int VERSION = 46;   // 38 de Nailespector (muebles del aula) + compras: almacén limitado, encargado y furgoneta (cajas guardadas)
         const string Raiz = "Assets/_Juego";
         const string Datos = Raiz + "/Datos";
         const string Mats = Raiz + "/Materiales";
@@ -142,7 +142,7 @@ namespace TallerInformatico.Editor
             var niveles = new List<NivelDef>
             {
                 Niv("Turno de mañana", "Para empezar: servidores y switches que fallan, cables por el suelo y el jefe paseando.", 300, 9f, 4.5f, 6, 0, 0, 60, 0, 0, true, false, 1f, 900, 1400, 1900),
-                Niv("Mediodía", "Llegan los usuarios al mostrador, el profe y la impresora dan guerra, y las tareas se leen en la pizarra.", 300, 8.5f, 4.2f, 6, 0, 0, 55, 70, 35, true, false, 1f, 1000, 1550, 2100),
+                Niv("Mediodía", "La impresora da guerra y las tareas se leen en la pizarra.", 300, 8.5f, 4.2f, 6, 0, 0, 55, 70, 35, true, false, 1f, 1000, 1550, 2100),
                 Niv("Turno de noche", "Poca luz, apagones y el becario suelto. Vigila los SAI.", 300, 8f, 4f, 7, 75, 0, 50, 0, 35, false, true, 0.55f, 900, 1300, 1800),
                 Niv("Black Friday", "Todo a la vez y más rápido. Mejor con 3 o 4 técnicos (o en Fácil).", 300, 6f, 3f, 9, 90, 0, 35, 40, 25, true, true, 1f, 900, 1250, 1700),
             };
@@ -294,11 +294,7 @@ namespace TallerInformatico.Editor
             Mesa<Estacion>(sala, new Vector3(7.2f, 0, -4.1f), colMesa, "", haciaE);
 
             // ---- aula (sala sureste): ordenador del profe, impresora y póster ----
-            var pcProfe = Equipo(sala, new Vector3(13.6f, 0, -1.2f), "PC PROFE", TipoDispositivo.Portatil, 1.25f, new Vector3(1.3f, 1.25f, 0.7f), 90);
-            Caja(pcProfe.transform, new Vector3(0, 0.38f, 0), new Vector3(1.3f, 0.76f, 0.7f), new Color(0.5f, 0.42f, 0.33f), "Mesa del profe");
-            Caja(pcProfe.transform, new Vector3(0, 0.98f, 0.15f), new Vector3(0.55f, 0.36f, 0.04f), new Color(0.1f, 0.1f, 0.12f), "Monitor");
-            Caja(pcProfe.transform, new Vector3(0, 0.98f, 0.125f), new Vector3(0.5f, 0.31f, 0.01f), new Color(0.2f, 0.45f, 0.8f), "Pantalla");
-            Caja(pcProfe.transform, new Vector3(0.45f, 0.98f, 0.1f), new Vector3(0.2f, 0.42f, 0.42f), new Color(0.15f, 0.15f, 0.17f), "Torre");
+            Servidor pcProfe = null;   // ya no hay PC del profe que arreglar (ni usuarios en el mostrador)
             var impresora = Mesa<Impresora>(sala, new Vector3(5.6f, 0, -5.1f), new Color(0.6f, 0.6f, 0.65f), "Impresora", haciaE);
             Caja(impresora.transform, new Vector3(0, 1.1f, 0), new Vector3(0.6f, 0.36f, 0.5f), new Color(0.85f, 0.86f, 0.88f), "Carcasa");
             Caja(impresora.transform, new Vector3(0.2f, 1.2f, 0), new Vector3(0.25f, 0.02f, 0.4f), Color.white, "Bandeja");
@@ -356,17 +352,7 @@ namespace TallerInformatico.Editor
             cuadro.AddComponent<CuadroElectrico>();
             // ---- fibra en lo alto (hace falta la escalera) ----
             // (sin fibra: la empalmadora y la escalera ya no están)
-            // ---- mostrador de soporte (sala noroeste; el técnico atiende desde el oeste, los usuarios llegan por el este) ----
-            var mostr = Equipo(sala, new Vector3(-5.85f, 0, 5.3f), "SOPORTE", TipoDispositivo.Portatil, 0.95f, new Vector3(1.4f, 0.95f, 0.8f), 90);
-            mostr.discreto = true;
-            if (!Modelo("Prop_Mostrador", mostr.transform, Vector3.zero, 180f))   // el mostrador de soporte del aula (el panel de madera, hacia los usuarios)
-            {
-                Caja(mostr.transform, new Vector3(0, 0.45f, 0), new Vector3(1.38f, 0.9f, 0.78f), new Color(0.35f, 0.25f, 0.5f), "Mostrador");
-                Caja(mostr.transform, new Vector3(0, 0.92f, 0.05f), new Vector3(0.45f, 0.02f, 0.3f), new Color(0.2f, 0.2f, 0.22f), "Portátil");
-                var pantallaP = Caja(mostr.transform, new Vector3(0, 1.07f, 0.2f), new Vector3(0.45f, 0.3f, 0.02f), new Color(0.15f, 0.3f, 0.6f), "Pantalla portátil");
-                pantallaP.transform.localRotation = Quaternion.Euler(-15, 0, 0);
-            }
-            EtiquetaFija(mostr.transform, "SOPORTE", new Vector3(0, 0.55f, -0.41f));
+            Servidor mostr = null;     // el mostrador de soporte con el portátil de los usuarios ya no está
             // ---- luces de emergencia (sin techo: la vista es desde arriba) ----
             var techo = Techo();
 
@@ -1696,37 +1682,51 @@ namespace TallerInformatico.Editor
             Forma(rec, PrimitiveType.Cube, new Vector3(9.3f, 1.27f, -1.1f), new Vector3(0.22f, 0.42f, 0.44f), negro, "Torre en reparación");
             Forma(rec, PrimitiveType.Cube, new Vector3(11.1f, 1.07f, -1.15f), new Vector3(0.42f, 0.02f, 0.3f), gris, "Portátil");
             Forma(rec, PrimitiveType.Cube, new Vector3(11.1f, 1.2f, -1.02f), new Vector3(0.42f, 0.26f, 0.02f), pantalla, "Pantalla portátil");
-            Forma(rec, PrimitiveType.Cube, new Vector3(12.65f, 1.22f, -1.1f), new Vector3(0.45f, 0.34f, 0.4f), Carton(), "Caja de un cliente");
             var cartel = Hijo(rec, "Cartel", new Vector3(10.25f, 0, -0.14f));
             Forma(cartel, PrimitiveType.Cube, new Vector3(0, 2.2f, 0), new Vector3(2.9f, 0.55f, 0.04f), azulOscuro, "Tablero");
-            var tCartel = Paleta.Etiqueta(cartel, "TALLER DE REPARACIÓN", new Vector3(0, 2.2f, -0.03f), 0.05f);
+            var tCartel = Paleta.Etiqueta(cartel, "OFICINA DE PERSONAL", new Vector3(0, 2.2f, -0.03f), 0.05f);
             Object.DestroyImmediate(tCartel.GetComponent<MirarCamara>());
             tCartel.transform.localRotation = Quaternion.identity;
-            var tMostr = Paleta.Etiqueta(rec, "REPARACIONES", new Vector3(10.25f, 1.12f, -1.25f), 0.045f);
+            var tMostr = Paleta.Etiqueta(rec, "CONTRATAR", new Vector3(10.25f, 1.12f, -1.25f), 0.045f);
             Object.DestroyImmediate(tMostr.GetComponent<MirarCamara>());
             tMostr.transform.rotation = Quaternion.Euler(58, 0, 0);
-            // postes con cinta: un carril de la puerta al mostrador
-            var cola = Hijo(rec, "Cola", Vector3.zero);
-            for (float x = 7.0f; x <= 14.25f; x += 1.2f)
-                foreach (var z in new[] { -2.0f, -3.3f })
-                {
-                    Forma(cola, PrimitiveType.Cylinder, new Vector3(x, 0.02f, z), new Vector3(0.3f, 0.02f, 0.3f), metal, "Base");
-                    Forma(cola, PrimitiveType.Cylinder, new Vector3(x, 0.48f, z), new Vector3(0.07f, 0.46f, 0.07f), metal, "Poste");
-                    if (x + 1.2f <= 14.3f)
-                        Forma(cola, PrimitiveType.Cube, new Vector3(x + 0.6f, 0.86f, z), new Vector3(1.15f, 0.05f, 0.02f), azul, "Cinta");
-                }
-            // clientes: dos atendidos en el mostrador, la cola y los que llegan de la calle
-            Color[] ropa = { new Color(0.75f, 0.3f, 0.3f), new Color(0.3f, 0.5f, 0.75f), new Color(0.35f, 0.6f, 0.35f), new Color(0.85f, 0.7f, 0.25f),
-                             new Color(0.5f, 0.35f, 0.65f), new Color(0.25f, 0.25f, 0.3f), new Color(0.85f, 0.5f, 0.6f), new Color(0.9f, 0.9f, 0.9f) };
-            int k = 0;
-            foreach (var (cx, cz) in new[] { (8.7f, -1.7f), (11.1f, -1.7f) })
-                Persona("", ropa[k++ % ropa.Length], 0.4f, 4f + (float)r.NextDouble() * 4f, cx, cz, cx + 0.25f, cz);
-            for (float x = 7.6f; x <= 14.0f; x += 0.85f)
-                Persona("", ropa[k++ % ropa.Length], 0.4f, 3f + (float)r.NextDouble() * 5f, x, -2.65f, x - 0.2f, -2.65f);
-            foreach (var x in new[] { 15.7f, 16.5f, 17.4f })
-                Persona("", ropa[k++ % ropa.Length], 0.4f, 3f + (float)r.NextDouble() * 5f, x, -2.6f, x, -2.4f);
-            // un técnico detrás del mostrador
-            Persona("", new Color(0.2f, 0.35f, 0.55f), 0.6f, 5f, 8.4f, -0.38f, 9.4f, -0.38f);
+            // la oficina de personal (antes, mostrador de reparaciones con cola de clientes): con E se contrata ayuda
+            var ofi = Hijo(rec, "Oficina de personal", new Vector3(10.25f, 0, -1.0f));
+            var pc = ofi.gameObject.AddComponent<PuestoContratar>();
+            var colO = ofi.GetComponent<BoxCollider>();
+            colO.isTrigger = true; colO.size = new Vector3(5.3f, 1.1f, 0.8f); colO.center = new Vector3(0, 0.55f, 0);
+            pc.frente = Vector3.back;
+            pc.entrada = new Vector3(14.4f, 0, -2.6f);   // la puerta de la calle (pared este)
+            // caminos del mapa para los ayudantes: los pasos entre salas (x, z)
+            var nodos = Puntos(
+                0f, 0f,  0f, 4.5f,  -0.5f, -1.9f,  -0.5f, -3.4f,  -1.9f, -4.6f,                       // 0 pasillo, 1 laboratorio, 2-4 muelle
+                3.8f, 0f,  5.8f, 1.6f,  5.0f, 5.9f,  5.0f, 8.7f,  12.6f, 2.6f,  12.6f, 5.9f,  12.6f, 8.7f,   // 5 paso este, 6-11 servidores arriba
+                5.8f, -1.6f,  6.2f, -4.6f,  10.0f, -4.6f,  13.0f, -4.6f,  10.0f, -7.4f,  13.6f, -7.4f,    // 12-17 sala de abajo (fila C)
+                -3.8f, 0f,  -5.6f, 1.0f,  -5.6f, -1.0f,  -8.5f, -2.4f,  -12.8f, -2.4f,                  // 18 paso oeste, 19 taller, 20-22 almacén
+                -8.5f, 3.0f,  -12.5f, 3.0f,  -8.5f, 7.6f,  -12.5f, 7.6f);                              // 23-26 taller
+            var enlaces = new List<Vector2Int>();
+            foreach (var (ea, eb) in new[] { (0, 1), (0, 2), (2, 3), (3, 4), (0, 5), (5, 6), (5, 12), (6, 12), (6, 7), (7, 8), (6, 9), (9, 10), (10, 11), (7, 10), (8, 11),
+                                             (12, 13), (13, 14), (14, 15), (14, 16), (15, 17), (16, 17), (0, 18), (18, 19), (18, 20), (19, 20), (20, 21), (21, 22),
+                                             (19, 23), (23, 24), (23, 25), (24, 26), (25, 26) })
+                enlaces.Add(new Vector2Int(ea, eb));
+            Ayudante Contrato(string nombre, Ayudante.Oficio oficio, string puesto, string desc, int precio, Vector3 casa)
+            {
+                var go = new GameObject(nombre);
+                var a = go.AddComponent<Ayudante>();
+                a.oficio = oficio; a.puesto = puesto; a.descripcion = desc; a.precio = precio; a.casa = casa;
+                a.colorCuerpo = oficio == Ayudante.Oficio.Mozo ? new Color(0.35f, 0.3f, 0.25f) : new Color(0.2f, 0.25f, 0.35f);
+                a.nodos = nodos; a.enlaces = enlaces;
+                go.transform.position = pc.entrada;
+                go.SetActive(false);   // hasta que lo contratan
+                return a;
+            }
+            pc.plantilla = new List<Ayudante>
+            {
+                Contrato("Ayudante mozo", Ayudante.Oficio.Mozo, "MOZO DE ALMACÉN", "Descarga la furgoneta cuando llega y vacía cada caja en su hueco del almacén.", 60, new Vector3(-1.9f, 0, -4.0f)),
+                Contrato("Ayudante técnico", Ayudante.Oficio.Tecnico, "TÉCNICO", "Cuando pones la pieza en un equipo, él termina la reparación (no apaga fuegos ni sube escaleras).", 100, new Vector3(5.8f, 0, -1.6f)),
+            };
+            // la de personal, detrás del mostrador
+            Persona("PERSONAL", new Color(0.2f, 0.35f, 0.55f), 0.6f, 5f, 8.4f, -0.38f, 9.4f, -0.38f);
         }
 
         /// <summary>Aseo (el cuartito de la esquina sureste, puerta al norte): váter, lavamanos con espejo y el patito de goma (secreto: repara un equipo).</summary>

@@ -61,7 +61,7 @@ namespace TallerInformatico
         public bool PausaLocal { get; private set; }
         public bool EnPausa => Fase == Estado.Pausa || PausaLocal;
         /// <summary>¿Puede moverse y usar cosas el jugador?</summary>
-        public bool ControlActivo => Jugando && !PausaLocal && !PuestoVendedor.Abierta;   // con el catálogo del vendedor abierto no se anda
+        public bool ControlActivo => Jugando && !PausaLocal && !PuestoVendedor.Abierta && !PuestoContratar.Abierta;   // con el catálogo del vendedor abierto no se anda
 
         void Awake()
         {
@@ -99,12 +99,13 @@ namespace TallerInformatico
             GestorEnergia.Instancia?.Configurar(n.intervaloApagon);
             if (GestorEnergia.Instancia && n.luz < 0.99f) GestorEnergia.Instancia.AjustarLuz(n.luz);
             GestorEventos.Instancia?.Configurar(n);
-            GestorTickets.Instancia?.Configurar(n.intervaloTickets);
+            GestorTickets.Instancia?.Configurar(0);   // ya no vienen usuarios con el portátil: el mostrador es la oficina de personal
             if (GestorMisiones.Instancia) GestorMisiones.Instancia.intervalo = n.intervaloMisiones > 0 ? n.intervaloMisiones : 9999f;
             GestorAula.Instancia?.Configurar(n);
             GestorPizarra.Instancia?.Configurar(n);
             foreach (var j in FindObjectsByType<Jefe>(FindObjectsInactive.Include)) j.gameObject.SetActive(n.jefe);
             foreach (var b in FindObjectsByType<Becario>(FindObjectsInactive.Include)) b.gameObject.SetActive(n.becario);
+            foreach (var a in FindObjectsByType<Ayudante>(FindObjectsInactive.Include)) a.Despedir();   // los contratados duran un turno
             Fase = Estado.CuentaAtras;
             CuentaAtrasRestante = cuentaAtras;
         }
@@ -114,7 +115,7 @@ namespace TallerInformatico
             if (Red.EsCliente)
             {
                 // el tiempo, los puntos y el final los decide el anfitrión
-                if (!PuestoVendedor.Abierta && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.JoystickButton7))) { if (EnPausa) Reanudar(); else Pausar(); }
+                if (!PuestoVendedor.Abierta && !PuestoContratar.Abierta && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.JoystickButton7))) { if (EnPausa) Reanudar(); else Pausar(); }
                 if (TiempoAviso > 0) TiempoAviso -= Time.deltaTime;
                 return;
             }
@@ -140,7 +141,7 @@ namespace TallerInformatico
                     if (Input.GetKeyDown(KeyCode.M)) Menu();
                     break;
             }
-            if (!PuestoVendedor.Abierta && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.JoystickButton7)))
+            if (!PuestoVendedor.Abierta && !PuestoContratar.Abierta && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.JoystickButton7)))
             {
                 if (EnPausa) Reanudar();
                 else Pausar();

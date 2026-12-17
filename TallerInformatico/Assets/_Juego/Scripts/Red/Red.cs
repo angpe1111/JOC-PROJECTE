@@ -34,7 +34,7 @@ namespace TallerInformatico
         const float CadaFoto = 1f / 15f;
         const byte VersionFoto = 3;   // 3: dificultad, racha, novedades, papeles y pizarra
 
-        public enum Accion : byte { Pulsar, SoltarSuelo, DejarCarrito, CambiarSeleccion, Vendedor }
+        public enum Accion : byte { Pulsar, SoltarSuelo, DejarCarrito, CambiarSeleccion, Vendedor, Contratar }
         enum TipoDinamico : byte { EnSuelo, Carrito, Charco, Cable, Cliente }
 
         public static Red Instancia { get; private set; }
@@ -493,6 +493,10 @@ namespace TallerInformatico
                     case Accion.Vendedor:
                         var pv = PuestoVendedor.Instancia;
                         if (pv && j.Alcanza(pv, 3.5f)) pv.Encargar(j, objetivo);
+                        break;
+                    case Accion.Contratar:
+                        var pc = PuestoContratar.Instancia;
+                        if (pc && j.Alcanza(pc, 4.5f)) pc.Contratar(j, objetivo);
                         break;
                 }
             }

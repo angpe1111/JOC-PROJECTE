@@ -756,6 +756,7 @@ namespace TallerInformatico
         public void PulsarAccion()
         {
             if (Mirando is PuestoVendedor pv) { pv.Abrir(this); return; }   // el catálogo se abre en este ordenador
+            if (Mirando is PuestoContratar pc) { pc.Abrir(this); return; }   // la oficina de personal, igual
             if (PideAlAnfitrion) { if (Mirando) red.Pedir(Red.Accion.Pulsar, Red.Ref(Mirando)); return; }
             using (Red.Como(this)) EjecutarPulsar();
         }
@@ -785,6 +786,13 @@ namespace TallerInformatico
         {
             if (PideAlAnfitrion) { red.Pedir(Red.Accion.Vendedor, codigo); return; }
             using (Red.Como(this)) PuestoVendedor.Instancia?.Encargar(this, codigo);
+        }
+
+        /// <summary>Contratar al ayudante i de la oficina de personal (lo hace el anfitrión).</summary>
+        public void PedirContratar(int i)
+        {
+            if (PideAlAnfitrion) { red.Pedir(Red.Accion.Contratar, i); return; }
+            using (Red.Como(this)) PuestoContratar.Instancia?.Contratar(this, i);
         }
 
         public void CambiarSeleccion()
