@@ -589,6 +589,8 @@ namespace TallerInformatico
             new[] { "Giro", "Gir", "Spin", "Оберт", "دوران" },
             new[] { "Saludar", "Saludar", "Wave", "Привітатися", "تحية" },
             new[] { "Celebrar", "Celebrar", "Celebrate", "Святкувати", "احتفال" },
+            new[] { "El 67", "El 67", "The 67", "67", "الـ67" },
+            new[] { "El caballito", "El cavallet", "The horse dance", "Конячка", "رقصة الحصان" },
         };
     }
 }

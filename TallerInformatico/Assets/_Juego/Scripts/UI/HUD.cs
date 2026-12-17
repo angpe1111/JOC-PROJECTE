@@ -937,7 +937,7 @@ namespace TallerInformatico
         {
             EstilosMenu();
             var c = new Vector2(W / 2, H / 2);
-            float radio = 260;
+            float radio = 300;   // 10 bailes: así no se pisan las casillas
             Caja(new Rect(c.x - 120, c.y - 50, 240, 100), Tema.Panel);
             Etiq(new Rect(c.x - 120, c.y - 46, 240, 50), j.RuletaSeleccion > 0 ? Bailes.Nombres[j.RuletaSeleccion - 1] : "BAILES", centrado);
             Etiq(new Rect(c.x - 120, c.y + 4, 240, 40), "suelta B para bailar", pequenoCentro);
@@ -945,7 +945,7 @@ namespace TallerInformatico
             {
                 float ang = (i - 1) * (360f / Bailes.Cantidad) * Mathf.Deg2Rad;
                 var p = c + new Vector2(Mathf.Sin(ang), -Mathf.Cos(ang)) * radio;
-                var r = new Rect(p.x - 105, p.y - 38, 210, 76);
+                var r = new Rect(p.x - 85, p.y - 38, 170, 76);
                 bool sel = j.RuletaSeleccion == i;
                 if (sel) Caja(new Rect(r.x - 4, r.y - 4, r.width + 8, r.height + 8), Oro);
                 Caja(r, sel ? Tema.AcentoOscuro : Tema.Panel);

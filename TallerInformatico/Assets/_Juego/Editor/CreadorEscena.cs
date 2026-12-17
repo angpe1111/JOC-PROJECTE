@@ -19,7 +19,7 @@ namespace TallerInformatico.Editor
     [InitializeOnLoad]
     public static class CreadorEscena
     {
-        const int VERSION = 42;   // 38 de Nailespector (muebles del aula) + compras: almacén limitado, encargado y furgoneta (cajas guardadas)
+        const int VERSION = 44;   // 38 de Nailespector (muebles del aula) + compras: almacén limitado, encargado y furgoneta (cajas guardadas)
         const string Raiz = "Assets/_Juego";
         const string Datos = Raiz + "/Datos";
         const string Mats = Raiz + "/Materiales";
@@ -249,10 +249,9 @@ namespace TallerInformatico.Editor
             Vector3 haciaN = Vector3.forward, haciaS = Vector3.back, haciaE = Vector3.right, haciaO = Vector3.left;
 
             // ---- sala noreste: tres pasillos de 8 racks ----
-            // 24 servidores en dos salas: A y B arriba a la derecha, C y D abajo a la derecha.
-            // La fila D va más a la derecha y un poco más junta: en su sitio original, D1..D3 se metían en la pared
-            // del cuartito de la esquina (comprobado contra la malla de colisión del aula).
-            var filas = new[] { ("A", 6.0f, 7.3f, 1.0f), ("B", 6.0f, 4.5f, 1.0f), ("C", 9.4f, -8.6f, 0.95f), ("D", 9.4f, -5.5f, 0.95f) };   // C y D: abajo a la derecha (arriba de ellas, la cola de clientes)
+            // 18 servidores en dos salas: A y B arriba a la derecha, C abajo a la derecha.
+            // (había una fila D en z -5.5, de pared a pared: tapaba el paso a la fila C y se quitó)
+            var filas = new[] { ("A", 6.0f, 7.3f, 1.0f), ("B", 6.0f, 4.5f, 1.0f), ("C", 9.4f, -8.6f, 0.95f) };   // C: abajo a la derecha (arriba, la cola de clientes)
             foreach (var (letra, x0, z, paso) in filas)
                 for (int i = 0; i < 6; i++)
                     Rack(sala, new Vector3(x0 + i * paso, 0, z), $"SRV-{letra}{i + 1}", false, null, null);
@@ -276,7 +275,7 @@ namespace TallerInformatico.Editor
             var almacen = new ObjetoDef[] { ram, ssd, fuente, vent, usb, bobina };
             for (int i = 0; i < almacen.Length; i++) Disp(sala, new Vector3(-13.6f + i * 1.2f, 0, -1.3f), almacen[i], haciaS);
             ExtintoresDePared(suelo, sala, extintor);   // el extintor que cuelga de la pared junto a la sala de servidores
-            // con uno solo para 24 servidores el fuego (que salta al vecino cada 18 s) se descontrolaba: uno más en cada sala
+            // con uno solo para tantos servidores el fuego (que salta al vecino cada 18 s) se descontrolaba: uno más en cada sala
             Disp(sala, new Vector3(9.4f, 0, 0.75f), extintor, haciaN);    // sala de arriba (filas A y B), pared sur
             Disp(sala, new Vector3(14.3f, 0, -7.05f), extintor, haciaO);  // sala de abajo (filas C y D), al fondo del pasillo B (en 13.6,-3.4 quedaba en la cola de clientes del mapa nuevo)
             foreach (var z in new[] { -6.6f, -7.7f, -8.8f }) Mesa<Estacion>(sala, new Vector3(-14.3f, 0, z), colMesa, "", haciaE);
@@ -427,7 +426,7 @@ namespace TallerInformatico.Editor
             gau.servidorArmario = srvArmario; gau.becario = becario;
             gau.tramosObras = new List<Rect> { new Rect(-7.5f, -0.35f, 4.3f, 0.3f), new Rect(-3.7f, -0.2f, 0.3f, 2.4f) };
             var son = gestores.AddComponent<GestorSonido>();
-            son.puntosZumbido = new List<Vector3> { new Vector3(7, 1, 7.3f), new Vector3(10, 1, 7.3f), new Vector3(7, 1, 4.5f), new Vector3(10, 1, 4.5f), new Vector3(10.5f, 1, -5.5f), new Vector3(12.5f, 1, -8.6f) };
+            son.puntosZumbido = new List<Vector3> { new Vector3(7, 1, 7.3f), new Vector3(10, 1, 7.3f), new Vector3(7, 1, 4.5f), new Vector3(10, 1, 4.5f), new Vector3(10.5f, 1, -8.6f), new Vector3(12.5f, 1, -8.6f) };
 
             EditorSceneManager.SaveScene(escena, EscenaRuta);
             var lista = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
@@ -1331,8 +1330,8 @@ namespace TallerInformatico.Editor
         {
             Color amarillo = new Color(0.95f, 0.78f, 0.15f), negro = new Color(0.1f, 0.1f, 0.12f);
             // servidores: línea amarilla de seguridad delante y detrás de cada fila de racks (pasillo frío / caliente)
-            // (filas de 6: A y B arriba a la derecha, C y D abajo)
-            foreach (var (cx, z, largo) in new[] { (8.5f, 7.3f, 6.4f), (8.5f, 4.5f, 6.4f), (11.78f, -5.5f, 6.1f), (11.78f, -8.6f, 6.1f) })
+            // (filas de 6: A y B arriba a la derecha, C abajo)
+            foreach (var (cx, z, largo) in new[] { (8.5f, 7.3f, 6.4f), (8.5f, 4.5f, 6.4f), (11.78f, -8.6f, 6.1f) })
                 foreach (var lado in new[] { -0.62f, 0.62f })
                     Caja(d, new Vector3(cx, 0.008f, z + lado), new Vector3(largo, 0.006f, 0.07f), amarillo, "Línea de seguridad");
             // franja de peligro junto a los cuadros eléctricos y SAI de la pared este

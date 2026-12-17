@@ -148,7 +148,7 @@ namespace TallerInformatico
                     RuletaSeleccion = Mathf.RoundToInt(ang / (360f / Bailes.Cantidad)) % Bailes.Cantidad + 1;
                 }
                 for (int i = 1; i <= Bailes.Cantidad; i++)
-                    if (Input.GetKeyDown(KeyCode.Alpha0 + i)) { Bailar(i); RuletaAbierta = false; return; }
+                    if (i <= 10 && Input.GetKeyDown(i == 10 ? KeyCode.Alpha0 : KeyCode.Alpha0 + i)) { Bailar(i); RuletaAbierta = false; return; }   // teclas 1..9, y el 0 para el décimo
                 return;
             }
             // al soltar la B se baila lo señalado
