@@ -336,7 +336,7 @@ namespace TallerInformatico.Editor
             // ---- mostrador de soporte (sala noroeste; el técnico atiende desde el oeste, los usuarios llegan por el este) ----
             var mostr = Equipo(sala, new Vector3(-5.85f, 0, 5.3f), "SOPORTE", TipoDispositivo.Portatil, 0.95f, new Vector3(1.4f, 0.95f, 0.8f), 90);
             mostr.discreto = true;
-            if (!Modelo("Prop_Mostrador", mostr.transform, Vector3.zero))   // el mostrador de soporte del aula
+            if (!Modelo("Prop_Mostrador", mostr.transform, Vector3.zero, 180f))   // el mostrador de soporte del aula (el panel de madera, hacia los usuarios)
             {
                 Caja(mostr.transform, new Vector3(0, 0.45f, 0), new Vector3(1.38f, 0.9f, 0.78f), new Color(0.35f, 0.25f, 0.5f), "Mostrador");
                 Caja(mostr.transform, new Vector3(0, 0.92f, 0.05f), new Vector3(0.45f, 0.02f, 0.3f), new Color(0.2f, 0.2f, 0.22f), "Portátil");
@@ -1412,8 +1412,19 @@ namespace TallerInformatico.Editor
         static GameObject Modelo(string nombre, Transform padre, Vector3 pos, float rotY = 0)
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{Escenario}/{nombre}.fbx");
-            if (!asset) asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{Raiz}/Resources/ModelosEscenario/{nombre}.fbx");   // muebles del aula (exportar_props.py)
-            if (!asset) return null;
+            if (!asset)
+            {
+                // muebles del aula (exportar_props.py): los mismos que usa la partida, con Paleta.Prop
+                if (!AssetDatabase.LoadAssetAtPath<GameObject>($"{Raiz}/Resources/ModelosEscenario/{nombre}.fbx")) return null;
+                var prop = Paleta.Prop(nombre, padre, pos, rotY);
+                foreach (var r in prop.GetComponentsInChildren<Renderer>())
+                {
+                    var ms = r.sharedMaterials;
+                    for (int i = 0; i < ms.Length; i++) ms[i] = MatEscenario(ms[i] ? ms[i].name : "");
+                    r.sharedMaterials = ms;
+                }
+                return prop;
+            }
             var go = (GameObject)PrefabUtility.InstantiatePrefab(asset);
             go.name = "Modelo " + nombre;
             go.transform.SetParent(padre, false);

@@ -26,6 +26,8 @@ namespace TallerInformatico.Editor
             if (File.Exists("Temp/crear_escena")) { File.Delete("Temp/crear_escena"); CreadorEscena.Crear(); File.WriteAllText("Temp/escena_creada.txt", "ok"); return; }
             if (File.Exists("Temp/analizar_tapas")) { File.Delete("Temp/analizar_tapas"); AnalizarTapas(); return; }
             if (File.Exists("Temp/listar_aula")) { File.Delete("Temp/listar_aula"); Listar(); return; }
+            if (File.Exists("Temp/capturar_cerca")) { File.Delete("Temp/capturar_cerca"); Cerca(); return; }
+            if (File.Exists("Temp/reimportar_props")) { File.Delete("Temp/reimportar_props"); foreach (var f in Directory.GetFiles("Assets/_Juego/Resources/ModelosEscenario", "*.fbx")) AssetDatabase.ImportAsset(f.Replace('\\', '/'), ImportAssetOptions.ForceUpdate); File.WriteAllText("Temp/props_reimportados.txt", "ok"); return; }
             if (!File.Exists(Disparador)) return;
             var etiqueta = File.ReadAllText(Disparador).Trim();
             File.Delete(Disparador);
@@ -230,6 +232,51 @@ namespace TallerInformatico.Editor
             }
             Shader.SetGlobalVector("_Recorte0", Vector4.zero);
             cm.targetTexture = null; Object.DestroyImmediate(go); Object.DestroyImmediate(marca); rt.Release();
+        }
+
+        /// <summary>Fotos de cerca (Temp/cerca_*.png) para ver hacia dónde mira cada mueble: el mostrador de soporte
+        /// y un carrito de prueba. La flecha roja marca el +Z local (el "frente" de la estación); la azul, por dónde se usa.</summary>
+        static void Cerca()
+        {
+            var cosas = new System.Collections.Generic.List<(string nombre, Transform t)>();
+            var mostr = GameObject.Find("Modelo Prop_Mostrador");
+            if (mostr) cosas.Add(("mostrador", mostr.transform.parent));
+            var carro = new GameObject("Carrito de prueba");
+            carro.transform.position = new Vector3(-1.6f, 0, 0.4f);   // en el pasillo, sin nada alrededor
+            TallerInformatico.Carrito.ConstruirVisual(carro.transform);
+            cosas.Add(("carrito", carro.transform));
+            var marcas = new System.Collections.Generic.List<GameObject>();
+            var cam = new GameObject("Cámara cerca").AddComponent<Camera>();
+            cam.fieldOfView = 45;
+            var rt = new RenderTexture(1280, 720, 24) { antiAliasing = 4 }; cam.targetTexture = rt;
+            var log = new System.Text.StringBuilder();
+            foreach (var (nombre, t) in cosas)
+            {
+                var flecha = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                flecha.transform.SetParent(t, false); flecha.transform.localPosition = new Vector3(0, 0.05f, 1.0f); flecha.transform.localScale = new Vector3(0.12f, 0.1f, 0.5f);
+                flecha.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Unlit/Color")) { color = Color.red };
+                marcas.Add(flecha);
+                var est = t.GetComponent<TallerInformatico.Estacion>();
+                if (est)
+                {
+                    var uso = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    uso.transform.position = t.position + est.frente.normalized * 1.0f + Vector3.up * 0.1f; uso.transform.localScale = Vector3.one * 0.2f;
+                    uso.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Unlit/Color")) { color = Color.blue };
+                    marcas.Add(uso);
+                    log.AppendLine($"{nombre}: frente {est.frente} rotY {t.eulerAngles.y:0}");
+                }
+                int i = 0;
+                foreach (var dir in new[] { Vector3.right, Vector3.forward, Vector3.left, Vector3.back })
+                {
+                    cam.transform.position = t.position + dir * 2.6f + Vector3.up * 1.8f;
+                    cam.transform.LookAt(t.position + Vector3.up * 0.5f);
+                    Guardar(cam, rt, $"Temp/cerca_{nombre}_{i++}.png");
+                }
+            }
+            foreach (var m in marcas) Object.DestroyImmediate(m);
+            Object.DestroyImmediate(carro);
+            Object.DestroyImmediate(cam.gameObject); rt.Release();
+            File.WriteAllText("Temp/resultado_cerca.txt", log.ToString());
         }
 
         static void Guardar(Camera cam, RenderTexture rt, string ruta)

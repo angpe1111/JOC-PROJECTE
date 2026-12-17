@@ -65,9 +65,15 @@ for archivo, nombres in PROPS:
                                    round(bsdf.inputs['Roughness'].default_value, 2),
                                    round(bsdf.inputs['Emission Strength'].default_value, 2) if 'Emission Strength' in bsdf.inputs else 0)
 
+    # giros y escalas metidos en la malla: cada pieza sale sin rotación propia
+    # (si no, Unity pisaba ese giro al colocarla y el carrito salía tumbado)
     bpy.ops.object.select_all(action='DESELECT')
     for x in objetos:
+        if x.data.users > 1:
+            x.data = x.data.copy()
         x.select_set(True)
+    bpy.context.view_layer.objects.active = objetos[0]
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     ruta = os.path.join(salida, archivo + '.fbx')
     bpy.ops.export_scene.fbx(
         filepath=ruta, use_selection=True, object_types={'MESH'},

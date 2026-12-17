@@ -135,10 +135,13 @@ namespace TallerInformatico
         {
             var asset = Resources.Load<GameObject>("ModelosEscenario/" + nombre);
             if (!asset) return null;
-            var go = Object.Instantiate(asset, padre, false);
-            go.name = "Modelo " + nombre;
+            // dentro de un contenedor: el modelo conserva el giro que le pone Unity al importar el FBX
+            // (si se pisaba con rotY, el carrito y las papeleras salían tumbados)
+            var go = new GameObject("Modelo " + nombre);
+            go.transform.SetParent(padre, false);
             go.transform.localPosition = pos;
             go.transform.localRotation = Quaternion.Euler(0, rotY, 0);
+            Object.Instantiate(asset, go.transform, false).name = nombre;
             foreach (var c in go.GetComponentsInChildren<Collider>())
                 if (Application.isPlaying) Object.Destroy(c); else Object.DestroyImmediate(c);
             if (alto > 0)
