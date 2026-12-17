@@ -92,6 +92,82 @@ namespace TallerInformatico
         }
 
         /// <summary>Primitiva sin collider, con color.</summary>
+        /// <summary>Colores de los materiales de los muebles del aula (Arte/scripts/exportar_props.py los saca del .blend):
+        /// color, metálico, brillo y si emite luz.</summary>
+        public static readonly Dictionary<string, (Color color, float metal, float brillo, bool emite)> ColoresProps =
+            new Dictionary<string, (Color, float, float, bool)>
+        {
+            { "Prop_amarillo", (new Color(0.95f, 0.72f, 0.05f), 0f, 0.6f, false) },
+            { "Prop_azul", (new Color(0.04f, 0.2f, 0.65f), 0f, 0.6f, false) },
+            { "Prop_blanco", (new Color(0.85f, 0.85f, 0.83f), 0f, 0.5f, false) },
+            { "Prop_carton", (new Color(0.55f, 0.37f, 0.18f), 0f, 0.15f, false) },
+            { "Prop_chasis", (new Color(0.06f, 0.06f, 0.07f), 0.5f, 0.55f, false) },
+            { "Prop_cinta", (new Color(0.72f, 0.58f, 0.32f), 0f, 0.7f, false) },
+            { "Prop_goma", (new Color(0.03f, 0.03f, 0.03f), 0f, 0.1f, false) },
+            { "Prop_gris", (new Color(0.32f, 0.33f, 0.35f), 0.2f, 0.5f, false) },
+            { "Prop_gris_claro", (new Color(0.7f, 0.71f, 0.72f), 0.1f, 0.5f, false) },
+            { "Prop_led_rojo", (new Color(1f, 0.05f, 0.03f), 0f, 0.5f, true) },
+            { "Prop_led_verde", (new Color(0.1f, 1f, 0.25f), 0f, 0.5f, true) },
+            { "Prop_madera", (new Color(0.5f, 0.34f, 0.17f), 0f, 0.3f, false) },
+            { "Prop_madera_clara", (new Color(0.72f, 0.56f, 0.36f), 0f, 0.25f, false) },
+            { "Prop_metal", (new Color(0.62f, 0.63f, 0.65f), 0.9f, 0.7f, false) },
+            { "Prop_negro", (new Color(0.03f, 0.03f, 0.035f), 0f, 0.5f, false) },
+            { "Prop_pantalla", (new Color(0.05f, 0.25f, 0.6f), 0f, 0.8f, true) },
+            { "Prop_pantalla_lcd", (new Color(0.05f, 0.25f, 0.6f), 0f, 0.8f, true) },
+            { "Prop_pcb", (new Color(0.02f, 0.22f, 0.07f), 0f, 0.55f, false) },
+            { "Prop_rojo", (new Color(0.7f, 0.03f, 0.02f), 0.1f, 0.65f, false) },
+            { "Prop_verde", (new Color(0.05f, 0.45f, 0.15f), 0f, 0.5f, false) },
+        };
+
+        /// <summary>Nombre del material sin " (Instance)" ni el ".001" de Blender.</summary>
+        public static string NombreBase(string nombre)
+        {
+            nombre = nombre.Replace(" (Instance)", "");
+            int punto = nombre.IndexOf('.');
+            return punto > 0 ? nombre.Substring(0, punto) : nombre;
+        }
+
+        static readonly Dictionary<string, Material> matsProps = new Dictionary<string, Material>();
+
+        /// <summary>Mueble del aula exportado a Resources/ModelosEscenario (papelera, teléfono, mostrador, carrito, caja).
+        /// Sin colisiones y con los colores del juego. alto &gt; 0 lo escala para que mida eso. Devuelve null si no está.</summary>
+        public static GameObject Prop(string nombre, Transform padre, Vector3 pos, float rotY = 0, float alto = 0)
+        {
+            var asset = Resources.Load<GameObject>("ModelosEscenario/" + nombre);
+            if (!asset) return null;
+            var go = Object.Instantiate(asset, padre, false);
+            go.name = "Modelo " + nombre;
+            go.transform.localPosition = pos;
+            go.transform.localRotation = Quaternion.Euler(0, rotY, 0);
+            foreach (var c in go.GetComponentsInChildren<Collider>())
+                if (Application.isPlaying) Object.Destroy(c); else Object.DestroyImmediate(c);
+            if (alto > 0)
+            {
+                float h = 0;
+                foreach (var r in go.GetComponentsInChildren<Renderer>()) h = Mathf.Max(h, r.bounds.max.y - go.transform.position.y);
+                float escalaPadre = padre ? padre.lossyScale.y : 1f;
+                if (h > 0.01f) go.transform.localScale = Vector3.one * (alto * escalaPadre / h);
+            }
+            if (Application.isPlaying)
+                foreach (var r in go.GetComponentsInChildren<Renderer>())
+                {
+                    var mats = r.sharedMaterials;
+                    for (int i = 0; i < mats.Length; i++)
+                    {
+                        string n = NombreBase(mats[i] ? mats[i].name : "");
+                        if (!ColoresProps.TryGetValue(n, out var d)) continue;
+                        if (!matsProps.TryGetValue(n, out var m) || !m)
+                        {
+                            m = d.emite ? Luz(d.color, 2.2f) : De(d.color, d.brillo, d.metal);
+                            matsProps[n] = m;
+                        }
+                        mats[i] = m;
+                    }
+                    r.sharedMaterials = mats;
+                }
+            return go;
+        }
+
         public static GameObject Forma(PrimitiveType tipo, Transform padre, Vector3 pos, Vector3 escala, Color color)
         {
             var go = GameObject.CreatePrimitive(tipo);

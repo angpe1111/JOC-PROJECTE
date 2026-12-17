@@ -310,8 +310,12 @@ namespace TallerInformatico
         {
             altoMesa = 0.6f;
             base.Awake();
-            Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(0, 0.27f, 0), new Vector3(0.8f, 0.54f, 0.6f), new Color(0.72f, 0.55f, 0.32f));
-            Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(0, 0.55f, -0.29f), new Vector3(0.82f, 0.06f, 0.04f), new Color(0.6f, 0.45f, 0.25f));
+            // la caja de cartón abierta del aula; si no está el modelo, una caja de colores
+            if (Paleta.Prop("Prop_Caja", transform, Vector3.zero, 0f, 0.56f) == null)
+            {
+                Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(0, 0.27f, 0), new Vector3(0.8f, 0.54f, 0.6f), new Color(0.72f, 0.55f, 0.32f));
+                Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(0, 0.55f, -0.29f), new Vector3(0.82f, 0.06f, 0.04f), new Color(0.6f, 0.45f, 0.25f));
+            }
             etiqueta = Paleta.Etiqueta(transform, "", new Vector3(0, 1.05f, 0), 0.04f, new Color(1f, 0.85f, 0.5f));
             PonerEtiqueta();
         }

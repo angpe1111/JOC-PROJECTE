@@ -32,6 +32,8 @@ namespace TallerInformatico
         /// <summary>Dibujo del carrito (lo usan el aparcado y el que empuja el jugador).</summary>
         public static void ConstruirVisual(Transform t)
         {
+            // el carrito de piezas del aula; si no está el modelo, el de piezas sueltas
+            if (Paleta.Prop("Prop_Carrito", t, Vector3.zero, 90f) != null) return;
             var metal = new Color(0.55f, 0.58f, 0.62f);
             Paleta.Forma(PrimitiveType.Cube, t, new Vector3(0, 0.78f, 0), new Vector3(0.8f, 0.04f, 0.55f), new Color(0.2f, 0.45f, 0.8f));
             Paleta.Forma(PrimitiveType.Cube, t, new Vector3(0, 0.3f, 0), new Vector3(0.78f, 0.03f, 0.5f), new Color(0.2f, 0.45f, 0.8f));

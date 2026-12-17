@@ -19,7 +19,7 @@ namespace TallerInformatico.Editor
     [InitializeOnLoad]
     public static class CreadorEscena
     {
-        const int VERSION = 37;   // 36 + un estante de extintor en cada sala de servidores
+        const int VERSION = 38;   // 37 + papeleras, teléfono y mostrador con los modelos del aula
         const string Raiz = "Assets/_Juego";
         const string Datos = Raiz + "/Datos";
         const string Mats = Raiz + "/Materiales";
@@ -336,10 +336,13 @@ namespace TallerInformatico.Editor
             // ---- mostrador de soporte (sala noroeste; el técnico atiende desde el oeste, los usuarios llegan por el este) ----
             var mostr = Equipo(sala, new Vector3(-5.85f, 0, 5.3f), "SOPORTE", TipoDispositivo.Portatil, 0.95f, new Vector3(1.4f, 0.95f, 0.8f), 90);
             mostr.discreto = true;
-            Caja(mostr.transform, new Vector3(0, 0.45f, 0), new Vector3(1.38f, 0.9f, 0.78f), new Color(0.35f, 0.25f, 0.5f), "Mostrador");
-            Caja(mostr.transform, new Vector3(0, 0.92f, 0.05f), new Vector3(0.45f, 0.02f, 0.3f), new Color(0.2f, 0.2f, 0.22f), "Portátil");
-            var pantallaP = Caja(mostr.transform, new Vector3(0, 1.07f, 0.2f), new Vector3(0.45f, 0.3f, 0.02f), new Color(0.15f, 0.3f, 0.6f), "Pantalla portátil");
-            pantallaP.transform.localRotation = Quaternion.Euler(-15, 0, 0);
+            if (!Modelo("Prop_Mostrador", mostr.transform, Vector3.zero))   // el mostrador de soporte del aula
+            {
+                Caja(mostr.transform, new Vector3(0, 0.45f, 0), new Vector3(1.38f, 0.9f, 0.78f), new Color(0.35f, 0.25f, 0.5f), "Mostrador");
+                Caja(mostr.transform, new Vector3(0, 0.92f, 0.05f), new Vector3(0.45f, 0.02f, 0.3f), new Color(0.2f, 0.2f, 0.22f), "Portátil");
+                var pantallaP = Caja(mostr.transform, new Vector3(0, 1.07f, 0.2f), new Vector3(0.45f, 0.3f, 0.02f), new Color(0.15f, 0.3f, 0.6f), "Pantalla portátil");
+                pantallaP.transform.localRotation = Quaternion.Euler(-15, 0, 0);
+            }
             EtiquetaFija(mostr.transform, "SOPORTE", new Vector3(0, 0.55f, -0.41f));
             // ---- luces de emergencia (sin techo: la vista es desde arriba) ----
             var techo = Techo();
@@ -524,9 +527,13 @@ namespace TallerInformatico.Editor
             col.size = new Vector3(1f, 0.9f, 1f);
             col.center = new Vector3(0, 0.45f, 0);
             var frente = lado ?? Frente(pos);
-            var modelo = Modelo(typeof(T) == typeof(Dispensador) ? "Estanteria" : "Mesa_Trabajo", go.transform, Vector3.zero,
-                Quaternion.LookRotation(-frente).eulerAngles.y);
-            if (modelo) Caja(go.transform, new Vector3(0, 0.905f, 0), new Vector3(0.9f, 0.012f, 0.9f), c, "Tapete");
+            float giro = Quaternion.LookRotation(-frente).eulerAngles.y;
+            // papeleras y teléfono: su propio mueble del aula (contenedor de reciclaje, mesita con teléfono)
+            string propio = typeof(T) == typeof(Papelera) ? "Prop_Reciclaje" : typeof(T) == typeof(Telefono) ? "Prop_Telefono" : null;
+            var mueble = propio != null ? Modelo(propio, go.transform, Vector3.zero, giro) : null;
+            var modelo = mueble ? mueble : Modelo(typeof(T) == typeof(Dispensador) ? "Estanteria" : "Mesa_Trabajo", go.transform, Vector3.zero, giro);
+            if (mueble) { }
+            else if (modelo) Caja(go.transform, new Vector3(0, 0.905f, 0), new Vector3(0.9f, 0.012f, 0.9f), c, "Tapete");
             else
             {
                 Caja(go.transform, new Vector3(0, 0.42f, 0), new Vector3(0.96f, 0.84f, 0.96f), new Color(0.18f, 0.19f, 0.23f), "Cuerpo");
@@ -535,7 +542,7 @@ namespace TallerInformatico.Editor
             if (!string.IsNullOrEmpty(etiqueta))
             {
                 // rótulo encima, tumbado y legible desde la cámara de arriba
-                var tm = Paleta.Etiqueta(go.transform, etiqueta, new Vector3(0, 0.95f, -0.32f), 0.04f);
+                var tm = Paleta.Etiqueta(go.transform, etiqueta, new Vector3(0, typeof(T) == typeof(Papelera) ? 1.04f : 0.95f, -0.32f), 0.04f);
                 Object.DestroyImmediate(tm.GetComponent<MirarCamara>());
                 tm.transform.rotation = Quaternion.Euler(58, 0, 0);
             }
@@ -1405,6 +1412,7 @@ namespace TallerInformatico.Editor
         static GameObject Modelo(string nombre, Transform padre, Vector3 pos, float rotY = 0)
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{Escenario}/{nombre}.fbx");
+            if (!asset) asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{Raiz}/Resources/ModelosEscenario/{nombre}.fbx");   // muebles del aula (exportar_props.py)
             if (!asset) return null;
             var go = (GameObject)PrefabUtility.InstantiatePrefab(asset);
             go.name = "Modelo " + nombre;
@@ -1485,7 +1493,9 @@ namespace TallerInformatico.Editor
         {
             nombre = nombre.Replace(" (Instance)", "");
             int punto = nombre.IndexOf('.'); if (punto > 0) nombre = nombre.Substring(0, punto);
-            if (!materialesEscenario.TryGetValue(nombre, out var d)) d = (new Color(0.5f, 0.5f, 0.52f), null, 0f, 0.4f, false);
+            if (!materialesEscenario.TryGetValue(nombre, out var d))
+                d = Paleta.ColoresProps.TryGetValue(nombre, out var p) ? (p.color, null, p.metal, p.brillo, p.emite)
+                                                                       : (new Color(0.5f, 0.5f, 0.52f), null, 0f, 0.4f, false);
             string ruta = $"{Mats}/Escenario {nombre}.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(ruta);
             if (!m) { m = new Material(Shader.Find("Standard")); AssetDatabase.CreateAsset(m, ruta); }
