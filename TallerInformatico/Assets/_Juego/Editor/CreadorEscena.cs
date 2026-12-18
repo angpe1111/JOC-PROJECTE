@@ -19,7 +19,7 @@ namespace TallerInformatico.Editor
     [InitializeOnLoad]
     public static class CreadorEscena
     {
-        const int VERSION = 46;   // 38 de Nailespector (muebles del aula) + compras: almacén limitado, encargado y furgoneta (cajas guardadas)
+        const int VERSION = 47;   // 38 de Nailespector (muebles del aula) + compras: almacén limitado, encargado y furgoneta (cajas guardadas)
         const string Raiz = "Assets/_Juego";
         const string Datos = Raiz + "/Datos";
         const string Mats = Raiz + "/Materiales";
@@ -1191,6 +1191,12 @@ namespace TallerInformatico.Editor
                                 m.mainTexture = orig.HasProperty("_MainTex") ? orig.mainTexture : null;
                                 m.color = orig.HasProperty("_Color") ? orig.color : Color.white;
                             }
+                            // diseño de las paredes (estuco + friso del color de cada sala): solo en las paredes lisas del modelo
+                            string on = orig ? orig.name.ToLower() : "";
+                            bool lisa = on.Contains("paret") || on.StartsWith("white");
+                            m.SetFloat("_Diseno", lisa ? 1f : 0f);
+                            m.SetTexture("_Estuco", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Escenario}/Texturas/T_Pared_Estuco.png"));
+                            m.SetTexture("_Peligro", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Escenario}/Texturas/T_Peligro.png"));
                             EditorUtility.SetDirty(m);
                             mats[i] = m;
                         }
@@ -1290,7 +1296,7 @@ namespace TallerInformatico.Editor
                 go.transform.rotation = Quaternion.Euler(90, 0, 0);
                 go.transform.localScale = new Vector3(r.width, r.height, 1);
                 var m = Mat("Suelo " + nombre, tinte);
-                m.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Escenario}/Texturas/{textura}.png");
+                m.mainTexture = textura == null ? null : AssetDatabase.LoadAssetAtPath<Texture2D>($"{Escenario}/Texturas/{textura}.png");
                 m.mainTextureScale = new Vector2(r.width / metrosPorTextura, r.height / metrosPorTextura);
                 m.SetFloat("_Glossiness", brillo);
                 m.SetFloat("_Metallic", 0);
@@ -1300,15 +1306,25 @@ namespace TallerInformatico.Editor
                 mr.receiveShadows = true;
             }
             // (x, z, ancho, fondo) — las salas del aula: ver el comentario de "mapa" en Crear()
-            Plano("taller", new Rect(-15f, -0.2f, 10.8f, 10.2f), "T_Suelo_Baldosa", new Color(1.0f, 0.97f, 0.92f), 1.2f, 0.15f);
-            Plano("almacén", new Rect(-15f, -10f, 10.8f, 9.8f), "T_Suelo_Hormigon", new Color(0.95f, 0.95f, 0.97f), 3f, 0.2f);
-            Plano("servidores", new Rect(4.3f, 0.15f, 10.7f, 9.85f), "T_Suelo_Perforada", new Color(0.85f, 0.9f, 1f), 1.2f, 0.25f);
-            Plano("servidores abajo", new Rect(4.2f, -10f, 10.8f, 10.2f), "T_Suelo_Perforada", new Color(0.85f, 0.9f, 1f), 1.2f, 0.25f);   // antes aula; ahora con racks
-            Plano("muelle", new Rect(-4.2f, -10f, 8.4f, 7.7f), "T_Suelo_Hormigon", new Color(0.92f, 0.9f, 0.86f), 3f, 0.2f);   // antes aseos
-            Plano("laboratorio", new Rect(-4.2f, 3.0f, 8.5f, 7.0f), "T_Suelo_Baldosa", new Color(0.93f, 0.95f, 0.98f), 1.2f, 0.2f);   // antes cuartos
+            // (texturas de Arte/scripts/texturas_escenario.py: el color va en la textura, el tinte solo matiza)
+            Plano("taller", new Rect(-15f, -0.2f, 10.8f, 10.2f), "T_Suelo_Ceramica", new Color(1.0f, 0.98f, 0.95f), 1.2f, 0.3f);
+            Plano("almacén", new Rect(-15f, -10f, 10.8f, 9.8f), "T_Suelo_Pulido", new Color(1.0f, 0.98f, 0.94f), 3f, 0.35f);
+            Plano("servidores", new Rect(4.3f, 0.15f, 10.7f, 9.85f), "T_Suelo_Tecnico", Color.white, 1.2f, 0.3f);
+            Plano("servidores abajo", new Rect(4.2f, -10f, 10.8f, 10.2f), "T_Suelo_Tecnico", Color.white, 1.2f, 0.3f);
+            Plano("muelle", new Rect(-4.2f, -10f, 8.4f, 7.7f), "T_Suelo_Pulido", new Color(0.9f, 0.9f, 0.9f), 3f, 0.25f);
+            Plano("laboratorio", new Rect(-4.2f, 3.0f, 8.5f, 7.0f), "T_Suelo_Vinilo", Color.white, 1.2f, 0.35f);
             Plano("aseo", new Rect(4.25f, -9.95f, 4.5f, 3.8f), "T_Suelo_Baldosa", new Color(0.86f, 0.95f, 0.95f), 0.6f, 0.3f, 0.007f);
             Plano("calle", new Rect(15.0f, -4.6f, 3.6f, 4.2f), "T_Suelo_Hormigon", new Color(0.62f, 0.63f, 0.66f), 3f, 0.1f);   // fuera, por la entrada de clientes
-            Plano("pasillo", new Rect(-4.3f, -2.3f, 8.6f, 5.3f), "T_Suelo_Baldosa", new Color(0.82f, 0.86f, 0.92f), 0.9f, 0.18f);
+            Plano("pasillo", new Rect(-4.3f, -2.3f, 8.6f, 5.3f), "T_Suelo_Ceramica", new Color(0.86f, 0.9f, 0.97f), 1.2f, 0.3f);
+            // muelle: franja de peligro delante de la persiana y la plaza de la furgoneta pintada en amarillo
+            Plano("peligro persiana", new Rect(-3.85f, -9.75f, 2.9f, 0.45f), "T_Peligro", Color.white, 0.9f, 0.2f, 0.008f);
+            Color linea = new Color(0.95f, 0.76f, 0.12f);
+            Plano("plaza furgoneta oeste", new Rect(-3.75f, -9.3f, 0.1f, 3.9f), null, linea, 1f, 0.2f, 0.008f);
+            Plano("plaza furgoneta este", new Rect(-1.15f, -9.3f, 0.1f, 3.9f), null, linea, 1f, 0.2f, 0.008f);
+            Plano("plaza furgoneta fondo", new Rect(-3.75f, -5.5f, 2.7f, 0.1f), null, linea, 1f, 0.2f, 0.008f);
+            // almacén: pasillo de paso marcado entre las estanterías y la puerta
+            Plano("almacén línea norte", new Rect(-12.8f, -2.05f, 8.4f, 0.08f), null, linea, 1f, 0.2f, 0.008f);
+            Plano("almacén línea sur", new Rect(-12.8f, -2.85f, 8.4f, 0.08f), null, linea, 1f, 0.2f, 0.008f);
         }
 
         /// <summary>Detalles pequeños que ayudan a leer cada sala sin llenarla: marcas en el suelo de los servidores y felpudos en los pasos.</summary>
@@ -1606,9 +1622,15 @@ namespace TallerInformatico.Editor
                     Rueda(van, new Vector3(sx, 0.34f, sz), 0.68f, 0.2f);
             // persiana del muelle (el pivote está arriba: se encoge hacia arriba al abrir) y su caja
             var pers = Hijo(fgo, "Persiana", new Vector3(0, 2.96f, -1.9f));
-            Forma(pers, PrimitiveType.Cube, new Vector3(0, -1.48f, 0), new Vector3(2.7f, 2.96f, 0.05f), new Color(0.6f, 0.62f, 0.66f), "Lamas");
-            for (int kj = 0; kj < 9; kj++)
-                Forma(pers, PrimitiveType.Cube, new Vector3(0, -0.2f - kj * 0.32f, -0.03f), new Vector3(2.7f, 0.025f, 0.02f), new Color(0.45f, 0.47f, 0.5f), "Junta");
+            var lamas = Forma(pers, PrimitiveType.Cube, new Vector3(0, -1.48f, 0), new Vector3(2.7f, 2.96f, 0.05f), new Color(0.6f, 0.62f, 0.66f), "Lamas");
+            var mPers = Mat("Persiana muelle", Color.white);
+            mPers.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Escenario}/Texturas/T_Persiana.png");
+            mPers.mainTextureScale = new Vector2(1, 2.96f / 2.4f);   // lamas de 30 cm
+            mPers.SetFloat("_Glossiness", 0.45f); mPers.SetFloat("_Metallic", 0.35f);
+            EditorUtility.SetDirty(mPers);
+            lamas.GetComponent<Renderer>().sharedMaterial = mPers;
+            Forma(pers, PrimitiveType.Cube, new Vector3(0, -2.92f, -0.01f), new Vector3(2.72f, 0.08f, 0.08f), new Color(0.25f, 0.26f, 0.28f), "Barra de abajo");
+            Forma(pers, PrimitiveType.Cube, new Vector3(0.9f, -2.7f, -0.05f), new Vector3(0.22f, 0.05f, 0.04f), new Color(0.15f, 0.15f, 0.17f), "Tirador");
             fur.persiana = pers;
             Forma(mu, PrimitiveType.Cube, new Vector3(-2.4f, 2.82f, -9.8f), new Vector3(2.9f, 0.26f, 0.32f), gris, "Caja de la persiana");
             foreach (var sx in new[] { -1.37f, 1.37f })
