@@ -6,6 +6,7 @@ Reutiliza las funciones de animaciones_extra.py (y, a través de él, las del pe
 hornea los dos clips, guarda el .blend y exporta el FBX con todas las animaciones.
 """
 import bpy, math, os
+from mathutils import Vector
 
 AQUI = os.path.dirname(os.path.abspath(__file__)) if "__file__" in dir() else r"C:\Users\angel\JUEGO\Arte\scripts"
 RAIZ = os.path.normpath(os.path.join(AQUI, "..", ".."))
@@ -14,22 +15,29 @@ __file__ = os.path.join(AQUI, "animaciones_extra.py")
 exec(codigo, globals())   # apuntar, girar, mover, reset, sag, ss, manos, colet, suelo_, hornear, rig, ES_ALBERT...
 
 
-def baile_67(f, N=24):
-    """EL 67: manos delante con las palmas arriba, subiendo y bajando a la vez que la otra baja, como una balanza"""
+PALMA = 1.6   # cuánto se gira la mano para poner la palma hacia arriba (radianes)
+
+
+def baile_67(f, N=20):
+    """EL 67 ("six seven"): codos pegados al cuerpo, antebrazos hacia delante con las palmas abiertas hacia arriba
+    y las manos subiendo y bajando a destiempo, como una balanza; rebote de rodillas y cabeza ladeándose al ritmo"""
     reset(); u = f / N; w = math.sin(2 * math.pi * u)
-    bote = abs(math.sin(2 * math.pi * u))                       # rebote de rodillas a cada golpe
-    apuntar("Spine", (0, -0.02, 1)); apuntar("Spine1", (0, 0.02, 1)); apuntar("Spine2", (0, 0.04, 1))
-    girar("Spine1", (0, 0, 1), 0.10 * w)                        # el torso acompaña la mano que sube
-    apuntar("Neck", (0, 0.02, 1)); apuntar("Head", (0.06 * w, 0.10 - 0.06 * bote, 1))
+    golpe = math.copysign(abs(w) ** 0.6, w)                      # más seco arriba y abajo
+    bote = abs(math.sin(2 * math.pi * u))
+    apuntar("Spine", (0, -0.03, 1)); apuntar("Spine1", (0, -0.01, 1)); apuntar("Spine2", (0, 0.02, 1))
+    girar("Spine1", (0, 0, 1), 0.08 * golpe)
+    apuntar("Neck", (0, 0, 1)); apuntar("Head", (0.10 * golpe, -0.02 + 0.04 * bote, 1))
     for L, s in (("Left", 1), ("Right", -1)):
-        h = 0.55 * w * s                                        # una sube mientras la otra baja
-        apuntar(L + "UpLeg", (s * 0.15, -0.05, -1)); apuntar(L + "Leg", (s * 0.05, 0.10 + 0.25 * bote, -1)); apuntar(L + "Foot", (s * 0.25, -1, -0.42))
-        apuntar(L + "Shoulder", (s, 0.02, 0.12 + 0.08 * max(0.0, h)))
-        apuntar(L + "Arm", (s * 0.30, -0.30, -1 + 0.35 * max(0.0, h)))   # codo pegado al cuerpo
-        apuntar(L + "ForeArm", (s * 0.12, -1, h))                         # antebrazo hacia delante, arriba o abajo
-        apuntar(L + "Hand", (s * 0.15, -1, h * 0.8))
-        manos(L, 0.0)
-    colet(0.08 * w, 0.05 * bote)
+        h = 0.75 * golpe * s                                      # una mano sube mientras la otra baja
+        apuntar(L + "UpLeg", (s * 0.14, -0.06, -1)); apuntar(L + "Leg", (s * 0.04, 0.12 + 0.22 * bote, -1)); apuntar(L + "Foot", (s * 0.25, -1, -0.42))
+        apuntar(L + "Shoulder", (s, 0, 0.10 + 0.06 * max(0.0, h)))
+        apuntar(L + "Arm", (s * 0.16, -0.18 - 0.12 * max(0.0, h), -1))   # codo pegado al cuerpo
+        apuntar(L + "ForeArm", (s * 0.18, -1, h))                         # antebrazo delante
+        mano = (s * 0.12, -1, h * 0.7)
+        apuntar(L + "Hand", mano)
+        girar(L + "Hand", Vector(mano).normalized(), s * PALMA)            # palma hacia arriba
+        manos(L, -0.45)                                                    # mano abierta
+    colet(0.08 * golpe, 0.05 * bote)
     suelo_(0.02 * bote)
 
 
@@ -71,7 +79,7 @@ from mathutils import Vector
 if __name__ == "__main__":
     for vieja in ("Baile_67", "Baile_Caballito"):
         if vieja in bpy.data.actions: bpy.data.actions.remove(bpy.data.actions[vieja])
-    hornear("Baile_67", baile_67, 24, 1)
+    hornear("Baile_67", baile_67, 20, 1)
     hornear("Baile_Caballito", baile_caballito, 64, 1)
     rig.animation_data.action = None
     if rig.mode != 'OBJECT': bpy.ops.object.mode_set(mode='OBJECT')
