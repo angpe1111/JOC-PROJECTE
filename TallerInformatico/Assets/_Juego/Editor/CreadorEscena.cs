@@ -19,7 +19,7 @@ namespace TallerInformatico.Editor
     [InitializeOnLoad]
     public static class CreadorEscena
     {
-        const int VERSION = 49;   // 38 de Nailespector (muebles del aula) + compras: almacén limitado, encargado y furgoneta (cajas guardadas)
+        const int VERSION = 50;   // 38 de Nailespector (muebles del aula) + compras: almacén limitado, encargado y furgoneta (cajas guardadas)
         const string Raiz = "Assets/_Juego";
         const string Datos = Raiz + "/Datos";
         const string Mats = Raiz + "/Materiales";
@@ -1601,7 +1601,9 @@ namespace TallerInformatico.Editor
             fur.cuerpo = van; fur.posAparcada = new Vector3(0, 0, -2.7f); fur.recorrido = new Vector3(0, 0, -14f);
             Colision(van, new Vector3(1.95f, 2.1f, 3.7f), new Vector3(0, 1.05f, 0));
             van.gameObject.AddComponent<Ocultable>();
-            bool vanModelo = Modelo("Furgoneta", van, Vector3.zero) != null;   // Arte/scripts/vehiculos.py
+            // (el FBX llega con el morro hacia -z: se gira 180 para que el morro quede hacia +z y las puertas de atrás en el muelle)
+            var vanGo = Modelo("Furgoneta", van, Vector3.zero, 180);   // Arte/scripts/vehiculos.py
+            bool vanModelo = vanGo != null;
             if (!vanModelo)
             {
                 Forma(van, PrimitiveType.Cube, new Vector3(0, 1.22f, -0.45f), new Vector3(1.85f, 1.75f, 2.7f), blanco, "Caja de carga");
@@ -1621,6 +1623,18 @@ namespace TallerInformatico.Editor
             var cerradas = Hijo(van, "Puertas cerradas", Vector3.zero);
             Forma(cerradas, PrimitiveType.Cube, new Vector3(0, 1.2f, -1.83f), new Vector3(1.8f, 1.65f, 0.03f), blanco, "Portón");
             fur.puertasCerradas = cerradas;
+            if (vanModelo)
+            {
+                // con las puertas abiertas se quita el techo de la caja de carga: desde arriba se ve el interior con las cajas
+                foreach (var nombreTecho in new[] { "Techo de carga", "Techo interior" })
+                    foreach (var tt in vanGo.GetComponentsInChildren<Transform>(true))
+                        if (tt.name.StartsWith(nombreTecho)) { tt.SetParent(cerradas, true); break; }
+                var luzCarga = new GameObject("Luz de la caja").AddComponent<Light>();
+                luzCarga.transform.SetParent(abiertas, false);
+                luzCarga.transform.localPosition = new Vector3(0, 1.7f, -0.6f);
+                luzCarga.type = LightType.Point; luzCarga.range = 3f; luzCarga.intensity = 1.2f;
+                luzCarga.color = new Color(1f, 0.95f, 0.85f); luzCarga.shadows = LightShadows.None;
+            }
             if (!vanModelo)
                 foreach (var sx in new[] { -0.93f, 0.93f })
                     foreach (var sz in new[] { -1.25f, 1.2f })
@@ -1646,7 +1660,7 @@ namespace TallerInformatico.Editor
             var fk = Hijo(mu, "Carretilla elevadora", new Vector3(1.4f, 0, -3.95f), 200);
             Colision(fk, new Vector3(1.1f, 2.2f, 2.4f), new Vector3(0, 1.1f, 0.15f));
             fk.gameObject.AddComponent<Ocultable>();
-            if (!Modelo("Carretilla", fk, Vector3.zero))   // Arte/scripts/vehiculos.py
+            if (!Modelo("Carretilla", fk, Vector3.zero, 180))   // Arte/scripts/vehiculos.py (girado como la furgoneta)
             {
                 Forma(fk, PrimitiveType.Cube, new Vector3(0, 0.62f, -0.15f), new Vector3(1.0f, 0.75f, 1.4f), amarillo, "Chasis");
                 Forma(fk, PrimitiveType.Cube, new Vector3(0, 0.6f, -0.95f), new Vector3(1.0f, 0.7f, 0.3f), gris, "Contrapeso");
