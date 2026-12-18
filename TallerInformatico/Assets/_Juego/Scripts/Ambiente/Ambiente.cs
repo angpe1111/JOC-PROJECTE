@@ -157,6 +157,63 @@ namespace TallerInformatico
             return ps;
         }
 
+        /// <summary>El chorro que sale de la boquilla del extintor (lo mueve <see cref="ChorroExtintor"/>; empieza sin emitir).</summary>
+        public static ParticleSystem ChorroCO2(Transform padre)
+        {
+            var ps = Sistema(padre, Vector3.zero, "Chorro CO2");
+            var rend = ps.GetComponent<ParticleSystemRenderer>();
+            rend.renderMode = ParticleSystemRenderMode.Stretch;
+            rend.velocityScale = 0.035f;
+            rend.lengthScale = 1.4f;
+            var main = ps.main;
+            main.loop = true;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;   // la estela se queda atrás al girar
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.22f, 0.38f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(6.5f, 9f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.11f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 1f, 1f, 0.95f), new Color(0.85f, 0.93f, 1f, 0.8f));
+            main.gravityModifier = 0.35f;
+            main.maxParticles = 260;
+            var em = ps.emission; em.rateOverTime = 0;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 7f; sh.radius = 0.015f;
+            var tam = ps.sizeOverLifetime; tam.enabled = true;
+            tam.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0, 0.6f, 1, 4.5f));
+            var frena = ps.limitVelocityOverLifetime; frena.enabled = true; frena.limit = 2.2f; frena.dampen = 0.18f;   // se abre en nube al final
+            var col = ps.colorOverLifetime; col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(new Color(0.88f, 0.94f, 1f), 1) },
+                      new[] { new GradientAlphaKey(0.95f, 0), new GradientAlphaKey(0.6f, 0.5f), new GradientAlphaKey(0, 1) });
+            col.color = g;
+            ps.Play();
+            return ps;
+        }
+
+        /// <summary>Nubecilla blanca que se queda flotando alrededor de la boquilla mientras dispara.</summary>
+        public static ParticleSystem NubeCO2(Transform padre)
+        {
+            var ps = Sistema(padre, Vector3.zero, "Nube CO2");
+            var main = ps.main;
+            main.loop = true;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.6f, 1.0f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.15f, 0.5f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.26f);
+            main.startColor = new Color(0.95f, 0.97f, 1f, 0.5f);
+            main.gravityModifier = -0.05f;
+            main.maxParticles = 60;
+            var em = ps.emission; em.rateOverTime = 0;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.05f;
+            var tam = ps.sizeOverLifetime; tam.enabled = true;
+            tam.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0, 0.7f, 1, 2.4f));
+            var col = ps.colorOverLifetime; col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
+                      new[] { new GradientAlphaKey(0.55f, 0), new GradientAlphaKey(0, 1) });
+            col.color = g;
+            ps.Play();
+            return ps;
+        }
+
         /// <summary>Chorro de espuma blanca CO2 al apagar un servidor en llamas con el extintor.</summary>
         public static ParticleSystem Espuma(Transform padre, Vector3 pos)
         {

@@ -19,7 +19,7 @@ namespace TallerInformatico.Editor
     [InitializeOnLoad]
     public static class CreadorEscena
     {
-        const int VERSION = 47;   // 38 de Nailespector (muebles del aula) + compras: almacén limitado, encargado y furgoneta (cajas guardadas)
+        const int VERSION = 49;   // 38 de Nailespector (muebles del aula) + compras: almacén limitado, encargado y furgoneta (cajas guardadas)
         const string Raiz = "Assets/_Juego";
         const string Datos = Raiz + "/Datos";
         const string Mats = Raiz + "/Materiales";
@@ -1601,14 +1601,18 @@ namespace TallerInformatico.Editor
             fur.cuerpo = van; fur.posAparcada = new Vector3(0, 0, -2.7f); fur.recorrido = new Vector3(0, 0, -14f);
             Colision(van, new Vector3(1.95f, 2.1f, 3.7f), new Vector3(0, 1.05f, 0));
             van.gameObject.AddComponent<Ocultable>();
-            Forma(van, PrimitiveType.Cube, new Vector3(0, 1.22f, -0.45f), new Vector3(1.85f, 1.75f, 2.7f), blanco, "Caja de carga");
-            Forma(van, PrimitiveType.Cube, new Vector3(0, 0.95f, 1.3f), new Vector3(1.85f, 1.25f, 0.9f), blanco, "Cabina");
-            Forma(van, PrimitiveType.Cube, new Vector3(0, 1.58f, 1.1f), new Vector3(1.6f, 0.01f, 0.5f), cristal, "Luna");
-            Forma(van, PrimitiveType.Cube, new Vector3(0, 1.25f, 1.755f), new Vector3(1.6f, 0.45f, 0.01f), cristal, "Parabrisas");
-            Forma(van, PrimitiveType.Cube, new Vector3(0, 1.0f, -0.45f), new Vector3(1.87f, 0.16f, 2.72f), azul, "Franja");
-            Forma(van, PrimitiveType.Cube, new Vector3(0, 1.2f, -1.8f), new Vector3(1.7f, 1.6f, 0.02f), negro, "Interior");
+            bool vanModelo = Modelo("Furgoneta", van, Vector3.zero) != null;   // Arte/scripts/vehiculos.py
+            if (!vanModelo)
+            {
+                Forma(van, PrimitiveType.Cube, new Vector3(0, 1.22f, -0.45f), new Vector3(1.85f, 1.75f, 2.7f), blanco, "Caja de carga");
+                Forma(van, PrimitiveType.Cube, new Vector3(0, 0.95f, 1.3f), new Vector3(1.85f, 1.25f, 0.9f), blanco, "Cabina");
+                Forma(van, PrimitiveType.Cube, new Vector3(0, 1.58f, 1.1f), new Vector3(1.6f, 0.01f, 0.5f), cristal, "Luna");
+                Forma(van, PrimitiveType.Cube, new Vector3(0, 1.25f, 1.755f), new Vector3(1.6f, 0.45f, 0.01f), cristal, "Parabrisas");
+                Forma(van, PrimitiveType.Cube, new Vector3(0, 1.0f, -0.45f), new Vector3(1.87f, 0.16f, 2.72f), azul, "Franja");
+                Forma(van, PrimitiveType.Cube, new Vector3(0, 1.2f, -1.8f), new Vector3(1.7f, 1.6f, 0.02f), negro, "Interior");
+            }
             for (int kc = 0; kc < 6; kc++)   // cajas que se ven dentro
-                if (!Mueble(van, "Prop_CajaCarton", new Vector3(-0.5f + (kc % 3) * 0.5f, 0.4f + (kc / 3) * 0.31f, -1.45f), r.Next(-8, 9), null, "Caja") && kc < 4)
+                if (!Mueble(van, "Prop_CajaCarton", new Vector3(-0.5f + (kc % 3) * 0.5f, (vanModelo ? 0.52f : 0.4f) + (kc / 3) * 0.31f, -1.45f), r.Next(-8, 9), null, "Caja") && kc < 4)
                     Forma(van, PrimitiveType.Cube, new Vector3(-0.45f + (kc % 2) * 0.9f, 0.55f + (kc / 2) * 0.4f, -1.4f), new Vector3(0.55f, 0.36f, 0.5f), Carton(), "Caja");
             var abiertas = Hijo(van, "Puertas abiertas", Vector3.zero);
             Forma(abiertas, PrimitiveType.Cube, new Vector3(-0.96f, 1.2f, -2.25f), new Vector3(0.04f, 1.6f, 0.88f), blanco, "Puerta");
@@ -1617,9 +1621,10 @@ namespace TallerInformatico.Editor
             var cerradas = Hijo(van, "Puertas cerradas", Vector3.zero);
             Forma(cerradas, PrimitiveType.Cube, new Vector3(0, 1.2f, -1.83f), new Vector3(1.8f, 1.65f, 0.03f), blanco, "Portón");
             fur.puertasCerradas = cerradas;
-            foreach (var sx in new[] { -0.93f, 0.93f })
-                foreach (var sz in new[] { -1.25f, 1.2f })
-                    Rueda(van, new Vector3(sx, 0.34f, sz), 0.68f, 0.2f);
+            if (!vanModelo)
+                foreach (var sx in new[] { -0.93f, 0.93f })
+                    foreach (var sz in new[] { -1.25f, 1.2f })
+                        Rueda(van, new Vector3(sx, 0.34f, sz), 0.68f, 0.2f);
             // persiana del muelle (el pivote está arriba: se encoge hacia arriba al abrir) y su caja
             var pers = Hijo(fgo, "Persiana", new Vector3(0, 2.96f, -1.9f));
             var lamas = Forma(pers, PrimitiveType.Cube, new Vector3(0, -1.48f, 0), new Vector3(2.7f, 2.96f, 0.05f), new Color(0.6f, 0.62f, 0.66f), "Lamas");
@@ -1641,20 +1646,23 @@ namespace TallerInformatico.Editor
             var fk = Hijo(mu, "Carretilla elevadora", new Vector3(1.4f, 0, -3.95f), 200);
             Colision(fk, new Vector3(1.1f, 2.2f, 2.4f), new Vector3(0, 1.1f, 0.15f));
             fk.gameObject.AddComponent<Ocultable>();
-            Forma(fk, PrimitiveType.Cube, new Vector3(0, 0.62f, -0.15f), new Vector3(1.0f, 0.75f, 1.4f), amarillo, "Chasis");
-            Forma(fk, PrimitiveType.Cube, new Vector3(0, 0.6f, -0.95f), new Vector3(1.0f, 0.7f, 0.3f), gris, "Contrapeso");
-            Forma(fk, PrimitiveType.Cube, new Vector3(0, 1.06f, -0.35f), new Vector3(0.45f, 0.12f, 0.45f), negro, "Asiento");
-            Forma(fk, PrimitiveType.Cube, new Vector3(0, 1.3f, -0.56f), new Vector3(0.45f, 0.4f, 0.08f), negro, "Respaldo");
-            foreach (var sx in new[] { -0.46f, 0.46f })
-                foreach (var sz in new[] { 0.35f, -0.8f })
-                    Forma(fk, PrimitiveType.Cube, new Vector3(sx, 1.55f, sz), new Vector3(0.06f, 1.4f, 0.06f), negro, "Poste cabina");
-            Forma(fk, PrimitiveType.Cube, new Vector3(0, 2.25f, -0.22f), new Vector3(1.0f, 0.05f, 1.25f), negro, "Techo");
-            foreach (var sx in new[] { -0.3f, 0.3f })
+            if (!Modelo("Carretilla", fk, Vector3.zero))   // Arte/scripts/vehiculos.py
             {
-                Forma(fk, PrimitiveType.Cube, new Vector3(sx, 1.15f, 0.62f), new Vector3(0.08f, 2.2f, 0.08f), gris, "Mástil");
-                Forma(fk, PrimitiveType.Cube, new Vector3(sx * 0.85f, 0.1f, 1.12f), new Vector3(0.1f, 0.04f, 0.95f), gris, "Horquilla");
-                Rueda(fk, new Vector3(sx * 1.7f, 0.28f, 0.35f), 0.56f, 0.22f);
-                Rueda(fk, new Vector3(sx * 1.7f, 0.25f, -0.75f), 0.5f, 0.22f);
+                Forma(fk, PrimitiveType.Cube, new Vector3(0, 0.62f, -0.15f), new Vector3(1.0f, 0.75f, 1.4f), amarillo, "Chasis");
+                Forma(fk, PrimitiveType.Cube, new Vector3(0, 0.6f, -0.95f), new Vector3(1.0f, 0.7f, 0.3f), gris, "Contrapeso");
+                Forma(fk, PrimitiveType.Cube, new Vector3(0, 1.06f, -0.35f), new Vector3(0.45f, 0.12f, 0.45f), negro, "Asiento");
+                Forma(fk, PrimitiveType.Cube, new Vector3(0, 1.3f, -0.56f), new Vector3(0.45f, 0.4f, 0.08f), negro, "Respaldo");
+                foreach (var sx in new[] { -0.46f, 0.46f })
+                    foreach (var sz in new[] { 0.35f, -0.8f })
+                        Forma(fk, PrimitiveType.Cube, new Vector3(sx, 1.55f, sz), new Vector3(0.06f, 1.4f, 0.06f), negro, "Poste cabina");
+                Forma(fk, PrimitiveType.Cube, new Vector3(0, 2.25f, -0.22f), new Vector3(1.0f, 0.05f, 1.25f), negro, "Techo");
+                foreach (var sx in new[] { -0.3f, 0.3f })
+                {
+                    Forma(fk, PrimitiveType.Cube, new Vector3(sx, 1.15f, 0.62f), new Vector3(0.08f, 2.2f, 0.08f), gris, "Mástil");
+                    Forma(fk, PrimitiveType.Cube, new Vector3(sx * 0.85f, 0.1f, 1.12f), new Vector3(0.1f, 0.04f, 0.95f), gris, "Horquilla");
+                    Rueda(fk, new Vector3(sx * 1.7f, 0.28f, 0.35f), 0.56f, 0.22f);
+                    Rueda(fk, new Vector3(sx * 1.7f, 0.25f, -0.75f), 0.5f, 0.22f);
+                }
             }
             Forma(fk, PrimitiveType.Cube, new Vector3(0, 0.2f, 1.12f), new Vector3(0.9f, 0.12f, 0.8f), pale, "Palé");
             Forma(fk, PrimitiveType.Cube, new Vector3(0, 0.48f, 1.12f), new Vector3(0.6f, 0.45f, 0.55f), Carton(), "Caja");
@@ -1712,6 +1720,66 @@ namespace TallerInformatico.Editor
             var tMostr = Paleta.Etiqueta(rec, "CONTRATAR", new Vector3(10.25f, 1.12f, -1.25f), 0.045f);
             Object.DestroyImmediate(tMostr.GetComponent<MirarCamara>());
             tMostr.transform.rotation = Quaternion.Euler(58, 0, 0);
+            // ---- más muebles donde quedaba vacío (taller, oficina de personal y almacén). Sin tapar los caminos de los
+            //      ayudantes (líneas z 3 y 7,6 y x -8,5 y -12,5 en el taller; z -4,6 y -7,4 y x 10 en la sala de abajo) ----
+            Transform Banco(Transform padre, Vector3 p, float rotY, string nombre)
+            {
+                var b = Hijo(padre, nombre, p, rotY);
+                if (Modelo("Mesa_Trabajo", b, Vector3.zero)) Colision(b, new Vector3(1.6f, 0.9f, 0.75f), new Vector3(0, 0.45f, 0));
+                else
+                {
+                    Bloque(b, new Vector3(0, 0.88f, 0), new Vector3(1.7f, 0.06f, 0.75f), madera, "Tablero");
+                    Forma(b, PrimitiveType.Cube, new Vector3(0, 0.43f, 0.3f), new Vector3(1.6f, 0.85f, 0.05f), gris, "Faldón");
+                }
+                return b;
+            }
+            void Puesto(Transform padre, Vector3 p, float giro)   // escritorio con ordenador y silla (el que se sienta, en -z local si giro 0)
+            {
+                float f = giro == 0 ? -1 : 1;
+                if (Mueble(padre, "Prop_Escritorio", p, giro, new Vector3(1.4f, 0.74f, 0.7f), "Mesa"))
+                {
+                    Mueble(padre, "Prop_Teclado", p + new Vector3(0, 0.74f, 0.1f * f), giro);
+                    Mueble(padre, "Prop_Raton", p + new Vector3(0.3f, 0.74f, 0.1f * f), giro);
+                    Mueble(padre, "Prop_TorrePC", p + new Vector3(-0.5f, 0, 0), giro + 90);
+                }
+                else Bloque(padre, p + new Vector3(0, 0.74f, 0), new Vector3(1.3f, 0.05f, 0.7f), maderaClara, "Mesa");
+                Monitor(padre, p + new Vector3(0, 0.74f, -0.2f * f), giro);
+                Silla(padre, p + new Vector3(0, 0, 0.72f * f), giro);
+            }
+            // taller: dos puestos de diagnóstico, dos bancos de reparación, armarios en la pared sur y una planta
+            var mt = Hijo(d, "Muebles del taller", Vector3.zero);
+            Puesto(mt, new Vector3(-11.32f, 0, 6.4f), 0);
+            Puesto(mt, new Vector3(-9.88f, 0, 6.4f), 0);
+            var bt1 = Banco(mt, new Vector3(-6.6f, 0, 6.3f), 0, "Banco de reparación");
+            Mueble(bt1, "Prop_TorrePC", new Vector3(-0.45f, 0.9f, 0), 90, null, "Torre abierta");
+            Mueble(bt1, "Prop_CajaCarton", new Vector3(0.45f, 0.9f, 0.05f), 12, null, "Caja de piezas");
+            var bt2 = Banco(mt, new Vector3(-6.6f, 0, 4.6f), 180, "Banco de reparación");
+            Monitor(bt2, new Vector3(0.2f, 0.9f, 0.15f), 0);
+            Mueble(bt2, "Prop_Teclado", new Vector3(0.2f, 0.9f, -0.12f), 0);
+            Mueble(bt2, "Prop_ESP32", new Vector3(-0.5f, 0.9f, 0), 20, null, "Placa");
+            Mueble(mt, "Prop_ArmarioAlto", new Vector3(-14.2f, 0, 0.4f), 180, new Vector3(0.8f, 1.9f, 0.45f), "Armario");
+            Mueble(mt, "Prop_ArmarioBajo", new Vector3(-13.2f, 0, 0.35f), 180, new Vector3(0.8f, 0.9f, 0.45f), "Armario bajo");
+            Mueble(mt, "Prop_CajaArchivo", new Vector3(-13.2f, 0.9f, 0.35f), 180, null, "Archivador");
+            Planta(mt, new Vector3(-14.5f, 0, 8.3f));
+            Planta(mt, new Vector3(-12.2f, 0, 0.45f));
+            // oficina de personal: dos mesas de trabajo, armario bajo, fuente de agua y un banco con un servidor por montar
+            var mo = Hijo(d, "Muebles de la oficina", Vector3.zero);
+            Puesto(mo, new Vector3(9.3f, 0, -3.0f), 0);
+            Puesto(mo, new Vector3(10.72f, 0, -3.0f), 0);
+            Mueble(mo, "Prop_ArmarioBajo", new Vector3(12.3f, 0, -3.0f), 0, new Vector3(0.8f, 0.9f, 0.45f), "Armario bajo");
+            Mueble(mo, "Prop_CajaArchivo", new Vector3(12.3f, 0.9f, -3.0f), 0, null, "Archivador");
+            Planta(mo, new Vector3(13.2f, 0, -3.1f));
+            Mueble(mo, "Prop_FuenteAgua", new Vector3(14.45f, 0, -4.3f), 90, new Vector3(0.4f, 1.45f, 0.36f), "Fuente de agua");
+            var bo = Banco(mo, new Vector3(11.8f, 0, -6.0f), 0, "Banco de montaje");
+            Mueble(bo, "Prop_CajaServidor", new Vector3(-0.2f, 0.9f, 0), 0, null, "Servidor por montar");
+            Mueble(bo, "Prop_TorrePC", new Vector3(0.55f, 0.9f, 0), 90, null, "Torre");
+            // almacén: mesa de embalaje y un palé
+            var ma = Hijo(d, "Muebles del almacén", Vector3.zero);
+            var emb = Banco(ma, new Vector3(-7.0f, 0, -5.2f), 90, "Mesa de embalaje");
+            Mueble(emb, "Prop_CajaCarton", new Vector3(-0.4f, 0.9f, 0), 5, null, "Caja");
+            Mueble(emb, "Prop_CajaCarton", new Vector3(0.35f, 0.9f, 0.05f), -10, null, "Caja");
+            Pale(ma, new Vector3(-7.2f, 0, -7.7f), 0, 1);
+
             // la oficina de personal (antes, mostrador de reparaciones con cola de clientes): con E se contrata ayuda
             var ofi = Hijo(rec, "Oficina de personal", new Vector3(10.25f, 0, -1.0f));
             var pc = ofi.gameObject.AddComponent<PuestoContratar>();
@@ -1901,6 +1969,20 @@ namespace TallerInformatico.Editor
             { "Suelo_Junta", (new Color(0.1f, 0.11f, 0.13f), null, 0f, 0.2f, false) },
             { "Pared", (new Color(0.38f, 0.4f, 0.45f), "T_Pared", 0f, 0.15f, false) },
             { "Zocalo", (new Color(0.11f, 0.12f, 0.14f), null, 0f, 0.3f, false) },
+            // vehículos del muelle (Arte/scripts/vehiculos.py)
+            { "Veh_Blanco", (new Color(0.93f, 0.93f, 0.95f), null, 0.1f, 0.55f, false) },
+            { "Veh_Azul", (new Color(0.12f, 0.35f, 0.7f), null, 0.1f, 0.5f, false) },
+            { "Veh_Cristal", (new Color(0.1f, 0.14f, 0.18f), null, 0.3f, 0.9f, false) },
+            { "Veh_Negro", (new Color(0.06f, 0.06f, 0.07f), null, 0f, 0.2f, false) },
+            { "Veh_GrisOscuro", (new Color(0.18f, 0.19f, 0.21f), null, 0.2f, 0.35f, false) },
+            { "Veh_Llanta", (new Color(0.62f, 0.64f, 0.68f), null, 0.6f, 0.5f, false) },
+            { "Veh_Faro", (new Color(1f, 0.96f, 0.85f), null, 0f, 0.8f, true) },
+            { "Veh_Piloto", (new Color(0.85f, 0.08f, 0.06f), null, 0f, 0.7f, true) },
+            { "Veh_Interior", (new Color(0.32f, 0.33f, 0.35f), null, 0f, 0.2f, false) },
+            { "Veh_Amarillo", (new Color(0.96f, 0.72f, 0.1f), null, 0.1f, 0.45f, false) },
+            { "Veh_Naranja", (new Color(1f, 0.5f, 0.05f), null, 0f, 0.6f, true) },
+            { "Veh_Peligro", (Color.white, "T_Peligro", 0f, 0.3f, false) },
+            { "Veh_Metal", (new Color(0.45f, 0.47f, 0.5f), null, 0.7f, 0.45f, false) },
             { "Franja", (new Color(0.13f, 0.42f, 0.75f), null, 0f, 0.4f, false) },
             { "Techo", (new Color(0.62f, 0.63f, 0.65f), "T_Techo", 0f, 0.1f, false) },
             { "Techo_Perfil", (new Color(0.4f, 0.41f, 0.44f), "T_Metal", 0.6f, 0.5f, false) },

@@ -183,6 +183,8 @@ namespace TallerInformatico
         void ConstruirVisual()
         {
             bool esExtintor = !Def.prefab && Def.nombre != null && Def.nombre.ToLowerInvariant().Contains("extintor");
+            if (Def.nombre != null && Def.nombre.ToLowerInvariant().Contains("extintor") && !GetComponent<ChorroExtintor>())
+                gameObject.AddComponent<ChorroExtintor>();   // chorro, silbido y retroceso al disparar
             if (esExtintor && ClonarExtintorDeEscena(transform) != null)
             {
                 Paleta.Etiqueta(transform, Def.nombre, new Vector3(0, Def.escala.y + 0.18f, 0), 0.045f);
