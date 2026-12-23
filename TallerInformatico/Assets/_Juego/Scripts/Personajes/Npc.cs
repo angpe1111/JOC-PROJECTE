@@ -22,12 +22,12 @@ namespace TallerInformatico
         /// <summary>Segundos de más que se queda en el punto al que acaba de llegar (lo pone AlLlegar).</summary>
         protected float pausaExtra;
         public bool Llego { get; protected set; }
-        Transform cuerpo;
-        readonly Transform[] brazos = new Transform[2], piernas = new Transform[2];
+        protected Transform cuerpo;
+        protected readonly Transform[] brazos = new Transform[2], piernas = new Transform[2];
         Vector3 anterior;
         float fase, ritmo;
 
-        void LateUpdate()
+        protected virtual void LateUpdate()
         {
             if (!cuerpo || !piernas[0] || Time.deltaTime <= 0) return;
             float avance = Vector3.Distance(transform.position, anterior);

@@ -11,7 +11,7 @@ namespace TallerInformatico
     public class GestorSonido : MonoBehaviour
     {
         public static GestorSonido Instancia { get; private set; }
-        public enum Sonido { Coger, Pitido, Averia, Alarma, Reparado, Error, Gota, Telefono, Apagon, Mision, Golpe, Paso, Cuac, Cadena, Impresora, Cafe, Logro, AvCable, AvEnergia, AvCalor, AvVirus, AvRed, AvDesconocida, Marca, Motor, MarchaAtras, Persiana, Portazo, Frenazo, Bocina }
+        public enum Sonido { Coger, Pitido, Averia, Alarma, Reparado, Error, Gota, Telefono, Apagon, Mision, Golpe, Paso, Cuac, Cadena, Impresora, Cafe, Logro, AvCable, AvEnergia, AvCalor, AvVirus, AvRed, AvDesconocida, Marca, Motor, MarchaAtras, Persiana, Portazo, Frenazo, Bocina, PowerCae, PowerUp, PowerFin, Derrota }
 
         [Range(0, 1)] public float volumenEfectos = 0.6f;
         [Range(0, 1)] public float volumenMusica = 0.18f;
@@ -58,6 +58,12 @@ namespace TallerInformatico
             clips[Sonido.Portazo] = Clip("portazo", 0.3f, t => (Random.value - 0.5f) * Mathf.Exp(-t * 38f) * 0.9f + Onda(t, 120 - 150 * t) * Mathf.Exp(-t * 15f) * 0.8f);
             clips[Sonido.Frenazo] = Clip("frenazo", 0.55f, t => (t < 0.3f ? (Onda(t, 2300 - 900 * t) * 0.12f + (Random.value - 0.5f) * 0.12f) * Env(t, 0.3f) : (Random.value - 0.5f) * 0.6f * Mathf.Exp(-(t - 0.3f) * 14f)));   // chirrido y soplido del aire
             clips[Sonido.Bocina] = Clip("bocina", 0.42f, t => (t < 0.14f || t > 0.2f) ? (Cuadrada(t, 370) + Cuadrada(t, 466)) * 0.2f : 0);
+            // power-ups: brillo al caer, fanfarria al activarlo y aviso al acabarse
+            clips[Sonido.PowerCae] = Clip("power_cae", 0.9f, t => { float f = 1568 - 1046 * Mathf.Min(1, Mathf.Floor(t / 0.07f) * 0.07f / 0.5f); return (Onda(t, f) * 0.3f + Onda(t, f * 2.01f) * 0.16f) * Env(t, 0.9f) * (0.75f + 0.25f * Onda(t, 14)); });
+            clips[Sonido.PowerUp] = Clip("power_up", 1.1f, t => { float f = t < 0.1f ? 523 : t < 0.2f ? 659 : t < 0.3f ? 784 : 1047; float e = t < 0.3f ? 1 : Env(t - 0.3f, 0.8f); return (Cuadrada(t, f) * 0.13f + Onda(t, f) * 0.28f + (t > 0.3f ? Onda(t, 1319) * 0.16f + Onda(t, 1568) * 0.12f : 0)) * e; });
+            clips[Sonido.PowerFin] = Clip("power_fin", 0.45f, t => Onda(t, t < 0.15f ? 784 : t < 0.3f ? 622 : 466) * 0.35f * Env(t, 0.45f));
+            // turno perdido: golpe grave y tres notas que bajan
+            clips[Sonido.Derrota] = Clip("derrota", 2.2f, t => { float f = t < 0.45f ? 196 : t < 0.9f ? 185 : 147, u = t < 0.45f ? t : t < 0.9f ? t - 0.45f : t - 0.9f; float e = t < 0.9f ? Env(u, 0.5f) : Env(u, 1.3f); return (Sierra(t, f) * 0.11f + Sierra(t, f * 1.005f) * 0.11f + Onda(t, f / 2) * 0.3f) * e + Onda(t, 70 - 25 * Mathf.Min(1, t)) * Mathf.Exp(-t * 7f) * 0.5f; });
             clips[Sonido.Marca] = Clip("marca", 0.3f, t => (Onda(t, t < 0.1f ? 1047 : 1568) + 0.3f * Onda(t, 3136)) * 0.5f * Env(t, 0.3f));
             clips[Sonido.Mision] = Clip("mision", 0.5f, t => Onda(t, t < 0.25f ? 660 : 880) * 0.6f * Env(t, 0.5f));
 

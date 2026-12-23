@@ -94,7 +94,7 @@ ModelImporter:
       takeName: Poxe_Rig|Baile_67
       internalID: 4431869480378294413
       firstFrame: 0
-      lastFrame: 20
+      lastFrame: 50
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -123,7 +123,7 @@ ModelImporter:
       takeName: Poxe_Rig|Baile_Caballito
       internalID: -6482522483297369448
       firstFrame: 0
-      lastFrame: 64
+      lastFrame: 106
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -152,7 +152,7 @@ ModelImporter:
       takeName: Poxe_Rig|Baile_Giro
       internalID: -1599104978414563856
       firstFrame: 0
-      lastFrame: 36
+      lastFrame: 93
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -181,7 +181,7 @@ ModelImporter:
       takeName: Poxe_Rig|Baile_Gusano
       internalID: -2883249153645787537
       firstFrame: 0
-      lastFrame: 48
+      lastFrame: 45
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -239,7 +239,7 @@ ModelImporter:
       takeName: Poxe_Rig|Baile_Pantallazo
       internalID: -160690000189390883
       firstFrame: 0
-      lastFrame: 72
+      lastFrame: 141
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -268,7 +268,7 @@ ModelImporter:
       takeName: Poxe_Rig|Baile_Pollo
       internalID: -550233151014006584
       firstFrame: 0
-      lastFrame: 24
+      lastFrame: 101
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -297,7 +297,7 @@ ModelImporter:
       takeName: Poxe_Rig|Baile_Rebote
       internalID: 8447286028222049887
       firstFrame: 0
-      lastFrame: 40
+      lastFrame: 55
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -326,7 +326,7 @@ ModelImporter:
       takeName: Poxe_Rig|Baile_Reiniciar
       internalID: 7665707341140647083
       firstFrame: 0
-      lastFrame: 84
+      lastFrame: 153
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -355,7 +355,7 @@ ModelImporter:
       takeName: Poxe_Rig|Baile_Robot
       internalID: 7668173333298946047
       firstFrame: 0
-      lastFrame: 48
+      lastFrame: 120
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -442,7 +442,7 @@ ModelImporter:
       takeName: Poxe_Rig|Celebrar
       internalID: -2098387596308777643
       firstFrame: 0
-      lastFrame: 54
+      lastFrame: 108
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -906,7 +906,7 @@ ModelImporter:
       takeName: Poxe_Rig|Saludar
       internalID: -5210672280173556867
       firstFrame: 0
-      lastFrame: 76
+      lastFrame: 72
       wrapMode: 0
       orientationOffsetY: 0
       level: 0

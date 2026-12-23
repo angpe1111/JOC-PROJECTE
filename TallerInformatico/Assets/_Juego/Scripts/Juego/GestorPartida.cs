@@ -80,6 +80,8 @@ namespace TallerInformatico
             if (!FindAnyObjectByType<GestorPizarra>()) new GameObject("Gestor pizarra").AddComponent<GestorPizarra>();
             MuebleMesa.VestirBancos();
             if (!FindAnyObjectByType<GestorSucesos>()) new GameObject("Gestor sucesos").AddComponent<GestorSucesos>();
+            if (!FindAnyObjectByType<RecursosRumanos>()) new GameObject("Recursos Rumanos").AddComponent<RecursosRumanos>();
+            if (!FindAnyObjectByType<PowerUps>()) new GameObject("Power-ups").AddComponent<PowerUps>();
         }
 
         void Start()
@@ -111,6 +113,7 @@ namespace TallerInformatico
             GestorAula.Instancia?.Configurar(n);
             GestorPizarra.Instancia?.Configurar(n);
             GestorSucesos.Instancia?.Configurar(i);
+            PowerUps.Instancia?.Configurar();
             foreach (var j in FindObjectsByType<Jefe>(FindObjectsInactive.Include)) j.gameObject.SetActive(n.jefe);
             foreach (var b in FindObjectsByType<Becario>(FindObjectsInactive.Include)) b.gameObject.SetActive(n.becario);
             foreach (var a in FindObjectsByType<Ayudante>(FindObjectsInactive.Include)) a.Despedir();   // los contratados duran un turno
@@ -191,7 +194,7 @@ namespace TallerInformatico
                 EstrellasFinales = SalaCaida ? 0 : Puntos >= NivelActual.estrella3 ? 3 : Puntos >= NivelActual.estrella2 ? 2 : Puntos >= NivelActual.estrella1 ? 1 : 0;
                 EsRecord = Progreso.GuardarResultado(NivelActual.nombre, Puntos, EstrellasFinales);
             }
-            GestorSonido.Instancia?.Tocar(EstrellasFinales > 0 ? GestorSonido.Sonido.Mision : GestorSonido.Sonido.Error);
+            if (EstrellasFinales > 0 || !NivelActual) GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Mision);   // sin estrellas, la cinemática de Recursos Rumanos pone lo suyo
         }
 
         Estado antesDePausa;
@@ -252,7 +255,7 @@ namespace TallerInformatico
         /// (<see cref="Dificultad.FactorPuntos"/>); lo que se pierde, no. Devuelve lo sumado de verdad.</summary>
         public int Sumar(int pts)
         {
-            if (pts > 0) pts = Mathf.Max(1, Mathf.RoundToInt(pts * Dificultad.FactorPuntos));
+            if (pts > 0) pts = Mathf.Max(1, Mathf.RoundToInt(pts * Dificultad.FactorPuntos)) * PowerUps.FactorPuntos;
             Puntos = Mathf.Max(0, Puntos + pts);
             return pts;
         }
@@ -323,7 +326,7 @@ namespace TallerInformatico
                 if (n && GestorEnergia.Instancia && n.luz < 0.99f) GestorEnergia.Instancia.AjustarLuz(n.luz);
             }
             var nueva = (Estado)fase;
-            if (nueva == Estado.Fin && Fase != Estado.Fin) GestorSonido.Instancia?.TocarLocal(estrellas > 0 ? GestorSonido.Sonido.Mision : GestorSonido.Sonido.Error);
+            if (nueva == Estado.Fin && Fase != Estado.Fin && estrellas > 0) GestorSonido.Instancia?.TocarLocal(GestorSonido.Sonido.Mision);   // sin estrellas suena la cinemática
             Fase = nueva;
             if (Fase != Estado.Jugando && Fase != Estado.CuentaAtras) PausaLocal = false;
             Restante = restante; CuentaAtrasRestante = cuenta; Puntos = puntos; Uptime = uptime; SalaCaida = caida; EstrellasFinales = estrellas;

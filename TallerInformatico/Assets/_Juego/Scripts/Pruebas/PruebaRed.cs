@@ -125,6 +125,7 @@ namespace TallerInformatico
             gp.EmpezarYa();
             ga.pausado = true; gm.pausado = true;
             GestorSucesos.Instancia.pausado = true;
+            PowerUps.Instancia.pausado = true;
             if (GestorEventos.Instancia) GestorEventos.Instancia.enabled = false;
             if (GestorTickets.Instancia) GestorTickets.Instancia.enabled = false;
             if (GestorEnergia.Instancia) GestorEnergia.Instancia.enabled = false;
@@ -150,6 +151,14 @@ namespace TallerInformatico
             lim = Time.realtimeSinceStartup + 60f;
             while (!LeerCliente().Contains("LISTO VIP") && Time.realtimeSinceStartup < lim) yield return null;
             Comprobar(GestorSucesos.Instancia.Empezar(GestorSucesos.Tipo.Vip), "empieza un cliente VIP");
+
+            // power-up: cae uno, lo activa el otro y el efecto llega a los dos
+            lim = Time.realtimeSinceStartup + 40f;
+            while (!LeerCliente().Contains("LISTO POWER") && Time.realtimeSinceStartup < lim) yield return null;
+            PowerUps.Instancia.Soltar(PowerUps.Tipo.Overclock, new Vector3(0, 0, -3.5f));
+            lim = Time.realtimeSinceStartup + 20f;
+            while (!PowerUps.Activo(PowerUps.Tipo.Overclock) && Time.realtimeSinceStartup < lim) yield return null;
+            Comprobar(PowerUps.Activo(PowerUps.Tipo.Overclock) && Jugador.Local.ConImpulso, $"el otro coge el overclock y corren los dos ({PowerUps.Instancia.UltimoQuien})");
 
             // avería para dos: el otro solo va muy despacio; con los dos, se acaba
             lim = Time.realtimeSinceStartup + 40f;
@@ -309,6 +318,14 @@ namespace TallerInformatico
             var gs = GestorSucesos.Instancia;
             Comprobar(gs.Actual == GestorSucesos.Tipo.Vip && gs.Vip && gs.Vip.Roto, $"ve al cliente VIP del anfitrión ({gs.Titulo})");
             ScreenCapture.CaptureScreenshot(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(salida)), "captura_red_cliente.png"));
+            log.AppendLine("LISTO POWER"); Guardar(false);
+            var pu = PowerUps.Instancia;
+            yield return Esperar(() => pu.Caidos.Count > 0, 15f);
+            Comprobar(pu.Caidos.Count == 1 && pu.Caidos[0].tipo == PowerUps.Tipo.Overclock, "ve caer el power-up");
+            yield return new WaitForSeconds(1f);
+            J.Teletransportar(new Vector3(0, 0.05f, -3.5f));
+            yield return Esperar(() => PowerUps.Activo(PowerUps.Tipo.Overclock), 5f);
+            Comprobar(PowerUps.Activo(PowerUps.Tipo.Overclock) && pu.Caidos.Count == 0 && J.ConImpulso && Time.unscaledTime - pu.UltimoCuando < 3f, $"lo activa y corre más (cartel: {pu.UltimoQuien})");
             log.AppendLine("LISTO DOBLE"); Guardar(false);
             var ga = GestorAverias.Instancia;
             yield return Esperar(() => ga.Equipos.Any(e => e.Doble), 20f);

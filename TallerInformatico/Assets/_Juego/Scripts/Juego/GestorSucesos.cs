@@ -93,7 +93,7 @@ namespace TallerInformatico
                 return;
             }
 
-            Restante -= Time.deltaTime;
+            if (Actual != Tipo.Ciberataque || !PowerUps.Congelado) Restante -= Time.deltaTime;   // con el pantallazo azul, el reloj del ataque también se para
             switch (Actual)
             {
                 case Tipo.HoraPunta:

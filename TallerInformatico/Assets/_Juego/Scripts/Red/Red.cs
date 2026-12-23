@@ -32,7 +32,7 @@ namespace TallerInformatico
         public const int MaxJugadores = 6;
         const string MsgFoto = "Taller.Foto", MsgAviso = "Taller.Aviso", MsgSonido = "Taller.Sonido", MsgRecargar = "Taller.Recargar", MsgAula = "Taller.Aula", MsgLogro = "Taller.Logro", MsgMarca = "Taller.Marca";
         const float CadaFoto = 1f / 15f;
-        const byte VersionFoto = 5;   // 5: averías para dos y resumen del turno; 4: sucesos (hora punta, VIP, ciberataque); 3: dificultad, racha, novedades, papeles y pizarra
+        const byte VersionFoto = 6;   // 6: power-ups; 5: averías para dos y resumen del turno; 4: sucesos (hora punta, VIP, ciberataque); 3: dificultad, racha, novedades, papeles y pizarra
 
         public enum Accion : byte { Pulsar, SoltarSuelo, DejarCarrito, CambiarSeleccion, Vendedor, Contratar, Habilidad, Beber, Marcar }
         enum TipoDinamico : byte { EnSuelo, Carrito, Charco, Cable, Cliente }
@@ -609,6 +609,7 @@ namespace TallerInformatico
                 }
 
             GestorSucesos.Instancia.EscribirRed(w);
+            PowerUps.Instancia.EscribirRed(w);
 
             // 1) lo que aparece y desaparece: dónde está y qué es
             var dins = bufDin; dins.Clear();
@@ -745,6 +746,7 @@ namespace TallerInformatico
             }
 
             GestorSucesos.Instancia.LeerRed(r);
+            PowerUps.Instancia.LeerRed(r);
 
             // 1) dinámicos
             vistos.Clear();

@@ -291,6 +291,18 @@ namespace TallerInformatico
                 Pintar(flecha, p, (yo ? 19 : 16) * esc, col, ang);
             }
 
+            // power-ups caídos
+            if (PowerUps.Instancia)
+                foreach (var c in PowerUps.Instancia.Caidos)
+                {
+                    var p = APantalla(c.pos, r);
+                    var col = PowerUps.Colores[(int)c.tipo];
+                    float f = Mathf.Repeat(Time.unscaledTime * 0.9f, 1f);
+                    Pintar(anillo, p, (18 + 18 * f) * esc, Tema.ConAlfa(col, 1f - f));
+                    Pintar(circulo, p, 20 * esc, Tema.Fondo);
+                    Pintar(PowerUps.Icono(c.tipo), p, 20 * esc, Color.white);
+                }
+
             // marcas de los compañeros ("¡aquí!"): anillo que se abre, del color de quien la pone
             foreach (var m in Marcas.Activas)
             {
@@ -315,6 +327,7 @@ namespace TallerInformatico
                 Entrada(circulo, Tema.Info, "F furgoneta por descargar");
                 Entrada(circulo, Tema.Info, "A ayudante");
                 Entrada(circulo, Tema.Acento, "! impresora atascada");
+                Entrada(circulo, PowerUps.Colores[0], "Power-up");
                 GUI.Label(new Rect(r.xMax - 260, y, 260, 18), Idioma.T($"{Teclas.Nombre(Teclas.Tecla(0, Teclas.Accion.Mapa))} para cerrar"), leyenda);
             }
             else

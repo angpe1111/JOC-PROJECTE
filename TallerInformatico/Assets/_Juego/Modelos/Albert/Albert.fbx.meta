@@ -65,7 +65,7 @@ ModelImporter:
       takeName: Albert_Rig|Baile_67
       internalID: 3669858755108969091
       firstFrame: 0
-      lastFrame: 20
+      lastFrame: 40
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -94,7 +94,7 @@ ModelImporter:
       takeName: Albert_Rig|Baile_Caballito
       internalID: -2144950017359069704
       firstFrame: 0
-      lastFrame: 64
+      lastFrame: 84
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -123,7 +123,7 @@ ModelImporter:
       takeName: Albert_Rig|Baile_Giro
       internalID: -7653822610055817219
       firstFrame: 0
-      lastFrame: 36
+      lastFrame: 74
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -152,7 +152,7 @@ ModelImporter:
       takeName: Albert_Rig|Baile_Gusano
       internalID: -4598164169764653548
       firstFrame: 0
-      lastFrame: 48
+      lastFrame: 36
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -210,7 +210,7 @@ ModelImporter:
       takeName: Albert_Rig|Baile_Pantallazo
       internalID: 2167207426513534170
       firstFrame: 0
-      lastFrame: 72
+      lastFrame: 113
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -239,7 +239,7 @@ ModelImporter:
       takeName: Albert_Rig|Baile_Pollo
       internalID: -2801486877094158220
       firstFrame: 0
-      lastFrame: 24
+      lastFrame: 81
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -268,7 +268,7 @@ ModelImporter:
       takeName: Albert_Rig|Baile_Rebote
       internalID: -1486674534878404815
       firstFrame: 0
-      lastFrame: 40
+      lastFrame: 44
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -297,7 +297,7 @@ ModelImporter:
       takeName: Albert_Rig|Baile_Reiniciar
       internalID: 394873998966885688
       firstFrame: 0
-      lastFrame: 84
+      lastFrame: 122
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -326,7 +326,7 @@ ModelImporter:
       takeName: Albert_Rig|Baile_Robot
       internalID: -4153670490961098432
       firstFrame: 0
-      lastFrame: 48
+      lastFrame: 96
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -384,7 +384,7 @@ ModelImporter:
       takeName: Albert_Rig|Celebrar
       internalID: 8284821270327726273
       firstFrame: 0
-      lastFrame: 48
+      lastFrame: 86
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -529,7 +529,7 @@ ModelImporter:
       takeName: Albert_Rig|Saludar
       internalID: -9070739153126199292
       firstFrame: 0
-      lastFrame: 40
+      lastFrame: 58
       wrapMode: 0
       orientationOffsetY: 0
       level: 0

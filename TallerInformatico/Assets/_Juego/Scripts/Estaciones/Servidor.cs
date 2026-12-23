@@ -47,6 +47,7 @@ namespace TallerInformatico
         public IEnumerable<ObjetoDef> FaltanParaInstalar => faltan;
 
         Renderer[] leds;
+        EquipoSala aspecto;
         TextMesh texto;
         BarraProgreso barra;
         AveriaDef averiaAntesDelFuego;
@@ -119,16 +120,22 @@ namespace TallerInformatico
 
         protected override void Awake()
         {
+            // la fila C daba la espalda a la sala: se gira hacia el pasillo B y se arrima a la pared, para que quepa quien la repara
+            if (nombreServidor.StartsWith("SRV-C"))
+                transform.SetPositionAndRotation(new Vector3(transform.position.x, transform.position.y, -9.35f), Quaternion.Euler(0, 180f, 0));
             altoMesa = altura;
             ancla = new GameObject("Ranura").transform;
             ancla.SetParent(transform, false);
             ancla.localPosition = new Vector3(0, Mathf.Min(1.0f, altura * 0.55f), -0.42f);
             base.Awake();
 
-            leds = new Renderer[discreto ? 0 : 4];
+            aspecto = EquipoSala.Vestir(this);
+            leds = new Renderer[discreto || aspecto ? 0 : 4];
             for (int i = 0; i < leds.Length; i++)
                 leds[i] = Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(-0.3f + i * 0.2f, altura - 0.25f, -0.46f),
                     new Vector3(0.1f, 0.06f, 0.02f), Color.green).GetComponent<Renderer>();
+            var oc = GetComponent<Ocultable>();
+            if (oc && aspecto) oc.renderers = GetComponentsInChildren<Renderer>();   // que esconda el modelo nuevo, no el de la escena
             texto = Paleta.Etiqueta(transform, "", new Vector3(0, altura + 0.55f, 0), 0.06f, new Color(1f, 0.85f, 0.2f));
             if (!discreto) etiquetaNombre = Paleta.Etiqueta(transform, nombreServidor, new Vector3(0, altura + 0.25f, 0), 0.04f, new Color(0.7f, 0.9f, 1f)).gameObject;
             barra = BarraProgreso.Crear(transform, new Vector3(0, altura + 0.9f, 0));
@@ -138,6 +145,20 @@ namespace TallerInformatico
                 Estado = EstadoServidor.Vacio;
                 faltan.AddRange(piezasInstalacion);
                 if (visualInstalado) visualInstalado.SetActive(false);
+            }
+        }
+
+        /// <summary>La fila C ocupa ahora el sitio de tres estanterías vacías del aula: se quitan.</summary>
+        void Start()
+        {
+            if (!nombreServidor.StartsWith("SRV-C")) return;
+            Physics.SyncTransforms();
+            foreach (var c in Physics.OverlapBox(transform.position + new Vector3(0, 1f, 0.6f), new Vector3(0.42f, 0.9f, 0.95f)))
+            {
+                if (!c.name.StartsWith("Colisión ") || !(c.name.Contains("lambert2SG") || c.name.Contains("Armario_Bajo"))) continue;
+                var mueble = GameObject.Find(c.name.Substring("Colisión ".Length));
+                if (mueble) mueble.SetActive(false);
+                c.gameObject.SetActive(false);
             }
         }
 
@@ -240,9 +261,32 @@ namespace TallerInformatico
             else GestorPartida.Instancia?.Aviso($"{nombreServidor} necesita {Averia.pieza.nombre}");
         }
 
+        /// <summary>Con el modo admin (power-up) se repara en un momento, sin pieza, herramienta ni escalera.</summary>
+        public bool AlInstante => Roto && PowerUps.Activo(PowerUps.Tipo.Admin);
+        bool directo, deGolpe;
+
+        /// <summary>Reinicio total: apagado y arreglado, valga lo que valga. La mitad de puntos, como a distancia.</summary>
+        public void ArreglarDeGolpe()
+        {
+            if (!Roto) return;
+            if (EnLlamas) { ApagarFuego(); Averia = averiaAntesDelFuego; }
+            if (!Averia) { Resetear(); return; }
+            aDistancia = deGolpe = true;
+            Reparado(null);
+            aDistancia = deGolpe = false;
+        }
+
         public override void Trabajar(Jugador j, float dt)
         {
             if (Estado == EstadoServidor.Vacio) { TrabajarInstalacion(j, dt); return; }
+            if (AlInstante)
+            {
+                j.Trabajando = true;
+                Progreso += dt / 0.35f;
+                if (Progreso < 1f) return;
+                directo = true; Reparado(j); directo = false;
+                return;
+            }
             if (!Roto || !PiezaPuesta) return;
             if (Averia.necesitaAltura && j.ojos.position.y < 2.0f)
             {
@@ -262,6 +306,7 @@ namespace TallerInformatico
                 tiempoEspuma = 0.25f;
             }
             dt *= TallerInformatico.Progreso.RitmoReparar;   // mejora de la tienda
+            if (j && !EnLlamas) dt *= Personajes.RitmoReparar(j.Personaje);
             if (Doble && j)
             {
                 trabajando[j] = Time.time;
@@ -307,7 +352,7 @@ namespace TallerInformatico
                 j.StatReparaciones++;
                 if (j.Personaje == Personajes.Albert) j.DarImpulso(Jugador.Impulso.Subidon, Jugador.SegundosSubidon);
                 // un comodín usado como herramienta (en vez del USB) también se gasta
-                if (!EnLlamas && Averia.herramienta && j.Lleva && j.Lleva.Def.comodin && j.Lleva.Def != Averia.pieza) Destroy(j.Soltar().gameObject);
+                if (!directo && !EnLlamas && Averia.herramienta && j.Lleva && j.Lleva.Def.comodin && j.Lleva.Def != Averia.pieza) Destroy(j.Soltar().gameObject);
             }
             var gp = GestorPartida.Instancia;
             var son = GestorSonido.Instancia;
@@ -332,7 +377,7 @@ namespace TallerInformatico
                 return;
             }
 
-            if (Averia.diagnostico && !aDistancia && GestorAverias.Instancia)
+            if (Averia.diagnostico && !aDistancia && !directo && GestorAverias.Instancia)
             {
                 // diagnóstico hecho: ahora se sabe qué tiene de verdad
                 var real = GestorAverias.Instancia.AveriaReal(tipo);
@@ -361,9 +406,10 @@ namespace TallerInformatico
             pts *= GestorSucesos.FactorPuntos;   // hora punta: el doble
             pts = gp ? gp.Sumar(pts) : pts;
             TextoFlotante.Crear(transform.position + Vector3.up * (altura + 0.6f), racha > 1 ? $"+{pts}  x{racha}" : "+" + pts, Tema.Ok);
-            if (aDistancia) gp?.Aviso($"{nombreServidor} hackeado a distancia  +{pts}");
+            if (deGolpe) { }   // ya lo dice el cartel del reinicio
+            else if (aDistancia) gp?.Aviso($"{nombreServidor} hackeado a distancia  +{pts}");
             else gp?.Aviso(racha > 1 ? $"{nombreServidor} reparado  +{pts}  (racha x{racha})" : $"{nombreServidor} reparado  +{pts}");
-            if (aDistancia) { }
+            if (aDistancia || directo) { }
             else if (Averia.piezaRota && j && j.PuedeCoger) j.Coger(Objeto.Crear(Averia.piezaRota, j.transform.position));
             else if (Averia.piezaRota) EnSuelo.Crear(Objeto.Crear(Averia.piezaRota, transform.position), PuntoDeUso);
             var a = Averia;
@@ -435,7 +481,7 @@ namespace TallerInformatico
         void Update()
         {
             bool jugando = !GestorPartida.Instancia || GestorPartida.Instancia.Jugando;
-            if (jugando && Red.Simula)
+            if (jugando && Red.Simula && !PowerUps.Congelado)
             {
                 if (Roto) TiempoAveriado += Time.deltaTime;
                 if (Estado == EstadoServidor.Averiado)
@@ -457,9 +503,11 @@ namespace TallerInformatico
             }
 
             // luces del frontal
-            Color c = Color.green;
+            // funcionando, un verde tranquilo: lo que tiene que saltar a la vista son las averías
+            Color c = aspecto ? new Color(0.08f, 0.5f, 0.3f) : Color.green;
+            bool sinCorriente = GestorEnergia.Instancia && GestorEnergia.Instancia.Apagon && !GestorEnergia.Instancia.HaySAI;
             if (Estado == EstadoServidor.Vacio) c = new Color(0.1f, 0.1f, 0.12f);
-            else if (GestorEnergia.Instancia && GestorEnergia.Instancia.Apagon && !GestorEnergia.Instancia.HaySAI) c = new Color(0.05f, 0.08f, 0.05f);
+            else if (sinCorriente) c = new Color(0.05f, 0.08f, 0.05f);
             else if (Estado == EstadoServidor.Averiado)
             {
                 // el color dice qué tipo de avería es; parpadea más rápido cuanto menos tiempo queda
@@ -467,12 +515,14 @@ namespace TallerInformatico
                 var fam = Familias.De(Averia);
                 var luz = Familias.Luz(fam);
                 bool encendida = fam == FamiliaAveria.Virus ? Mathf.PerlinNoise(Time.time * 9f, transform.position.x) > 0.45f : Mathf.Repeat(Time.time * vel, 1f) > 0.5f;
-                c = encendida ? luz : new Color(luz.r * 0.22f, luz.g * 0.22f, luz.b * 0.22f);
+                if (PowerUps.Congelado) c = new Color(0.45f, 0.85f, 1f);   // helado: ni parpadea
+                else c = encendida ? luz : new Color(luz.r * 0.22f, luz.g * 0.22f, luz.b * 0.22f);
             }
             else if (Estado == EstadoServidor.Caido)
                 c = Mathf.Repeat(Time.time * 6f, 1f) > 0.5f ? Color.red : new Color(0.25f, 0.02f, 0.02f);
             var m = Paleta.Luz(c);
             foreach (var l in leds) l.sharedMaterial = m;
+            if (aspecto) aspecto.Poner(m, !sinCorriente);
             Piloto(m);
 
             Efectos();
@@ -494,6 +544,7 @@ namespace TallerInformatico
             // desde arriba basta con la pieza: la avería y el nombre salen abajo, y dos renglones tapaban a los de al lado
             if (Roto && !discreto && EsCercano && Jugador.Local && Jugador.Local.vistaCenital)
                 texto.text = EnLlamas ? "Extintor" : PiezaPuesta && !Averia.herramienta ? Doble ? "Reparad entre dos" : "Mantén Reparar" : NombrePieza;
+            if (AlInstante && EsCercano) texto.text = "Mantén Reparar";
             if (EsCercano || discreto) texto.color = new Color(1f, 0.85f, 0.2f);
 
             if (Progreso > 0) { barra.Mostrar(true); barra.Valor(Progreso, new Color(0.3f, 0.8f, 1f)); }

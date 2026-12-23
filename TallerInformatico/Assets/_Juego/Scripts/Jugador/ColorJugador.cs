@@ -66,7 +66,7 @@ namespace TallerInformatico
             foreach (var modelo in mj.modelos)
             {
                 if (!modelo) continue;
-                bool esPoxe = modelo.name.Contains("Poxe");
+                bool porPrendas = modelo.name.Contains("Poxe") || modelo.name.Contains("Lisboa");
                 foreach (var r in modelo.GetComponentsInChildren<Renderer>(true))
                 {
                     if (r is ParticleSystemRenderer) continue;
@@ -81,10 +81,11 @@ namespace TallerInformatico
                         if (viejo.HasProperty("_MainTex")) m.SetTexture("_MainTex", viejo.GetTexture("_MainTex"));
                         if (viejo.HasProperty("_Color")) m.SetColor("_Color", viejo.GetColor("_Color"));
                         if (viejo.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", viejo.GetFloat("_Glossiness"));
-                        if (esPoxe)
+                        if (porPrendas)
                         {
-                            // Poxe tiene un material por prenda: se tiñe entera la sudadera; el resto solo lleva el borde
-                            bool ropa = viejo.name.Contains("Sudadera");
+                            // un material por prenda: se tiñe entera la sudadera de Poxe o las mangas de Lisboa; el resto solo lleva el borde
+                            bool mangas = viejo.name.Contains("Mangas"), ropa = mangas || viejo.name.Contains("Sudadera");
+                            if (mangas) m.SetColor("_Color", new Color(2f, 2f, 2f));   // son azul marino: aclaradas para que se vea el color
                             m.SetFloat("_Todo", ropa ? 1 : 0);
                             m.SetFloat("_Fuerza", ropa ? 1 : 0);
                         }

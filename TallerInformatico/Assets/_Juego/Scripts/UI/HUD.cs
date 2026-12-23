@@ -143,6 +143,7 @@ namespace TallerInformatico
 
             if (gp && gp.Fase == GestorPartida.Estado.Menu) { if (Red.Activa) Sala(gp, W, H); else Menu(gp, W, H); return; }
             if (gp && gp.EnPausa) { MenuPausa(gp, W, H); return; }
+            if (RecursosRumanos.EnCurso) { RecursosRumanos.Instancia.Dibujar(W, H); return; }
             // la pausa se puede cerrar con Esc desde cualquier página: la próxima vez se abre por el principio
             if (opcionesEnPausa) { opcionesEnPausa = false; Opciones.Guardar(); }
             pagina = Pagina.Inicio; cambiandoJugador = -1;
@@ -318,6 +319,7 @@ namespace TallerInformatico
                 if (JugadoresLocales.Segundo && !JugadoresLocales.Compartida) Flechas(JugadoresLocales.Segundo, W, H);
             }
             CamaraMuelle(H);
+            if (gp && gp.Jugando) CartelesPower(W, H);
             if (gp && gp.Jugando)
             {
                 DibujarMarcas(j, W, H);
@@ -389,7 +391,7 @@ namespace TallerInformatico
                     Ficha(x0 + W / 2, H - 118, "Llevas: " + j.Lleva.Def.nombre + extra, j.Lleva.Def.color);
                 }
                 if (j.Resbalando) Etiq(new Rect(x0, H / 2 + 100, W, 30), "¡Resbala!", resbalaSt);
-            if (j.ConImpulso)
+            if (j.ConImpulso && j.ImpulsoActual != Jugador.Impulso.Turbo)   // el turbo ya sale con los power-ups
                 Etiq(new Rect(x0, H - 226, W, 30), j.ImpulsoActual == Jugador.Impulso.Bebida ? "Bebida energética: corres mucho más" :
                     j.ImpulsoActual == Jugador.Impulso.Subidon ? "Subidón: vas más rápido" : "Café: vas más rápido", centroNormal);
         }
@@ -518,6 +520,60 @@ namespace TallerInformatico
             }
         }
         float AnchoTecla(string t) => Mathf.Max(44, teclaSt.CalcSize(new GUIContent(t)).x + 22);
+
+        GUIStyle[] powerSt;
+        /// <summary>Power-ups: cartel grande al activar uno y, abajo, los que están activos con lo que les queda.</summary>
+        void CartelesPower(float W, float H)
+        {
+            var pu = PowerUps.Instancia;
+            if (!pu) return;
+            if (powerSt == null)
+            {
+                powerSt = new GUIStyle[PowerUps.Cantidad];
+                for (int i = 0; i < powerSt.Length; i++) powerSt[i] = Tema.Texto(60, PowerUps.Colores[i], true, TextAnchor.MiddleCenter);
+            }
+            var antesM = GUI.matrix; var antesC = GUI.color;
+            if (PowerUps.Congelado) Tema.Caja(new Rect(-10, -10, W + 20, H + 20), new Color(0.45f, 0.8f, 1f, 0.07f), 0);
+
+            float t = Time.unscaledTime - pu.UltimoCuando;
+            if (t < 3.2f)
+            {
+                int k = (int)pu.UltimoTipo;
+                if (pu.UltimoTipo == PowerUps.Tipo.Reinicio && t < 0.7f) Tema.Caja(new Rect(-10, -10, W + 20, H + 20), new Color(1f, 0.75f, 0.3f, 0.32f * (1f - t / 0.7f)), 0);
+                float cy = H * 0.36f, alfa = Mathf.Clamp01((3.2f - t) * 2.5f);
+                float esc = t < 0.12f ? Mathf.Lerp(0.3f, 1.2f, t / 0.12f) : Mathf.Lerp(1.2f, 1f, Mathf.Clamp01((t - 0.12f) / 0.15f));
+                string nombre = Idioma.T(PowerUps.Nombres[k]);
+                float an = Mathf.Max(560, Mathf.Max(powerSt[k].CalcSize(new GUIContent(nombre)).x, centroNormal.CalcSize(new GUIContent(Idioma.T(PowerUps.Detalles[k]))).x) + 200);
+                GUIUtility.ScaleAroundPivot(new Vector2(esc, esc), GUIUtility.GUIToScreenPoint(new Vector2(W / 2, cy)));
+                GUI.color = new Color(1, 1, 1, alfa);
+                Tema.Caja(new Rect(W / 2 - an / 2, cy - 62, an, 124), Tema.ConAlfa(Tema.Panel, 0.86f * alfa), 16);
+                GUI.DrawTexture(new Rect(W / 2 - an / 2 + 14, cy - 56, 112, 112), PowerUps.Icono(pu.UltimoTipo));
+                var zona = new Rect(W / 2 - an / 2 + 126, cy - 60, an - 146, 70);
+                GUI.Label(zona, nombre, powerSt[k]);
+                Etiq(new Rect(zona.x, cy + 6, zona.width, 28), PowerUps.Detalles[k], centroNormal);
+                Etiq(new Rect(zona.x, cy + 32, zona.width, 24), $"Lo ha activado {pu.UltimoQuien}", pequenoCentro);
+                GUI.matrix = antesM; GUI.color = antesC;
+            }
+
+            int n = 0;
+            for (int i = 0; i < PowerUps.Cantidad; i++) if (pu.Restante((PowerUps.Tipo)i) > 0) n++;
+            if (n == 0) return;
+            const float lado = 86, hueco = 14;
+            float x = W / 2 - (n * (lado + hueco) - hueco) / 2, y = H - (Logros.TiempoUltimo > 0 ? 412 : 322);
+            for (int i = 0; i < PowerUps.Cantidad; i++)
+            {
+                float queda = pu.Restante((PowerUps.Tipo)i);
+                if (queda <= 0) continue;
+                bool apagado = queda < 5f && Mathf.Repeat(queda * 2f, 1f) < 0.4f;   // se está acabando
+                GUI.color = new Color(1, 1, 1, apagado ? 0.35f : 1f);
+                var r = new Rect(x, y, lado, lado);
+                Tema.Marco(r, Tema.Panel, PowerUps.Colores[i], 14);
+                GUI.DrawTexture(new Rect(r.x + 9, r.y + 3, lado - 18, lado - 18), PowerUps.Icono((PowerUps.Tipo)i));
+                Tema.Barra(new Rect(r.x + 10, r.yMax - 14, lado - 20, 6), queda / PowerUps.Duracion[i], PowerUps.Colores[i]);
+                x += lado + hueco;
+            }
+            GUI.color = antesC;
+        }
 
         float asoma;
         /// <summary>Ventanita con la cámara de seguridad del muelle mientras llega la furgoneta (entra y sale por la izquierda).</summary>
@@ -950,7 +1006,7 @@ namespace TallerInformatico
                 if (foto) GUI.DrawTexture(new Rect(r.x + 20, r.y + 20, ancho - 40, ancho - 40), foto, ScaleMode.ScaleToFit);   // sin recortar
                 Etiq(new Rect(r.x, r.y + ancho - 10, ancho, 44), Personajes.Nombres[i], sel ? oroCentroTitulo : centrado);
                 Etiq(new Rect(r.x + 24, r.y + ancho + 40, ancho - 48, 80), Personajes.Descripciones[i], pequenoCentro);
-                Etiq(new Rect(r.x + 24, r.y + ancho + 92, ancho - 48, 70), Personajes.Habilidades[i], oroCentroPeq);
+                Etiq(new Rect(r.x + 24, r.y + ancho + 106, ancho - 48, 70), Personajes.Habilidades[i], oroCentroPeq);
                 Etiq(new Rect(r.x, r.y + r.height - 44, ancho, 34), sel ? "ELEGIDO" : "Pulsa para elegir", sel ? oroCentro : pequenoCentro);
             }
             // color del jugador: cambia su ropa (shader), el aro del suelo, el nombre y el punto del minimapa
@@ -1286,6 +1342,7 @@ namespace TallerInformatico
                         return s.FaltanParaInstalar.Any() ? $"{s.nombreServidor}: falta {string.Join(", ", s.FaltanParaInstalar.Select(p => p.nombre))}" + (lleva != null ? "\n[E] meter " + lleva : "")
                                                           : $"{s.nombreServidor}: [Clic] montar servidor";
                     if (!s.Roto) return $"{s.nombreServidor}: funciona";
+                    if (s.AlInstante) return $"{s.nombreServidor}: {s.Averia.nombre}\n[Clic] reparar al instante";
                     if (s.Averia.herramienta) return $"{s.nombreServidor}: {s.Averia.nombre}\n[Clic] reparar con {s.Averia.pieza.nombre} en la mano";
                     if (s.Doble && s.PiezaPuesta) return $"{s.nombreServidor}: {s.Averia.nombre}\n[Clic] reparar entre dos";
                     if (!s.PiezaPuesta) return $"{s.nombreServidor}: {s.Averia.nombre}\n" + (lleva != null ? $"[E] meter {lleva}" : $"necesita {s.Averia.pieza.nombre}");

@@ -35,6 +35,7 @@ namespace TallerInformatico
                 tm.font = f;
                 GetComponent<MeshRenderer>().sharedMaterial = f.material;
             }
+            GetComponent<MeshRenderer>().sortingOrder = 1;   // siempre delante de su contorno (de cerca se pintaba detrás y se veía negro)
             tm.fontStyle = FontStyle.Bold;
             // más resolución en la letra con el mismo tamaño
             if (tm.fontSize < 96) { tm.characterSize *= tm.fontSize / 96f; tm.fontSize = 96; }

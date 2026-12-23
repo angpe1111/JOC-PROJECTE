@@ -107,10 +107,10 @@ namespace TallerInformatico
         public bool Resbalando { get; private set; }
         public float Aturdido { get; private set; }
         public float VelocidadActual => velActual;
-        /// <summary>Fin del turno con la sala en pie: el personaje lo celebra.</summary>
+        /// <summary>Fin del turno con alguna estrella: el personaje lo celebra.</summary>
         public bool Celebrando
         {
-            get { var gp = GestorPartida.Instancia; return gp && gp.Fase == GestorPartida.Estado.Fin && !gp.SalaCaida; }
+            get { var gp = GestorPartida.Instancia; return gp && gp.Fase == GestorPartida.Estado.Fin && !gp.SalaCaida && (gp.EstrellasFinales > 0 || !gp.NivelActual); }
         }
         /// <summary>La cámara se ha puesto delante para verte celebrar.</summary>
         public bool VistaDeCelebracion { get; private set; }
@@ -217,8 +217,8 @@ namespace TallerInformatico
             }
         }
         // ---- impulsos de velocidad: café, bebida energética y la habilidad de Albert ----
-        public enum Impulso : byte { Cafe, Bebida, Subidon }
-        static readonly float[] FuerzaImpulso = { 1.35f, 1.5f, 1.25f };
+        public enum Impulso : byte { Cafe, Bebida, Subidon, Turbo }
+        static readonly float[] FuerzaImpulso = { 1.35f, 1.5f, 1.25f, 1.6f };
         Impulso impulso;
         float impulsoHasta;
         public bool ConImpulso => Time.time < impulsoHasta;
@@ -272,7 +272,7 @@ namespace TallerInformatico
         public void UsarHabilidad()
         {
             var gp = GestorPartida.Instancia;
-            if (!PuedeHackear) { gp?.AvisoLocal("La habilidad de Albert salta sola cada vez que repara"); return; }
+            if (!PuedeHackear) { gp?.AvisoLocal(Personaje == Personajes.Albert ? "La habilidad de Albert salta sola cada vez que repara" : "La habilidad de este personaje funciona siempre"); return; }
             if (HackeoRestante > 0) { gp?.AvisoLocal($"Hackeo a distancia: faltan {Mathf.CeilToInt(HackeoRestante)} s"); return; }
             if (!ObjetivoHackeo()) { gp?.AvisoLocal("No hay ningún servidor que hackear"); return; }
             if (PideAlAnfitrion) { hackeoListoEn = Time.time + EsperaHackeo; red.Pedir(Red.Accion.Habilidad, 0); return; }
@@ -356,7 +356,7 @@ namespace TallerInformatico
             var gp = GestorPartida.Instancia;
             bool jugando = !gp || gp.ControlActivo;
             if (JugadoresLocales.Compartida && !vistaCenital) { vistaCenital = true; AplicarVista(); }   // los dos en la misma cámara: solo desde arriba
-            if (camara && transT <= 0 && Mathf.Abs(camara.fieldOfView - FovVista) > 0.1f) camara.fieldOfView = FovVista;   // volando entre vistas lo mezcla LateUpdate
+            if (camara && transT <= 0 && !RecursosRumanos.LlevaCamara && Mathf.Abs(camara.fieldOfView - FovVista) > 0.1f) camara.fieldOfView = FovVista;   // volando entre vistas lo mezcla LateUpdate
             if (usaRaton)
             {
                 Cursor.lockState = jugando ? CursorLockMode.Locked : CursorLockMode.None;
@@ -589,6 +589,7 @@ namespace TallerInformatico
         void LateUpdate()
         {
             if (!camara || !EsPropio) return;
+            if (RecursosRumanos.LlevaCamara) { transT = 0; return; }   // la cinemática de despido
             if (JugadoresLocales.Compartida && numeroLocal > 0) return;   // la cámara de los dos la lleva el jugador 1
             AjustarPlanoCercano();
             ColocarCamara();   // siempre deja la cámara en su sitio definitivo, sin arrastrar nada del fotograma anterior
@@ -798,7 +799,7 @@ namespace TallerInformatico
         {
             // ¿pisando un charco? Se resbala: cuesta frenar y girar
             Resbalando = Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, out var suelo, 0.6f, ~0, QueryTriggerInteraction.Collide)
-                         && suelo.collider.GetComponentInParent<Charco>();
+                         && suelo.collider.GetComponentInParent<Charco>() && !PowerUps.Activo(PowerUps.Tipo.Overclock);
             var deseada = dir * velocidad * Multiplicador;
             velHorizontal = Resbalando ? Vector3.Lerp(velHorizontal, deseada, dt * 0.9f) : deseada;
 
@@ -817,7 +818,7 @@ namespace TallerInformatico
         /// Lo decide quien lleva la partida.</summary>
         public void Tropezar()
         {
-            if (Aturdido > 0) return;
+            if (Aturdido > 0 || PowerUps.Activo(PowerUps.Tipo.Overclock)) return;
             Aturdido = 0.8f;
             StatTropiezos++;
             AnimarTropiezo();
@@ -963,14 +964,18 @@ namespace TallerInformatico
             EjecutarMarcar(e);
         }
 
+        /// <summary>Quién es en esta partida: el mismo número y nombre en todos los ordenadores.</summary>
+        public int IdPartida => red && red.IsSpawned ? (int)red.OwnerClientId : numeroLocal;
+        public string NombrePartida => red && red.IsSpawned ? red.NombreMostrado : numeroLocal == 1 ? "Jugador 2" : "Jugador 1";
+
         float ultimaMarcaHecha = -9f;
         public void EjecutarMarcar(Estacion e)
         {
             if (Time.time - ultimaMarcaHecha < Marcas.Espera * 0.5f) return;   // quien juega en red no puede llenar la pantalla de marcas
             ultimaMarcaHecha = Time.time;
             var pos = e ? e.transform.position : transform.position;
-            int dueno = red && red.IsSpawned ? (int)red.OwnerClientId : numeroLocal;
-            string quien = red && red.IsSpawned ? red.NombreMostrado : numeroLocal == 1 ? "Jugador 2" : "Jugador 1";
+            int dueno = IdPartida;
+            string quien = NombrePartida;
             var cj = GetComponent<ColorJugador>();
             string texto = Marcas.Texto(e);
             Marcas.Poner(dueno, quien, ColorJugador.De(this), pos, texto);

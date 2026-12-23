@@ -34,6 +34,7 @@ namespace TallerInformatico
             for (int i = 0; i < renderers.Length; i++)
             {
                 var r = renderers[i];
+                if (r && r.name == "Placa") { r.enabled = !si; continue; }   // letra pintada en el equipo: se va con él
                 if (!r || r is ParticleSystemRenderer || r is MeshRenderer && r.GetComponent<TextMesh>()) continue;
                 r.shadowCastingMode = si ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : antes[i];
             }

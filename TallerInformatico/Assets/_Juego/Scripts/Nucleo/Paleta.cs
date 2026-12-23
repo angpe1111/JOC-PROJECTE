@@ -135,6 +135,22 @@ namespace TallerInformatico
             { "Mesa_caja", (new Color(0.75f, 0.3f, 0.06f), 0f, 0.5f, false) },
             { "Mesa_carton", (new Color(0.6f, 0.42f, 0.23f), 0f, 0.12f, false) },
             { "Mesa_papel", (new Color(0.9f, 0.9f, 0.87f), 0f, 0.2f, false) },
+            // equipos de la sala de servidores (equipos.py)
+            { "Eq_led", (new Color(0.25f, 1f, 0.45f), 0f, 0.5f, true) },
+            { "Eq_led2", (new Color(0.3f, 0.65f, 1f), 0f, 0.5f, true) },
+            // power-ups (powerups.py)
+            { "Power_oro", (new Color(1f, 0.74f, 0.14f), 0.15f, 0.7f, false) },
+            { "Power_oro2", (new Color(0.5f, 0.26f, 0.02f), 0.1f, 0.6f, false) },
+            { "Power_rojo", (new Color(0.88f, 0.06f, 0.05f), 0f, 0.7f, false) },
+            { "Power_metal", (new Color(0.75f, 0.77f, 0.8f), 0.4f, 0.7f, false) },
+            { "Power_negro", (new Color(0.06f, 0.07f, 0.09f), 0f, 0.5f, false) },
+            { "Power_gris", (new Color(0.3f, 0.32f, 0.36f), 0.1f, 0.5f, false) },
+            { "Power_blanco", (new Color(0.96f, 0.97f, 1f), 0f, 0.4f, false) },
+            { "Power_azul", (new Color(0.12f, 0.3f, 0.85f), 0f, 0.6f, false) },
+            { "Power_pantalla", (new Color(0.05f, 0.38f, 0.95f), 0f, 0.8f, true) },
+            { "Power_placa", (new Color(0.06f, 0.42f, 0.22f), 0f, 0.5f, false) },
+            { "Power_rayo", (new Color(1f, 0.82f, 0.1f), 0f, 0.6f, true) },
+            { "Power_naranja", (new Color(1f, 0.45f, 0.1f), 0f, 0.5f, false) },
             // muebles del laboratorio, almacén y muelle (exportar_props.py)
             { "Prop_Blanco", (new Color(0.85f, 0.85f, 0.83f), 0f, 0.5f, false) },
             { "Prop_Carton", (new Color(0.55f, 0.37f, 0.18f), 0f, 0.15f, false) },

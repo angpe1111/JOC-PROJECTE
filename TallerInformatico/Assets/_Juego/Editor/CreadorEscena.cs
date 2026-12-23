@@ -662,7 +662,7 @@ namespace TallerInformatico.Editor
         /// <summary>Brillo de cada parte del personaje (Standard: 0 mate, 1 espejo).</summary>
         static readonly Dictionary<string, float> BrilloParte = new Dictionary<string, float>
         {
-            { "Cuerpo", 0.38f }, { "Piel", 0.38f }, { "Pelo", 0.3f }, { "Camiseta", 0.1f }, { "Sudadera", 0.12f }, { "Pantalon", 0.22f },
+            { "Cuerpo", 0.38f }, { "Piel", 0.38f }, { "Pelo", 0.3f }, { "Camiseta", 0.1f }, { "Mangas", 0.12f }, { "Estampa", 0.2f }, { "Sudadera", 0.12f }, { "Pantalon", 0.22f },
             { "Zapatos", 0.45f }, { "Panuelo", 0.12f }, { "Guantes", 0.3f }, { "Ojos", 0.85f },
         };
         /// <summary>Color liso de la piel que queda debajo de la ropa (media de la textura de la piel).</summary>
@@ -706,6 +706,35 @@ namespace TallerInformatico.Editor
             anim.runtimeAnimatorController = Controlador(fbx, $"{Raiz}/Modelos/{p.nombre}/{p.nombre}.controller", p.clipTrabajar);
             inst.AddComponent<CuerpoJugador>().golpes = p.golpes;
             return anim;
+        }
+
+        /// <summary>
+        /// Prefab de los personajes que no van dentro de la escena: Resources/Personajes/[nombre], con sus materiales junto al modelo.
+        /// Hay que repetirlo solo si cambian las partes del modelo o sus animaciones.
+        /// </summary>
+        [MenuItem("Taller/Preparar personajes sueltos")]
+        public static void PrepararPersonajesSueltos()
+        {
+            const string destino = Raiz + "/Resources/Personajes";
+            if (!AssetDatabase.IsValidFolder(destino)) AssetDatabase.CreateFolder(Raiz + "/Resources", "Personajes");
+            foreach (var p in new[] { ("Lisboa", "Reparar", 0.25f, new[] { 0.075f, 0.325f, 0.575f, 0.825f }) })
+            {
+                var a = ModeloPersonaje(null, p);
+                if (!a) continue;
+                foreach (var r in a.GetComponentsInChildren<Renderer>())
+                    foreach (var m in r.sharedMaterials)
+                    {
+                        string de = AssetDatabase.GetAssetPath(m), a2 = $"{Raiz}/Modelos/{p.Item1}/{m.name}.mat";
+                        if (de == a2) continue;
+                        AssetDatabase.DeleteAsset(a2);
+                        AssetDatabase.MoveAsset(de, a2);
+                    }
+                a.gameObject.name = p.Item1;
+                PrefabUtility.SaveAsPrefabAsset(a.gameObject, $"{destino}/{p.Item1}.prefab");
+                Object.DestroyImmediate(a.gameObject);
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Taller] Personajes sueltos preparados");
         }
 
         /// <summary>Copia del jugador con lo necesario para la red (NetworkObject, NetworkTransform del dueño y JugadorRed).</summary>

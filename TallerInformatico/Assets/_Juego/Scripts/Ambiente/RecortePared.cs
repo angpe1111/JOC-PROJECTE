@@ -60,7 +60,7 @@ namespace TallerInformatico
             {
                 if (n >= ids.Length) break;
                 // solo con la vista de arriba; en primera persona las paredes son paredes
-                if (!j || !j.EsPropio || !j.vistaCenital) continue;
+                if (!j || !j.EsPropio || !j.vistaCenital || RecursosRumanos.LlevaCamara) continue;
                 var p = j.transform.position;
                 Shader.SetGlobalVector(ids[n++], new Vector4(p.x, p.y, p.z, 1));
             }

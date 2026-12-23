@@ -9,7 +9,7 @@ namespace TallerInformatico
         {
             foreach (var t in FindObjectsByType<TextMesh>(FindObjectsInactive.Include))
             {
-                if (!t || t.name == "Contorno") continue;
+                if (!t || t.name == "Contorno" || t.name == "Placa") continue;   // la placa de los equipos ya viene con su letra
                 bool enSuelo = Vector3.Dot(t.transform.forward, Vector3.down) > 0.9f;   // rótulos pintados en el suelo
                 if (enSuelo)
                 {

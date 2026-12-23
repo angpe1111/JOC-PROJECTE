@@ -82,6 +82,7 @@ namespace TallerInformatico
             if (!gp || !ga || !gm) { Terminar(); yield break; }
             ga.pausado = true; gm.pausado = true;
             GestorSucesos.Instancia.pausado = true;
+            PowerUps.Instancia.pausado = true;
             gp.EmpezarYa();
             GestorEventos.Instancia?.Configurar(ScriptableObject.CreateInstance<NivelDef>());
             GestorTickets.Instancia?.Configurar(0);

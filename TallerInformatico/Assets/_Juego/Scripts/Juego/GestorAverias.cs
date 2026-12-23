@@ -96,7 +96,7 @@ namespace TallerInformatico
             for (int i = 0; i < Equipos.Count; i++)
                 if (Equipos[i].tipo != TipoDispositivo.Portatil && Equipos[i].Estado == Servidor.EstadoServidor.Caido) peso += Equipos[i].EnLlamas ? 2 : 1;
             // la pérdida tiene un tope, para que la sala no se hunda en un minuto cuando se juntan muchas caídas
-            gp.CambiarUptime(peso > 0 ? -perdidaPorCaido * SuavizadoPerdida * Dificultad.PerdidaUptime * Mathf.Min(peso, PesoMaximo) * Time.deltaTime : recuperacion * Time.deltaTime);
+            gp.CambiarUptime(peso > 0 ? PowerUps.Congelado ? 0 : -perdidaPorCaido * SuavizadoPerdida * Dificultad.PerdidaUptime * Mathf.Min(peso, PesoMaximo) * Time.deltaTime : recuperacion * Time.deltaTime);
 
             for (int i = 0; i < Equipos.Count; i++)
             {
@@ -121,7 +121,7 @@ namespace TallerInformatico
                 }
             }
 
-            if (pausado) return;
+            if (pausado || PowerUps.Congelado) return;
             siguiente -= Time.deltaTime * MultiplicadorCalor * RitmoJugadores * GestorSucesos.FactorRitmo;
             if (siguiente <= 0)
             {
