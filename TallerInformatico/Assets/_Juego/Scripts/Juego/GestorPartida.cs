@@ -50,11 +50,16 @@ namespace TallerInformatico
         /// <summary>Reparaciones seguidas sin que se caiga nada (1 = sin racha). Da propina, como los pedidos encadenados.</summary>
         public int Racha { get; private set; } = 1;
         public const int RachaMaxima = 4;
+        /// <summary>Reparaciones seguidas sin caídas (sin tope) y la mejor cuenta del turno, para el resumen.</summary>
+        public int Seguidas { get; private set; }
+        public int MejorSeguidas { get; private set; }
         /// <summary>Segundos que se enseña la tarjeta de "novedades" del turno.</summary>
         public float TiempoNovedades { get; private set; }
         public bool EsRecord { get; private set; }
         public string MensajeAviso { get; private set; }
         public float TiempoAviso { get; private set; }
+        /// <summary>Avisos recientes que otro más nuevo ha quitado del centro (el primero, el más reciente).</summary>
+        public readonly List<(string texto, float queda)> Avisos = new List<(string texto, float queda)>();
         /// <summary>El jugador de este ordenador.</summary>
         public Jugador Jugador => Jugador.Local;
         /// <summary>Pausa solo en este ordenador (en red el turno sigue para los demás).</summary>
@@ -70,10 +75,11 @@ namespace TallerInformatico
             Opciones.Aplicar();
             DificultadPartida = Dificultad.Elegida;
             if (materialBase) Paleta.Base = materialBase;
-            if (materialParticulas) Ambiente.Particulas = materialParticulas;
             if (prefabJugadorRed) Red.PrefabJugador = prefabJugadorRed;
             // la pizarra de tareas (con su ordenador y la caja del pendrive) se crea aquí, igual en todos los ordenadores
             if (!FindAnyObjectByType<GestorPizarra>()) new GameObject("Gestor pizarra").AddComponent<GestorPizarra>();
+            MuebleMesa.VestirBancos();
+            if (!FindAnyObjectByType<GestorSucesos>()) new GameObject("Gestor sucesos").AddComponent<GestorSucesos>();
         }
 
         void Start()
@@ -92,7 +98,8 @@ namespace TallerInformatico
             var n = niveles[i];
             NivelActual = n;
             DificultadPartida = Dificultad.Elegida;
-            Racha = 1;
+            Racha = 1; Seguidas = 0; MejorSeguidas = 0;
+            Marcas.Limpiar();
             TiempoNovedades = string.IsNullOrEmpty(n.novedades) ? 0 : 9f;
             duracion = n.duracion; Restante = duracion;
             GestorAverias.Instancia?.Configurar(n);
@@ -103,6 +110,7 @@ namespace TallerInformatico
             if (GestorMisiones.Instancia) GestorMisiones.Instancia.intervalo = n.intervaloMisiones > 0 ? n.intervaloMisiones : 9999f;
             GestorAula.Instancia?.Configurar(n);
             GestorPizarra.Instancia?.Configurar(n);
+            GestorSucesos.Instancia?.Configurar(i);
             foreach (var j in FindObjectsByType<Jefe>(FindObjectsInactive.Include)) j.gameObject.SetActive(n.jefe);
             foreach (var b in FindObjectsByType<Becario>(FindObjectsInactive.Include)) b.gameObject.SetActive(n.becario);
             foreach (var a in FindObjectsByType<Ayudante>(FindObjectsInactive.Include)) a.Despedir();   // los contratados duran un turno
@@ -112,10 +120,15 @@ namespace TallerInformatico
 
         void Update()
         {
+            for (int i = Avisos.Count - 1; i >= 0; i--)
+            {
+                var a = Avisos[i]; a.queda -= Time.deltaTime;
+                if (a.queda <= 0) Avisos.RemoveAt(i); else Avisos[i] = a;
+            }
             if (Red.EsCliente)
             {
                 // el tiempo, los puntos y el final los decide el anfitrión
-                if (!PuestoVendedor.Abierta && !PuestoContratar.Abierta && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.JoystickButton7))) { if (EnPausa) Reanudar(); else Pausar(); }
+                if (TeclaPausa) { if (EnPausa) Reanudar(); else Pausar(); }
                 if (TiempoAviso > 0) TiempoAviso -= Time.deltaTime;
                 return;
             }
@@ -141,7 +154,7 @@ namespace TallerInformatico
                     if (Input.GetKeyDown(KeyCode.M)) Menu();
                     break;
             }
-            if (!PuestoVendedor.Abierta && !PuestoContratar.Abierta && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.JoystickButton7)))
+            if (TeclaPausa)
             {
                 if (EnPausa) Reanudar();
                 else Pausar();
@@ -149,6 +162,10 @@ namespace TallerInformatico
             if (TiempoAviso > 0) TiempoAviso -= Time.deltaTime;
             if (TiempoNovedades > 0 && Fase == Estado.Jugando) TiempoNovedades -= Time.deltaTime;
         }
+
+        /// <summary>¿Se acaba de pulsar la pausa? No cuenta si ese Esc cierra una ventana o cancela el cambio de una tecla.</summary>
+        static bool TeclaPausa => !PuestoVendedor.Abierta && !PuestoContratar.Abierta && !HUD.CambiandoTecla
+            && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.JoystickButton7));
 
         /// <summary>¿Se puede jugar ya este turno? El primero siempre; los demás, con al menos 1 estrella en el anterior.</summary>
         public bool Desbloqueado(int i)
@@ -241,9 +258,9 @@ namespace TallerInformatico
         }
 
         /// <summary>Una reparación más sin caídas: sube la racha (hasta x4). Devuelve la racha con la que cuenta esta.</summary>
-        public int SumarRacha() { int r = Racha; Racha = Mathf.Min(RachaMaxima, Racha + 1); return r; }
+        public int SumarRacha() { int r = Racha; Seguidas++; MejorSeguidas = Mathf.Max(MejorSeguidas, Seguidas); Racha = Mathf.Min(RachaMaxima, Racha + 1); if (r == RachaMaxima) Red.DifundirLogro(Logros.Id.RachaMaxima); return r; }
         /// <summary>Se ha caído algo: se pierde la racha.</summary>
-        public void CortarRacha() { if (Racha > 1 && Jugando) AvisoLocal("¡Racha perdida!"); Racha = 1; }
+        public void CortarRacha() { if (Racha > 1 && Jugando) AvisoLocal("¡Racha perdida!"); Racha = 1; Seguidas = 0; }
 
         public void CambiarUptime(float delta)
         {
@@ -260,8 +277,17 @@ namespace TallerInformatico
 
         public void AvisoLocal(string texto)
         {
+            // el aviso anterior no se pierde: pasa a la lista pequeña de la izquierda unos segundos
+            if (TiempoAviso > 0 && MensajeAviso != texto && !string.IsNullOrEmpty(MensajeAviso))
+            {
+                string viejo = MensajeAviso;
+                Avisos.RemoveAll(a => a.texto == viejo);
+                Avisos.Insert(0, (viejo, 6f));
+                if (Avisos.Count > 4) Avisos.RemoveAt(Avisos.Count - 1);
+            }
+            Avisos.RemoveAll(a => a.texto == texto);
             MensajeAviso = texto;
-            TiempoAviso = 2.2f;
+            TiempoAviso = 2.6f;
         }
 
         // ------------------------------------------------------------------ red
@@ -277,6 +303,8 @@ namespace TallerInformatico
             w.WriteValueSafe(Restante); w.WriteValueSafe(CuentaAtrasRestante); w.WriteValueSafe(duracion);
             w.WriteValueSafe(Puntos); w.WriteValueSafe(Uptime); w.WriteValueSafe(SalaCaida); w.WriteValueSafe((byte)EstrellasFinales);
             w.WriteValueSafe((byte)DificultadPartida); w.WriteValueSafe((byte)Racha); w.WriteValueSafe(TiempoNovedades);
+            w.WriteValueSafe((ushort)MejorSeguidas);
+            GestorAverias.Instancia.EscribirResumen(w, Fase == Estado.Fin);
         }
 
         public void LeerRed(FastBufferReader r)
@@ -285,6 +313,8 @@ namespace TallerInformatico
             r.ReadValueSafe(out float restante); r.ReadValueSafe(out float cuenta); r.ReadValueSafe(out duracion);
             r.ReadValueSafe(out int puntos); r.ReadValueSafe(out float uptime); r.ReadValueSafe(out bool caida); r.ReadValueSafe(out byte estrellas);
             r.ReadValueSafe(out byte dif); r.ReadValueSafe(out byte racha); r.ReadValueSafe(out float novedades);
+            r.ReadValueSafe(out ushort seguidas); MejorSeguidas = seguidas;
+            GestorAverias.Instancia.LeerResumen(r);
             DificultadPartida = (Dificultad.Nivel)dif; Racha = racha; TiempoNovedades = novedades;
             var n = nivel >= 0 && nivel < niveles.Count ? niveles[nivel] : null;
             if (n != NivelActual)

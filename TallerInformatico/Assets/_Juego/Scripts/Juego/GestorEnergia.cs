@@ -100,8 +100,8 @@ namespace TallerInformatico
             Apagon = false;
             siguiente = intervalo > 0 ? intervalo * Random.Range(0.8f, 1.2f) : float.MaxValue;
             VerApagon(false);
-            GestorPartida.Instancia?.Sumar(15);
-            GestorPartida.Instancia?.Aviso("Luz restablecida  +15");
+            int pts = GestorPartida.Instancia ? GestorPartida.Instancia.Sumar(15) : 15;
+            GestorPartida.Instancia?.Aviso($"Luz restablecida  +{pts}");
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Reparado);
         }
 

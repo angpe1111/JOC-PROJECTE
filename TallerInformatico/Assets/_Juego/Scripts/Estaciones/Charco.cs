@@ -106,8 +106,8 @@ namespace TallerInformatico
                 j.Trabajando = true;
                 progreso += dt / 1.2f;
                 if (progreso < 1f) return;
-                GestorPartida.Instancia?.Sumar(3);
-                GestorPartida.Instancia?.Aviso("Papeles recogidos  +3");
+                int pts = GestorPartida.Instancia ? GestorPartida.Instancia.Sumar(3) : 3;
+                GestorPartida.Instancia?.Aviso($"Papeles recogidos  +{pts}");
                 GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Coger, transform.position);
                 Destroy(gameObject);
                 return;
@@ -117,8 +117,8 @@ namespace TallerInformatico
             progreso += dt / tiempoSecado;
             if (progreso >= 1f)
             {
-                GestorPartida.Instancia?.Sumar(8);
-                GestorPartida.Instancia?.Aviso("Charco seco  +8");
+                int pts = GestorPartida.Instancia ? GestorPartida.Instancia.Sumar(8) : 8;
+                GestorPartida.Instancia?.Aviso($"Charco seco  +{pts}");
                 GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Reparado, transform.position);
                 Destroy(gameObject);
             }

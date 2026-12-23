@@ -21,6 +21,12 @@ namespace TallerInformatico
 
         public static int Nivel(Mejora m) => Remoto != null && (int)m < Remoto.Length ? Remoto[(int)m] : PlayerPrefs.GetInt("Taller.mejora." + m, 0);
 
+        /// <summary>Nombre que se enseña en la tienda (el del enum es la clave guardada: no se cambia).</summary>
+        public static string Nombre(Mejora m) => m == Mejora.Destornillador ? "Herramientas" : m.ToString();
+
+        /// <summary>Velocidad de reparación con la mejora de la tienda (el destornillador ya no está en el mapa y no servía de nada).</summary>
+        public static float RitmoReparar => 1f + 0.1f * Nivel(Mejora.Destornillador);
+
         public static int Precio(Mejora m) => 150 * (Nivel(m) + 1);
 
         public static string Descripcion(Mejora m) => m switch
@@ -29,7 +35,7 @@ namespace TallerInformatico
             Mejora.SAI => "Las baterías aguantan más en los apagones",
             Mejora.Zapatillas => "+10 % de velocidad",
             Mejora.Carrito => "+1 hueco en el carrito",
-            Mejora.Destornillador => "+3 usos de batería",
+            Mejora.Destornillador => "Reparas un 10 % más rápido",
             _ => ""
         };
 

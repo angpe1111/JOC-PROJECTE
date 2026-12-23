@@ -19,7 +19,7 @@ namespace TallerInformatico.Editor
     [InitializeOnLoad]
     public static class CreadorEscena
     {
-        const int VERSION = 50;   // 38 de Nailespector (muebles del aula) + compras: almacén limitado, encargado y furgoneta (cajas guardadas)
+        const int VERSION = 51;   // 38 de Nailespector (muebles del aula) + compras: almacén limitado, encargado y furgoneta (cajas guardadas)
         const string Raiz = "Assets/_Juego";
         const string Datos = Raiz + "/Datos";
         const string Mats = Raiz + "/Materiales";
@@ -77,6 +77,11 @@ namespace TallerInformatico.Editor
             var dest = Obj("Destornillador", new Color(1f, 0.75f, 0.1f), ObjetoDef.Forma.Pieza, new Vector3(0.1f, 0.1f, 0.35f));
             dest.aceleraReparacion = true; dest.usos = 6; dest.gastado = destSin;
             var diag = Obj("Portátil de diagnóstico", new Color(0.25f, 0.25f, 0.3f), ObjetoDef.Forma.Pieza, new Vector3(0.38f, 0.04f, 0.26f));
+            // extras del pasillo: pocas unidades, se reponen pidiéndolas al encargado
+            var bebida = Obj("Bebida energética", new Color(0.2f, 0.95f, 0.75f), ObjetoDef.Forma.Cilindro, new Vector3(0.13f, 0.24f, 0.13f));
+            bebida.segundosBebida = 12f;
+            var patata = Obj("Patata PC", new Color(0.78f, 0.6f, 0.32f), ObjetoDef.Forma.Cilindro, new Vector3(0.26f, 0.16f, 0.2f));
+            patata.comodin = true;
             // cajas del pedido: se compran al encargado, llegan en la furgoneta y se vacían en su hueco del almacén
             ObjetoDef CajaDe(ObjetoDef pieza, int n)
             {
@@ -86,7 +91,7 @@ namespace TallerInformatico.Editor
             }
             var empalme = Obj("Empalmadora", new Color(0.95f, 0.5f, 0.1f), ObjetoDef.Forma.Pieza, new Vector3(0.22f, 0.12f, 0.16f));
             // las cajas se crean aquí, con las demás piezas, para que GuardarDatos las guarde y entren en el catálogo de red
-            var cajasPedido = new List<ObjetoDef> { CajaDe(ram, 4), CajaDe(ssd, 4), CajaDe(fuente, 4), CajaDe(vent, 4), CajaDe(usb, 4), CajaDe(bobina, 4) };
+            var cajasPedido = new List<ObjetoDef> { CajaDe(ram, 4), CajaDe(ssd, 4), CajaDe(fuente, 4), CajaDe(vent, 4), CajaDe(usb, 4), CajaDe(bobina, 4), CajaDe(bebida, 3), CajaDe(patata, 2) };
             var escalera = Obj("Escalera", new Color(0.7f, 0.72f, 0.75f), ObjetoDef.Forma.Escalera, new Vector3(0.6f, 0.75f, 0.6f));
             escalera.solidoEnSuelo = true; escalera.velocidadAlLlevar = 0.7f;
 
@@ -154,7 +159,7 @@ namespace TallerInformatico.Editor
             Mecanicas(niveles[0], false, false, false, false, false, 0,
                 "Primer turno. Coge la pieza que pide cada avería en el almacén, métela con E y mantén F para reparar. Si reparas seguido sin que se caiga nada, haces RACHA y cada reparación vale más. Cuidado: si corres con algo en la mano por encima de un cable, tropiezas.");
             Mecanicas(niveles[1], true, true, false, false, true, 0,
-                "NUEVO: usuarios con tickets en el mostrador de soporte, el ordenador del profe que se cuelga y la impresora que se atasca (recoge los papeles). Y las TAREAS ya no salen en pantalla: ve a leerlas a la PIZARRA del aula.");
+                "NUEVO: el ordenador del profe que se cuelga y la impresora que se atasca (recoge los papeles). Y las TAREAS ya no salen en pantalla: ve a leerlas a la PIZARRA del aula.");
             Mecanicas(niveles[2], true, true, true, false, true, 70,
                 "NUEVO: poca luz, apagones (rearma el cuadro eléctrico), el becario haciendo trastadas y exámenes online (que no caiga la red). Y el PC de la pizarra puede colgarse: busca el PENDRIVE con la copia en la caja de material.");
             Mecanicas(niveles[3], true, true, true, true, true, 60,
@@ -267,8 +272,10 @@ namespace TallerInformatico.Editor
             Switch(sala, new Vector3(14.45f, 0, 1.9f), "SW-3");
             Switch(sala, new Vector3(14.45f, 0, 0.95f), "SW-4");
 
-            // ---- pasillo central: mesas para dejar cosas ----
-            for (int x = -1; x <= 1; x++) Mesa<Estacion>(sala, new Vector3(x, 0, -1.2f), colMesa, "", haciaN);
+            // ---- pasillo central: una mesa para dejar cosas y, a los lados, la bebida energética y la patata ----
+            Mesa<Estacion>(sala, new Vector3(0, 0, -1.2f), colMesa, "", haciaN);
+            Disp(sala, new Vector3(1.1f, 0, -1.2f), bebida, haciaN, 2, 6);
+            Disp(sala, new Vector3(-1.1f, 0, -1.2f), patata, haciaN, 1, 4);
 
             // ---- sala suroeste: almacén (dos filas de cajas) y muelle ----
             // los 6 objetos que se pueden coger, en una fila
@@ -278,17 +285,17 @@ namespace TallerInformatico.Editor
             // con uno solo para tantos servidores el fuego (que salta al vecino cada 18 s) se descontrolaba: uno más en cada sala
             Disp(sala, new Vector3(9.4f, 0, 0.75f), extintor, haciaN);    // sala de arriba (filas A y B), pared sur
             Disp(sala, new Vector3(14.3f, 0, -7.05f), extintor, haciaO);  // sala de abajo (filas C y D), al fondo del pasillo B (en 13.6,-3.4 quedaba en la cola de clientes del mapa nuevo)
-            foreach (var z in new[] { -6.6f, -7.7f, -8.8f }) Mesa<Estacion>(sala, new Vector3(-14.3f, 0, z), colMesa, "", haciaE);
             Mesa<Telefono>(sala, new Vector3(-4.95f, 0, -4.0f), new Color(0.55f, 0.35f, 0.25f), "Teléfono del jefe", haciaO);
 
-            // ---- sala noroeste: taller en la pared norte y mesas en la oeste ----
-            Proceso(sala, new Vector3(-13.8f, 0, 9.4f), "Clonar SO", TipoEstacion.Clonar, pClonar, false, new Color(0.55f, 0.3f, 0.85f));
-            Proceso(sala, new Vector3(-12.6f, 0, 9.4f), "Clonar SO", TipoEstacion.Clonar, pClonar, false, new Color(0.55f, 0.3f, 0.85f));
-            Proceso(sala, new Vector3(-10.2f, 0, 9.4f), "Grabar USB", TipoEstacion.GrabarUSB, pGrabar, false, new Color(0.85f, 0.3f, 0.35f));
-            Proceso(sala, new Vector3(-9.0f, 0, 9.4f), "Grabar USB", TipoEstacion.GrabarUSB, pGrabar, false, new Color(0.85f, 0.3f, 0.35f));
-            Proceso(sala, new Vector3(-7.8f, 0, 9.4f), "Crimpadora", TipoEstacion.Crimpar, pCrimpar, true, new Color(0.25f, 0.55f, 0.9f));
+            // ---- estaciones: una de cada en el taller y la otra dentro de la sala de servidores (pared sur), para no
+            //      cruzar el mapa entero cada vez que hay que clonar, grabar o crimpar ----
+            Proceso(sala, new Vector3(8.3f, 0, 0.75f), "Clonar SO", TipoEstacion.Clonar, pClonar, false, new Color(0.55f, 0.3f, 0.85f), haciaN);
+            Proceso(sala, new Vector3(-10.4f, 0, 9.4f), "Clonar SO", TipoEstacion.Clonar, pClonar, false, new Color(0.55f, 0.3f, 0.85f));
+            Proceso(sala, new Vector3(10.55f, 0, 0.75f), "Grabar USB", TipoEstacion.GrabarUSB, pGrabar, false, new Color(0.85f, 0.3f, 0.35f), haciaN);
+            Proceso(sala, new Vector3(-8.5f, 0, 9.4f), "Grabar USB", TipoEstacion.GrabarUSB, pGrabar, false, new Color(0.85f, 0.3f, 0.35f));
+            Proceso(sala, new Vector3(11.65f, 0, 0.75f), "Crimpadora", TipoEstacion.Crimpar, pCrimpar, true, new Color(0.25f, 0.55f, 0.9f), haciaN);
             Proceso(sala, new Vector3(-6.6f, 0, 9.4f), "Crimpadora", TipoEstacion.Crimpar, pCrimpar, true, new Color(0.25f, 0.55f, 0.9f));
-            foreach (var z in new[] { 6.7f, 5.5f, 4.3f, 3.1f }) Mesa<Estacion>(sala, new Vector3(-14.4f, 0, z), colMesa, "", haciaE);
+            foreach (var z in new[] { 4.3f, 3.1f }) Mesa<Estacion>(sala, new Vector3(-14.4f, 0, z), colMesa, "", haciaE);
 
             // ---- sala sureste, junto al paso: piezas de uso frecuente cerca de los servidores ----
             Mesa<Estacion>(sala, new Vector3(7.2f, 0, -4.1f), colMesa, "", haciaE);
@@ -327,7 +334,7 @@ namespace TallerInformatico.Editor
             // cajas de 4 piezas de cada cosa que hay en el almacén (la furgoneta la monta MapaNuevo)
             var puesto = Mesa<PuestoVendedor>(sala, new Vector3(-0.6f, 0, -5.4f), new Color(0.55f, 0.3f, 0.2f), "Pedidos", haciaN);
             puesto.catalogo = cajasPedido;
-            puesto.precios = new List<int> { 8, 10, 8, 6, 6, 6 };   // RAM, SSD, fuente, ventilador, USB, bobina
+            puesto.precios = new List<int> { 8, 10, 8, 6, 6, 6, 15, 25 };   // RAM, SSD, fuente, ventilador, USB, bobina, bebida, patata
             var encargado = new GameObject("Encargado del almacén").AddComponent<Npc>();
             encargado.nombreVisible = "ENCARGADO"; encargado.colorCuerpo = new Color(0.55f, 0.3f, 0.2f);
             encargado.transform.SetPositionAndRotation(new Vector3(-0.6f, 0, -6.25f), Quaternion.identity);
@@ -414,6 +421,7 @@ namespace TallerInformatico.Editor
             var son = gestores.AddComponent<GestorSonido>();
             son.puntosZumbido = new List<Vector3> { new Vector3(7, 1, 7.3f), new Vector3(10, 1, 7.3f), new Vector3(7, 1, 4.5f), new Vector3(10, 1, 4.5f), new Vector3(10.5f, 1, -8.6f), new Vector3(12.5f, 1, -8.6f) };
 
+            Optimizar("Decoración", "Detalles de las salas", "Mapa nuevo");
             EditorSceneManager.SaveScene(escena, EscenaRuta);
             var lista = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             if (!lista.Exists(s => s.path == EscenaRuta)) lista.Insert(0, new EditorBuildSettingsScene(EscenaRuta, true));
@@ -630,15 +638,15 @@ namespace TallerInformatico.Editor
                 Caja(t, new Vector3(0, 0.6f + i * 0.18f, -0.36f), new Vector3(1.3f, 0.05f, 0.04f), new Color(0.55f, 0.58f, 0.62f), "Rejilla");
         }
 
-        static void Disp(Transform padre, Vector3 pos, ObjetoDef def, Vector3? lado = null)
+        static void Disp(Transform padre, Vector3 pos, ObjetoDef def, Vector3? lado = null, int existencias = 4, int maximo = 8)
         {
             var d = Mesa<Dispensador>(padre, pos, Color.Lerp(def.color, Color.white, 0.2f), def.nombre, lado);
-            d.objeto = def;
+            d.objeto = def; d.existencias = existencias; d.maximo = maximo;
         }
 
-        static void Proceso(Transform padre, Vector3 pos, string etiqueta, TipoEstacion tipo, ProcesoDef proc, bool manual, Color c)
+        static void Proceso(Transform padre, Vector3 pos, string etiqueta, TipoEstacion tipo, ProcesoDef proc, bool manual, Color c, Vector3? lado = null)
         {
-            var e = Mesa<EstacionProceso>(padre, pos, c, etiqueta, Vector3.back);
+            var e = Mesa<EstacionProceso>(padre, pos, c, etiqueta, lado ?? Vector3.back);
             e.tipo = tipo; e.manual = manual;
             e.procesos = new List<ProcesoDef> { proc };
         }
@@ -1117,6 +1125,30 @@ namespace TallerInformatico.Editor
                 // se usa desde delante: el lado abierto (hacia el sur)
                 go.AddComponent<Dispensador>().ConfigurarDePared(extintor, Mathf.Max(0.8f, b.center.y), Vector3.back);
             }
+        }
+
+        /// <summary>
+        /// Rendimiento: los muebles que no se mueven nunca se marcan como estáticos (Unity los dibuja juntos, en muchas
+        /// menos llamadas) y las cosas pequeñas no hacen sombra. Fuera lo que se mueve, cambia o gira hacia la cámara.
+        /// </summary>
+        static void Optimizar(params string[] raices)
+        {
+            int quietos = 0, sinSombra = 0;
+            foreach (var nombre in raices)
+            {
+                var raiz = GameObject.Find(nombre);
+                if (!raiz) continue;
+                foreach (var r in raiz.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    if (r.GetComponent<TextMesh>() || r.GetComponentInParent<Furgoneta>(true) || r.GetComponentInParent<Npc>(true)
+                        || r.GetComponentInParent<Estacion>(true) || r.GetComponentInParent<MirarCamara>(true) || r.GetComponentInParent<PantallaGrafica>(true)) continue;
+                    var tam = r.bounds.size;
+                    if (Mathf.Max(tam.x, tam.y, tam.z) < 0.3f) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; sinSombra++; }
+                    GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
+                    quietos++;
+                }
+            }
+            Debug.Log($"[Taller] Optimizado: {quietos} muebles estáticos, {sinSombra} cosas pequeñas sin sombra.");
         }
 
         static List<Vector3> Puntos(params float[] xz)

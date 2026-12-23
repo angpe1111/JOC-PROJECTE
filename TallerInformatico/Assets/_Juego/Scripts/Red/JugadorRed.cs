@@ -158,13 +158,13 @@ namespace TallerInformatico
         [Rpc(SendTo.Owner)]
         public void AturdirRpc(float segundos) { jugador.Aturdir(segundos); }
 
-        /// <summary>Se ha tomado un café en la máquina (lo decide el anfitrión): el dueño va más rápido.</summary>
         /// <summary>El anfitrión le da un logro a este jugador (p. ej. evacuar en el simulacro).</summary>
         [Rpc(SendTo.Owner)]
         public void LogroRpc(byte id) { Logros.Conseguir((Logros.Id)id); }
 
+        /// <summary>Café, bebida energética o subidón de Albert (lo decide el anfitrión): el dueño va más rápido.</summary>
         [Rpc(SendTo.Owner)]
-        public void CafeRpc(float segundos) { jugador.CafeLocal(segundos); }
+        public void ImpulsoRpc(byte tipo, float segundos) { jugador.ImpulsoLocal((Jugador.Impulso)tipo, segundos); }
 
         public override void OnNetworkDespawn()
         {

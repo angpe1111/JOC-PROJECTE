@@ -52,7 +52,7 @@ namespace TallerInformatico
         bool HayJugadorCerca()
         {
             // con un poco de margen al salir, para que no parpadee justo en el borde
-            float r2 = cerca ? (radioCerca + 0.8f) * (radioCerca + 0.8f) : radioCerca * radioCerca;
+            float r = cerca ? radioCerca + Mathf.Min(0.8f, radioCerca * 0.12f) : radioCerca, r2 = r * r;
             cerca = false;
             foreach (var j in Jugador.Todos)
             {

@@ -30,11 +30,11 @@ namespace TallerInformatico
     {
         public const ushort Puerto = 7777;
         public const int MaxJugadores = 6;
-        const string MsgFoto = "Taller.Foto", MsgAviso = "Taller.Aviso", MsgSonido = "Taller.Sonido", MsgRecargar = "Taller.Recargar", MsgAula = "Taller.Aula", MsgLogro = "Taller.Logro";
+        const string MsgFoto = "Taller.Foto", MsgAviso = "Taller.Aviso", MsgSonido = "Taller.Sonido", MsgRecargar = "Taller.Recargar", MsgAula = "Taller.Aula", MsgLogro = "Taller.Logro", MsgMarca = "Taller.Marca";
         const float CadaFoto = 1f / 15f;
-        const byte VersionFoto = 3;   // 3: dificultad, racha, novedades, papeles y pizarra
+        const byte VersionFoto = 5;   // 5: averías para dos y resumen del turno; 4: sucesos (hora punta, VIP, ciberataque); 3: dificultad, racha, novedades, papeles y pizarra
 
-        public enum Accion : byte { Pulsar, SoltarSuelo, DejarCarrito, CambiarSeleccion, Vendedor, Contratar }
+        public enum Accion : byte { Pulsar, SoltarSuelo, DejarCarrito, CambiarSeleccion, Vendedor, Contratar, Habilidad, Beber, Marcar }
         enum TipoDinamico : byte { EnSuelo, Carrito, Charco, Cable, Cliente }
 
         public static Red Instancia { get; private set; }
@@ -288,6 +288,12 @@ namespace TallerInformatico
                 r.ReadValueSafe(out byte id);
                 Logros.Conseguir((Logros.Id)id);
             });
+            cm.RegisterNamedMessageHandler(MsgMarca, (de, r) =>
+            {
+                r.ReadValueSafe(out int dueno); r.ReadValueSafe(out byte color); r.ReadValueSafe(out Vector3 p);
+                r.ReadValueSafe(out string quien); r.ReadValueSafe(out string texto);
+                if (!NM.IsServer) Marcas.Poner(dueno, quien, ColorJugador.Colores[Mathf.Clamp(color, 0, ColorJugador.Colores.Length - 1)], p, texto);
+            });
             cm.RegisterNamedMessageHandler(MsgRecargar, (de, r) =>
             {
                 Anotar("recibo: recargar la sala");
@@ -457,6 +463,15 @@ namespace TallerInformatico
             NM.CustomMessagingManager.SendNamedMessage(MsgLogro, Clientes(), w, NetworkDelivery.Reliable);
         }
 
+        /// <summary>El anfitrión enseña una marca ("¡aquí!") a los demás ordenadores.</summary>
+        public static void DifundirMarca(int dueno, string quien, int color, Vector3 pos, string texto)
+        {
+            if (!HayOtros) return;
+            using var w = new FastBufferWriter(256, Allocator.Temp, 4096);
+            w.WriteValueSafe(dueno); w.WriteValueSafe((byte)Mathf.Max(0, color)); w.WriteValueSafe(pos); w.WriteValueSafe(quien); w.WriteValueSafe(texto);
+            NM.CustomMessagingManager.SendNamedMessage(MsgMarca, Clientes(), w, NetworkDelivery.Reliable);
+        }
+
         // ------------------------------------------------------------------ acciones de los jugadores
         /// <summary>Referencia a una estación que entienden todos: estática (índice + 1) o dinámica (-id). 0 = nada.</summary>
         public static int Ref(Estacion e)
@@ -490,6 +505,9 @@ namespace TallerInformatico
                     case Accion.SoltarSuelo: j.EjecutarSoltarAlSuelo(); break;
                     case Accion.DejarCarrito: j.EjecutarDejarCarrito(); break;
                     case Accion.CambiarSeleccion: j.EjecutarCambiarSeleccion(); break;
+                    case Accion.Habilidad: j.EjecutarHabilidad(); break;
+                    case Accion.Beber: j.EjecutarBeber(); break;
+                    case Accion.Marcar: j.EjecutarMarcar(Resolver(objetivo)); break;
                     case Accion.Vendedor:
                         var pv = PuestoVendedor.Instancia;
                         if (pv && j.Alcanza(pv, 3.5f)) pv.Encargar(j, objetivo);
@@ -589,6 +607,8 @@ namespace TallerInformatico
                     w.WriteValueSafe((short)gm.posibles.IndexOf(m.def)); w.WriteValueSafe(m.restante);
                     w.WriteValueSafe((short)m.progreso); w.WriteValueSafe(m.uptimeSeguido);
                 }
+
+            GestorSucesos.Instancia.EscribirRed(w);
 
             // 1) lo que aparece y desaparece: dónde está y qué es
             var dins = bufDin; dins.Clear();
@@ -723,6 +743,8 @@ namespace TallerInformatico
                 if (gm && def >= 0 && def < gm.posibles.Count)
                     gm.activas.Add(new GestorMisiones.Mision { def = gm.posibles[def], restante = rest, progreso = prog, uptimeSeguido = up });
             }
+
+            GestorSucesos.Instancia.LeerRed(r);
 
             // 1) dinámicos
             vistos.Clear();

@@ -1,9 +1,9 @@
-"""Bailes nuevos de la ruleta: el 67 y el caballito. Para Poxe y Albert.
+"""Bailes nuevos de la ruleta: el 67, el caballito y el rebote. Para Poxe y Albert.
 
 Se ejecuta en Blender con Poxe.blend o Albert.blend abierto:
   blender --background Arte/Personajes/Albert/Albert.blend --python Arte/scripts/bailes_nuevos.py
 Reutiliza las funciones de animaciones_extra.py (y, a través de él, las del personaje),
-hornea los dos clips, guarda el .blend y exporta el FBX con todas las animaciones.
+hornea los clips, guarda el .blend y exporta el FBX con todas las animaciones.
 """
 import bpy, math, os
 from mathutils import Vector
@@ -74,13 +74,38 @@ def baile_caballito(f, N=64):
     suelo_(0.07 * salto)
 
 
+def baile_rebote(f, N=40):
+    """EL REBOTE: botes de rodillas a ritmo doble con el cuerpo meciéndose de lado a lado, un talón que sale
+    hacia fuera en cada bote y los brazos en péndulo: uno sube doblado por delante mientras el otro barre atrás"""
+    reset(); u = f / N
+    w = math.sin(2 * math.pi * u)                                # vaivén: izquierda y derecha
+    bote = 0.5 - 0.5 * math.cos(2 * math.pi * u * 4)             # cuatro botes por ciclo
+    mover("Hips", (0.09 * w, 0, 0)); girar("Hips", (0, 0, 1), 0.16 * w)
+    apuntar("Spine", (-0.10 * w, -0.05, 1)); apuntar("Spine1", (-0.12 * w, -0.04 - 0.04 * bote, 1)); apuntar("Spine2", (-0.08 * w, 0.02, 1))
+    girar("Spine2", (0, 0, 1), -0.22 * w)                        # hombros al contrario que la cadera
+    apuntar("Neck", (0, 0.02, 1)); apuntar("Head", (0.10 * w, -0.06 + 0.12 * bote, 1))
+    for L, s in (("Left", 1), ("Right", -1)):
+        fuera = max(0.0, -s * w) * bote                          # la pierna libre marca hacia fuera
+        dobla = 0.10 + 0.26 * bote
+        apuntar(L + "UpLeg", (s * (0.17 + 0.28 * fuera), -dobla, -1)); apuntar(L + "Leg", (s * (0.04 + 0.18 * fuera), dobla * 1.15, -1))
+        apuntar(L + "Foot", (s * (0.28 + 0.4 * fuera), -1, -0.42 + 0.25 * fuera))
+        k = 0.5 + 0.5 * s * w                                    # 1 = brazo arriba, 0 = brazo atrás
+        arm = Vector((s * 0.42, 0.38, -0.85)).lerp(Vector((s * 0.50, -0.80, -0.10)), k)
+        fore = Vector((s * 0.25, 0.10, -1)).lerp(Vector((-s * 0.15, -0.55, 0.95)), k)
+        apuntar(L + "Shoulder", (s, 0, 0.08 + 0.22 * k)); apuntar(L + "Arm", tuple(arm)); apuntar(L + "ForeArm", tuple(fore)); apuntar(L + "Hand", tuple(fore))
+        manos(L, 0.75)
+    colet(0.16 * w, 0.12 * bote)
+    suelo_(0.0)
+
+
 from mathutils import Vector
 
 if __name__ == "__main__":
-    for vieja in ("Baile_67", "Baile_Caballito"):
+    for vieja in ("Baile_67", "Baile_Caballito", "Baile_Rebote"):
         if vieja in bpy.data.actions: bpy.data.actions.remove(bpy.data.actions[vieja])
     hornear("Baile_67", baile_67, 20, 1)
     hornear("Baile_Caballito", baile_caballito, 64, 1)
+    hornear("Baile_Rebote", baile_rebote, 40, 1)
     rig.animation_data.action = None
     if rig.mode != 'OBJECT': bpy.ops.object.mode_set(mode='OBJECT')
     bpy.ops.wm.save_mainfile()

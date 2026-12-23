@@ -8,19 +8,19 @@ namespace TallerInformatico
     /// </summary>
     public static class Teclas
     {
-        public enum Accion { Arriba, Abajo, Izquierda, Derecha, Correr, Coger, Reparar, Soltar, Carrito, Pieza, Vista, Bailes, Mapa, Reiniciar }
+        public enum Accion { Arriba, Abajo, Izquierda, Derecha, Correr, Coger, Reparar, Soltar, Carrito, Pieza, Vista, Bailes, Mapa, Reiniciar, Habilidad, Marcar }
 
         public static readonly string[] Nombres =
         {
             "Andar arriba", "Andar abajo", "Andar izquierda", "Andar derecha", "Correr", "Coger / dejar", "Reparar (mantener)",
-            "Soltar al suelo", "Aparcar el carrito", "Cambiar pieza", "Cambiar de vista", "Ruleta de bailes", "Mapa grande", "Reiniciar turno (x2)",
+            "Soltar al suelo", "Aparcar el carrito", "Cambiar pieza", "Cambiar de vista", "Ruleta de bailes", "Mapa grande", "Reiniciar turno (x2)", "Habilidad del personaje", "Señalar a los compañeros",
         };
 
         static readonly KeyCode[,] PorDefecto =
         {
             { KeyCode.W, KeyCode.UpArrow }, { KeyCode.S, KeyCode.DownArrow }, { KeyCode.A, KeyCode.LeftArrow }, { KeyCode.D, KeyCode.RightArrow },
             { KeyCode.LeftShift, KeyCode.None }, { KeyCode.E, KeyCode.Return }, { KeyCode.F, KeyCode.RightShift }, { KeyCode.Q, KeyCode.RightControl },
-            { KeyCode.G, KeyCode.Backspace }, { KeyCode.Tab, KeyCode.End }, { KeyCode.V, KeyCode.None }, { KeyCode.B, KeyCode.None }, { KeyCode.N, KeyCode.None }, { KeyCode.R, KeyCode.None },
+            { KeyCode.G, KeyCode.Backspace }, { KeyCode.Tab, KeyCode.End }, { KeyCode.V, KeyCode.None }, { KeyCode.B, KeyCode.None }, { KeyCode.N, KeyCode.None }, { KeyCode.R, KeyCode.None }, { KeyCode.H, KeyCode.PageDown }, { KeyCode.C, KeyCode.PageUp },
         };
 
         public static int Cantidad => Nombres.Length;
@@ -57,7 +57,7 @@ namespace TallerInformatico
             j.izquierda = Tecla(n, Accion.Izquierda); j.derecha = Tecla(n, Accion.Derecha);
             j.correr = Tecla(n, Accion.Correr); j.accion = Tecla(n, Accion.Coger); j.trabajar = Tecla(n, Accion.Reparar);
             j.soltarSuelo = Tecla(n, Accion.Soltar); j.dejarCarrito = Tecla(n, Accion.Carrito); j.cambiarPieza = Tecla(n, Accion.Pieza);
-            j.cambiarVista = Tecla(n, Accion.Vista); j.ruleta = Tecla(n, Accion.Bailes);
+            j.cambiarVista = Tecla(n, Accion.Vista); j.ruleta = Tecla(n, Accion.Bailes); j.habilidad = Tecla(n, Accion.Habilidad); j.marcar = Tecla(n, Accion.Marcar);
         }
 
         public static void AplicarATodos() { foreach (var j in Jugador.Todos) if (j && j.EsPropio) Aplicar(j); }
@@ -80,6 +80,8 @@ namespace TallerInformatico
                 case KeyCode.Backspace: return "Retroceso";
                 case KeyCode.Delete: return "Supr";
                 case KeyCode.End: return "Fin";
+                case KeyCode.PageDown: return "Av Pág";
+                case KeyCode.PageUp: return "Re Pág";
                 case KeyCode.Home: return "Inicio";
                 case KeyCode.UpArrow: return "Flecha arriba";
                 case KeyCode.DownArrow: return "Flecha abajo";

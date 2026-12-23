@@ -33,6 +33,8 @@ namespace TallerInformatico
         public KeyCode dejarCarrito = KeyCode.G;
         public KeyCode cambiarPieza = KeyCode.Tab;
         public KeyCode cambiarVista = KeyCode.V;
+        public KeyCode habilidad = KeyCode.H;
+        public KeyCode marcar = KeyCode.C;
         public KeyCode saltar = KeyCode.None;
         [Tooltip("El salto está quitado del juego; activarlo lo vuelve a permitir (sin tecla asignada)")]
         public bool puedeSaltar;
@@ -208,23 +210,104 @@ namespace TallerInformatico
             get
             {
                 float m = 1f + 0.1f * Progreso.Nivel(Progreso.Mejora.Zapatillas);
-                if (Time.time < cafeHasta) m *= 1.35f;
+                if (Time.time < impulsoHasta) m *= FuerzaImpulso[(int)impulso];
                 if (ConCarrito) m *= 0.75f;
                 else if (enMano) m *= enMano.Def.velocidadAlLlevar;
                 return m;
             }
         }
-        // ---- café (máquina del pasillo) ----
-        float cafeHasta;
-        /// <summary>¿Va con el subidón del café?</summary>
-        public bool ConCafe => Time.time < cafeHasta;
-        /// <summary>Se toma un café: va más rápido unos segundos (lo decide el anfitrión; al dueño se le avisa).</summary>
-        public void TomarCafe(float segundos)
+        // ---- impulsos de velocidad: café, bebida energética y la habilidad de Albert ----
+        public enum Impulso : byte { Cafe, Bebida, Subidon }
+        static readonly float[] FuerzaImpulso = { 1.35f, 1.5f, 1.25f };
+        Impulso impulso;
+        float impulsoHasta;
+        public bool ConImpulso => Time.time < impulsoHasta;
+        public Impulso ImpulsoActual => impulso;
+        public float ImpulsoRestante => Mathf.Max(0, impulsoHasta - Time.time);
+        /// <summary>Va más rápido unos segundos (lo decide el anfitrión; al dueño se le avisa).</summary>
+        public void DarImpulso(Impulso tipo, float segundos)
         {
-            cafeHasta = Time.time + segundos;
-            if (red && !red.IsOwner) red.CafeRpc(segundos);
+            ImpulsoLocal(tipo, segundos);
+            if (red && !red.IsOwner) red.ImpulsoRpc((byte)tipo, segundos);
         }
-        public void CafeLocal(float segundos) { cafeHasta = Time.time + segundos; }
+        public void ImpulsoLocal(Impulso tipo, float segundos)
+        {
+            // uno más flojo no pisa a otro más fuerte que aún dura
+            if (ConImpulso && FuerzaImpulso[(int)impulso] > FuerzaImpulso[(int)tipo]) return;
+            impulsoHasta = Mathf.Max(Time.time + segundos, impulso == tipo ? impulsoHasta : 0);
+            impulso = tipo;
+        }
+
+        // ---- habilidades de cada personaje ----
+        ModelosJugador modelos;
+        /// <summary>Personaje que lleva puesto (índice en Personajes.Nombres).</summary>
+        public int Personaje
+        {
+            get { if (!modelos) modelos = GetComponent<ModelosJugador>(); return modelos ? Mathf.Max(0, modelos.Actual) : 0; }
+        }
+        /// <summary>Segundos entre hackeos de Raúl.</summary>
+        public const float EsperaHackeo = 15f;
+        /// <summary>Segundos que Albert va más rápido después de reparar.</summary>
+        public const float SegundosSubidon = 6f;
+        float hackeoListoEn;
+        public bool PuedeHackear => Personaje == Personajes.Raul;
+        public float HackeoRestante => Mathf.Max(0, hackeoListoEn - Time.time);
+
+        /// <summary>El servidor averiado más urgente que se puede arreglar a distancia (los que arden, no: hay que apagarlos).</summary>
+        static Servidor ObjetivoHackeo()
+        {
+            var ga = GestorAverias.Instancia;
+            if (!ga) return null;
+            Servidor mejor = null; float urgencia = float.MaxValue;
+            foreach (var s in ga.Equipos)
+            {
+                if (!s || s.tipo != TipoDispositivo.Servidor || !s.Roto || s.EnLlamas || !s.Averia) continue;
+                float u = s.Estado == Servidor.EstadoServidor.Caido ? -s.TiempoCaido : s.Restante;
+                if (u < urgencia) { urgencia = u; mejor = s; }
+            }
+            return mejor;
+        }
+
+        /// <summary>Tecla de habilidad: Raúl repara un servidor a distancia. (La de Albert salta sola al reparar.)</summary>
+        public void UsarHabilidad()
+        {
+            var gp = GestorPartida.Instancia;
+            if (!PuedeHackear) { gp?.AvisoLocal("La habilidad de Albert salta sola cada vez que repara"); return; }
+            if (HackeoRestante > 0) { gp?.AvisoLocal($"Hackeo a distancia: faltan {Mathf.CeilToInt(HackeoRestante)} s"); return; }
+            if (!ObjetivoHackeo()) { gp?.AvisoLocal("No hay ningún servidor que hackear"); return; }
+            if (PideAlAnfitrion) { hackeoListoEn = Time.time + EsperaHackeo; red.Pedir(Red.Accion.Habilidad, 0); return; }
+            using (Red.Como(this)) EjecutarHabilidad();
+        }
+
+        public void EjecutarHabilidad()
+        {
+            // medio segundo de margen: al que juega en red su reloj le puede ir un poco por delante
+            if (!PuedeHackear || HackeoRestante > 0.5f) return;
+            var gp = GestorPartida.Instancia;
+            if (gp && !gp.Jugando) return;
+            var s = ObjetivoHackeo();
+            if (!s) return;
+            hackeoListoEn = Time.time + EsperaHackeo;
+            s.Hackear(this);
+        }
+
+        /// <summary>Se bebe la bebida energética que lleva (tecla de reparar).</summary>
+        public void Beber()
+        {
+            if (!Lleva || Lleva.Def.segundosBebida <= 0) return;
+            if (PideAlAnfitrion) { red.Pedir(Red.Accion.Beber, 0); return; }
+            using (Red.Como(this)) EjecutarBeber();
+        }
+
+        public void EjecutarBeber()
+        {
+            if (!Lleva || Lleva.Def.segundosBebida <= 0) return;
+            float seg = Lleva.Def.segundosBebida;
+            Destroy(Soltar().gameObject);
+            DarImpulso(Impulso.Bebida, seg);
+            GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Cafe, transform.position);
+            GestorPartida.Instancia?.Aviso("¡Bebida energética! Corres mucho más un rato");
+        }
 
         // ---- estadísticas del turno (las cuenta quien lleva la partida) ----
         public int StatReparaciones { get; set; }
@@ -260,6 +343,7 @@ namespace TallerInformatico
         }
         // botones del mando (Xbox): A=0 coger · B=1 soltar · X=2 reparar · Y=3 saltar · LB=4 correr · RB=5 pieza · Back=6 carrito · Start=7 pausa
         bool PulsaAccion => Input.GetKeyDown(accion) || MandoPulsado(0);
+        bool PulsaTrabajo => Input.GetKeyDown(trabajar) || (usaRaton && Input.GetMouseButtonDown(0)) || MandoPulsado(2);
         bool MantieneTrabajo => Input.GetKey(trabajar) || (usaRaton && Input.GetMouseButton(0)) || MandoMantenido(2);
 
         bool Pesado => ConCarrito || (enMano && enMano.Def.velocidadAlLlevar < 0.99f);
@@ -271,8 +355,8 @@ namespace TallerInformatico
 
             var gp = GestorPartida.Instancia;
             bool jugando = !gp || gp.ControlActivo;
-            float fov = vistaCenital ? 40f : Opciones.CampoVision;
-            if (camara && Mathf.Abs(camara.fieldOfView - fov) > 0.1f) camara.fieldOfView = fov;
+            if (JugadoresLocales.Compartida && !vistaCenital) { vistaCenital = true; AplicarVista(); }   // los dos en la misma cámara: solo desde arriba
+            if (camara && transT <= 0 && Mathf.Abs(camara.fieldOfView - FovVista) > 0.1f) camara.fieldOfView = FovVista;   // volando entre vistas lo mezcla LateUpdate
             if (usaRaton)
             {
                 Cursor.lockState = jugando ? CursorLockMode.Locked : CursorLockMode.None;
@@ -290,7 +374,7 @@ namespace TallerInformatico
                 {
                     if (usaRaton) Girar(Input.GetAxis("Mouse X") * s, (Opciones.InvertirY ? 1 : -1) * Input.GetAxis("Mouse Y") * s);
                     // en primera persona, alejar con la rueda vuelve a subir al cielo
-                    if (usaRaton && primeraPersona && Input.mouseScrollDelta.y < 0) { vistaCenital = true; focoListo = false; distanciaCenital = 10f; AplicarVista(true); }
+                    if (usaRaton && primeraPersona && Input.mouseScrollDelta.y < 0) { distanciaCenital = 10f; PonerVista(true, false); }
                 }
                 else
                 {
@@ -299,26 +383,27 @@ namespace TallerInformatico
                     {
                         // la rueda acerca la cámara; acercándola del todo se baja a primera persona
                         float rueda = Input.mouseScrollDelta.y;
-                        if (rueda > 0 && distanciaCenital <= 10.01f) { vistaCenital = false; primeraPersona = true; AplicarVista(true); }
+                        if (rueda > 0 && distanciaCenital <= 10.01f && !JugadoresLocales.Compartida) PonerVista(false, true);
                         else distanciaCenital = Mathf.Clamp(distanciaCenital - rueda * 1.5f, 10f, 30f);
                     }
                 }
                 if (Aturdido <= 0)
                 {
                     // en la vista desde arriba se anda según la pantalla (W = hacia arriba) y el personaje se gira solo
-                    Vector3 adelante = vistaCenital ? Vector3.forward : transform.forward, lado = vistaCenital ? Vector3.right : transform.right;
-                    if (Input.GetKey(arriba)) dir += adelante;
-                    if (Input.GetKey(abajo)) dir -= adelante;
-                    if (Input.GetKey(derecha)) dir += lado;
-                    if (Input.GetKey(izquierda)) dir -= lado;
-                    var pal = Palanca();
-                    if (pal != Vector2.zero) dir += adelante * pal.y + lado * pal.x;
+                    var mando2 = Palanca();
+                    if (Input.GetKey(arriba)) mando2.y += 1;
+                    if (Input.GetKey(abajo)) mando2.y -= 1;
+                    if (Input.GetKey(derecha)) mando2.x += 1;
+                    if (Input.GetKey(izquierda)) mando2.x -= 1;
+                    dir = DireccionSegunVista(mando2);
                     corriendo = (Input.GetKey(correr) || MandoMantenido(4)) && !Pesado;
                 }
                 if (Input.GetKeyDown(cambiarVista)) SiguienteVista();
                 if (Input.GetKeyDown(soltarSuelo) || MandoPulsado(1)) SoltarAlSuelo();
                 if (Input.GetKeyDown(dejarCarrito) || MandoPulsado(6)) DejarCarrito();
                 if (Input.GetKeyDown(cambiarPieza) || MandoPulsado(5)) CambiarSeleccion();
+                if (Input.GetKeyDown(habilidad) || MandoPulsado(3)) UsarHabilidad();
+                if (Input.GetKeyDown(marcar) || (usaRaton && Input.GetMouseButtonDown(2)) || MandoPulsado(9)) MarcarAqui();
             }
             // movimiento fluido: la dirección gira en curva hacia la pulsada y la velocidad sube y baja poco a poco
             // (con teclado deja de ir solo en 8 direcciones; con mando, la palanca vale en cualquier ángulo e intensidad)
@@ -358,10 +443,39 @@ namespace TallerInformatico
             if (jugando && Aturdido <= 0)
             {
                 if (PulsaAccion) PulsarAccion();
+                if (PulsaTrabajo && Lleva && Lleva.Def.segundosBebida > 0) Beber();
                 if (MantieneTrabajo) MantenerTrabajo(Time.deltaTime);
             }
             Animar();
             Pasos();
+        }
+
+        // ---- cambiar de vista andando: "adelante" significa otra cosa en cada vista. Mientras no se suelte o cambie la
+        // dirección pulsada se sigue yendo hacia donde se iba (si no, el personaje pegaba un volantazo al pulsar V).
+        bool rumboGuardado;
+        float rumboGiro;          // grados que hay que sumar a los ejes de la vista nueva
+        Vector2 rumboTeclas, ultimasTeclas;
+
+        float EjeVista => vistaCenital ? 0 : transform.eulerAngles.y;
+
+        Vector3 DireccionSegunVista(Vector2 teclas)
+        {
+            ultimasTeclas = teclas;
+            if (rumboGuardado && (teclas.sqrMagnitude < 0.04f || Vector2.Angle(teclas, rumboTeclas) > 30f)) rumboGuardado = false;
+            float eje = EjeVista + (rumboGuardado ? rumboGiro : 0);
+            return Quaternion.Euler(0, eje, 0) * new Vector3(teclas.x, 0, teclas.y);
+        }
+
+        /// <summary>Cambia de vista conservando el rumbo y volando la cámara desde donde está.</summary>
+        void PonerVista(bool cenital, bool primera)
+        {
+            float antes = EjeVista + (rumboGuardado ? rumboGiro : 0);
+            vistaCenital = cenital; primeraPersona = primera && !cenital;
+            if (cenital) { focoListo = false; PonerPitch(0); }
+            rumboGuardado = ultimasTeclas.sqrMagnitude >= 0.04f;
+            rumboTeclas = ultimasTeclas;
+            rumboGiro = Mathf.DeltaAngle(EjeVista, antes);
+            AplicarVista(true);
         }
 
         /// <summary>Pasos: un "tap" suave al andar (más seguido al correr) y metros recorridos.</summary>
@@ -459,36 +573,45 @@ namespace TallerInformatico
         [Tooltip("Segundos que tarda la cámara en volar de una vista a otra")]
         public float duracionTransicion = 0.45f;
         float zoomSuave;
-        Vector3 transDesdePos; Quaternion transDesdeRot; float transT;
+        Vector3 transDesdePos;      // respecto al jugador: si va andando, el punto de salida va con él
+        Quaternion transDesdeRot; float transDesdeFov, transT;
+        float FovVista => vistaCenital ? 40f : Opciones.CampoVision;
+
+        void EmpezarTransicion()
+        {
+            if (!camara || duracionTransicion <= 0) return;
+            transDesdePos = camara.transform.position - transform.position;
+            transDesdeRot = camara.transform.rotation;
+            transDesdeFov = camara.fieldOfView;
+            transT = duracionTransicion;
+        }
 
         void LateUpdate()
         {
             if (!camara || !EsPropio) return;
-            bool enTransicion = transT > 0;
-            if (enTransicion && primeraPersona && !vistaCenital) { camara.transform.localPosition = Vector3.zero; camara.transform.localRotation = Quaternion.identity; }
-            ColocarCamara();
-            if (!enTransicion) return;
+            if (JugadoresLocales.Compartida && numeroLocal > 0) return;   // la cámara de los dos la lleva el jugador 1
+            AjustarPlanoCercano();
+            ColocarCamara();   // siempre deja la cámara en su sitio definitivo, sin arrastrar nada del fotograma anterior
+            if (transT <= 0) return;
             // del sitio viejo al nuevo con una curva suave (sin saltos al cambiar de vista)
             transT = Mathf.Max(0, transT - Time.deltaTime);
             float k = Mathf.SmoothStep(0, 1, 1 - transT / duracionTransicion);
-            camara.transform.SetPositionAndRotation(Vector3.Lerp(transDesdePos, camara.transform.position, k), Quaternion.Slerp(transDesdeRot, camara.transform.rotation, k));
-            if (transT <= 0 && primeraPersona && !vistaCenital) { camara.transform.localPosition = Vector3.zero; camara.transform.localRotation = Quaternion.identity; }
+            if (transT > 0)
+                camara.transform.SetPositionAndRotation(
+                    Vector3.Lerp(transform.position + transDesdePos, camara.transform.position, k),
+                    Quaternion.Slerp(transDesdeRot, camara.transform.rotation, k));
+            camara.fieldOfView = Mathf.Lerp(transDesdeFov, FovVista, k);
         }
 
         void ColocarCamara()
         {
             // fin del turno o bailando: la cámara se pone delante para verte
-            bool cel = Celebrando || Baile > 0;
+            bool cel = Celebrando || (Baile > 0 && !JugadoresLocales.Compartida);
             if (cel != VistaDeCelebracion)
             {
                 VistaDeCelebracion = cel;
                 if (!cel) AplicarVista(true);
-                else
-                {
-                    transDesdePos = camara.transform.position;
-                    transDesdeRot = camara.transform.rotation;
-                    transT = duracionTransicion;
-                }
+                else EmpezarTransicion();
             }
             if (cel)
             {
@@ -509,17 +632,33 @@ namespace TallerInformatico
             {
                 // como en los juegos de cocina cooperativos: cámara alta e inclinada que sigue al jugador con suavidad
                 var objetivo = transform.position + Vector3.up * 0.9f;
+                float distancia = distanciaCenital;
+                var otro = JugadoresLocales.Compartida ? JugadoresLocales.Segundo : null;
+                if (otro)
+                {
+                    // cámara para los dos: en medio de ambos y lo bastante lejos para que quepan (con 3 m de aire alrededor)
+                    var sep = otro.transform.position - transform.position;
+                    objetivo += sep * 0.5f;
+                    float tan = Mathf.Tan(camara.fieldOfView * 0.5f * Mathf.Deg2Rad);
+                    float ancho = (Mathf.Abs(sep.x) * 0.5f + 3f) / (tan * camara.aspect);
+                    float fondo = (Mathf.Abs(sep.z) * 0.5f * Mathf.Sin(inclinacionCenital * Mathf.Deg2Rad) + 3f) / tan
+                                  + Mathf.Abs(sep.z) * 0.5f * Mathf.Cos(inclinacionCenital * Mathf.Deg2Rad);
+                    distancia = Mathf.Min(Mathf.Max(distancia, ancho, fondo), 42f);
+                }
                 focoCamara = focoListo ? Vector3.Lerp(focoCamara, objetivo, 1f - Mathf.Exp(-6f * Time.deltaTime)) : objetivo;
                 focoListo = true;
-                zoomSuave = zoomSuave <= 0 || transT > 0 ? distanciaCenital :
-                    Mathf.Lerp(zoomSuave, distanciaCenital, 1f - Mathf.Exp(-13f * Time.deltaTime));
+                zoomSuave = zoomSuave <= 0 || transT > 0 ? distancia :
+                    Mathf.Lerp(zoomSuave, distancia, 1f - Mathf.Exp(-13f * Time.deltaTime));
                 var rot = Quaternion.Euler(inclinacionCenital, 0, 0);
                 camara.transform.SetPositionAndRotation(focoCamara - rot * Vector3.forward * zoomSuave, rot);
-                OcultarLoQueTapa();
+                OcultarLoQueTapa(transform.position);
+                if (otro) OcultarLoQueTapa(otro.transform.position);
                 return;
             }
+            // el giro se repone siempre: durante el vuelo entre vistas se escribe encima, y si no se quedaba torcida para siempre
+            camara.transform.localRotation = Quaternion.identity;
+            if (primeraPersona) { camara.transform.localPosition = Vector3.zero; return; }
             // en tercera persona, la cámara se acerca si hay algo detrás (no atraviesa racks ni paredes)
-            if (primeraPersona) return;
             var deseada = ojos.TransformPoint(offsetTerceraPersona);
             var dir = deseada - ojos.position;
             if (Physics.SphereCast(ojos.position, 0.2f, dir.normalized, out var hit, dir.magnitude, ~0, QueryTriggerInteraction.Ignore)
@@ -531,12 +670,12 @@ namespace TallerInformatico
 
         static readonly RaycastHit[] tapan = new RaycastHit[16];
         /// <summary>Lo alto que queda entre la cámara y el personaje (racks, armarios) se vuelve invisible un momento (su sombra sigue).</summary>
-        void OcultarLoQueTapa()
+        void OcultarLoQueTapa(Vector3 pies)
         {
             var origen = camara.transform.position;
             foreach (var alto in new[] { 0.3f, 1.0f, 1.6f })
             {
-                var destino = transform.position + Vector3.up * alto;
+                var destino = pies + Vector3.up * alto;
                 var d = destino - origen;
                 int n = Physics.SphereCastNonAlloc(origen, 0.35f, d.normalized, tapan, d.magnitude - 0.4f, ~0, QueryTriggerInteraction.Ignore);
                 for (int i = 0; i < n; i++)
@@ -545,6 +684,23 @@ namespace TallerInformatico
                     if (o) o.Ocultar();
                 }
             }
+        }
+
+        /// <summary>¿Hay que esconder la cabeza del personaje? (primera persona, salvo con otro jugador en la misma pantalla, que la vería faltar)</summary>
+        /// Cuenta dónde está la cámara de verdad: al volar entre vistas, la cabeza no desaparece hasta llegar ni tapa la imagen al salir.
+        public bool CabezaOculta => EsPropio && camara && ojos && !JugadoresLocales.Segundo && (camara.transform.position - ojos.position).sqrMagnitude < 0.35f * 0.35f;
+
+        /// <summary>
+        /// Primera persona: pegado a una pared, lo que la cámara no dibuja por estar demasiado cerca (30 cm) era la propia
+        /// pared, y se veía la sala de al lado. Con algo cerca, ese margen baja a 5 cm; la cabeza ya está escondida.
+        /// </summary>
+        void AjustarPlanoCercano()
+        {
+            if (!primeraPersona || vistaCenital || VistaDeCelebracion) return;
+            bool cerca = false;
+            int n = Physics.OverlapSphereNonAlloc(ojos.position, 0.85f, cercanos, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n && !cerca; i++) cerca = !cercanos[i].transform.IsChildOf(transform);
+            camara.nearClipPlane = cerca ? 0.05f : CabezaOculta ? 0.12f : 0.3f;
         }
 
         // ------------------------------------------------------------------ red
@@ -679,10 +835,10 @@ namespace TallerInformatico
         /// <summary>V: desde arriba → primera persona → tercera persona → desde arriba.</summary>
         public void SiguienteVista()
         {
-            if (vistaCenital) { vistaCenital = false; primeraPersona = true; }
-            else if (primeraPersona) primeraPersona = false;
-            else { vistaCenital = true; focoListo = false; }
-            AplicarVista(true);
+            if (JugadoresLocales.Compartida) { GestorPartida.Instancia?.AvisoLocal("Con la cámara compartida solo hay vista desde arriba"); return; }
+            if (vistaCenital) PonerVista(false, true);
+            else if (primeraPersona) PonerVista(false, false);
+            else PonerVista(true, false);
         }
         /// <summary>Vuelve a aplicar la vista (p. ej. tras cambiar de personaje).</summary>
         public void RefrescarVista() => AplicarVista();
@@ -690,7 +846,7 @@ namespace TallerInformatico
         /// <param name="suave">Con transición: la cámara vuela desde donde estaba (V y la rueda del ratón).</param>
         void AplicarVista(bool suave = false)
         {
-            if (suave && camara && duracionTransicion > 0) { transDesdePos = camara.transform.position; transDesdeRot = camara.transform.rotation; transT = duracionTransicion; }
+            if (suave) EmpezarTransicion(); else transT = 0;
             if (animator)
                 foreach (var r in animator.GetComponentsInChildren<Renderer>())
                     r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;   // también en primera persona: te ves el cuerpo (CuerpoJugador esconde la cabeza)
@@ -698,9 +854,7 @@ namespace TallerInformatico
             if (vistaCenital) primeraPersona = false;
             camara.transform.localPosition = primeraPersona ? Vector3.zero : offsetTerceraPersona;
             camara.transform.localRotation = Quaternion.identity;
-            // en primera persona no se dibuja lo pegado a la cara (la nariz de Raúl asomaba);
-            // las manos y lo que se lleva quedan más lejos (0,5 m) y se siguen viendo
-            camara.nearClipPlane = primeraPersona ? 0.3f : 0.12f;
+            camara.nearClipPlane = 0.12f;   // en primera persona lo ajusta AjustarPlanoCercano
         }
 
         // ------------------------------------------------------------------ interacción
@@ -742,7 +896,10 @@ namespace TallerInformatico
                 // lo que queda detrás no cuenta
                 var haciaE = p - transform.position; haciaE.y = 0;
                 if (haciaE.sqrMagnitude > 0.04f && Vector3.Dot(haciaE.normalized, adelante) < 0.1f) continue;
-                float punt = plano.magnitude + Mathf.Abs(d.y) * 0.3f;
+                // una pieza en el suelo está siempre baja: con las manos libres no se penaliza por eso (si no, ganaba el mueble de al lado).
+                // Llevando algo sí, para que no estorbe al ir a usarlo en el equipo que hay detrás
+                bool pieza = !Lleva && !Trabajando && e is EnSuelo;
+                float punt = plano.magnitude + (pieza ? 0f : Mathf.Abs(d.y) * 0.3f);
                 // No ampliar el alcance. Desempatar por dirección y estabilizar el foco entre vecinos.
                 if (punt >= 1.6f) continue;
                 float lateral = Mathf.Abs(Vector3.Dot(haciaE, transform.right));
@@ -793,6 +950,31 @@ namespace TallerInformatico
         {
             if (PideAlAnfitrion) { red.Pedir(Red.Accion.Contratar, i); return; }
             using (Red.Como(this)) PuestoContratar.Instancia?.Contratar(this, i);
+        }
+
+        float ultimaMarca = -9f;
+        /// <summary>Señala a los compañeros lo que tiene delante (o el sitio donde está).</summary>
+        public void MarcarAqui()
+        {
+            if (Time.time - ultimaMarca < Marcas.Espera) return;
+            ultimaMarca = Time.time;
+            var e = Marcas.Objetivo(this);
+            if (PideAlAnfitrion) { red.Pedir(Red.Accion.Marcar, Red.Ref(e)); return; }
+            EjecutarMarcar(e);
+        }
+
+        float ultimaMarcaHecha = -9f;
+        public void EjecutarMarcar(Estacion e)
+        {
+            if (Time.time - ultimaMarcaHecha < Marcas.Espera * 0.5f) return;   // quien juega en red no puede llenar la pantalla de marcas
+            ultimaMarcaHecha = Time.time;
+            var pos = e ? e.transform.position : transform.position;
+            int dueno = red && red.IsSpawned ? (int)red.OwnerClientId : numeroLocal;
+            string quien = red && red.IsSpawned ? red.NombreMostrado : numeroLocal == 1 ? "Jugador 2" : "Jugador 1";
+            var cj = GetComponent<ColorJugador>();
+            string texto = Marcas.Texto(e);
+            Marcas.Poner(dueno, quien, ColorJugador.De(this), pos, texto);
+            Red.DifundirMarca(dueno, quien, cj ? cj.Indice : 0, pos, texto);
         }
 
         public void CambiarSeleccion()

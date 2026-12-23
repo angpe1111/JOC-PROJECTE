@@ -32,7 +32,11 @@ namespace TallerInformatico
             var col = GetComponent<BoxCollider>();
             centroMarco = new Vector3(col.center.x, altoMesa + 0.015f, col.center.z);
             tamMarco = col.size;
+            mueble = MuebleMesa.Vestir(this);
         }
+
+        /// <summary>La mesa que se ve (su -Z mira al jugador), o null si esta estación tiene otro mueble.</summary>
+        protected Transform mueble;
 
         Vector3 centroMarco, tamMarco;
         public void Resaltar(bool si)

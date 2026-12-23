@@ -10,7 +10,7 @@ namespace TallerInformatico
     /// cierra y se va; hasta entonces no se puede pedir otra vez.
     /// El anfitrión decide fase, tiempo y carga; los demás lo copian de la foto y mueven el dibujo igual.
     /// </summary>
-    public class Furgoneta : Estacion
+    public partial class Furgoneta : Estacion
     {
         public enum Fase : byte { Fuera, Llegando, Aparcada, Saliendo }
 
@@ -41,6 +41,7 @@ namespace TallerInformatico
             altoMesa = 0.75f;
             base.Awake();
             Instancia = this;
+            Montar();
             Dibujar();
         }
 
@@ -85,44 +86,6 @@ namespace TallerInformatico
             else t += Time.deltaTime;   // entre fotos, para que el movimiento no vaya a saltos
             Dibujar();
         }
-
-        /// <summary>Coloca cuerpo, puertas y persiana según la fase (igual en todos los ordenadores).</summary>
-        void Dibujar()
-        {
-            float fuera;   // 1 = lejos, 0 = aparcada
-            switch (Estado)
-            {
-                case Fase.Llegando:
-                    fuera = t < espera ? 1f : 1f - Suave(Mathf.Clamp01((t - espera) / entrada));
-                    break;
-                case Fase.Saliendo: fuera = Suave(Mathf.Clamp01(t / entrada)); break;
-                case Fase.Aparcada: fuera = 0f; break;
-                default: fuera = 1f; break;
-            }
-            if (cuerpo)
-            {
-                bool visible = fuera < 0.999f;
-                if (cuerpo.gameObject.activeSelf != visible) cuerpo.gameObject.SetActive(visible);
-                cuerpo.localPosition = posAparcada + recorrido * fuera;
-            }
-            if (puertas) puertas.gameObject.SetActive(Estado == Fase.Aparcada);
-            if (puertasCerradas) puertasCerradas.gameObject.SetActive(Estado != Fase.Aparcada);
-            if (persiana)
-            {
-                // la persiana sube 2 s antes de que asome y baja al terminar de salir (el pivote está arriba)
-                float abierta;
-                switch (Estado)
-                {
-                    case Fase.Llegando: abierta = Mathf.Clamp01((t - (espera - 2f)) / 2f); break;
-                    case Fase.Aparcada: abierta = 1f; break;
-                    case Fase.Saliendo: abierta = 1f - Mathf.Clamp01((t - entrada * 0.75f) / (entrada * 0.25f)); break;
-                    default: abierta = 0f; break;
-                }
-                persiana.localScale = new Vector3(1f, Mathf.Lerp(1f, 0.1f, abierta), 1f);
-            }
-        }
-
-        static float Suave(float x) => x * x * (3f - 2f * x);
 
         public override void Pulsar(Jugador j)
         {

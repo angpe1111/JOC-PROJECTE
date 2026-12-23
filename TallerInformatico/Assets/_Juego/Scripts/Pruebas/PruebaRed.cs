@@ -41,7 +41,12 @@ namespace TallerInformatico
         void Guardar(bool fin)
         {
             var texto = $"{(esCliente ? "CLIENTE" : "ANFITRIÓN")}: {bien} bien, {mal} fallos{(fin ? "  FIN" : "")}\n" + log + "-- diario de red --\n" + Red.Diario;
-            try { File.WriteAllText(esCliente ? salida : ProgresoAnfitrion, texto); } catch (Exception) { }
+            // el otro proceso puede estar leyendo el archivo justo ahora: se reintenta
+            for (int i = 0; i < 50; i++)
+            {
+                try { File.WriteAllText(esCliente ? salida : ProgresoAnfitrion, texto); return; }
+                catch (IOException) { System.Threading.Thread.Sleep(10); }
+            }
         }
 
         void OnEnable() { Application.logMessageReceived += AlLog; SceneManager.sceneLoaded += AlCargar; }
@@ -119,6 +124,7 @@ namespace TallerInformatico
             gp.ElegirNivel(0);
             gp.EmpezarYa();
             ga.pausado = true; gm.pausado = true;
+            GestorSucesos.Instancia.pausado = true;
             if (GestorEventos.Instancia) GestorEventos.Instancia.enabled = false;
             if (GestorTickets.Instancia) GestorTickets.Instancia.enabled = false;
             if (GestorEnergia.Instancia) GestorEnergia.Instancia.enabled = false;
@@ -139,6 +145,30 @@ namespace TallerInformatico
             Comprobar(!srv.Roto, "el otro jugador repara SRV-A1");
             Comprobar(gp.Puntos > 0, $"suma puntos para todos ({gp.Puntos})");
             ScreenCapture.CaptureScreenshot("Temp/captura_red_anfitrion.png");
+
+            // un cliente VIP: el otro tiene que ver cuál es
+            lim = Time.realtimeSinceStartup + 60f;
+            while (!LeerCliente().Contains("LISTO VIP") && Time.realtimeSinceStartup < lim) yield return null;
+            Comprobar(GestorSucesos.Instancia.Empezar(GestorSucesos.Tipo.Vip), "empieza un cliente VIP");
+
+            // avería para dos: el otro solo va muy despacio; con los dos, se acaba
+            lim = Time.realtimeSinceStartup + 40f;
+            while (!LeerCliente().Contains("LISTO DOBLE") && Time.realtimeSinceStartup < lim) yield return null;
+            var doble = ga.Equipos.First(e => e.tipo == TipoDispositivo.Servidor && e.Estado == Servidor.EstadoServidor.Funcionando && !e.escondido);
+            doble.Averiar(gp.catalogoAverias.First(a => a.nombre == "Desenchufado"));
+            doble.PonerDoble();
+            lim = Time.realtimeSinceStartup + 40f;
+            while (!LeerCliente().Contains("SOLO DESPACIO") && Time.realtimeSinceStartup < lim) yield return null;
+            Comprobar(doble.Roto && doble.Progreso > 0, $"uno solo no la acaba enseguida (va por {doble.Progreso:P0})");
+            Comprobar(Marcas.Activas.Count == 1, $"ve la marca del otro jugador ({(Marcas.Activas.Count > 0 ? Marcas.Activas[0].quien + ": " + Marcas.Activas[0].texto : "nada")})");
+            yield return Ir(doble);
+            float t0 = Time.realtimeSinceStartup, p0 = doble.Progreso;
+            while (doble.Roto && Time.realtimeSinceStartup - t0 < 20f) { Jugador.Local.MantenerTrabajo(Time.deltaTime); yield return null; }
+            Comprobar(!doble.Roto, $"entre los dos la reparan ({Time.realtimeSinceStartup - t0:0.0} s desde el {p0:P0})");
+            Jugador.Local.MarcarAqui();
+            lim = Time.realtimeSinceStartup + 20f;
+            while (!LeerCliente().Contains("MARCA VISTA") && Time.realtimeSinceStartup < lim) yield return null;
+            typeof(GestorPartida).GetProperty("Restante").GetSetMethod(true).Invoke(gp, new object[] { 0.05f });   // se acaba el turno: el resumen llega a los dos
 
             // espera a que el otro termine su parte y repite el turno
             lim = Time.realtimeSinceStartup + 60f;
@@ -174,6 +204,8 @@ namespace TallerInformatico
             if (Red.Activa) NetworkManager.Singleton.Shutdown();
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
 #endif
         }
 
@@ -272,7 +304,36 @@ namespace TallerInformatico
                 yield return Esperar(() => Lleva == "nada", 3f);
                 Comprobar(Lleva == "nada", "la devuelve a su caja");
             }
+            log.AppendLine("LISTO VIP"); Guardar(false);
+            yield return Esperar(() => GestorSucesos.Instancia.Vip, 10f);
+            var gs = GestorSucesos.Instancia;
+            Comprobar(gs.Actual == GestorSucesos.Tipo.Vip && gs.Vip && gs.Vip.Roto, $"ve al cliente VIP del anfitrión ({gs.Titulo})");
             ScreenCapture.CaptureScreenshot(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(salida)), "captura_red_cliente.png"));
+            log.AppendLine("LISTO DOBLE"); Guardar(false);
+            var ga = GestorAverias.Instancia;
+            yield return Esperar(() => ga.Equipos.Any(e => e.Doble), 20f);
+            var doble = ga.Equipos.FirstOrDefault(e => e.Doble);
+            Comprobar(doble, "le llega que la avería es para dos");
+            if (doble)
+            {
+                yield return Ir(doble);
+                float t = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t < 1.5f) { J.MantenerTrabajo(Time.deltaTime); yield return null; }
+                Comprobar(doble.Roto && doble.Progreso > 0, $"solo, avanza despacio ({doble.Progreso:P0})");
+                J.MarcarAqui();
+                yield return Esperar(() => Marcas.Activas.Count == 1, 3f);
+                Comprobar(Marcas.Activas.Count == 1, "ve su propia marca");
+                log.AppendLine("SOLO DESPACIO"); Guardar(false);
+                t = Time.realtimeSinceStartup;
+                while (doble.Roto && Time.realtimeSinceStartup - t < 25f) { J.MantenerTrabajo(Time.deltaTime); yield return null; }
+                Comprobar(!doble.Roto, "la avería para dos queda arreglada");
+            }
+            yield return Esperar(() => Marcas.Activas.Count == 2, 8f);
+            Comprobar(Marcas.Activas.Count == 2, $"ve también la marca del anfitrión ({Marcas.Activas.Count})");
+            log.AppendLine("MARCA VISTA"); Guardar(false);
+            yield return Esperar(() => gp.Fase == GestorPartida.Estado.Fin && ga.PorTipo.Count > 0, 10f);
+            Comprobar(gp.Fase == GestorPartida.Estado.Fin && ga.PorTipo.Any(p => p.Key.nombre == "RAM dañada") && gp.MejorSeguidas > 0,
+                $"le llega el resumen del turno ({string.Join(", ", ga.PorTipo.Select(p => p.Value + " " + p.Key.nombre))}; mejor racha {gp.MejorSeguidas})");
             yield return new WaitForSeconds(0.5f);
             recargada = false;
             log.AppendLine("FASE1");

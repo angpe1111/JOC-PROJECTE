@@ -160,7 +160,7 @@ namespace TallerInformatico
         void AcabarExamen()
         {
             var gp = GestorPartida.Instancia;
-            if (examenRoto <= margenExamen) { gp?.Sumar(40); gp?.Aviso("Examen entregado sin cortes  +40"); Red.DifundirLogro(Logros.Id.ExamenAprobado); }
+            if (examenRoto <= margenExamen) { int pts = gp ? gp.Sumar(40) : 40; gp?.Aviso($"Examen entregado sin cortes  +{pts}"); Red.DifundirLogro(Logros.Id.ExamenAprobado); }
             else { gp?.Sumar(-30); gp?.Aviso("Se cayó la red en pleno examen  -30"); }
         }
 
@@ -176,7 +176,7 @@ namespace TallerInformatico
                 else if (j.EsPropio) Logros.Conseguir(Logros.Id.Evacuacion);
                 else if (j.red) j.red.LogroRpc((byte)Logros.Id.Evacuacion);   // el logro, también a los demás
             }
-            if (fuera == 0) { gp?.Sumar(15); gp?.Aviso("Simulacro superado: todos en el punto de encuentro  +15"); }
+            if (fuera == 0) { int pts = gp ? gp.Sumar(15) : 15; gp?.Aviso($"Simulacro superado: todos en el punto de encuentro  +{pts}"); }
             else { gp?.Sumar(-15 * fuera); gp?.Aviso($"Simulacro: {fuera} sin evacuar  -{15 * fuera}"); }
         }
 
@@ -266,7 +266,7 @@ namespace TallerInformatico
         {
             if (acabado) return;
             acabado = true;
-            if (!gp.SalaCaida && !algunaCaida && Red.Simula) Logros.Conseguir(Logros.Id.SinCaidas);
+            if (!gp.SalaCaida && !algunaCaida && Red.Simula) Red.DifundirLogro(Logros.Id.SinCaidas);   // para todo el equipo: solo el anfitrión sabe si se ha caído algo
             if (gp.EstrellasFinales >= 3) Logros.Conseguir(Logros.Id.TresEstrellas);
             int locales = 0; foreach (var j in Jugador.Todos) if (j && j.EsPropio) locales++;
             if (locales >= 2) Logros.Conseguir(Logros.Id.DosJugadores);

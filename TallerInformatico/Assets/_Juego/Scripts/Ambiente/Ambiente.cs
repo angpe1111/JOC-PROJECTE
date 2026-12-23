@@ -21,7 +21,7 @@ namespace TallerInformatico
             {
                 float dx = x * inv - 1f, dy = y * inv - 1f;
                 float r = Mathf.Sqrt(dx * dx + dy * dy);
-                float a = Mathf.Clamp01(1f - r);
+                float a = Mathf.Clamp01((1f - r) * 1.7f);   // centro lleno y borde suave
                 a = a * a * (3f - 2f * a);   // smoothstep radial
                 px[y * N + x] = new Color(1f, 1f, 1f, a);
             }
@@ -36,16 +36,10 @@ namespace TallerInformatico
             {
                 if (!Particulas)
                 {
-                    var sh = Shader.Find("Particles/Standard Unlit");
-                    if (!sh) sh = Shader.Find("Legacy Shaders/Particles/Alpha Blended Premultiply");
-                    if (!sh) sh = Shader.Find("Sprites/Default");
-                    Particulas = new Material(sh);
+                    // "Sprites/Default" siempre va en el ejecutable y mezcla con transparencia. "Particles/Standard Unlit" no sirve:
+                    // su variante transparente no entra en la compilación y el humo salía como cuadrados opacos.
+                    Particulas = new Material(Shader.Find("Sprites/Default")) { name = "Partículas suaves" };
                     Particulas.mainTexture = TexturaSuave();
-                    // Modo Alpha Blend limpio en Particles/Standard Unlit
-                    Particulas.SetFloat("_Mode", 2f);
-                    Particulas.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-                    Particulas.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-                    Particulas.SetInt("_ZWrite", 0);
                     Particulas.renderQueue = 3000;
                 }
                 return Particulas;
@@ -85,13 +79,13 @@ namespace TallerInformatico
             var ps = Sistema(padre, pos, "Chispas");
             var rend = ps.GetComponent<ParticleSystemRenderer>();
             rend.renderMode = ParticleSystemRenderMode.Stretch;
-            rend.velocityScale = 0.08f;
-            rend.lengthScale = 1.6f;
+            rend.velocityScale = 0.03f;
+            rend.lengthScale = 1.2f;
             var main = ps.main;
             main.duration = 1f; main.loop = true;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.22f, 0.48f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(1.6f, 3.4f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.025f, 0.055f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.035f, 0.07f);
             main.startColor = new ParticleSystem.MinMaxGradient(new Color(1.8f, 1.4f, 0.45f), new Color(1.6f, 0.7f, 0.12f));
             main.gravityModifier = 1.5f;
             main.maxParticles = 60;
@@ -105,6 +99,31 @@ namespace TallerInformatico
             return ps;
         }
 
+        /// <summary>Llamas: lenguas que suben, de amarillo a rojo, y se apagan.</summary>
+        public static ParticleSystem Fuego(Transform padre, Vector3 pos)
+        {
+            var ps = Sistema(padre, pos, "Fuego");
+            var main = ps.main;
+            main.loop = true;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.85f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1.2f, 2.2f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.55f, 1f);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0, Mathf.PI * 2);
+            main.startColor = Color.white;
+            main.maxParticles = 50;
+            var em = ps.emission; em.rateOverTime = 45;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(0.6f, 0.5f, 0.2f);
+            ps.transform.localRotation = Quaternion.Euler(-90, 0, 0);
+            var tam = ps.sizeOverLifetime; tam.enabled = true;
+            tam.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 1f, 1, 0.25f));
+            var col = ps.colorOverLifetime; col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.9f, 0.4f), 0), new GradientColorKey(new Color(1f, 0.45f, 0.08f), 0.4f), new GradientColorKey(new Color(0.6f, 0.08f, 0.03f), 1) },
+                      new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(0.95f, 0.12f), new GradientAlphaKey(0.7f, 0.6f), new GradientAlphaKey(0, 1) });
+            col.color = g;
+            ps.Play();
+            return ps;
+        }
         public static ParticleSystem Humo(Transform padre, Vector3 pos)
         {
             // columna corta y bastante transparente: con varios servidores ardiendo se sigue viendo la sala
@@ -113,7 +132,7 @@ namespace TallerInformatico
             main.loop = true;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.9f, 1.5f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(0.35f, 0.7f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.25f, 0.5f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.5f, 0.9f);
             main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.2f, 0.2f, 0.2f, 0.32f), new Color(0.35f, 0.35f, 0.35f, 0.22f));
             main.maxParticles = 30;
             var em = ps.emission; em.rateOverTime = 7;
@@ -123,8 +142,8 @@ namespace TallerInformatico
             tam.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 0.7f, 1, 1.3f));
             var col = ps.colorOverLifetime; col.enabled = true;
             var g = new Gradient();
-            g.SetKeys(new[] { new GradientColorKey(Color.gray, 0), new GradientColorKey(new Color(0.15f, 0.15f, 0.15f), 1) },
-                      new[] { new GradientAlphaKey(0.32f, 0), new GradientAlphaKey(0.18f, 0.5f), new GradientAlphaKey(0, 1) });
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(new Color(0.6f, 0.6f, 0.6f), 1) },
+                      new[] { new GradientAlphaKey(0.65f, 0), new GradientAlphaKey(0.4f, 0.5f), new GradientAlphaKey(0, 1) });
             col.color = g;
             ps.Play();
             return ps;

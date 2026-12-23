@@ -48,8 +48,8 @@ namespace TallerInformatico
         public override void Pulsar(Jugador j)
         {
             if (j.Lleva && !j.ConCarrito) { GestorPartida.Instancia?.Aviso("Suelta lo que llevas para recoger el cable"); return; }
-            GestorPartida.Instancia?.Sumar(3);
-            GestorPartida.Instancia?.Aviso("Cable recogido  +3");
+            int pts = GestorPartida.Instancia ? GestorPartida.Instancia.Sumar(3) : 3;
+            GestorPartida.Instancia?.Aviso($"Cable recogido  +{pts}");
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Coger, transform.position);
             Destroy(gameObject);
         }

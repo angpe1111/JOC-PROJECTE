@@ -37,6 +37,7 @@ namespace TallerInformatico
         protected override void Awake()
         {
             base.Awake();
+            useGUILayout = false;
             Instancia = this;
         }
 

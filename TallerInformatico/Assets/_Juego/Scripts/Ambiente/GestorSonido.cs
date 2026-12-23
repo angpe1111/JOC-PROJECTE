@@ -11,7 +11,7 @@ namespace TallerInformatico
     public class GestorSonido : MonoBehaviour
     {
         public static GestorSonido Instancia { get; private set; }
-        public enum Sonido { Coger, Pitido, Averia, Alarma, Reparado, Error, Gota, Telefono, Apagon, Mision, Golpe, Paso, Cuac, Cadena, Impresora, Cafe, Logro }
+        public enum Sonido { Coger, Pitido, Averia, Alarma, Reparado, Error, Gota, Telefono, Apagon, Mision, Golpe, Paso, Cuac, Cadena, Impresora, Cafe, Logro, AvCable, AvEnergia, AvCalor, AvVirus, AvRed, AvDesconocida, Marca, Motor, MarchaAtras, Persiana, Portazo, Frenazo, Bocina }
 
         [Range(0, 1)] public float volumenEfectos = 0.6f;
         [Range(0, 1)] public float volumenMusica = 0.18f;
@@ -20,7 +20,7 @@ namespace TallerInformatico
 
         const int F = 44100;
         readonly Dictionary<Sonido, AudioClip> clips = new Dictionary<Sonido, AudioClip>();
-        AudioSource musica, sonidoUI;
+        AudioSource musica, prisa, sonidoUI;
         readonly Dictionary<Sonido, float> ultimo = new Dictionary<Sonido, float>();
 
         void Awake()
@@ -44,6 +44,21 @@ namespace TallerInformatico
             clips[Sonido.Impresora] = Clip("impresora", 0.8f, t => (Cuadrada(t, 180) * 0.25f + (Random.value - 0.5f) * 0.2f) * (Mathf.Repeat(t, 0.2f) < 0.12f ? 1 : 0.3f) * Env(t, 0.8f));
             clips[Sonido.Cafe] = Clip("cafe", 1.0f, t => ((Random.value - 0.5f) * 0.35f * (0.5f + 0.5f * Onda(t, 7)) + Onda(t, 150) * 0.1f) * Env(t, 1.0f));
             clips[Sonido.Logro] = Clip("logro", 0.6f, t => (Onda(t, t < 0.15f ? 784 : t < 0.3f ? 988 : 1175) + 0.4f * Onda(t, 1568)) * 0.5f * Env(t, 0.6f));
+            // un sonido por tipo de avería, para saber qué ha pasado sin mirar (las piezas usan el de siempre, "averia")
+            clips[Sonido.AvCable] = Clip("av_cable", 0.34f, t => Clac(t, 0f) + Clac(t, 0.12f) + Onda(t, 300 - 420 * t) * 0.35f * Env(t, 0.34f));   // clac-clac y tono que cae: algo se ha soltado
+            clips[Sonido.AvEnergia] = Clip("av_energia", 0.5f, t => (Sierra(t, 100) * 0.35f + (Random.value - 0.5f) * 0.9f) * (Mathf.Repeat(t * 17f, 1f) < 0.45f ? 1f : 0.12f) * Mathf.Exp(-t * 5f));   // chispazo
+            clips[Sonido.AvCalor] = Clip("av_calor", 0.8f, t => (Random.value - 0.5f) * 0.55f * Mathf.Clamp01(t * 6f) * Mathf.Clamp01((0.8f - t) * 3f) + Onda(t, 420 + 500 * t) * 0.16f * Env(t, 0.8f));   // vapor de olla
+            clips[Sonido.AvVirus] = Clip("av_virus", 0.55f, t => Cuadrada(t, new[] { 988, 415, 1245, 311, 740, 233 }[Mathf.Min(5, (int)(t / 0.092f))]) * 0.34f * Env(t, 0.55f));   // arpegio roto
+            clips[Sonido.AvRed] = Clip("av_red", 0.6f, t => (Onda(t, Mathf.Repeat(t, 0.16f) < 0.08f ? 2100 : 1300) * 0.3f + (t > 0.32f ? (Random.value - 0.5f) * 0.25f : 0)) * Env(t, 0.6f));   // módem
+            clips[Sonido.AvDesconocida] = Clip("av_desconocida", 0.6f, t => Onda(t, t < 0.28f ? 392 : 554 + 160 * (t - 0.28f)) * 0.55f * Env(t < 0.28f ? t : t - 0.28f, 0.3f));   // ¿eh?
+            // furgoneta: motor diésel (en bucle), pitido de marcha atrás, persiana, puertas, frenos y bocina
+            clips[Sonido.Motor] = Clip("motor", 0.5f, t => (Sierra(t, 44) * 0.42f + Onda(t, 88) * 0.3f + Cuadrada(t, 22) * 0.12f) * (0.75f + 0.25f * Onda(t, 22)) * 0.6f);
+            clips[Sonido.MarchaAtras] = Clip("marcha_atras", 0.26f, t => Onda(t, 1180) * 0.4f * Mathf.Clamp01(t * 90f) * Mathf.Clamp01((0.26f - t) * 60f));
+            clips[Sonido.Persiana] = Clip("persiana", 1.9f, t => ((Random.value - 0.5f) * 0.5f + Sierra(t, 70) * 0.12f) * Mathf.Exp(-Mathf.Repeat(t, 0.085f) * 45f) * Mathf.Clamp01(t * 8f) * Mathf.Clamp01((1.9f - t) * 5f));
+            clips[Sonido.Portazo] = Clip("portazo", 0.3f, t => (Random.value - 0.5f) * Mathf.Exp(-t * 38f) * 0.9f + Onda(t, 120 - 150 * t) * Mathf.Exp(-t * 15f) * 0.8f);
+            clips[Sonido.Frenazo] = Clip("frenazo", 0.55f, t => (t < 0.3f ? (Onda(t, 2300 - 900 * t) * 0.12f + (Random.value - 0.5f) * 0.12f) * Env(t, 0.3f) : (Random.value - 0.5f) * 0.6f * Mathf.Exp(-(t - 0.3f) * 14f)));   // chirrido y soplido del aire
+            clips[Sonido.Bocina] = Clip("bocina", 0.42f, t => (t < 0.14f || t > 0.2f) ? (Cuadrada(t, 370) + Cuadrada(t, 466)) * 0.2f : 0);
+            clips[Sonido.Marca] = Clip("marca", 0.3f, t => (Onda(t, t < 0.1f ? 1047 : 1568) + 0.3f * Onda(t, 3136)) * 0.5f * Env(t, 0.3f));
             clips[Sonido.Mision] = Clip("mision", 0.5f, t => Onda(t, t < 0.25f ? 660 : 880) * 0.6f * Env(t, 0.5f));
 
             sonidoUI = gameObject.AddComponent<AudioSource>();
@@ -53,6 +68,12 @@ namespace TallerInformatico
             musica.loop = true;
             musica.volume = volumenMusica;
             musica.spatialBlend = 0;
+            // segunda capa (charles y caja): entra poco a poco en el último minuto, a la vez que la música acelera
+            prisa = gameObject.AddComponent<AudioSource>();
+            prisa.clip = Prisa();
+            prisa.loop = true;
+            prisa.volume = 0;
+            prisa.spatialBlend = 0;
         }
 
         void Start()
@@ -68,7 +89,9 @@ namespace TallerInformatico
                 s.rolloffMode = AudioRolloffMode.Linear;
                 s.Play();
             }
-            musica.Play();
+            double ya = AudioSettings.dspTime + 0.1;
+            musica.PlayScheduled(ya);
+            prisa.PlayScheduled(ya);   // a la vez y con el mismo tempo: van siempre juntas
         }
 
         void Update()
@@ -76,10 +99,13 @@ namespace TallerInformatico
             var gp = GestorPartida.Instancia;
             if (!gp) return;
             // la música se acelera en el último minuto y se apaga en los menús
-            musica.pitch = gp.Jugando && gp.Restante < 60f ? 1.18f : 1f;
+            float final_ = gp.Jugando || gp.EnPausa && gp.Restante > 0 ? Mathf.Clamp01((60f - gp.Restante) / 60f) : 0;   // 0 cuando queda un minuto, 1 al acabar
+            bool ultimo60 = gp.Jugando && gp.Restante < 60f;
+            musica.pitch = prisa.pitch = ultimo60 ? Mathf.Lerp(1.08f, 1.36f, final_) : 1f;
             musica.volume = Opciones.VolumenMusica * 0.36f * (gp.Jugando ? 1f : 0.6f);
+            prisa.volume = Mathf.MoveTowards(prisa.volume, ultimo60 ? Opciones.VolumenMusica * Mathf.Lerp(0.14f, 0.42f, final_) : 0, Time.unscaledDeltaTime * 0.3f);
             volumenEfectos = Opciones.VolumenEfectos * 0.75f;
-            musica.ignoreListenerPause = gp.Fase == GestorPartida.Estado.Pausa;
+            musica.ignoreListenerPause = prisa.ignoreListenerPause = gp.Fase == GestorPartida.Estado.Pausa;
         }
 
         /// <summary>Toca un sonido (en un punto del mundo si se da). No repite el mismo más de 8 veces por segundo.</summary>
@@ -91,6 +117,9 @@ namespace TallerInformatico
         }
 
         /// <summary>Suena solo en este ordenador (botones del menú, sonidos que llegan por la red).</summary>
+        /// <summary>El clip tal cual, para los que suenan en bucle con su propia fuente (el motor de la furgoneta).</summary>
+        public AudioClip ClipDe(Sonido s) => clips.TryGetValue(s, out var c) ? c : null;
+
         public void TocarLocal(Sonido s, Vector3? donde = null)
         {
             if (!clips.TryGetValue(s, out var c)) return;
@@ -120,6 +149,21 @@ namespace TallerInformatico
         static float Cuadrada(float t, float hz) => Mathf.Repeat(t * hz, 1f) < 0.5f ? 1f : -1f;
         static float Sierra(float t, float hz) => Mathf.Repeat(t * hz, 1f) * 2f - 1f;
         static float Env(float t, float dur) => Mathf.Clamp01(t / 0.01f) * Mathf.Clamp01((dur - t) / (dur * 0.6f));
+
+        static float Clac(float t, float en) => t < en ? 0 : ((Random.value - 0.5f) * 0.9f + Onda(t, 1800) * 0.3f) * Mathf.Exp(-(t - en) * 90f);
+
+        /// <summary>Un compás de charles en corcheas y caja en el 2 y el 4, al mismo tempo que la música.</summary>
+        static AudioClip Prisa()
+        {
+            const float negra = 60f / 112f;
+            return Clip("prisa", 4 * negra, t =>
+            {
+                float c = Mathf.Repeat(t, negra / 2), n = Mathf.Repeat(t, negra * 2) - negra;
+                float charles = (Random.value - 0.5f) * 0.5f * Mathf.Exp(-c * 60f);
+                float caja = n >= 0 ? ((Random.value - 0.5f) * 0.9f + Onda(t, 190) * 0.4f) * Mathf.Exp(-n * 22f) : 0;
+                return charles + caja;
+            });
+        }
 
         /// <summary>Bucle de 16 compases con bajo y arpegio (estilo chiptune tranquilo).</summary>
         static AudioClip Musica()

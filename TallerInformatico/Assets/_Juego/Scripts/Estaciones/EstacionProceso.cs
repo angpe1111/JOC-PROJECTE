@@ -17,6 +17,8 @@ namespace TallerInformatico
 
         float t;
         BarraProgreso barra;
+        MaquinaProceso maquina;
+        float tVisto, ultimoAvance = -10;
 
         public float Progreso => t;
 
@@ -24,6 +26,8 @@ namespace TallerInformatico
         {
             base.Awake();
             barra = BarraProgreso.Crear(transform, new Vector3(0, altoMesa + 0.95f, 0));
+            maquina = MaquinaProceso.Crear(transform, tipo, altoMesa, frente);
+            if (maquina) { ancla.SetParent(maquina.Apoyo, false); ancla.localPosition = Vector3.zero; ancla.localRotation = Quaternion.identity; }
         }
 
         ProcesoDef ProcesoPara(ObjetoDef def) => procesos.Find(p => p && p.estacion == tipo && p.entrada == def);
@@ -52,6 +56,16 @@ namespace TallerInformatico
             barra.Mostrar(true);
             barra.Valor(t, manual ? new Color(0.3f, 0.8f, 1f) : Color.green);
             if (t >= 1f) Reemplazar(proc.salida);      // AlPoner pone t = 0
+        }
+
+        /// <summary>Mueve la máquina con lo que se sabe en todos los ordenadores: qué hay encima y si el progreso avanza.</summary>
+        void LateUpdate()
+        {
+            if (!maquina) return;
+            bool pendiente = Contenido && ProcesoPara(Contenido.Def) != null;
+            if (t > tVisto) ultimoAvance = Time.time;
+            tVisto = t;
+            maquina.Actualizar(t, pendiente, Contenido && !pendiente, pendiente && Time.time - ultimoAvance < 0.3f, Time.deltaTime);
         }
 
         void Update()

@@ -4,15 +4,20 @@ namespace TallerInformatico
 {
     /// <summary>
     /// Dos jugadores en el mismo ordenador (opción del menú, solo sin red): copia al jugador 1,
-    /// parte la pantalla en dos y le da al 2.º las flechas (o un mando).
+    /// parte la pantalla en dos (o usa una sola cámara más alejada que sigue a los dos) y le da al 2.º las flechas (o un mando).
     /// Jugador 2: flechas mover · Enter coger/dejar · Mayús dcha. reparar · Ctrl dcho. soltar · Retroceso carrito · Fin cambiar pieza.
     /// </summary>
     public class JugadoresLocales : MonoBehaviour
     {
         public static Jugador Segundo { get; private set; }
+        /// <summary>¿Los dos en la misma cámara (sin partir la pantalla)?</summary>
+        public static bool Compartida { get; private set; }
+        /// <summary>Modo con el que se montó esta escena (ver <see cref="Opciones.ModoLocal"/>).</summary>
+        public static int ModoAplicado { get; private set; }
 
         void Start()
         {
+            Compartida = false; ModoAplicado = Red.Activa ? 0 : Opciones.ModoLocal;
             var j1 = Jugador.Local;
             int mandos = 0;
             foreach (var n in Input.GetJoystickNames()) if (!string.IsNullOrEmpty(n)) mandos++;
@@ -36,6 +41,15 @@ namespace TallerInformatico
             var mj = copia.GetComponent<ModelosJugador>();
             if (mj) mj.Poner((Opciones.Personaje + 1) % Personajes.Cantidad);
 
+            if (Opciones.ModoLocal == 2)
+            {
+                // una sola cámara: la del jugador 1, que se coloca entre los dos y se aleja lo que haga falta
+                if (j2.camara) j2.camara.gameObject.SetActive(false);
+                j2.camara = j1.camara;
+                Compartida = true;
+                return;
+            }
+
             // pantalla partida: jugador 1 a la izquierda, jugador 2 a la derecha
             if (j1.camara) j1.camara.rect = new Rect(0, 0, 0.5f, 1);
             if (j2.camara)
@@ -47,6 +61,6 @@ namespace TallerInformatico
             }
         }
 
-        void OnDestroy() { Segundo = null; }
+        void OnDestroy() { Segundo = null; Compartida = false; }
     }
 }

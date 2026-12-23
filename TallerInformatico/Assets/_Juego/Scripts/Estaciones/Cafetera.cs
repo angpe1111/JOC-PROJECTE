@@ -21,7 +21,7 @@ namespace TallerInformatico
                 return;
             }
             siguiente[j] = Time.time + esperaPorJugador;
-            j.TomarCafe(segundos);
+            j.DarImpulso(Jugador.Impulso.Cafe, segundos);
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Cafe, transform.position);
             gp?.Aviso("¡Café! Vas más rápido un rato");
             if (j.EsPropio) Logros.Conseguir(Logros.Id.Cafe);

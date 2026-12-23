@@ -4,7 +4,7 @@ using UnityEngine;
 namespace TallerInformatico
 {
     /// <summary>
-    /// Hueco de estantería del almacén: tiene un número limitado de piezas (se ven las cajitas que quedan).
+    /// Mostrador de piezas: tiene un número limitado (se ven encima, ordenadas, las que quedan).
     /// Coger gasta una; devolver una igual la guarda si cabe; vaciar encima una caja del pedido suma sus piezas.
     /// Los extintores de pared no se gastan.
     /// </summary>
@@ -29,11 +29,14 @@ namespace TallerInformatico
             base.Awake();
             if (objeto && !esDecoradoPared)
             {
-                // muestra de la pieza encima de la caja
-                var muestra = Objeto.Crear(objeto, ancla.position);
-                muestra.Colocar(ancla);
-                muestra.enabled = false;
-                var et = muestra.transform.Find("Etiqueta"); if (et) et.gameObject.SetActive(false);
+                if (Ilimitado || !mueble)
+                {
+                    // muestra de la pieza encima
+                    var muestra = Objeto.Crear(objeto, ancla.position);
+                    muestra.Colocar(ancla);
+                    muestra.enabled = false;
+                    var et = muestra.transform.Find("Etiqueta"); if (et) et.gameObject.SetActive(false);
+                }
                 CrearHuecos();
 
                 // Hacer cogibles también los extintores 3D colgados en las paredes del escenario
@@ -93,10 +96,18 @@ namespace TallerInformatico
             }
         }
 
-        /// <summary>Cajitas de cartón que se ven en el hueco (una por pieza) y el contador "4/8".</summary>
+        /// <summary>Las piezas que se ven en el mostrador (una por unidad) y el contador "4/8".</summary>
         void CrearHuecos()
         {
             if (Ilimitado) return;
+            if (mueble) cajitas = MuebleMesa.Piezas(mueble, objeto, maximo);
+            else CrearCajitas();
+            contador = Paleta.Etiqueta(transform, "", new Vector3(0, altoMesa + 0.55f, 0), 0.08f, Color.white);
+            Mostrar();
+        }
+
+        void CrearCajitas()
+        {
             cajitas = new GameObject[maximo];
             var c = Color.Lerp(objeto.color, new Color(0.7f, 0.54f, 0.34f), 0.55f);
             for (int i = 0; i < maximo; i++)
@@ -107,8 +118,6 @@ namespace TallerInformatico
                 cajitas[i].name = "Hueco";
                 var col0 = cajitas[i].GetComponent<Collider>(); if (col0) Destroy(col0);
             }
-            contador = Paleta.Etiqueta(transform, "", new Vector3(0, altoMesa + 0.55f, 0), 0.08f, Color.white);
-            Mostrar();
         }
 
         void Mostrar()

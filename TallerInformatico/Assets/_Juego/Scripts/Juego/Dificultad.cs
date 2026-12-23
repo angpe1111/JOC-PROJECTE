@@ -30,6 +30,25 @@ namespace TallerInformatico
             set => PlayerPrefs.SetInt("Taller.op.dificultad", (int)value);
         }
 
+        // ---- ajustes sueltos del turno (pantalla de elegir turno y sala): mandan los del anfitrión ----
+        public static readonly string[] NombresReparar = { "Rápido", "Normal", "Lento" };
+        public static readonly string[] NombresErrores = { "Pocos", "Normal", "Muchos" };
+        static int reparar = -1, errores = -1;
+        /// <summary>Lo que se tarda en reparar (0 rápido, 1 normal, 2 lento).</summary>
+        public static int Reparar
+        {
+            get { if (reparar < 0) reparar = Mathf.Clamp(PlayerPrefs.GetInt("Taller.op.reparar", 1), 0, 2); return reparar; }
+            set { reparar = Mathf.Clamp(value, 0, 2); PlayerPrefs.SetInt("Taller.op.reparar", reparar); }
+        }
+        /// <summary>Cantidad de errores en los equipos (0 pocos, 1 normal, 2 muchos).</summary>
+        public static int Errores
+        {
+            get { if (errores < 0) errores = Mathf.Clamp(PlayerPrefs.GetInt("Taller.op.errores", 1), 0, 2); return errores; }
+            set { errores = Mathf.Clamp(value, 0, 2); PlayerPrefs.SetInt("Taller.op.errores", errores); }
+        }
+        /// <summary>Multiplica los segundos que cuesta cada reparación.</summary>
+        public static float TiempoReparar => Reparar == 0 ? 0.65f : Reparar == 2 ? 1.6f : 1f;
+
         /// <summary>La de la partida en curso (la del anfitrión en red).</summary>
         public static Nivel Actual => GestorPartida.Instancia ? GestorPartida.Instancia.DificultadPartida : Elegida;
 
@@ -52,12 +71,13 @@ namespace TallerInformatico
                 // el nivel está pensado para 3 técnicos: con menos, llegan más despacio
                 float porJugadores = Jugadores switch { 1 => 0.4f, 2 => 0.7f, 3 => 1f, 4 => 1.15f, 5 => 1.3f, _ => 1.45f };
                 float porDificultad = Actual switch { Nivel.Facil => 0.75f, Nivel.Dificil => 1.3f, _ => 1f };
-                return porJugadores * porDificultad;
+                float porErrores = Errores == 0 ? 0.65f : Errores == 2 ? 1.5f : 1f;
+                return porJugadores * porDificultad * porErrores;
             }
         }
 
         /// <summary>Averías a la vez de más (o de menos) sobre las del nivel.</summary>
-        public static int ExtraSimultaneas => (Jugadores - 3) + (Actual == Nivel.Dificil ? 1 : Actual == Nivel.Facil ? -1 : 0);
+        public static int ExtraSimultaneas => (Jugadores - 3) + (Actual == Nivel.Dificil ? 1 : Actual == Nivel.Facil ? -1 : 0) + (Errores - 1) * 2;
 
         /// <summary>Velocidad a la que corre el tiempo de una avería antes de caerse (menos = más margen).</summary>
         public static float PrisaAverias => Actual switch { Nivel.Facil => 0.8f, Nivel.Dificil => 1.2f, _ => 1f };
@@ -77,7 +97,10 @@ namespace TallerInformatico
                 // así el total del equipo sale parecido jugando 1, 2, 3 o 4 (comprobado con la simulación)
                 float porJugadores = Jugadores switch { 1 => 2.5f, 2 => 1.45f, 3 => 1f, 4 => 0.87f, 5 => 0.78f, _ => 0.7f };
                 float porDificultad = Actual switch { Nivel.Facil => 1.2f, Nivel.Dificil => 0.9f, _ => 1f };
-                return porJugadores * porDificultad;
+                // con menos errores cada uno vale más y al revés, para que las estrellas sigan teniendo sentido
+                float porErrores = Errores == 0 ? 1.3f : Errores == 2 ? 0.78f : 1f;
+                float porReparar = Reparar == 0 ? 0.9f : Reparar == 2 ? 1.15f : 1f;
+                return porJugadores * porDificultad * porErrores * porReparar;
             }
         }
     }

@@ -25,6 +25,8 @@ namespace TallerInformatico
                 if (!string.IsNullOrEmpty(t.text) && !t.GetComponentInParent<Npc>())
                 {
                     mc.soloCerca = true;
+                    mc.radioCerca = 3f;
+                    if (t.GetComponentInParent<Dispensador>()) mc.radioCerca = 1.1f;   // mesas de piezas, pegadas: solo la de delante
                     // los racks van de 0,95 en 0,95 m: con 5 m se veían 6 nombres encima unos de otros; solo el de al lado
                     if (t.GetComponentInParent<Servidor>()) mc.radioCerca = 1.8f;
                 }

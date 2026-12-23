@@ -24,7 +24,7 @@ namespace TallerInformatico
         {
             ("SERVIDORES", new Vector2(8.5f, 5.9f)), ("TALLER", new Vector2(-9.5f, 6.8f)), ("ALMACÉN", new Vector2(-10f, -3.2f)),
             ("SERVIDORES", new Vector2(11.7f, -7.1f)), ("PASILLO", new Vector2(0f, 0.6f)), ("MUELLE", new Vector2(0f, -6f)),
-            ("LABORATORIO", new Vector2(0f, 6.6f)), ("RECEPCIÓN", new Vector2(10.3f, -2.6f)), ("ASEO", new Vector2(6.5f, -8f)),
+            ("LABORATORIO", new Vector2(0f, 6.6f)), ("PERSONAL", new Vector2(10.3f, -2.6f)), ("ASEO", new Vector2(6.5f, -8f)),
         };
 
         Texture2D foto;
@@ -64,12 +64,19 @@ namespace TallerInformatico
                 for (int y=y0; y<y1; y++)
                     for (int x=x0; x<x1; x++) px[y*Ancho+x]=color;
             }
+            // todos los muebles con colisión (antes solo salían los del aula vieja: el laboratorio, el muelle y la oficina
+            // se veían vacíos). Fuera: límites, suelo, lo que se mueve y las estaciones, que van después con su color.
             foreach (var b in FindObjectsByType<BoxCollider>())
-                if (b.enabled && b.name.StartsWith("Colisión ") && b.bounds.max.y > .45f)
-                    Bloque(b.bounds, new Color32(75,97,117,255));
+            {
+                if (!b.enabled || b.isTrigger || b.name == "Pared" || b.name == "Suelo") continue;
+                var bb = b.bounds;
+                if (bb.max.y < .45f || bb.min.y > 1.2f || bb.center.z < mundo.yMin || bb.center.z > mundo.yMax) continue;
+                if (b.GetComponentInParent<Estacion>() || b.GetComponentInParent<Npc>() || b.GetComponentInParent<Jugador>()) continue;
+                Bloque(bb, new Color32(75,97,117,255));
+            }
             foreach (var e in FindObjectsByType<Estacion>())
             {
-                if (e is EnSuelo || e is Carrito || !e.TryGetComponent<BoxCollider>(out var b)) continue;
+                if (e is EnSuelo || e is Carrito || e is Furgoneta || e is Charco || e is CableSuelo || !e.TryGetComponent<BoxCollider>(out var b)) continue;
                 Bloque(b.bounds, e is Servidor ? new Color32(51,140,159,255) :
                     e is Dispensador ? new Color32(93,160,135,255) : new Color32(97,117,139,255));
             }
@@ -197,7 +204,8 @@ namespace TallerInformatico
                 r = new Rect((W - ancho) / 2, (H - alto) / 2 - 10, ancho, alto);
             }
             float esc = r.width / 375f;
-            Estilos(Mathf.Clamp(esc, 1f, 2.2f));
+            float escTexto = Mathf.Clamp(esc, 1f, 2.2f);   // el hueco crece con la letra: en el mapa grande los nombres salían cortados
+            Estilos(escTexto);
 
             Tema.Marco(new Rect(r.x - 6, r.y - 6, r.width + 12, r.height + 12), Tema.Panel, Tema.Linea);
             if (foto) GUI.DrawTexture(r, foto, ScaleMode.StretchToFill, false, 0, Color.white, 0, 4f);
@@ -205,12 +213,13 @@ namespace TallerInformatico
 
             // nombres de las salas
             foreach (var (nombre, pos) in Salas)
-                GUI.Label(new Rect(APantalla(new Vector3(pos.x, 0, pos.y), r) - new Vector2(70, 10), new Vector2(140, 20)), Idioma.T(nombre), sala);
+                GUI.Label(new Rect(APantalla(new Vector3(pos.x, 0, pos.y), r) - new Vector2(80, 12) * escTexto, new Vector2(160, 24) * escTexto), Idioma.T(nombre), sala);
 
             // lo que se ve en pantalla (el trapecio de la cámara sobre el suelo)
             foreach (var j in Jugador.Todos)
             {
                 if (!j || !j.EsPropio || !j.camara || !j.vistaCenital) continue;
+                if (JugadoresLocales.Compartida && j.numeroLocal > 0) continue;   // es la misma cámara
                 var cam = j.camara;
                 bool ok = true;
                 for (int i = 0; i < 4; i++)
@@ -235,8 +244,9 @@ namespace TallerInformatico
             // eventos del aula y mostrador
             var gau = GestorAula.Instancia;
             if (gau && gau.impresora && gau.impresora.Atascada) Icono(APantalla(gau.impresora.transform.position, r), "!", Tema.Acento, esc, pulso);
-            var gt = FindFirstTickets();
-            if (gt && gt.TicketActivo && gt.portatil) Icono(APantalla(gt.portatil.transform.position, r), "?", Tema.Info, esc, pulso);
+            // furgoneta con cajas por descargar
+            var fur = Furgoneta.Instancia;
+            if (fur && fur.Estado == Furgoneta.Fase.Aparcada && fur.Cajas > 0) Icono(APantalla(fur.transform.position, r), "F", Tema.Info, esc, pulso);
 
             // equipos averiados: anillo que late (más grande y rojo si está caído o arde)
             var ga = GestorAverias.Instancia;
@@ -263,22 +273,32 @@ namespace TallerInformatico
             {
                 if (!n || !n.isActiveAndEnabled || n is Cliente) continue;
                 var p = APantalla(n.transform.position, r);
-                var c = n is Jefe ? Tema.Acento : n is Becario ? Tema.Ok : Tema.Apagado;
+                var c = n is Jefe ? Tema.Acento : n is Becario ? Tema.Ok : n is Ayudante ? Tema.Info : Tema.Apagado;
                 Pintar(circulo, p, 13 * esc, c);
-                GUI.Label(new Rect(p.x - 10 * esc, p.y - 10 * esc, 20 * esc, 20 * esc), n is Jefe ? "J" : n is Becario ? "B" : "P", letra);
+                GUI.Label(new Rect(p.x - 10 * esc, p.y - 10 * esc, 20 * esc, 20 * esc), n is Jefe ? "J" : n is Becario ? "B" : n is Ayudante ? "A" : "P", letra);
             }
 
             // jugadores: flecha hacia donde miran
             foreach (var j in Jugador.Todos)
             {
                 if (!j) continue;
-                bool yo = j == Jugador.Local, segundo = j == JugadoresLocales.Segundo;
+                bool yo = j == Jugador.Local;
                 var p = APantalla(j.transform.position, r);
                 var f = j.transform.forward;
                 float ang = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
                 var col = ColorJugador.De(j);   // cada uno con su color (el de la ropa y el aro); el tuyo con borde blanco
                 Pintar(flecha, p, (yo ? 25 : 20) * esc, yo ? Color.white : Tema.ConAlfa(Color.black, 0.7f), ang);
                 Pintar(flecha, p, (yo ? 19 : 16) * esc, col, ang);
+            }
+
+            // marcas de los compañeros ("¡aquí!"): anillo que se abre, del color de quien la pone
+            foreach (var m in Marcas.Activas)
+            {
+                var p = APantalla(m.pos, r);
+                float f = Mathf.Repeat(Time.unscaledTime * 1.2f, 1f);
+                Pintar(anillo, p, (14 + 34 * f) * esc, Tema.ConAlfa(m.color, 1f - f));
+                Pintar(circulo, p, 12 * esc, Color.white);
+                Pintar(circulo, p, 9 * esc, m.color);
             }
 
             // leyenda (en el grande) o pista de la tecla (en el pequeño)
@@ -292,7 +312,8 @@ namespace TallerInformatico
                 Entrada(circulo, Tema.Hex(0xFF8A2A), "Fuego");
                 Entrada(circulo, Tema.Acento, "J jefe");
                 Entrada(circulo, Tema.Ok, "B becario");
-                Entrada(circulo, Tema.Info, "? usuario en soporte");
+                Entrada(circulo, Tema.Info, "F furgoneta por descargar");
+                Entrada(circulo, Tema.Info, "A ayudante");
                 Entrada(circulo, Tema.Acento, "! impresora atascada");
                 GUI.Label(new Rect(r.xMax - 260, y, 260, 18), Idioma.T($"{Teclas.Nombre(Teclas.Tecla(0, Teclas.Accion.Mapa))} para cerrar"), leyenda);
             }
@@ -307,7 +328,5 @@ namespace TallerInformatico
             GUI.Label(new Rect(p.x - 10 * esc, p.y - 10 * esc, 20 * esc, 20 * esc), signo, letra);
         }
 
-        GestorTickets tickets;
-        GestorTickets FindFirstTickets() { if (!tickets) tickets = FindAnyObjectByType<GestorTickets>(); return tickets; }
     }
 }

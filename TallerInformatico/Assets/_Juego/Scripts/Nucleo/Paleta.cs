@@ -117,6 +117,24 @@ namespace TallerInformatico
             { "Prop_pcb", (new Color(0.02f, 0.22f, 0.07f), 0f, 0.55f, false) },
             { "Prop_rojo", (new Color(0.7f, 0.03f, 0.02f), 0.1f, 0.65f, false) },
             { "Prop_verde", (new Color(0.05f, 0.45f, 0.15f), 0f, 0.5f, false) },
+            // mesas del taller y mostradores de piezas (mesas.py)
+            { "Mesa_estructura", (new Color(0.09f, 0.1f, 0.12f), 0.4f, 0.45f, false) },
+            { "Mesa_madera", (new Color(0.62f, 0.43f, 0.24f), 0f, 0.3f, false) },
+            { "Mesa_canto", (new Color(0.42f, 0.27f, 0.14f), 0f, 0.2f, false) },
+            { "Mesa_chapa", (new Color(0.3f, 0.33f, 0.37f), 0.3f, 0.4f, false) },
+            { "Mesa_acento", (new Color(0.1f, 0.4f, 0.8f), 0f, 0.45f, false) },
+            { "Mesa_tirador", (new Color(0.75f, 0.76f, 0.78f), 0.7f, 0.6f, false) },
+            { "Mesa_goma", (new Color(0.03f, 0.03f, 0.035f), 0f, 0.1f, false) },
+            { "Mesa_tapete", (new Color(0.07f, 0.13f, 0.14f), 0f, 0.15f, false) },
+            { "Mesa_hueco", (new Color(0.05f, 0.055f, 0.065f), 0f, 0.2f, false) },
+            { "Mesa_cafe", (new Color(0.12f, 0.08f, 0.06f), 0f, 0.5f, false) },
+            { "Mesa_blanco", (new Color(0.86f, 0.87f, 0.88f), 0f, 0.5f, false) },
+            { "Mesa_rojo", (new Color(0.75f, 0.08f, 0.07f), 0f, 0.6f, false) },
+            { "Mesa_led", (new Color(0.1f, 1f, 0.3f), 0f, 0.5f, true) },
+            { "Mesa_cristal", (new Color(0.2f, 0.12f, 0.08f), 0f, 0.8f, false) },
+            { "Mesa_caja", (new Color(0.75f, 0.3f, 0.06f), 0f, 0.5f, false) },
+            { "Mesa_carton", (new Color(0.6f, 0.42f, 0.23f), 0f, 0.12f, false) },
+            { "Mesa_papel", (new Color(0.9f, 0.9f, 0.87f), 0f, 0.2f, false) },
             // muebles del laboratorio, almacén y muelle (exportar_props.py)
             { "Prop_Blanco", (new Color(0.85f, 0.85f, 0.83f), 0f, 0.5f, false) },
             { "Prop_Carton", (new Color(0.55f, 0.37f, 0.18f), 0f, 0.15f, false) },
@@ -149,6 +167,8 @@ namespace TallerInformatico
         }
 
         static readonly Dictionary<string, Material> matsProps = new Dictionary<string, Material>();
+        /// <summary>Material de los cajones de las mesas: MuebleMesa lo cambia por el color de cada una.</summary>
+        public static Material AcentoMesa => matsProps.TryGetValue("Mesa_acento", out var m) ? m : null;
 
         /// <summary>Mueble del aula exportado a Resources/ModelosEscenario (papelera, teléfono, mostrador, carrito, caja).
         /// Sin colisiones y con los colores del juego. alto &gt; 0 lo escala para que mida eso. Devuelve null si no está.</summary>

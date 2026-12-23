@@ -19,7 +19,7 @@ namespace TallerInformatico
         public float separacionManos = 0.12f;
 
         Animator anim;
-        Transform cabeza, pecho;
+        Transform cabeza, pecho, cadera, columna;
         float mirada, inclinacion, respiracion;
         Light relleno;
         Jugador jugador;
@@ -38,7 +38,12 @@ namespace TallerInformatico
             PrepararMarcha();
             CachearDedos();
             cabeza = Hueso("Head");
+            if (cabeza) escalaCabeza = cabeza.localScale;
             pecho = Hueso("Spine2");
+            cadera = Hueso("Hips"); columna = Hueso("Spine");
+            PrepararHuesos();
+            // los giros de más se suman a la pose del Animator: tiene que reponerla en cada fotograma
+            anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             if (jugador && !Opciones.EsGraficaIntegrada)
             {
                 relleno = new GameObject("Rebote del taller").AddComponent<Light>();
@@ -47,6 +52,79 @@ namespace TallerInformatico
                 relleno.range = 4.4f;
                 relleno.shadows = LightShadows.None;
             }
+        }
+
+        // ---- cabeza: en primera persona se esconde la propia (si no, asoma la nariz o se ve por dentro) ----
+        Vector3 escalaCabeza = Vector3.one;
+        void EsconderCabeza()
+        {
+            if (cabeza && jugador) cabeza.localScale = jugador.CabezaOculta ? escalaCabeza * 0.001f : escalaCabeza;
+        }
+
+        // ---- peso del cuerpo: se vence hacia dentro en las curvas, hacia delante al arrancar y hacia atrás al frenar ----
+        Vector3 velPeso, posPeso;
+        float ladeo, empuje;
+        bool pesoListo;
+        void PesoDelCuerpo()
+        {
+            var raiz = jugador.transform;
+            float dt = Time.deltaTime;
+            if (dt <= 0) return;
+            var v = pesoListo ? (raiz.position - posPeso) / dt : Vector3.zero;
+            posPeso = raiz.position; v.y = 0;
+            if (!pesoListo || v.sqrMagnitude > 200f) { pesoListo = true; velPeso = Vector3.zero; return; }   // recién aparecido o teletransportado
+            var antes = velPeso;
+            velPeso = Vector3.Lerp(velPeso, v, 1f - Mathf.Exp(-12f * dt));
+            var a = (velPeso - antes) / dt;
+            bool suelto = !jugador.Trabajando && !jugador.Celebrando && jugador.Baile == 0 && jugador.Aturdido <= 0 && !jugador.Resbalando;
+            float carga = jugador.ConCarrito ? 0.4f : jugador.EnMano ? 0.7f : 1f;   // cargado se mueve más tieso
+            float k = 1f - Mathf.Exp(-9f * dt);
+            ladeo = Mathf.Lerp(ladeo, suelto ? Mathf.Clamp(Vector3.Dot(a, raiz.right) * 0.45f, -9f, 9f) * carga : 0, k);
+            empuje = Mathf.Lerp(empuje, suelto ? Mathf.Clamp(Vector3.Dot(a, raiz.forward) * 0.35f, -8f, 7f) * carga : 0, k);
+            if (jugador.CabezaOculta || !cadera || (Mathf.Abs(ladeo) < 0.05f && Mathf.Abs(empuje) < 0.05f)) return;
+            // sobre la cadera y con el pecho compensando, para que las piernas sigan plantadas
+            var giro = Quaternion.AngleAxis(-ladeo, raiz.forward) * Quaternion.AngleAxis(empuje, raiz.right);
+            if (columna) columna.rotation = giro * columna.rotation;
+            if (cabeza) cabeza.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.Inverse(giro), 0.6f) * cabeza.rotation;   // la cabeza se queda mirando al frente
+        }
+
+        // ---- reponer la pose: aquí todo son giros que se SUMAN a la animación. Si una animación no mueve un hueso (los dedos
+        // de Raúl no salen en ninguna), nadie lo devolvía a su sitio y el giro se acumulaba en cada fotograma: dedos dando vueltas ----
+        Transform[] huesos;
+        Quaternion[] pose, puesto;   // la de la animación (o la de reposo) y la que dejamos nosotros
+        int[] sinAnimar;             // fotogramas seguidos en los que la animación no lo ha tocado
+        int primerDedo;
+
+        void PrepararHuesos()
+        {
+            var l = new System.Collections.Generic.List<Transform>();
+            void Mete(Transform t) { if (t && !l.Contains(t)) l.Add(t); }
+            foreach (var t in brazoIzq) Mete(t);
+            foreach (var t in brazoDer) Mete(t);
+            Mete(cabeza); Mete(pecho); Mete(columna);
+            if (piernaIzq != null) foreach (var t in piernaIzq) Mete(t);
+            if (piernaDer != null) foreach (var t in piernaDer) Mete(t);
+            primerDedo = l.Count;
+            foreach (var d in dedosAgarre) l.Add(d.hueso);
+            huesos = l.ToArray();
+            pose = new Quaternion[huesos.Length]; puesto = new Quaternion[huesos.Length]; sinAnimar = new int[huesos.Length];
+            for (int i = 0; i < huesos.Length; i++) pose[i] = puesto[i] = huesos[i].localRotation;
+        }
+
+        void ReponerPose()
+        {
+            for (int i = 0; i < huesos.Length; i++)
+            {
+                if (!huesos[i]) continue;
+                var q = huesos[i].localRotation;
+                if (q.Equals(puesto[i])) { sinAnimar[i]++; huesos[i].localRotation = pose[i]; }
+                else { sinAnimar[i] = 0; pose[i] = q; }
+            }
+        }
+
+        void GuardarPose()
+        {
+            for (int i = 0; i < huesos.Length; i++) if (huesos[i]) puesto[i] = huesos[i].localRotation;
         }
 
         void CachearDedos()
@@ -139,6 +217,7 @@ namespace TallerInformatico
 
         void LateUpdate()
         {
+            ReponerPose();
             if (jugador)
             {
                 var j = jugador;
@@ -172,9 +251,13 @@ namespace TallerInformatico
                     if (cabeza) cabeza.rotation = Quaternion.AngleAxis(mirada,Vector3.up)*cabeza.rotation;
                 }
             }
+            if (jugador && anim.isActiveAndEnabled) PesoDelCuerpo();
             Marcha();
             ManosQueSujetan();
+            Dedos();
+            GuardarPose();
             ComprobarGolpes();
+            EsconderCabeza();
         }
 
         // ------------------------------------------------------------------ manos que sujetan (IK propio)
@@ -190,8 +273,20 @@ namespace TallerInformatico
             if (pulsoAgarre > 0f) pulsoAgarre = Mathf.Max(0f, pulsoAgarre - Time.deltaTime * 3.2f);
 
             pesoIK = Mathf.MoveTowards(pesoIK, sujeta ? 1f : 0f, Time.deltaTime * 8f);   // entra y sale suave
-            if (pesoIK <= 0.001f || !sujeta) return;
+            if (!libre) pesoIK = 0;   // al reparar o bailar mandan las manos de la animación
+            if (pesoIK <= 0.001f) return;
             var cuerpo = jugador.transform;
+            if (!sujeta)
+            {
+                // acaba de soltar: los brazos vuelven poco a poco desde donde estaban, sin salto
+                for (int lado = 0; lado < 2; lado++)
+                {
+                    var brazo = lado == 0 ? brazoIzq : brazoDer;
+                    if (brazo[0] && brazo[1] && brazo[2])
+                        DosHuesos(brazo[0], brazo[1], brazo[2], cuerpo.TransformPoint(ultimoObjetivo[lado]), cuerpo.TransformPoint(ultimaPista[lado]), Mathf.SmoothStep(0, 1, pesoIK));
+                }
+                return;
+            }
             var delante = Vector3.ProjectOnPlane(cuerpo.forward, Vector3.up).normalized;
 
             if (empujaCarro)
@@ -205,6 +300,8 @@ namespace TallerInformatico
                     var objetivo = cuerpo.TransformPoint(new Vector3(s * 0.24f, 0.96f, 0.55f));
                     var pista = brazo[0].position + cuerpo.right * (s * 0.30f) - Vector3.up * 0.35f - delante * 0.08f;
                     DosHuesos(brazo[0], brazo[1], brazo[2], objetivo, pista, pesoIK);
+                    OrientarMano(lado, (delante - Vector3.up * 0.25f).normalized, (Vector3.down - delante * 0.25f).normalized, pesoIK);   // palmas sobre el asa
+                    Recordar(lado, objetivo, pista);
                 }
             }
             else
@@ -219,27 +316,123 @@ namespace TallerInformatico
                     float s = lado == 0 ? -1f : 1f;
                     if (brazo[0] == null || brazo[1] == null || brazo[2] == null) continue;
                     // cada mano a un lado de la pieza y siempre por delante del pecho
-                    var centro = jugador.EnMano.transform.position + delante * alcanceExtra;
+                    Medir(jugador.EnMano);
+                    var centro = jugador.mano.TransformPoint(centroPieza) + delante * alcanceExtra;
                     float fondo = Vector3.Dot(centro - brazo[0].position, delante);
                     if (fondo < 0.28f) centro += delante * (0.28f - fondo);
-                    var objetivo = centro + cuerpo.right * (s * (separacionManos + aperturaExtra));
+                    // el objetivo es la muñeca: la palma queda más adelante, tocando el lado de la pieza
+                    var objetivo = centro + cuerpo.right * (s * (medioAncho + 0.03f + aperturaExtra)) - delante * 0.07f - Vector3.up * 0.03f;
                     // el codo hacia fuera y hacia abajo, como cuando se lleva algo de verdad
                     var pista = brazo[0].position + cuerpo.right * (s * 0.35f) - Vector3.up * 0.35f - delante * 0.05f;
                     DosHuesos(brazo[0], brazo[1], brazo[2], objetivo, pista, pesoIK);
+                    OrientarMano(lado, (delante - cuerpo.right * (s * 0.35f)).normalized, (Vector3.up * 0.55f - cuerpo.right * s).normalized, pesoIK);
+                    Recordar(lado, objetivo, pista);
                 }
             }
+        }
 
-            // Articular los dedos: primero se abren al alcanzar, luego envuelven firmemente la pieza o el manillar
+        readonly Vector3[] ultimoObjetivo = new Vector3[2], ultimaPista = new Vector3[2];
+        void Recordar(int lado, Vector3 objetivo, Vector3 pista)
+        {
+            ultimoObjetivo[lado] = jugador.transform.InverseTransformPoint(objetivo);
+            ultimaPista[lado] = jugador.transform.InverseTransformPoint(pista);
+        }
+
+        /// <summary>Dedos: se abren al alcanzar la pieza y luego la envuelven. Sin nada en las manos, un poco curvados (no tiesos).</summary>
+        void Dedos()
+        {
+            bool empujaCarro = jugador && jugador.ConCarrito;
             float factorCierre = pulsoAgarre > 0.5f
                 ? Mathf.Lerp(1f, -0.35f, (pulsoAgarre - 0.5f) * 2f)
                 : (empujaCarro ? 1.1f : 1f);
-            float k = pesoIK * factorCierre;
-            for (int i = 0; i < dedosAgarre.Count; i++)
+            // ¿la animación mueve los dedos? Se mira un momento al empezar; si no, en reposo quedaban rectos como palos
+            if (fotogramas < 40)
             {
-                var (hueso, angX) = dedosAgarre[i];
-                if (!hueso) continue;
-                hueso.localRotation = hueso.localRotation * Quaternion.Euler(angX * k, 0f, 0f);
+                fotogramas++;
+                int quietos = 0;
+                for (int i = primerDedo; i < huesos.Length; i++) if (sinAnimar[i] >= fotogramas - 1) quietos++;
+                dedosSinAnimar = fotogramas >= 40 && quietos > (huesos.Length - primerDedo) / 2;
             }
+            float reposo = dedosSinAnimar ? (jugador && jugador.Trabajando ? 0.6f : 0.3f) : 0f;
+            float k = Mathf.Lerp(reposo, factorCierre * 0.62f, pesoIK);   // la pieza abulta: el puño no se cierra entero
+            if (Mathf.Abs(k) < 0.001f) return;
+            for (int lado = 0; lado < 2; lado++)
+            {
+                if (!Palma(lado, out var dedos, out var palma, out var ancho)) continue;
+                var eje = Vector3.Cross(dedos, palma);   // la bisagra de los nudillos, medida en la mano (cada esqueleto trae sus ejes)
+                for (int i = lado * dedosAgarre.Count / 2; i < (lado + 1) * dedosAgarre.Count / 2; i++)
+                {
+                    var (hueso, ang) = dedosAgarre[i];
+                    if (!hueso) continue;
+                    var e = eje;
+                    if (hueso.name.Contains("Thumb") && hueso.childCount > 0)
+                        e = Vector3.Cross((hueso.GetChild(0).position - hueso.position).normalized, (palma - ancho * 0.7f).normalized).normalized;   // el pulgar cierra hacia los otros dedos
+                    hueso.rotation = Quaternion.AngleAxis(ang * k, e) * hueso.rotation;
+                }
+            }
+        }
+        int fotogramas; bool dedosSinAnimar;
+
+        Transform[,] nudillos;   // por mano: índice, corazón, meñique
+        /// <summary>Hacia dónde apuntan los dedos y mira la palma ahora mismo (y el ancho de la mano, del meñique al índice).</summary>
+        bool Palma(int lado, out Vector3 dedos, out Vector3 palma, out Vector3 ancho)
+        {
+            if (nudillos == null)
+            {
+                nudillos = new Transform[2, 3];
+                for (int l = 0; l < 2; l++)
+                {
+                    string n = l == 0 ? "LeftHand" : "RightHand";
+                    nudillos[l, 0] = Hueso(n + "Index1"); nudillos[l, 1] = Hueso(n + "Middle1"); nudillos[l, 2] = Hueso(n + "Pinky1");
+                }
+            }
+            dedos = palma = ancho = Vector3.zero;
+            var mano = (lado == 0 ? brazoIzq : brazoDer)[2];
+            if (!mano || !nudillos[lado, 0] || !nudillos[lado, 1] || !nudillos[lado, 2]) return false;
+            dedos = (nudillos[lado, 1].position - mano.position).normalized;
+            ancho = Vector3.ProjectOnPlane(nudillos[lado, 0].position - nudillos[lado, 2].position, dedos).normalized;
+            palma = Vector3.Cross(dedos, ancho) * (lado == 0 ? -1f : 1f);
+            return palma.sqrMagnitude > 0.5f;
+        }
+
+        /// <summary>Gira la muñeca para que la palma mire a la pieza, sin pasarse de lo que gira una muñeca.</summary>
+        void OrientarMano(int lado, Vector3 haciaDedos, Vector3 haciaPalma, float peso)
+        {
+            if (!Palma(lado, out var dedos, out var palma, out _)) return;
+            var giro = Quaternion.LookRotation(haciaDedos, haciaPalma) * Quaternion.Inverse(Quaternion.LookRotation(dedos, palma));
+            giro = Quaternion.RotateTowards(Quaternion.identity, giro, 75f);
+            var brazo = lado == 0 ? brazoIzq : brazoDer;
+            // parte del giro sobre su eje lo hace el antebrazo, como de verdad: todo en la muñeca la retorcía
+            var ejeBrazo = (brazo[2].position - brazo[1].position).normalized;
+            var antes = brazo[2].rotation;
+            var v = new Vector3(giro.x, giro.y, giro.z); var p = Vector3.Project(v, ejeBrazo);
+            var torsion = new Quaternion(p.x, p.y, p.z, giro.w).normalized;
+            brazo[1].rotation = Quaternion.Slerp(Quaternion.identity, torsion, 0.5f * peso) * brazo[1].rotation;
+            brazo[2].rotation = Quaternion.Slerp(Quaternion.identity, giro, peso) * antes;
+        }
+
+        // ---- tamaño de lo que se lleva, medido al cogerlo: las manos van a sus lados ----
+        Objeto medido; Vector3 centroPieza; float medioAncho = 0.12f;
+        void Medir(Objeto o)
+        {
+            if (medido == o) return;
+            medido = o; centroPieza = Vector3.zero; medioAncho = separacionManos;
+            var m = jugador.mano; bool hay = false; var min = Vector3.zero; var max = Vector3.zero;
+            foreach (var mf in o.GetComponentsInChildren<MeshFilter>())
+            {
+                if (!mf.sharedMesh || mf.GetComponent<TextMesh>()) continue;
+                var c = mf.sharedMesh.bounds;
+                for (int k = 0; k < 8; k++)
+                {
+                    var q = c.center + Vector3.Scale(c.extents, new Vector3((k & 1) * 2 - 1, (k & 2) - 1, (k & 4) / 2 - 1));
+                    q = m.InverseTransformPoint(mf.transform.TransformPoint(q));
+                    if (!hay) { min = max = q; hay = true; } else { min = Vector3.Min(min, q); max = Vector3.Max(max, q); }
+                }
+            }
+            if (!hay) return;
+            medioAncho = Mathf.Clamp((max.x - min.x) * 0.5f, 0.07f, 0.24f);
+            // por debajo de la mitad: se sujeta, no se cuelga
+            centroPieza = new Vector3((min.x + max.x) * 0.5f, Mathf.Lerp(min.y, max.y, 0.3f), (min.z + max.z) * 0.5f);
         }
 
         /// <summary>IK de dos huesos: coloca la mano en el objetivo doblando el codo hacia la pista. No estira los huesos.</summary>

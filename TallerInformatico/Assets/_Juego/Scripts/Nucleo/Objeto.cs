@@ -42,6 +42,8 @@ namespace TallerInformatico
         {
             if (string.IsNullOrEmpty(nombre)) return null;
             string n = nombre.ToLowerInvariant();
+            if (n.Contains("bebida")) return "Bebida";
+            if (n.Contains("patata")) return "Patata";
             if (n.Contains("ram")) return "RAM";
             if (n.Contains("ssd")) return "SSD";
             if (n.Contains("disco")) return "HDD";
@@ -55,7 +57,7 @@ namespace TallerInformatico
             return null;
         }
 
-        static Bounds LimitesLocales(Transform raiz, GameObject hijo)
+        internal static Bounds LimitesLocales(Transform raiz, GameObject hijo)
         {
             var rs = hijo.GetComponentsInChildren<Renderer>();
             if (rs.Length == 0) return new Bounds(Vector3.zero, Vector3.one * 0.1f);
@@ -222,6 +224,7 @@ namespace TallerInformatico
                 // Aplicar texturas reales extraídas en Resources/ModelosPiezas/Textures/ para que nunca salgan blancos.
                 // Las piezas que comparten modelo (SSD vacío / SSD con SO) se tiñen con su color para distinguirlas.
                 bool tenir = clave == "SSD";
+                float tinte = clave == "SSD" ? 0.65f : clave == "RAM" ? 0.5f : clave == "Fuente" ? 0.35f : 0f;   // que se distingan de un vistazo
                 foreach (var r in m.GetComponentsInChildren<Renderer>())
                 {
                     var mats = r.sharedMaterials;
@@ -232,7 +235,7 @@ namespace TallerInformatico
                         string mname = mat.name.Replace(" (Instance)", "").Trim();
                         var tex = CargarTextura(mname);
                         Color c = tex ? Color.white : (mat.HasProperty("_Color") ? mat.color : Color.white);
-                        if (tenir) c = Color.Lerp(c, Def.color, 0.65f);
+                        if (tinte > 0 && (tenir || !Def.esRoto)) c = Color.Lerp(c, Def.color, tinte);
                         // el USB de seguridad, rojo (el vacío se queda con su color)
                         if (clave == "USB" && Def.nombre != null && Def.nombre.ToLowerInvariant().Contains("seguridad"))
                         {
@@ -244,6 +247,8 @@ namespace TallerInformatico
                     }
                     r.sharedMaterials = mats;
                 }
+
+                Pegatina(clave, b);
 
                 // Indicador luminoso claro para distinguir "SSD con SO" de "SSD vacío"
                 if (clave == "SSD" && Def.nombre != null && Def.nombre.ToLowerInvariant().Contains("con so"))
@@ -325,7 +330,51 @@ namespace TallerInformatico
             {
                 Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(0, Def.escala.y / 2, 0), Def.escala, Def.color);
             }
-            Paleta.Etiqueta(transform, Def.nombre, new Vector3(0, Def.escala.y + 0.18f, 0), 0.045f).GetComponent<MirarCamara>().soloCerca = true;
+            Paleta.Etiqueta(transform, Def.nombre, new Vector3(0, Def.escala.y + 0.18f, 0), 0.045f);
+            var mira = transform.Find("Etiqueta").GetComponent<MirarCamara>();
+            mira.soloCerca = true; mira.radioCerca = 2.6f;   // solo el nombre de lo que se tiene al lado
+        }
+
+        /// <summary>
+        /// Pegatina encima de la pieza, del mismo color que en las tarjetas de averías y en la guía, con un dibujo
+        /// (rayo = fuente, chips = RAM, disco = SSD). Las rotas llevan una X roja.
+        /// </summary>
+        void Pegatina(string clave, Bounds b)
+        {
+            if (clave != "RAM" && clave != "SSD" && clave != "HDD" && clave != "Fuente" && clave != "Ventilador") return;
+            float y = b.size.y + 0.009f, lado = Mathf.Min(b.size.x, b.size.z);
+            void Trozo(float x, float z, float an, float fo, Color c, float giro = 0, float sube = 0)
+            {
+                var t = Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(x, y + sube, z), new Vector3(an, 0.006f, fo), c);
+                t.name = "Pegatina";
+                t.transform.localRotation = Quaternion.Euler(0, giro, 0);
+                t.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            if (Def.esRoto)
+            {
+                var rojo = new Color(0.95f, 0.16f, 0.12f);
+                Trozo(0, 0, lado * 0.9f, lado * 0.16f, rojo, 45f);
+                Trozo(0, 0, lado * 0.9f, lado * 0.16f, rojo, -45f, 0.001f);
+                return;
+            }
+            var tinta = new Color(0.07f, 0.08f, 0.1f);
+            if (clave == "Fuente")
+            {
+                Trozo(0, 0, lado * 0.62f, lado * 0.62f, Def.color);
+                Trozo(lado * 0.045f, lado * 0.1f, lado * 0.09f, lado * 0.3f, tinta, 28f, 0.004f);
+                Trozo(-lado * 0.045f, -lado * 0.1f, lado * 0.09f, lado * 0.3f, tinta, 28f, 0.004f);
+                Trozo(0, 0, lado * 0.26f, lado * 0.07f, tinta, 0f, 0.004f);
+            }
+            else if (clave == "RAM")
+            {
+                Trozo(0, 0, b.size.x * 0.34f, lado * 0.62f, Def.color);
+                for (int i = -1; i <= 1; i++) Trozo(i * b.size.x * 0.1f, 0, b.size.x * 0.06f, lado * 0.36f, tinta, 0f, 0.004f);
+            }
+            else if (clave == "SSD" && !Def.nombre.ToLowerInvariant().Contains("con so"))   // el que lleva SO ya tiene su luz morada
+            {
+                Trozo(0, 0, b.size.x * 0.6f, lado * 0.5f, new Color(0.93f, 0.95f, 0.98f));
+                Trozo(-b.size.x * 0.12f, 0, b.size.x * 0.24f, lado * 0.1f, new Color(0.2f, 0.45f, 0.95f), 0f, 0.004f);
+            }
         }
 
         /// <summary>Lo coloca en un punto (mano del jugador, encima de una mesa...).</summary>

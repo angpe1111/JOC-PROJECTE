@@ -88,8 +88,8 @@ namespace TallerInformatico
                 {
                     activas.RemoveAt(i);
                     Completadas++;
-                    gp.Sumar(m.def.recompensa);
-                    gp.Aviso($"¡Misión cumplida: {m.def.titulo}!  +{m.def.recompensa}");
+                    int pts = gp.Sumar(m.def.recompensa);
+                    gp.Aviso($"¡Misión cumplida: {m.def.titulo}!  +{pts}");
                     AlCompletar?.Invoke(m);
                     continue;
                 }

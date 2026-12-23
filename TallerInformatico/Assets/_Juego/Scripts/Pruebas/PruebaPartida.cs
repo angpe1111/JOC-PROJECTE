@@ -81,6 +81,7 @@ namespace TallerInformatico
             Comprobar(gp && ga && gm, "hay gestores de partida, averías y misiones");
             if (!gp || !ga || !gm) { Terminar(); yield break; }
             ga.pausado = true; gm.pausado = true;
+            GestorSucesos.Instancia.pausado = true;
             gp.EmpezarYa();
             GestorEventos.Instancia?.Configurar(ScriptableObject.CreateInstance<NivelDef>());
             GestorTickets.Instancia?.Configurar(0);
@@ -630,6 +631,8 @@ namespace TallerInformatico
             Debug.Log($"[Prueba] Terminada: {aciertos} bien, {fallos} fallos");
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
 #endif
         }
     }

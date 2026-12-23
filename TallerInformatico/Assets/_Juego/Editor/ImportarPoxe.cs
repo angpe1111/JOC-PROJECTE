@@ -10,7 +10,7 @@ namespace TallerInformatico.Editor
     /// </summary>
     public class ImportarPoxe : AssetPostprocessor
     {
-        public override uint GetVersion() => 4;   // al cambiar estos ajustes, súbelo para que Unity reimporte los modelos
+        public override uint GetVersion() => 6;   // al cambiar estos ajustes, súbelo para que Unity reimporte los modelos
 
         static readonly string[] EnBucle = { "Quieto", "Andar", "Correr", "Caminar_Llevando", "Conducir", "Reparar", "Saltar", "Celebrar", "Saludar", "Baile_Robot", "Baile_Saltitos", "Baile_Ola", "Baile_Giro",
                                                      "Baile_Pantallazo", "Baile_Reiniciar", "Baile_Pollo", "Baile_Gusano" };
@@ -38,7 +38,7 @@ namespace TallerInformatico.Editor
             {
                 string corto = c.takeName.Contains("|") ? c.takeName.Substring(c.takeName.LastIndexOf('|') + 1) : c.takeName;
                 c.name = corto;
-                c.loopTime = EnBucle.Contains(corto);
+                c.loopTime = corto.StartsWith("Baile_") || EnBucle.Contains(corto);   // todos los bailes se repiten, también los que se añadan
                 c.lockRootRotation = true;
                 c.lockRootHeightY = true;          // la altura va en la pose: así puede tumbarse en el suelo (gusano, pantallazo)
                 c.lockRootPositionXZ = true;

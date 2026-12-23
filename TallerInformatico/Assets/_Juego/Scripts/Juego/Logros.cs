@@ -6,12 +6,13 @@ namespace TallerInformatico
     /// <summary>Logros guardados en este ordenador (PlayerPrefs). Al conseguir uno sale un aviso y suena.</summary>
     public static class Logros
     {
-        public enum Id { Patito, BecarioPillado, Cafe, ServidorArmario, Poster, SinCaidas, ExamenAprobado, Evacuacion, Impresora, Profe, TresEstrellas, DosJugadores }
+        public enum Id { Patito, BecarioPillado, Cafe, ServidorArmario, Poster, SinCaidas, ExamenAprobado, Evacuacion, Impresora, Profe, TresEstrellas, DosJugadores, HoraPunta, ClienteVip, Ciberataque, RachaMaxima }
 
         public static readonly string[] Nombres =
         {
             "Debugging con patito", "Pillado in fraganti", "Cafeína", "Inventario incompleto", "Lector de letra pequeña",
             "Ni un segundo caído", "Examen aprobado", "Simulacro", "Atasco resuelto", "El profe te debe una", "Turno perfecto", "Trabajo en equipo",
+            "Hora punta", "Trato VIP", "Cortafuegos humano", "En racha",
         };
         public static readonly string[] Descripciones =
         {
@@ -19,6 +20,8 @@ namespace TallerInformatico
             "Encuentra el servidor escondido del pasillo norte.", "Lee el póster del aula entero.", "Acaba un turno sin que caiga ningún equipo.",
             "Que la red aguante durante un examen online.", "Llega al punto de encuentro en una alarma de incendios.", "Desatasca la impresora.",
             "Arregla el ordenador del profe a tiempo.", "Consigue 3 estrellas en un turno.", "Juega un turno con dos jugadores en el mismo ordenador.",
+            "Repara 3 equipos en una hora punta.", "Arregla el equipo de un cliente VIP antes de que se caiga.", "Repele un ciberataque entero.",
+            "Repara un equipo con la racha al máximo.",
         };
 
         public static int Cantidad => Nombres.Length;

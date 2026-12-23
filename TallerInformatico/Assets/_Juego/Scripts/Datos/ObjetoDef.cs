@@ -20,6 +20,10 @@ namespace TallerInformatico
         public bool solidoEnSuelo;
         [Tooltip("Herramienta que acelera las reparaciones (x2) mientras se lleva en la mano")]
         public bool aceleraReparacion;
+        [Tooltip("Si es una bebida: segundos que corre más quien se la bebe (tecla de reparar)")]
+        public float segundosBebida;
+        [Tooltip("Sirve como cualquier pieza o USB que pida un equipo (la patata). Se gasta al usarla.")]
+        public bool comodin;
         [Tooltip("Usos antes de gastarse (0 = infinitos). Al gastarse se convierte en 'gastado'.")]
         public int usos;
         public ObjetoDef gastado;

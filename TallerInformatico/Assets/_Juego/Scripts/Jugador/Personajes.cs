@@ -7,6 +7,13 @@ namespace TallerInformatico
     {
         /// <summary>Nombre que se ve en el juego.</summary>
         public static readonly string[] Nombres = { "Raúl", "Albert" };
+        public const int Raul = 0, Albert = 1;
+        /// <summary>Qué sabe hacer cada uno (se ve al elegirlo).</summary>
+        public static readonly string[] Habilidades =
+        {
+            "Hackeo a distancia: cada 15 segundos repara el servidor más urgente sin moverse (la mitad de puntos)",
+            "Subidón: cada vez que repara algo corre más durante 6 segundos",
+        };
         /// <summary>Nombre de sus archivos (modelo, retrato): el primero se sigue llamando Poxe.</summary>
         static readonly string[] Archivos = { "Poxe", "Albert" };
         public static readonly string[] Descripciones =

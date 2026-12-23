@@ -36,9 +36,11 @@ namespace TallerInformatico
             get => PlayerPrefs.GetInt("Taller.op.completa", 1) == 1;
             set { PlayerPrefs.SetInt("Taller.op.completa", value ? 1 : 0); Screen.fullScreen = value; }
         }
+        /// <summary>La primera vez: en gráficas integradas, "High" (en Ultra iba a la mitad de fotogramas); en las demás, la del proyecto.</summary>
+        static int CalidadInicial => EsGraficaIntegrada ? Mathf.Min(3, QualitySettings.GetQualityLevel()) : QualitySettings.GetQualityLevel();
         public static int Calidad
         {
-            get => Mathf.Clamp(PlayerPrefs.GetInt("Taller.op.calidad", QualitySettings.GetQualityLevel()), 0, QualitySettings.names.Length - 1);
+            get => Mathf.Clamp(PlayerPrefs.GetInt("Taller.op.calidad", CalidadInicial), 0, QualitySettings.names.Length - 1);
             set { int v = Mathf.Clamp(value, 0, QualitySettings.names.Length - 1); PlayerPrefs.SetInt("Taller.op.calidad", v); QualitySettings.SetQualityLevel(v, true); AplicarPreferenciasGraficas(); }
         }
         /// <summary>Modo de pantalla: 0 pantalla completa, 1 ventana sin bordes, 2 ventana.</summary>
@@ -150,6 +152,8 @@ namespace TallerInformatico
         static void AplicarPreferenciasGraficas()
         {
             AplicarFps();
+            // cada luz puntual "por píxel" vuelve a dibujar todo lo que toca: en una integrada, solo una; las demás iluminan por vértices
+            if (EsGraficaIntegrada) QualitySettings.pixelLightCount = Mathf.Min(QualitySettings.pixelLightCount, 1);
             QualitySettings.antiAliasing = PermiteMSAA ? Suavizado : 0;
         }
 
@@ -191,6 +195,13 @@ namespace TallerInformatico
         {
             get => PlayerPrefs.GetInt("Taller.op.dosjugadores", 0) == 1;
             set => PlayerPrefs.SetInt("Taller.op.dosjugadores", value ? 1 : 0);
+        }
+        public static readonly string[] NombresLocal = { "No", "Pantalla partida", "Cámara compartida" };
+        /// <summary>Segundo jugador en este ordenador: 0 no, 1 pantalla partida, 2 una cámara para los dos.</summary>
+        public static int ModoLocal
+        {
+            get => !DosJugadores ? 0 : PlayerPrefs.GetInt("Taller.op.camaracompartida", 0) == 1 ? 2 : 1;
+            set { DosJugadores = value > 0; PlayerPrefs.SetInt("Taller.op.camaracompartida", value == 2 ? 1 : 0); }
         }
         /// <summary>¿Ha hecho ya el tutorial?</summary>
         public static bool TutorialHecho

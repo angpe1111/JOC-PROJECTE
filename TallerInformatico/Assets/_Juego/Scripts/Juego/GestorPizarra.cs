@@ -197,7 +197,7 @@ namespace TallerInformatico
                 {
                     int seg = Mathf.CeilToInt(m.restante);
                     sb.Append("• ").Append(m.def.titulo).Append("  ").Append(m.Texto).Append("\n   ")
-                      .Append(seg / 60).Append(':').Append((seg % 60).ToString("00")).Append("   +").Append(m.def.recompensa).Append('\n');
+                      .Append(seg / 60).Append(':').Append((seg % 60).ToString("00")).Append("   +").Append(Mathf.RoundToInt(m.def.recompensa * Dificultad.FactorPuntos)).Append('\n');
                 }
             }
             var texto = sb.ToString();
