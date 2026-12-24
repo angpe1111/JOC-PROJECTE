@@ -21,6 +21,10 @@ V = Vector; LADOS = (("Left", 1), ("Right", -1))
 BR = (r0("LeftForeArm") - r0("LeftArm")).length; AN = (r0("LeftHand") - r0("LeftForeArm")).length; BRAZO = BR + AN
 MU = (r0("LeftLeg") - r0("LeftUpLeg")).length; PA = (r0("LeftFoot") - r0("LeftLeg")).length; PIERNA = MU + PA
 HOMBRO = r0("LeftArm").x
+ESCAB, _MENTON, _PY, _PZ = [float(x) for x in rig["cabeza"]] if "cabeza" in rig else (1.0, 0.0, 0.0, 0.0)      # los muñecos nuevos: la cabeza va a escala desde la barbilla
+def de_taller(p):
+    """un punto de la cabeza dado en las medidas de taller, en las de verdad"""
+    return V((p[0] * ESCAB, _PY + (p[1] - _PY) * ESCAB, _MENTON + (p[2] - _PZ) * ESCAB)) if ESCAB != 1 else V(p)
 
 
 class Pose:
@@ -175,6 +179,14 @@ def piel(solo=None):
 def apoya(extra=0.0):
     sube(-piel()[:, 2].min() + extra)
 def sube(dz): POS.loc = POS.loc + REST["Hips"].to_quaternion().inverted() @ V((0, 0, dz)); POS.g = {}
+def ang_tumbado():
+    """tumbado boca arriba, cuánto le falta para los 90 grados: la cabeza y los talones tocan el suelo a la vez"""
+    if not hasattr(ang_tumbado, "a"):
+        guarda = (dict(POS.q), POS.loc.copy()); en = lambda *n: np.isin(MI[:, 0], [ORDEN.index(x) for x in n]); C, T = en("Head"), en("LeftFoot", "RightFoot"); mejor = (9, .17)
+        for a in np.arange(0, .34, .02):
+            limpia(); tumba(-(math.pi / 2 - a), y=r0("LeftFoot").y + .06); q = piel()[:, 2]; mejor = min(mejor, (abs(q[C].min() - q[T].min()), float(a)))
+        ang_tumbado.a = mejor[1]; POS.q, POS.loc, POS.g = guarda[0], guarda[1], {}; print("TUMBADO", round(mejor[1], 2), "diferencia", round(mejor[0], 3))
+    return ang_tumbado.a
 def tumba(ang, y=0.0):
     """gira todo el cuerpo como una tabla sobre los talones (ang < 0: hacia atrás)"""
     m = Matrix.Translation(V((0, y, 0))) @ Matrix.Rotation(ang, 4, 'X') @ Matrix.Translation(V((0, -y, 0))) @ glob("Hips")
@@ -196,7 +208,7 @@ def pantallazo(t):
         for L, s in LADOS:
             # tumbado: piernas rectas siguiendo el cuerpo y brazos en cruz
             if chispa: gira(L + "ForeArm", (0, 1, 0), -s * .9 * chispa); gira(L + "UpLeg", (1, 0, 0), -.22 * chispa * (1 if s > 0 else .5))
-        tumba(-(math.pi / 2 - (.17 if POXE else .03)) * a, y=r0("LeftFoot").y + .06); apoya()
+        tumba(-(math.pi / 2 - (ang_tumbado() if DEDOS else .17 if POXE else .03)) * a, y=r0("LeftFoot").y + .06); apoya()
     coleta(vib + 1.0 * a, .1 * despierta)
 
 
@@ -358,7 +370,7 @@ def rebote(t):
 
 
 # medidas que salen de la malla
-_c = [i for i in range(len(MP)) if ORDEN[MI[i, 0]] == "Head"]; _p = MP[_c][:, :3]; _zm = r0("Head").z + (.17 if not POXE else .20)
+_c = [i for i in range(len(MP)) if ORDEN[MI[i, 0]] == "Head"]; _p = MP[_c][:, :3]; _zm = r0("Head").z + (.17 if not POXE else .20) * ESCAB
 ALTO_OREJA = _zm; ANCHO_CABEZA = float(np.percentile(np.abs(_p[np.abs(_p[:, 2] - _zm) < .05][:, 0]), 96)); GROSOR_MANO = .060 if DEDOS else .115 if POXE else .078
 print("CABEZA", round(ANCHO_CABEZA, 3), "hombro", round(HOMBRO, 3), "brazo", round(BRAZO, 3), "pierna", round(PIERNA, 3), "fps", FPS)
 

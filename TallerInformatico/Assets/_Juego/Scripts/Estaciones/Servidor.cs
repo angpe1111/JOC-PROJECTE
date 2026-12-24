@@ -282,7 +282,7 @@ namespace TallerInformatico
                 return;
             }
             if (!Roto || !PiezaPuesta) return;
-            if (Averia.necesitaAltura && j.ojos.position.y < 2.0f)
+            if (Averia.necesitaAltura && j.PuntoDeAlcance.y < 2.0f)
             {
                 GestorPartida.Instancia?.Aviso($"{Corto} [flecha] [escalera]");
                 return;
@@ -299,8 +299,8 @@ namespace TallerInformatico
                 if (j) espuma.transform.LookAt(transform.position + Vector3.up * (altura * 0.6f));
                 tiempoEspuma = 0.25f;
             }
-            dt *= TallerInformatico.Progreso.RitmoReparar;   // mejora de la tienda
-            if (j && !EnLlamas) dt *= Personajes.RitmoReparar(j.Personaje);
+            // pasivas del equipo: las de la tienda y las de los personajes que juegan
+            dt *= TallerInformatico.Progreso.RitmoReparar * (EnLlamas ? Personajes.RitmoFuego : Personajes.RitmoReparar * (Averia.diagnostico ? Personajes.RitmoDiagnostico : 1f));
             if (Doble && j)
             {
                 trabajando[j] = Time.time;
@@ -344,7 +344,7 @@ namespace TallerInformatico
             if (j)
             {
                 j.StatReparaciones++;
-                if (j.Personaje == Personajes.Albert) j.DarImpulso(Jugador.Impulso.Subidon, Jugador.SegundosSubidon);
+                if (Personajes.EnEquipo(Personajes.Albert)) j.DarImpulso(Jugador.Impulso.Subidon, Jugador.SegundosSubidon);
                 // un comodín usado como herramienta (en vez del USB) también se gasta
                 if (!directo && !EnLlamas && Averia.herramienta && j.Lleva && j.Lleva.Def.comodin && j.Lleva.Def != Averia.pieza) Destroy(j.Soltar().gameObject);
             }
@@ -399,7 +399,7 @@ namespace TallerInformatico
             if (Doble && !aDistancia) pts = pts * 3 / 2;
             if (racha > 1) pts += Mathf.RoundToInt(pts * 0.25f * (racha - 1));
             pts *= GestorSucesos.FactorPuntos;   // hora punta: el doble
-            if (j && j.Personaje == Personajes.Klemen && !directo) { pts = Mathf.CeilToInt(pts * 1.15f); SinFalloHasta = Time.time + Personajes.SegundosSinFallo; }   // trabajo fino
+            if (j && !directo && Personajes.EnEquipo(Personajes.Klemen)) { pts = Mathf.CeilToInt(pts * 1.15f); SinFalloHasta = Time.time + Personajes.SegundosSinFallo; }   // trabajo fino
             pts = gp ? gp.Sumar(pts) : pts;
             TextoFlotante.Crear(transform.position + Vector3.up * (altura + 0.6f), racha > 1 ? $"+{pts}  x{racha}" : "+" + pts, Tema.Ok);
             if (deGolpe) { }   // ya lo dice el cartel del reinicio
@@ -482,7 +482,7 @@ namespace TallerInformatico
                 if (Roto) TiempoAveriado += Time.deltaTime;
                 if (Estado == EstadoServidor.Averiado)
                 {
-                    Restante -= Time.deltaTime * Dificultad.PrisaAverias;
+                    Restante -= Time.deltaTime * Dificultad.PrisaAverias / (TallerInformatico.Progreso.MargenAverias * Personajes.MargenAverias);
                     if (Restante <= 0)
                     {
                         Restante = 0;

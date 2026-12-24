@@ -26,6 +26,8 @@ namespace TallerInformatico
 
         [Header("Tiempos")]
         public float espera = 12f;        // desde que se paga hasta que asoma
+        /// <summary>Lo que se espera de verdad: con la pasiva del proveedor, menos.</summary>
+        float Espera => espera * Progreso.EsperaFurgoneta;
         public float entrada = 5f;        // maniobra de entrada (y de salida)
 
         public Fase Estado { get; private set; }
@@ -34,7 +36,7 @@ namespace TallerInformatico
         public int Cajas => carga.Count;
         public bool Libre => Estado == Fase.Fuera;
         /// <summary>Segundos que faltan para que llegue (0 si ya está).</summary>
-        public float FaltaParaLlegar => Estado == Fase.Llegando ? Mathf.Max(0, espera + entrada - t) : 0;
+        public float FaltaParaLlegar => Estado == Fase.Llegando ? Mathf.Max(0, Espera + entrada - t) : 0;
 
         protected override void Awake()
         {
@@ -67,7 +69,7 @@ namespace TallerInformatico
                     switch (Estado)
                     {
                         case Fase.Llegando:
-                            if (t >= espera + entrada)
+                            if (t >= Espera + entrada)
                             {
                                 Estado = Fase.Aparcada; t = 0;
                                 gp?.Aviso($"[furgoneta] [flecha] [caja] x{carga.Count}");

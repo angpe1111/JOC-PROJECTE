@@ -25,7 +25,7 @@ namespace TallerInformatico
             j.DarImpulso(Jugador.Impulso.Cafe, segundos);
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Cafe, transform.position);
             gp?.Aviso("[cafe] [flecha] [zapatilla]");
-            if (j.EsPropio) Logros.Conseguir(Logros.Id.Cafe);
+            Red.DifundirLogro(Logros.Id.Cafe);
         }
     }
 }

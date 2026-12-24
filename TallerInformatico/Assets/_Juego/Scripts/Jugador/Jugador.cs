@@ -118,15 +118,15 @@ namespace TallerInformatico
 
         // ---- ruleta de bailes ----
         public KeyCode ruleta = KeyCode.B;
-        /// <summary>Baile que está haciendo (0 = ninguno, 1..6 = Bailes).</summary>
+        /// <summary>Baile que está haciendo (0 = ninguno, 1..Bailes.Cantidad).</summary>
         public int Baile { get; private set; }
         /// <summary>¿Tiene abierta la ruleta (manteniendo B)?</summary>
         public bool RuletaAbierta { get; private set; }
-        /// <summary>Baile señalado en la ruleta (1..6) o 0 si ninguno.</summary>
+        /// <summary>Casilla señalada en la ruleta (1..Bailes.Ruleta.Count) o 0 si ninguna.</summary>
         public int RuletaSeleccion { get; private set; }
         Vector2 ruletaRaton;
 
-        /// <summary>Empieza un baile (1..6) o lo para (0). Lo ven todos.</summary>
+        /// <summary>Empieza un baile (1..Bailes.Cantidad) o lo para (0). Lo ven todos.</summary>
         public void Bailar(int n)
         {
             n = Mathf.Clamp(n, 0, Bailes.Cantidad);
@@ -139,6 +139,7 @@ namespace TallerInformatico
             bool tecla = jugando && Input.GetKey(ruleta);
             if (tecla && !RuletaAbierta) { RuletaAbierta = true; RuletaSeleccion = 0; ruletaRaton = Vector2.zero; }
             if (!RuletaAbierta) return;
+            int casillas = Bailes.Ruleta.Count;
             if (tecla)
             {
                 // el ratón señala una porción (arriba = 1, en el sentido del reloj)
@@ -147,15 +148,15 @@ namespace TallerInformatico
                 if (ruletaRaton.magnitude > 0.6f)
                 {
                     float ang = Mathf.Repeat(Mathf.Atan2(ruletaRaton.x, ruletaRaton.y) * Mathf.Rad2Deg, 360f);
-                    RuletaSeleccion = Mathf.RoundToInt(ang / (360f / Bailes.Cantidad)) % Bailes.Cantidad + 1;
+                    RuletaSeleccion = Mathf.RoundToInt(ang / (360f / casillas)) % casillas + 1;
                 }
-                for (int i = 1; i <= Bailes.Cantidad; i++)
-                    if (i <= 10 && Input.GetKeyDown(i == 10 ? KeyCode.Alpha0 : KeyCode.Alpha0 + i)) { Bailar(i); RuletaAbierta = false; return; }   // teclas 1..9, y el 0 para el décimo
+                for (int i = 1; i <= casillas; i++)
+                    if (i <= 10 && Input.GetKeyDown(i == 10 ? KeyCode.Alpha0 : KeyCode.Alpha0 + i)) { Bailar(Bailes.Ruleta[i - 1]); RuletaAbierta = false; return; }   // teclas 1..9, y el 0 para el décimo
                 return;
             }
             // al soltar la B se baila lo señalado
             RuletaAbierta = false;
-            if (RuletaSeleccion > 0) Bailar(RuletaSeleccion);
+            if (RuletaSeleccion > 0 && RuletaSeleccion <= casillas) Bailar(Bailes.Ruleta[RuletaSeleccion - 1]);
         }
 
         /// <summary>¿Lo controla este ordenador?</summary>
@@ -168,6 +169,15 @@ namespace TallerInformatico
         float velActual;
         bool saltoPendiente;
         Transform carro;
+        /// <summary>
+        /// Los personajes tienen los hombros 15 cm más arriba que cuando se hizo la escena (piernas más largas). La vista y las manos suben con ellos;
+        /// lo que se decide por altura (alcances, escalera) sigue contando desde donde siempre, en <see cref="PuntoDeAlcance"/>.
+        /// </summary>
+        const float SubidaOjos = 0.14f;
+        [SerializeField, HideInInspector] bool ojosSubidos;   // el 2.º jugador del mismo PC es una copia: ya viene subido
+        /// <summary>Desde dónde se mide lo que tiene a mano.</summary>
+        public Vector3 PuntoDeAlcance => ojos.position - Vector3.up * SubidaOjos;
+
         Vector3 posAnterior;
         Estacion trabajoPedido;
         bool trabajandoEspejo;
@@ -187,6 +197,12 @@ namespace TallerInformatico
                 mano = new GameObject("Mano").transform;
                 mano.SetParent(ojos, false);   // delante de los ojos: vale para primera y tercera persona
                 mano.localPosition = new Vector3(0.12f, -0.36f, 0.52f);   // al alcance de las dos manos
+            }
+            if (!ojosSubidos)
+            {
+                ojosSubidos = true;
+                ojos.localPosition += Vector3.up * SubidaOjos;
+                offsetTerceraPersona.y -= SubidaOjos;   // la cámara de detrás se queda donde estaba
             }
             CrearCarroVisual();
             if (!GetComponent<ColorJugador>()) gameObject.AddComponent<ColorJugador>();   // color de la ropa, aro y nombre
@@ -211,7 +227,7 @@ namespace TallerInformatico
             {
                 float m = 1f + 0.1f * Progreso.Nivel(Progreso.Mejora.Zapatillas);
                 if (Time.time < impulsoHasta) m *= FuerzaImpulso[(int)impulso];
-                if (Personajes.ConRitmo(this)) m *= Personajes.FuerzaRitmo;   // Joan Ramon anda cerca
+                m *= Personajes.Ritmo;   // Joan Ramon juega
                 if (ConCarrito) m *= 0.75f;
                 else if (enMano) m *= enMano.Def.velocidadAlLlevar;
                 return m;
@@ -228,6 +244,7 @@ namespace TallerInformatico
         /// <summary>Va más rápido unos segundos (lo decide el anfitrión; al dueño se le avisa).</summary>
         public void DarImpulso(Impulso tipo, float segundos)
         {
+            if (tipo == Impulso.Cafe || tipo == Impulso.Bebida) segundos *= Progreso.DuraCafe;
             ImpulsoLocal(tipo, segundos);
             if (red && !red.IsOwner) red.ImpulsoRpc((byte)tipo, segundos);
         }
@@ -269,11 +286,11 @@ namespace TallerInformatico
             return mejor;
         }
 
-        /// <summary>Tecla de habilidad: Raúl repara un servidor a distancia. (La de Albert salta sola al reparar.)</summary>
+        /// <summary>Tecla de habilidad: Raúl repara un servidor a distancia. (Las pasivas funcionan solas.)</summary>
         public void UsarHabilidad()
         {
             var gp = GestorPartida.Instancia;
-            if (!PuedeHackear) { gp?.AvisoLocal(Personaje == Personajes.Albert ? "La habilidad de Albert salta sola cada vez que repara" : "La habilidad de este personaje funciona siempre"); return; }
+            if (!PuedeHackear) { gp?.AvisoLocal("Las pasivas funcionan solas y valen para todo el equipo"); return; }
             if (HackeoRestante > 0) { gp?.AvisoLocal($"[hackear] [reloj] {Mathf.CeilToInt(HackeoRestante)} s"); return; }
             if (!ObjetivoHackeo()) { gp?.AvisoLocal("[hackear] [cruz]"); return; }
             if (PideAlAnfitrion) { hackeoListoEn = Time.time + EsperaHackeo; red.Pedir(Red.Accion.Habilidad, 0); return; }
@@ -546,7 +563,7 @@ namespace TallerInformatico
             bool rocia = Trabajando && EnMano && EnMano.EsExtintor && TieneParametro("Rociando");
             animator.SetBool("Trabajando", Trabajando && !rocia);
             if (TieneParametro("Rociando")) animator.SetBool("Rociando", rocia);
-            if (TieneParametro("Patinando")) animator.SetBool("Patinando", velActual > 0.6f && !Trabajando && !Celebrando && Baile == 0 && Aturdido <= 0 && (EsPropio ? Resbalando : SobreCharco()));
+            if (TieneParametro("Patinando")) animator.SetBool("Patinando", velActual > 0.6f && !Trabajando && !Celebrando && Baile == 0 && Aturdido <= 0 && (EsPropio ? Resbalando : SobreCharco() && !Personajes.NadieResbala));
             // en el aire: el mío lo sabe por el CharacterController; los de los demás, mirando si hay suelo debajo
             bool aire;
             if (EsPropio) { tAire = cc && !cc.isGrounded ? tAire + Time.deltaTime : 0; aire = tAire > 0.15f; }
@@ -740,8 +757,8 @@ namespace TallerInformatico
         public bool Alcanza(Estacion e, float margen = 1.2f)
         {
             var c = e.GetComponent<Collider>();
-            var p = c && c.enabled ? c.ClosestPoint(ojos.position) : e.transform.position;
-            return Vector3.Distance(p, ojos.position) <= alcance + margen;
+            var p = c && c.enabled ? c.ClosestPoint(PuntoDeAlcance) : e.transform.position;
+            return Vector3.Distance(p, PuntoDeAlcance) <= alcance + margen;
         }
 
         public void Aturdir(float segundos) { if (segundos > 0 && Aturdido <= 0) AnimarTropiezo(); Aturdido = Mathf.Max(Aturdido, segundos); }
@@ -810,9 +827,9 @@ namespace TallerInformatico
         public void Mover(Vector3 dir, float dt)
         {
             // ¿pisando un charco? Se resbala: cuesta frenar y girar
-            Resbalando = SobreCharco() && !PowerUps.Activo(PowerUps.Tipo.Overclock);
+            Resbalando = SobreCharco() && !PowerUps.Activo(PowerUps.Tipo.Overclock) && !Personajes.NadieResbala;
             var deseada = dir * velocidad * Multiplicador;
-            velHorizontal = Resbalando ? Vector3.Lerp(velHorizontal, deseada, dt * 0.9f) : deseada;
+            velHorizontal = Resbalando ? Vector3.Lerp(velHorizontal, deseada, dt * (0.9f + 4.5f * Progreso.Agarre)) : deseada;
 
             if (saltoPendiente) { velVertical = Vector3.up * Mathf.Sqrt(2f * -Physics.gravity.y * alturaSalto); saltoPendiente = false; }
             else if (cc.isGrounded && velVertical.y <= 0) velVertical = Vector3.down * 0.5f;
@@ -825,11 +842,13 @@ namespace TallerInformatico
             posAnterior = transform.position;
         }
 
+        float pisaFirme;
         /// <summary>Tropieza (cable por el suelo): se le cae lo que lleva y se queda un momento quieto.
         /// Lo decide quien lleva la partida.</summary>
         public void Tropezar()
         {
-            if (Aturdido > 0 || PowerUps.Activo(PowerUps.Tipo.Overclock)) return;
+            if (Aturdido > 0 || Time.time < pisaFirme || PowerUps.Activo(PowerUps.Tipo.Overclock)) return;
+            if (Random.value < Progreso.Agarre) { pisaFirme = Time.time + 1.2f; return; }   // suelas de goma: pasa por encima sin engancharse
             Aturdido = 0.8f;
             StatTropiezos++;
             AnimarTropiezo();
@@ -893,7 +912,7 @@ namespace TallerInformatico
         Estacion EstacionDelante()
         {
             var adelante = transform.forward; adelante.y = 0; adelante.Normalize();
-            var manos = ojos.position + adelante * 0.6f;
+            var manos = PuntoDeAlcance + adelante * 0.6f;
             int n = Physics.OverlapSphereNonAlloc(transform.position + adelante * 0.8f + Vector3.up * 1.0f, 1.7f, cercanos, ~0, QueryTriggerInteraction.Collide);
             Estacion mejor = null; float mejorPunt = float.MaxValue;
             for (int i = 0; i < n; i++)
@@ -1111,7 +1130,7 @@ namespace TallerInformatico
         {
             carro = new GameObject("Carrito (empujando)").transform;
             carro.SetParent(transform, false);
-            carro.localPosition = new Vector3(0, 0, 0.85f);
+            carro.localPosition = new Vector3(0, 0, 0.78f);
             Carrito.ConstruirVisual(carro);
             carro.gameObject.SetActive(false);
         }

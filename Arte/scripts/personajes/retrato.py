@@ -12,5 +12,5 @@ c=bpy.data.objects.new("c",bpy.data.cameras.new("c")); sc.collection.objects.lin
 if not sc.world: sc.world=bpy.data.worlds.new("w")
 sc.world.color=(.55,.55,.6); sc.view_settings.view_transform='Standard'; sc.render.film_transparent=True
 sc.render.resolution_x=sc.render.resolution_y=512; sc.render.image_settings.color_mode='RGBA'
-d=Vector((-.42,-1,.06)).normalized(); t=Vector((0,-.05,1.56)); c.location=t+d*2.75; c.rotation_euler=(-d).to_track_quat("-Z","Y").to_euler()
+d=Vector((-.42,-1,.06)).normalized(); t=Vector((0,-.05,1.62)); c.location=t+d*2.45; c.rotation_euler=(-d).to_track_quat("-Z","Y").to_euler()
 sc.render.filepath=a[1]; bpy.ops.render.render(write_still=True)

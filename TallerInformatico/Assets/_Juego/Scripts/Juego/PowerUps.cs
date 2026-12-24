@@ -116,7 +116,7 @@ namespace TallerInformatico
                 }
             }
             Rumbos(dt);
-            if (pausado || (siguiente -= dt) > 0) return;
+            if (pausado || (siguiente -= dt * Progreso.RitmoPoderes) > 0) return;
             if (gp.Restante < 15f || Jugador.Todos.Count == 0) return;
             if (Caidos.Count >= MaxCaidos || Time.time - ultimoCaido < Separacion) return;
             // le cae en las narices a alguien que vaya andando o corriendo; si en un rato no se mueve nadie, cerca de cualquiera
@@ -162,7 +162,7 @@ namespace TallerInformatico
         void AlReparar(Servidor s, AveriaDef a, bool caido)
         {
             if (!Red.Simula || pausado || arrasando || !s || s.Roto || s.tipo == TipoDispositivo.Portatil) return;
-            if (Random.value < alReparar) Intentar(s.PuntoDeUso, 1.3f, 2.4f, true);
+            if (Random.value < alReparar * Progreso.RitmoPoderes) Intentar(s.PuntoDeUso, 1.3f, 2.4f, true);
         }
 
         void Intentar(Vector3 desde, float min, float max, bool aSusPies = false)
@@ -243,7 +243,7 @@ namespace TallerInformatico
         void Activar(Jugador j, Tipo t)
         {
             serie++;
-            float dura = Duracion[(int)t];
+            float dura = Duracion[(int)t] * Progreso.DuraPoder;
             if (dura > 0) activo[(int)t] = dura;
             Activado(t, j.IdPartida, j.NombrePartida);
             switch (t)

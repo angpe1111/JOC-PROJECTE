@@ -21,6 +21,10 @@ namespace TallerInformatico
         public readonly NetworkVariable<byte> baile = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         /// <summary>Color del jugador (índice en ColorJugador.Colores), para distinguirlo de los demás.</summary>
         public readonly NetworkVariable<byte> color = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        /// <summary>Mejoras de la tienda de este jugador (Progreso.MejorasJuntas): valen para toda la partida.</summary>
+        public readonly NetworkVariable<int> mejoras = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        /// <summary>Cosméticos que lleva puestos (Aspecto.Paquete).</summary>
+        public readonly NetworkVariable<ulong> aspecto = new NetworkVariable<ulong>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         // estadísticas del turno para el resumen final: las cuenta el anfitrión (los metros, cada uno los suyos)
         public readonly NetworkVariable<int> statReparaciones = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<int> statTropiezos = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
@@ -71,6 +75,9 @@ namespace TallerInformatico
             color.OnValueChanged += (a, b) => { cj?.Poner(b); PonerNombre(); };
             if (IsOwner) color.Value = (byte)ElegirColor();
             cj?.Poner(color.Value);
+            aspecto.OnValueChanged += (a, b) => PonerAspecto(b);
+            if (IsOwner) { aspecto.Value = Cosmeticos.Puesto.Paquete; mejoras.Value = Progreso.MejorasJuntas; }
+            PonerAspecto(aspecto.Value);
             if (IsOwner)
             {
                 Jugador.Local = jugador;
@@ -81,8 +88,34 @@ namespace TallerInformatico
             {
                 etiqueta = Paleta.Etiqueta(transform, "", new Vector3(0, 2.0f, 0), 0.05f, new Color(0.6f, 0.95f, 1f));
                 nombre.OnValueChanged += (a, b) => PonerNombre();
+                titulo = Paleta.Etiqueta(transform, "", new Vector3(0, 1.88f, 0), 0.034f, new Color(1f, 0.86f, 0.5f));
                 PonerNombre();
             }
+        }
+
+        TextMesh titulo;
+        void PonerAspecto(ulong paquete)
+        {
+            GetComponent<Vestidor>()?.Poner(Aspecto.De(paquete));
+            PonerNombre();
+        }
+
+        /// <summary>El dueño se ha cambiado de cosméticos (lo ven todos).</summary>
+        public void CambiarAspecto(Aspecto a)
+        {
+            if (!IsOwner) return;
+            aspecto.Value = a.Paquete;
+            GetComponent<Vestidor>()?.Poner(a);
+        }
+
+        /// <summary>El dueño ha conseguido un logro jugando en la partida de otro: también es de los demás.</summary>
+        public void CompartirLogro(Logros.Id id) { if (IsOwner) CompartirLogroRpc((byte)id); }
+
+        [Rpc(SendTo.Server)]
+        void CompartirLogroRpc(byte id, RpcParams p = default)
+        {
+            if (p.Receive.SenderClientId != OwnerClientId || id >= Logros.Cantidad) return;
+            Red.DifundirLogro((Logros.Id)id);
         }
 
         /// <summary>Mi color guardado; si otro jugador ya lo lleva, el siguiente libre.</summary>
@@ -114,6 +147,7 @@ namespace TallerInformatico
             etiqueta.color = ColorJugador.Colores[Mathf.Clamp(color.Value, 0, ColorJugador.Colores.Length - 1)];
             var n = Nombre;
             etiqueta.text = string.IsNullOrEmpty(n) ? $"Jugador {OwnerClientId + 1}" : NombreMostrado;
+            if (titulo) titulo.text = Cosmeticos.NombreTitulo(Aspecto.De(aspecto.Value).titulo);
         }
 
         void Update()
@@ -131,6 +165,8 @@ namespace TallerInformatico
             {
                 if (Mathf.Abs(pitch.Value - jugador.Pitch) > 0.5f) pitch.Value = jugador.Pitch;
                 if (Mathf.Abs(statMetros.Value - jugador.StatMetros) > 1f) statMetros.Value = jugador.StatMetros;
+                // lo que se compra en la sala cuenta desde ese momento
+                if (Time.frameCount % 30 == 0) { int m = Progreso.MejorasJuntas; if (m != mejoras.Value) mejoras.Value = m; }
             }
             else
             {
@@ -161,10 +197,6 @@ namespace TallerInformatico
         /// <summary>Se ha tropezado (lo decide el anfitrión): el dueño se queda quieto un momento.</summary>
         [Rpc(SendTo.Owner)]
         public void AturdirRpc(float segundos) { jugador.Aturdir(segundos); }
-
-        /// <summary>El anfitrión le da un logro a este jugador (p. ej. evacuar en el simulacro).</summary>
-        [Rpc(SendTo.Owner)]
-        public void LogroRpc(byte id) { Logros.Conseguir((Logros.Id)id); }
 
         /// <summary>Café, bebida energética o subidón de Albert (lo decide el anfitrión): el dueño va más rápido.</summary>
         [Rpc(SendTo.Owner)]

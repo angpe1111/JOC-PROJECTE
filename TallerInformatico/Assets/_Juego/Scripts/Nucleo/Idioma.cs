@@ -75,6 +75,16 @@ namespace TallerInformatico
             return r;
         }
 
+        /// <summary>Lo que va antes de los dos puntos, ya traducido: «Subidón: quien repara...» se queda en «Subidón».</summary>
+        public static string Titular(string s)
+        {
+            int idioma = Actual;
+            if (idioma != 0) { Preparar(); s = Traducir(s, idioma, 0); }
+            int c = s.IndexOf(':');
+            if (c > 0) s = s.Substring(0, c);
+            return Arabe.Tiene(s) ? Arabe.Mostrar(s) : s;
+        }
+
         /// <summary>Con formato: T("Hola {0}", nombre).</summary>
         public static string T(string plantilla, params object[] args) => T(string.Format(plantilla, args));
 

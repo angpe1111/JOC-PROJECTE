@@ -1,11 +1,11 @@
 # Construye un personaje completo: mallas, relieve del boceto, UV y oclusion. blender --background --python construye.py -- Nombre
-import sys,os,time; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from pintura import *; import bpy,bmesh,mathutils,math
+import sys,os,time; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from pintura import *; import bpy,bmesh,mathutils,math; from proporciones import Proporcion
 n=sys.argv[sys.argv.index("--")+1]; sal=AQ; t0=time.time(); LOG=[]
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene
-C=Cabeza(n); M=Muestra(True); PJ=globals().get(n) or Albert; pj=PJ(); pj.cp=cu.CUERPOS[n]["pantalon"]; DZ=cu.DZ
-TRI=dict(cabeza=12000,brazo=3300,torso=8200,capucha=2600,interior=300,manga=1500,larga=1300,pantalon=4400,zapato=1700,cordones=1100,pelo=7000,panuelo=2300,guante=2300,gafas=1400,ojo=0,aro=0)
-ESC=dict(cabeza=1.55,ojo=2.6,brazo=1.05,torso=1.0,manga=.95,larga=.8,pantalon=.85,zapato=.85,cordones=.45,interior=.35,capucha=.9,pelo=1.0,gafas=.5,aro=.4,auricular=.6,reloj=.8,panuelo=1.15,guante=1.05,goma=.5,cordon=.55,ojal=.45,coleta=.85)
-if n=="Raul": ESC.update(pelo=.72,coleta=.66,torso=1.12)
+C=Cabeza(n); M=Muestra(True); PJ=globals().get(n) or Albert; pj=PJ(); pj.cp=cu.CUERPOS[n]["pantalon"]; DZ=cu.DZ; PR=Proporcion(n)
+TRI=dict(cabeza=12000,brazo=3300,torso=8200,capucha=2600,interior=300,manga=1500,larga=1300,pantalon=5200,zapato=1700,cordones=1100,pelo=7000,panuelo=2300,guante=2300,gafas=1400,ojo=0,aro=0)
+ESC=dict(cabeza=1.90,ojo=3.1,brazo=1.05,torso=1.08,manga=.95,larga=.8,pantalon=.74,zapato=.85,cordones=.45,interior=.35,capucha=.95,pelo=1.2,gafas=.6,aro=.5,auricular=.7,reloj=.8,panuelo=1.15,guante=1.05,goma=.5,cordon=.55,ojal=.45,coleta=.85)
+if n=="Raul": ESC.update(pelo=.87,coleta=.80,torso=1.2)
 OBS=[]; LARGO=dict(interior=.09)
 ATR={}; UVS={}
 def derecho(P,F):
@@ -32,6 +32,17 @@ def objeto(nombre,parte,V_,F_,tris=0,suave=True,uv=None,atr=None):
             bmesh.ops.subdivide_edges(bm,edges=L_,cuts=1); bmesh.ops.triangulate(bm,faces=[f for f in bm.faces if len(f.verts)>3])
         bm.to_mesh(o.data); bm.free()
     m=o.data; m.polygons.foreach_set("use_smooth",[suave]*len(m.polygons)); OBS.append(o); return o
+def deforma(o):
+    """de las medidas de taller a las finales. Las de taller se guardan: con ellas se pinta y se reparten los pesos"""
+    m=o.data; P=np.empty(len(m.vertices)*3,F4); m.vertices.foreach_get("co",P); m.attributes.new("taller","FLOAT_VECTOR","POINT").data.foreach_set("vector",P); m.vertices.foreach_set("co",PR.malla(o["base"],P.reshape(-1,3)).astype(F4).ravel()); m.update()
+    if o["base"]=="pantalon":                     # las piernas se alargan: mas anillos para que doblen bien
+        bm=bmesh.new(); bm.from_mesh(m)
+        for _ in range(3):
+            L_=[e for e in bm.edges if e.calc_length()>.044]
+            if not L_: break
+            bmesh.ops.subdivide_edges(bm,edges=L_,cuts=1); bmesh.ops.triangulate(bm,faces=[f for f in bm.faces if len(f.verts)>3])
+        bm.to_mesh(m); bm.free(); m.polygons.foreach_set("use_smooth",[True]*len(m.polygons)); m.update()
+def taller(m): P=np.empty(len(m.vertices)*3,F4); m.attributes["taller"].data.foreach_get("vector",P); return P.reshape(-1,3)
 def normales(p,q):
     a=p[q]; g=np.cross(a[:,2]-a[:,0],a[:,3]-a[:,1]); N=np.zeros_like(p); [np.add.at(N,q[:,i],g) for i in range(4)]; return N/np.maximum(norma(N),1e-9)[:,None]
 def refleja(o,nombre):
@@ -75,7 +86,8 @@ import extras; extras.pon(n,C,objeto,refleja)
 LOG.append(f"extras {time.time()-t0:.1f}")
 # ---- UV: cada pieza por separado y todo empaquetado junto
 for o in OBS:
-    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; m=o.data; b=o["base"]
+    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; m=o.data; b=o["base"]; antes=b in("ojo","cabeza")        # estas dos se despliegan con las medidas de taller
+    if not antes: deforma(o)
     if not m.uv_layers: m.uv_layers.new(name="UVMap")
     if o.name in UVS: pass
     elif b=="ojo":
@@ -93,6 +105,7 @@ for o in OBS:
             bm.select_flush(True); bmesh.update_edit_mesh(m); bpy.ops.uv.smart_project(angle_limit=math.radians(60),island_margin=.004); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); LOG.append(f'uvcab {time.time()-t0:.1f}')
         else: bpy.ops.uv.smart_project(angle_limit=math.radians(70),island_margin=.004,area_weight=.6)
         bpy.ops.object.mode_set(mode='OBJECT')
+    if antes: deforma(o)
     # misma densidad para todos: escala segun area
     uv=np.zeros(len(m.loops)*2,F4); m.uv_layers[0].data.foreach_get("uv",uv); uv=uv.reshape(-1,2); A3=sum(f_.area for f_ in m.polygons); A2=0
     for f_ in m.polygons:
@@ -116,7 +129,7 @@ for j,o in enumerate(OBS):
             c_=d.dot(nn); dd=d if c_>0 else -d; c_=abs(c_)+.15; h=T.ray_cast(ori,dd,.30)[3]; w+=c_; s+=c_*(1 if h is None else min(1,h/.30)**.7)
         ao.append(s/w)
     m.calc_loop_triangles(); uv=m.uv_layers[0].data
-    geo["AT"].append(ATR.get(o.name,np.zeros((len(m.vertices),6),F4))); geo["V"].append(np.array([v.co for v in m.vertices],F4)); geo["N"].append(np.array([v.normal for v in m.vertices],F4)); geo["AO"].append(np.array(ao,F4))
+    geo["AT"].append(ATR.get(o.name,np.zeros((len(m.vertices),6),F4))); geo["V"].append(taller(m)); geo["N"].append(np.array([v.normal for v in m.vertices],F4)); geo["AO"].append(np.array(ao,F4))
     geo["F"].append(np.array([t.vertices for t in m.loop_triangles],int)+k); geo["UV"].append(np.array([[uv[l].uv[:] for l in t.loops] for t in m.loop_triangles],F4)); geo["pi"].append(np.full(len(m.loop_triangles),j)); k+=len(m.vertices)
 np.savez(sal+f"{n}_geo.npz",**{a:np.concatenate(b) for a,b in geo.items()},nombres=np.array(nombres)); bpy.ops.wm.save_as_mainfile(filepath=sal+f"{n}_malla.blend",compress=True)
 print("CONSTRUIDO",n,"tris",sum(len(f) for f in geo["F"]),"verts",k,"; ".join(LOG),f"total {time.time()-t0:.1f}")

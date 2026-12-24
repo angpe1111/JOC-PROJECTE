@@ -17,6 +17,7 @@ namespace TallerInformatico
 
         void Awake()
         {
+            if (!GetComponent<Vestidor>()) gameObject.AddComponent<Vestidor>();   // lo comprado en la tienda
             // la copia del 2.º jugador del mismo PC ya trae la lista completa
             if (modelos != null && modelos.Length == Personajes.Cantidad) return;
             var todos = new Animator[Personajes.Cantidad];
@@ -61,6 +62,7 @@ namespace TallerInformatico
             var j = GetComponent<Jugador>();
             j.animator = modelos[i];
             GetComponent<ColorJugador>()?.Vestir(modelos[i]);
+            GetComponent<Vestidor>()?.Vestir();
             j.RefrescarVista();
         }
     }

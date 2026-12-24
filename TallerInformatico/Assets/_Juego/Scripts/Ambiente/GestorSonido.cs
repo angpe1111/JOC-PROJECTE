@@ -104,6 +104,18 @@ namespace TallerInformatico
             prisa.PlayScheduled(ya);   // a la vez y con el mismo tempo: van siempre juntas
         }
 
+        /// <summary>Las dos músicas vuelven a empezar en ese instante (AudioSettings.dspTime): la del menú entra justo al acabar la intro.</summary>
+        public void MusicaDesde(double cuando)
+        {
+            foreach (var m in new[] { musica, prisa })
+            {
+                if (!m) continue;
+                m.Stop();
+                m.timeSamples = 0;
+                m.PlayScheduled(cuando);
+            }
+        }
+
         void Update()
         {
             var gp = GestorPartida.Instancia;

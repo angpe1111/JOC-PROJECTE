@@ -167,15 +167,15 @@ namespace TallerInformatico
         void AcabarAlarma()
         {
             var gp = GestorPartida.Instancia;
-            int fuera = 0;
+            int fuera = 0; bool alguno = false;
             foreach (var j in Jugador.Todos)
             {
                 if (!j) continue;
                 bool dentro = puntoEncuentro.Contains(new Vector2(j.transform.position.x, j.transform.position.z));
                 if (!dentro) fuera++;
-                else if (j.EsPropio) Logros.Conseguir(Logros.Id.Evacuacion);
-                else if (j.red) j.red.LogroRpc((byte)Logros.Id.Evacuacion);   // el logro, también a los demás
+                else alguno = true;
             }
+            if (alguno) Red.DifundirLogro(Logros.Id.Evacuacion);   // para todo el equipo
             if (fuera == 0) { int pts = gp ? gp.Sumar(15) : 15; gp?.Aviso($"Simulacro superado: todos en el punto de encuentro  +{pts}"); }
             else { gp?.Sumar(-15 * fuera); gp?.Aviso($"Simulacro: {fuera} sin evacuar  -{15 * fuera}"); }
         }
@@ -196,14 +196,14 @@ namespace TallerInformatico
                 {
                     armarioVisto = true;
                     if (Red.Simula) GestorPartida.Instancia?.Aviso("Hay un servidor aquí que no sale en ningún inventario… Mejor que siga funcionando");
-                    if (j.EsPropio) Logros.Conseguir(Logros.Id.ServidorArmario);
+                    if (j.EsPropio) Red.DifundirLogro(Logros.Id.ServidorArmario);
                 }
                 // pillar al becario vapeando: para que no te chives, te trae una pieza que haga falta
                 if (!becarioPillado && becario && becario.isActiveAndEnabled && becario.Vapeando
                     && Vector3.Distance(j.transform.position, becario.transform.position) < 1.8f)
                 {
                     becarioPillado = true;
-                    if (j.EsPropio) Logros.Conseguir(Logros.Id.BecarioPillado);
+                    if (j.EsPropio) Red.DifundirLogro(Logros.Id.BecarioPillado);
                     if (Red.Simula) BecarioAyuda(j);
                 }
             }
@@ -270,7 +270,7 @@ namespace TallerInformatico
             if (!gp.SalaCaida && !algunaCaida && Red.Simula) Red.DifundirLogro(Logros.Id.SinCaidas);   // para todo el equipo: solo el anfitrión sabe si se ha caído algo
             if (gp.EstrellasFinales >= 3) Logros.Conseguir(Logros.Id.TresEstrellas);
             int locales = 0; foreach (var j in Jugador.Todos) if (j && j.EsPropio) locales++;
-            if (locales >= 2) Logros.Conseguir(Logros.Id.DosJugadores);
+            if (locales >= 2) Red.DifundirLogro(Logros.Id.DosJugadores);
         }
     }
 }

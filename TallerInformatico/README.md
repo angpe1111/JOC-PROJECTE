@@ -21,7 +21,10 @@ Antes de abrir Unity, ejecuta `git lfs pull` desde la raíz para descargar los m
 
 ## Menús
 
-- **Inicio**: Jugar (elegir turno), Tienda de mejoras, Opciones, Controles y Salir.
+- **Intro**: al abrir el juego sale la de 9life Studio (6 segundos). Se salta con cualquier tecla o clic, y con el
+  argumento `-sinintro` no sale. Cómo está hecha: `Arte/Intro/LEEME.md`.
+- **Inicio**: Jugar (elegir turno), Tienda (pasivas para el equipo y cosméticos), Taquilla (lo que lleva puesto
+  tu personaje), Opciones, Controles y Salir.
 - **Pausa** (Esc o P): Continuar, Reiniciar turno, Opciones, Controles, Menú principal y Salir.
 - **Opciones** (se guardan): volumen general, música y efectos, sensibilidad del ratón, invertir eje
   vertical, campo de visión, pantalla completa y calidad gráfica.
@@ -78,7 +81,12 @@ se une como segundo jugador.
   se contagian, averías desconocidas (portátil de diagnóstico), fibra en el techo (escalera).
 - También hay misiones, llamadas de teléfono, tickets en el mostrador, el **jefe** (bronca si hay
   equipos caídos) y el **becario** (hace travesuras).
-- Mejoras de la tienda: ventiladores, SAI, zapatillas, carrito y destornillador.
+- **Pasivas de la tienda** (tres niveles cada una): ventiladores, SAI, zapatillas, carrito, herramientas, cafetera,
+  detector de humo, cortafuegos, monitorización, contrato premium, amuleto, suelas de goma, proveedor amigo, buen
+  ambiente y redundancia. Los precios y lo que da cada nivel están en `Scripts/Juego/Progreso.cs`.
+- Cada personaje tiene además **dos pasivas** (`Scripts/Jugador/Personajes.cs`).
+- En multijugador todo se comparte: de cada pasiva cuenta la más alta del grupo, las de los personajes valen para
+  todos y al acabar el turno cada uno cobra lo mismo.
 
 ## Estructura
 
@@ -94,7 +102,7 @@ Assets/_Juego/
     Juego/        GestorPartida, GestorAverias, GestorMisiones, GestorEnergia, GestorEventos,
                   GestorTickets, Progreso (guardado), Opciones
     Ambiente/     Ambiente (alarmas, humo, chispas), GestorSonido (sonido generado), PantallaGrafica
-    UI/           HUD (menús, pausa y marcador, IMGUI)
+    UI/           HUD (menús, pausa y marcador, IMGUI), IntroEstudio (intro de 9life Studio)
     Pruebas/      PruebaPartida (prueba automática)
   Editor/         CreadorEscena (datos y escena), PruebaAutomatica, ImportarPoxe
   Escenario/      modelos de la sala (FBX) y texturas

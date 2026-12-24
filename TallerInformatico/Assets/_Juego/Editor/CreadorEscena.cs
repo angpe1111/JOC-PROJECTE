@@ -709,6 +709,51 @@ namespace TallerInformatico.Editor
         }
 
         /// <summary>
+        /// Talla de cada personaje para los accesorios de la tienda (hechos con la cabeza de Artem de molde): escala y desplazamiento en metros,
+        /// con el personaje mirando a +Z, para la cabeza, la cara y la espalda.
+        /// </summary>
+        static readonly Dictionary<string, (Vector3 escala, Vector3 mueve)[]> Tallas = new Dictionary<string, (Vector3, Vector3)[]>
+        {
+            { "Raul", new[] { (new Vector3(1.085f, 1, 1), new Vector3(0, 0.004f, 0.001f)), (new Vector3(1.05f, 1.05f, 1), new Vector3(0, 0.004f, 0.012f)), (Vector3.one, new Vector3(0, 0, -0.045f)) } },
+            { "Albert2", new[] { (new Vector3(1.05f, 1, 1.035f), new Vector3(0, 0.004f, 0.007f)), (new Vector3(0.97f, 1, 1), new Vector3(0, 0, 0.02f)), (Vector3.one, Vector3.zero) } },
+            { "Lisboa", new[] { (Vector3.one, Vector3.zero), (Vector3.one, Vector3.zero), (Vector3.one, Vector3.zero) } },
+            { "Clement", new[] { (new Vector3(0.91f, 0.97f, 0.945f), new Vector3(0, -0.004f, 0.013f)), (new Vector3(1.03f, 1.03f, 1), new Vector3(0, 0.008f, 0.018f)), (Vector3.one, new Vector3(0, 0, -0.045f)) } },
+            { "JoanRamon", new[] { (new Vector3(0.95f, 1, 0.985f), new Vector3(0, 0.003f, 0.005f)), (new Vector3(0.97f, 1, 1), new Vector3(0, 0.006f, 0.012f)), (Vector3.one, new Vector3(0, 0, 0.012f)) } },
+        };
+
+        /// <summary>Deja en la cabeza y en la espalda los puntos de los que se cuelgan los accesorios (los usa Vestidor).</summary>
+        static void Anclas(GameObject modelo, string nombre)
+        {
+            var sitios = new[] { ("Ancla_cabeza", "Head", new Vector3(0, 1.765f, 0.112f)), ("Ancla_cara", "Head", new Vector3(0, 1.606f, 0.394f)), ("Ancla_espalda", "Spine2", new Vector3(0, 1f, -0.1f)) };
+            for (int i = 0; i < sitios.Length; i++)
+            {
+                var (ancla, hueso, eje) = sitios[i];
+                Transform h = null; Matrix4x4 reposo = Matrix4x4.identity;
+                foreach (var smr in modelo.GetComponentsInChildren<SkinnedMeshRenderer>())
+                {
+                    int k = System.Array.FindIndex(smr.bones, b => b && b.name.EndsWith(":" + hueso));
+                    if (k < 0) continue;
+                    // dónde está el hueso con el personaje en reposo, visto desde la raíz del modelo
+                    h = smr.bones[k]; reposo = modelo.transform.worldToLocalMatrix * smr.transform.localToWorldMatrix * smr.sharedMesh.bindposes[k].inverse;
+                    break;
+                }
+                if (!h) { Debug.LogWarning($"[Taller] {nombre} no tiene el hueso {hueso}: sin accesorios"); continue; }
+                var (e, d) = Tallas.TryGetValue(nombre, out var t) ? t[i] : (Vector3.one, Vector3.zero);
+                // los accesorios y las tallas están tomados sobre los cuerpos de taller: de ahí a las proporciones de verdad (Arte/scripts/personajes/proporciones.py)
+                bool sudadera = nombre == "Raul" || nombre == "Clement";
+                var (de, a_, por) = i < 2 ? (new Vector3(0, 1.303f, 0.112f), new Vector3(0, 1.424f, 0.112f), Vector3.one * 0.82f)
+                    : (eje, new Vector3(0, sudadera ? 1.162f : 1.172f, -0.094f), new Vector3(0.97f, 0.9f, 1f));
+                var m = reposo.inverse * Matrix4x4.Translate(a_) * Matrix4x4.Scale(por) * Matrix4x4.Translate(-de)
+                    * Matrix4x4.Translate(d + eje) * Matrix4x4.Scale(e) * Matrix4x4.Translate(-eje);
+                var a = new GameObject(ancla).transform;
+                a.SetParent(h, false);
+                a.localPosition = m.GetColumn(3);
+                a.localRotation = reposo.inverse.rotation;
+                a.localScale = new Vector3(m.GetColumn(0).magnitude, m.GetColumn(1).magnitude, m.GetColumn(2).magnitude);
+            }
+        }
+
+        /// <summary>
         /// Prefab de los personajes que no van dentro de la escena: Resources/Personajes/[nombre], con sus materiales junto al modelo.
         /// Hay que repetirlo solo si cambian las partes del modelo o sus animaciones.
         /// </summary>
@@ -737,6 +782,7 @@ namespace TallerInformatico.Editor
                         AssetDatabase.MoveAsset(de, a2);
                     }
                 a.gameObject.name = p.Item1;
+                Anclas(a.gameObject, p.Item1);
                 var cj = a.GetComponent<CuerpoJugador>();
                 cj.punos = p.Item1 == "Albert2"; cj.soloDerecha = p.Item1 != "Albert2" && p.Item1 != "JoanRamon";
                 PrefabUtility.SaveAsPrefabAsset(a.gameObject, $"{destino}/{p.Item1}.prefab");
@@ -831,6 +877,9 @@ namespace TallerInformatico.Editor
             AssetDatabase.DeleteAsset(ruta);
             var clips = new Dictionary<string, AnimationClip>();
             foreach (var o in AssetDatabase.LoadAllAssetsAtPath(fbx))
+                if (o is AnimationClip c && !c.name.StartsWith("__preview")) clips[c.name] = c;
+            // los bailes que se compran van en un archivo aparte, solo con el esqueleto
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(fbx.Replace(".fbx", "_tienda.fbx")))
                 if (o is AnimationClip c && !c.name.StartsWith("__preview")) clips[c.name] = c;
 
             var ctrl = UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(ruta);

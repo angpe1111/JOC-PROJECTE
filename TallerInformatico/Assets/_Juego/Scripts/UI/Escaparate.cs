@@ -16,6 +16,8 @@ namespace TallerInformatico
         RenderTexture[] texturas;
         float pedidoHasta;
         readonly System.Collections.Generic.List<Material> materiales = new System.Collections.Generic.List<Material>();
+        System.Collections.Generic.List<GameObject>[] piezas;
+        ulong vestido = ulong.MaxValue;
 
         /// <summary>Textura con el personaje i (la pide el menú en cada fotograma; null si no hay modelos).</summary>
         public static Texture Vista(int i)
@@ -32,6 +34,8 @@ namespace TallerInformatico
             var raiz = new GameObject("Escaparate de personajes");
             instancia = raiz.AddComponent<Escaparate>();
             int n = Personajes.Cantidad;
+            instancia.piezas = new System.Collections.Generic.List<GameObject>[n];
+            for (int i = 0; i < n; i++) instancia.piezas[i] = new System.Collections.Generic.List<GameObject>();
             instancia.modelos = new Transform[n]; instancia.camaras = new Camera[n]; instancia.texturas = new RenderTexture[n];
             for (int i = 0; i < n; i++)
             {
@@ -77,6 +81,12 @@ namespace TallerInformatico
         void Update()
         {
             if (Time.unscaledTime > pedidoHasta) { Activar(false); return; }
+            var puesto = Cosmeticos.Puesto;
+            if (puesto.Paquete != vestido)
+            {
+                vestido = puesto.Paquete;
+                for (int i = 0; i < modelos.Length; i++) if (modelos[i]) Vestidor.Vestir(modelos[i].gameObject, puesto, piezas[i]);
+            }
             var color = ColorJugador.Colores[Mathf.Clamp(Opciones.ColorJugador, 0, ColorJugador.Colores.Length - 1)];
             foreach (var m in materiales) m.SetColor("_ColorJugador", color);   // con el color elegido puesto
             for (int i = 0; i < modelos.Length; i++)

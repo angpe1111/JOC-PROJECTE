@@ -249,6 +249,7 @@ namespace TallerInformatico
         {
             foreach (var k in new[] { "Taller.dinero" }) PlayerPrefs.DeleteKey(k);
             foreach (Progreso.Mejora m in System.Enum.GetValues(typeof(Progreso.Mejora))) PlayerPrefs.DeleteKey("Taller.mejora." + m);
+            Cosmeticos.Borrar();
             PlayerPrefs.Save();
         }
     }

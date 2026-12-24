@@ -487,7 +487,7 @@ namespace TallerInformatico
                 {
                     cc.enabled = false; j.transform.position = esc.transform.position + Vector3.up * 0.8f; cc.enabled = true;
                     for (int i = 0; i < 10; i++) { j.Mover(Vector3.zero, Time.deltaTime); yield return null; }
-                    Comprobar(j.ojos.position.y > 2.0f, $"subido a la escalera (ojos a {j.ojos.position.y:0.00} m, escalera en {esc.transform.position}, jugador en {j.transform.position}, fibra en {fibra.transform.position})");
+                    Comprobar(j.PuntoDeAlcance.y > 2.0f, $"subido a la escalera (ojos a {j.ojos.position.y:0.00} m, escalera en {esc.transform.position}, jugador en {j.transform.position}, fibra en {fibra.transform.position})");
                     var bf = fibra.GetComponent<Collider>().bounds;
                     j.MirarA(bf.center);
                     yield return null; j.BuscarEstacion();

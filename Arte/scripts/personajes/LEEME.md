@@ -28,12 +28,22 @@ En los archivos, Artem se llama `Lisboa`; Klemen, `Clement`, y Albert, `Albert2`
 |---|---|
 | Forma de la cabeza, nariz, ojos, boca, cejas y orejas | `cabezas.py` (`FICHAS`) |
 | Cuerpo, ropa, manos y zapatos | `cuerpos.py` (`CUERPOS`) |
+| Proporciones: cabeza, cuello, torso y piernas | `proporciones.py` (`CAB`, `ALTO`, `ANCHO`) |
 | Peinados | `pelo.py` · Raúl: `pelo_raul.py` · barba de Albert: `barba.py` |
 | Gafas, auricular, pendientes, reloj, llavero, pañuelo | `extras.py` |
 | Color de la ropa y los estampados | `pintura.py` |
 | Caras pintadas | `caras.py` y `caras2.py` |
-| Esqueleto y pesos | `esqueleto.py` |
+| Esqueleto y pesos | `esqueleto.py` y `pesos.py` |
 | Movimientos | `../animaciones_equipo.py` y `../bailes.py` |
+| Bailes de la tienda | `../bailes_tienda.py` |
+| Gorras, gafas, mochilas y demás accesorios | `../accesorios_tienda.py` (`Personajes/Accesorios.blend`) |
+
+Cada personaje se esculpe y se pinta con unas medidas de taller (cabeza grande, torso largo) y `proporciones.py` lo
+pasa a las de verdad: la cabeza al 82 %, el cuello y el torso cortos y las piernas largas, sin cambiar la estatura. Si
+tocas esos números, rehaz también las animaciones y mira lo que el juego sabe por altura: `Anclas` en `CreadorEscena.cs`
+(de dónde cuelgan los accesorios), `SubidaOjos` en `Jugador.cs` y los dibujos de `SkinJugador.shader`.
+
+`apoyos.py` dice, en cada animación, hasta dónde bajan manos, cabeza y pies: sirve para ver si algo atraviesa el suelo.
 
 Para ver un cambio sin rehacerlo todo: `prueba_cab.py`, `prueba_cuerpo.py` y `prueba_pelo.py` (unos segundos cada uno),
 y `poses.py` para sacar fotos de las animaciones.

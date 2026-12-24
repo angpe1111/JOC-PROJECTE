@@ -32,7 +32,7 @@ namespace TallerInformatico
         public const int MaxJugadores = 6;
         const string MsgFoto = "Taller.Foto", MsgAviso = "Taller.Aviso", MsgSonido = "Taller.Sonido", MsgRecargar = "Taller.Recargar", MsgAula = "Taller.Aula", MsgLogro = "Taller.Logro", MsgMarca = "Taller.Marca";
         const float CadaFoto = 1f / 15f;
-        const byte VersionFoto = 7;   // 7: jefe final y piezas nuevas; 6: power-ups; 5: averías para dos y resumen del turno; 4: sucesos (hora punta, VIP, ciberataque); 3: dificultad, racha, novedades, papeles y pizarra
+        const byte VersionFoto = 9;   // 9: pasivas nuevas; 8: mejoras y cosméticos de cada jugador; 7: jefe final y piezas nuevas; 6: power-ups; 5: averías para dos y resumen del turno; 4: sucesos (hora punta, VIP, ciberataque); 3: dificultad, racha, novedades, papeles y pizarra
 
         public enum Accion : byte { Pulsar, SoltarSuelo, DejarCarrito, CambiarSeleccion, Vendedor, Contratar, Habilidad, Beber, Marcar }
         enum TipoDinamico : byte { EnSuelo, Carrito, Charco, Cable, Cliente }
@@ -453,10 +453,26 @@ namespace TallerInformatico
             NM.CustomMessagingManager.SendNamedMessage(MsgAula, Clientes(), w, NetworkDelivery.Reliable);
         }
 
-        /// <summary>Logro para todos los de la partida (aquí y en los demás ordenadores).</summary>
+        /// <summary>La mejora más alta de la tienda entre los que juegan (solo lo sabe el anfitrión, que la manda en la foto).</summary>
+        public static int MejoraDelEquipo(Progreso.Mejora m)
+        {
+            if (!EsServidor) return 0;
+            int n = 0;
+            foreach (var j in Jugador.Todos)
+                if (j && j.red && j.red.IsSpawned) n = Mathf.Max(n, Progreso.DeJuntas(j.red.mejoras.Value, m));
+            return n;
+        }
+
+        /// <summary>Logro para todos los de la partida, lo consiga quien lo consiga (un cliente se lo dice al anfitrión y este, a los demás).</summary>
         public static void DifundirLogro(Logros.Id id)
         {
             Logros.Conseguir(id);
+            if (EsCliente)
+            {
+                var yo = Jugador.Local;
+                if (yo && yo.red && yo.red.IsSpawned) yo.red.CompartirLogro(id);
+                return;
+            }
             if (!HayOtros) return;
             using var w = new FastBufferWriter(8, Allocator.Temp);
             w.WriteValueSafe((byte)id);

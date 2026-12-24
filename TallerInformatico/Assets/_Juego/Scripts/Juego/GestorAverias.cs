@@ -99,7 +99,7 @@ namespace TallerInformatico
             for (int i = 0; i < Equipos.Count; i++)
                 if (Equipos[i].tipo != TipoDispositivo.Portatil && Equipos[i].Estado == Servidor.EstadoServidor.Caido) peso += Equipos[i].EnLlamas ? 2 : 1;
             // la pérdida tiene un tope, para que la sala no se hunda en un minuto cuando se juntan muchas caídas
-            gp.CambiarUptime(peso > 0 ? PowerUps.Congelado ? 0 : -perdidaPorCaido * SuavizadoPerdida * Dificultad.PerdidaUptime * Mathf.Min(peso, PesoMaximo) * Time.deltaTime : recuperacion * Time.deltaTime);
+            gp.CambiarUptime(peso > 0 ? PowerUps.Congelado ? 0 : -perdidaPorCaido * SuavizadoPerdida * Dificultad.PerdidaUptime * Mathf.Min(peso, PesoMaximo) * Time.deltaTime : recuperacion * Progreso.RitmoUptime * Time.deltaTime);
 
             for (int i = 0; i < Equipos.Count; i++)
             {
@@ -107,17 +107,17 @@ namespace TallerInformatico
                 if (e.Estado == Servidor.EstadoServidor.Caido && !e.YaEncadeno && e.TiempoCaido > SegundosCadena) Encadenar(e);
                 if (e.tipo != TipoDispositivo.Servidor) continue;
                 // incendio si lleva mucho caído
-                if (e.Estado == Servidor.EstadoServidor.Caido && !e.EnLlamas && e.TiempoCaido > tiempoHastaIncendio)
+                if (e.Estado == Servidor.EstadoServidor.Caido && !e.EnLlamas && e.TiempoCaido > tiempoHastaIncendio * Progreso.MargenFuego)
                     e.Incendiar(averiaIncendio);
                 // el fuego pasa al vecino
-                if (e.EnLlamas && e.TiempoEnLlamas > tiempoPropagacion)
+                if (e.EnLlamas && e.TiempoEnLlamas > tiempoPropagacion * Progreso.MargenFuego)
                 {
                     e.ForzarTiempoEnLlamas(0);
                     var v = Vecino(e, x => !x.EnLlamas && x.Estado != Servidor.EstadoServidor.Vacio);
                     if (v) { v.Incendiar(averiaIncendio, averiaQuemado ? averiaQuemado : averias.FirstOrDefault()); gp.Aviso($"[llama] {e.Corto} [flecha] {v.Corto}"); }
                 }
                 // el hackeo se contagia
-                if (e.Roto && !e.YaContagio && e.Averia && e.Averia.seContagia && e.TiempoAveriado > e.Averia.segundosParaContagiar)
+                if (e.Roto && !e.YaContagio && e.Averia && e.Averia.seContagia && e.TiempoAveriado > e.Averia.segundosParaContagiar * Progreso.MargenHackeo * Personajes.MargenHackeo)
                 {
                     e.YaContagio = true;
                     var v = Vecino(e, x => x.Estado == Servidor.EstadoServidor.Funcionando && !x.Protegido);

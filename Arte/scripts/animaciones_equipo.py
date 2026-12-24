@@ -5,7 +5,7 @@ import bpy, sys, os, math
 _aqui = os.path.dirname(os.path.abspath(__file__)); _s = open(os.path.join(_aqui, "bailes.py"), encoding="utf-8").read()
 exec(compile(_s[:_s.index('if __name__ == "__main__":')], "bailes.py", "exec"))
 ARG = sys.argv[sys.argv.index("--") + 1:]; QUIEN = ARG[0].rstrip("2"); TIENE_COLETA = "Coleta1" in PADRE; POXE = TOON
-MONTURA = V((-.250, -.315, 1.505)) if TOON else V((-.050, -.262, 1.690))   # dónde va la muñeca al tocarse las gafas (con la cabeza grande, por la patilla)
+_S = V((-.220, -.200, 1.560)); MONTURA = de_taller(_S) + V((-.250, -.315, 1.505)) - _S if TOON else V((-.050, -.262, 1.690))   # dónde va la muñeca al tocarse las gafas (con la cabeza grande, por la patilla)
 def mezcla(a, b, k): return V(a).lerp(V(b), max(0, min(1, k)))
 def suelta_mano(L, y=0.0, x=.14, z=-.95, c=.3): mano(L, (x, y - .05, z), (.45, 1, -.2), mano=(.05, -.18, -1), cierre=c)
 
@@ -130,7 +130,7 @@ def celebrar_joanramon(t, D=3.6):
     b = t / .45; k = .5 - .5 * math.cos(TAU * b); w = claves(b % 8, [(0, 1), (1, -1), (2, 1), (3, -1), (4, 1), (5, -1), (6, 1), (7, -1), (8, 1)]); arr = .5 + .5 * w
     cadera(x=.09 * w, z=-.07 - .04 * k, roll=.10 * w, yaw=.12 * w); torso(roll=-.12 * w, yaw=.16 * w); cabeza(pitch=.02 + .12 * k, roll=.12 * w, yaw=.20 * w)
     for L, s in LADOS: pie(L, x=.12, yaw=.32, talon=.35 * max(0, -s * w))
-    Hd = glob("Head") @ REST["Head"].inverted(); mano("Left", Hd @ V((ANCHO_CABEZA + .075, .035, ALTO_OREJA - .15)), (1, .1, -.35), mano=(-.25, .10, 1), palma=(-1, 0, 0), cierre=.25, mundo=True)
+    Hd = glob("Head") @ REST["Head"].inverted(); mano("Left", Hd @ V((ANCHO_CABEZA + .075, r0("Head").y + .155 * ESCAB, ALTO_OREJA - .15)), (1, .1, -.35), mano=(-.25, .10, 1), palma=(-1, 0, 0), cierre=.25, mundo=True)
     mano("Right", mezcla((-.25, -.40, -.62), (.42, -.10, .86), arr), mezcla((.9, .3, -.6), (1, -.1, .1), arr), mano=mezcla((-.6, -.45, -.8), (.4, -.1, 1), arr), cierre=.8)
     if DEDOS: dedo("Right", "Index", 0)
     else:
@@ -177,11 +177,26 @@ def patinar(t, D=.8):
     for L, s in LADOS: pie(L, x=.10 + .03 * s * w, y=-.14 * s * c, yaw=.10 + .12 * s * w, talon=0)
     for L, s in LADOS: a = TAU * t / D + (0 if s > 0 else math.pi * .8); encoge(L, .12); mano(L, (.70, -.15 + .42 * math.cos(a), .12 + .45 * math.sin(a)), (.4, .6, -.6), mano=(.9, -.2, .3 * math.sin(a)), cierre=0)
     coleta(-.5 * w, .4 * c)
+def pies_caida(c, g):
+    pie("Left", x=.16 * c, y=-.06 * c, alto=0, yaw=.2 + .35 * c, talon=.30 * c, rodilla=(.55 * c, -1, .1)); pie("Right", x=.08 * c, y=.34 * c + .10 * g, alto=.10 * g, yaw=.10, talon=1.05 * c, rodilla=(-.10, -1, -.6))
+def caida():
+    """cómo se queda a cuatro patas: lo que baja la cadera (largos de pierna) y lo que se tumba el tronco para que lleguen al suelo las manos y una rodilla, sin atravesarlo"""
+    if not hasattr(caida, "r"):
+        caida.r = (.44, .62)
+        if DEDOS:
+            for p in np.arange(.62, .92, .02):
+                for z in np.arange(.70, .28, -.01):
+                    limpia(); cadera(y=-.10, z=-.02 - float(z), pitch=float(p)); torso(pitch=float(p)); pies_caida(1, 0)
+                    if min(cab("LeftLeg").z, cab("RightLeg").z) >= .078: break
+                if min(cab("LeftArm").z, cab("RightArm").z) < .93 * BRAZO + GROSOR_MANO: break
+            caida.r = (float(z), float(p)); print("CAIDA baja %.2f tumba %.2f rodilla %.3f hombro %.3f" % (z, p, min(cab("LeftLeg").z, cab("RightLeg").z), cab("LeftArm").z)); limpia()
+    return caida.r
 def tropezar(t, D=1.25):
     """el pie se engancha, cae a cuatro patas, sacude la cabeza y se levanta"""
+    BAJA, TUMBA = caida()
     c = claves(t, [(0, 0), (.14, .22), (.36, 1), (.44, .92), (.50, 1), (.66, 1), (1.12, 0), (1.25, 0)]); s_ = math.sin((t - .5) * 34) * ss(.50, .54, t) * (1 - ss(.68, .78, t)); g = ss(.02, .12, t) * (1 - ss(.20, .34, t))
-    cadera(y=-.10 * c, z=-.02 - .44 * c, pitch=.62 * c); torso(pitch=.62 * c, yaw=.10 * g); cabeza(pitch=.42 * c, yaw=.40 * s_, roll=.15 * s_)
-    pie("Left", x=.10 * c, y=-.10 * c, alto=0, yaw=.2, talon=.30 * c); pie("Right", x=.08 * c, y=.30 * c + .10 * g, alto=.10 * g, yaw=.10, talon=1.05 * c, rodilla=(-.10, -1, -.6))
+    cadera(y=-.10 * c, z=-.02 - BAJA * c, pitch=TUMBA * c); torso(pitch=TUMBA * c, yaw=.10 * g); cabeza(pitch=.50 * c, yaw=.40 * s_, roll=.15 * s_)
+    pies_caida(c, g)
     B_ = dif("Spine2").inverted()
     for L, s in LADOS:
         md = lambda v: (lambda q: V((s * q.x, q.y, q.z)))(B_ @ V((s * v[0], v[1], v[2])))      # una dirección del mundo en los ejes del pecho
@@ -227,7 +242,8 @@ PROPIAS = {"Raul": {"Andar": (andar, .70), "Correr": (correr, .5), "Quieto": (qu
 for o in bpy.data.objects:
     if o.type == 'MESH':
         for m in o.modifiers: m.show_viewport = False
-for n, (fn, d) in {**COMUN, **PROPIAS[QUIEN]}.items(): hornear(n, fn, d)
+for n, (fn, d) in {**COMUN, **PROPIAS[QUIEN]}.items():
+    if os.environ.get("SOLO", n) == n: hornear(n, fn, d)      # SOLO=Tropezar: una sola, para probarla
 if TIENE_COLETA:   # los bailes son los de todos: se rehacen para que la coleta también se mueva
     pass
 for o in bpy.data.objects:

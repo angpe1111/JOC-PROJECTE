@@ -25,7 +25,7 @@ namespace TallerInformatico
             if (leido < segundos) return;
             hecho = true;
             gp.AvisoLocal("Letra pequeña del póster: «Si algo falla, pregúntale al pato de los aseos»");
-            Logros.Conseguir(Logros.Id.Poster);
+            Red.DifundirLogro(Logros.Id.Poster);
         }
 
         /// <summary>Para el HUD: cuánto lleva leído (0..1).</summary>

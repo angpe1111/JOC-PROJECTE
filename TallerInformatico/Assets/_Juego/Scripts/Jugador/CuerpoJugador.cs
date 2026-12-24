@@ -321,13 +321,16 @@ namespace TallerInformatico
 
             if (empujaCarro)
             {
-                // Manos apoyadas y agarrando el manillar del carrito (carro local z=0.85, asa y=1.0 z=-0.3 -> z=0.55)
+                // el cuerpo se echa hacia delante para empujar (la cabeza sigue mirando al frente)
+                if (pecho) pecho.rotation = Quaternion.AngleAxis(9f * pesoIK, cuerpo.right) * pecho.rotation;
+                if (cabeza) cabeza.rotation = Quaternion.AngleAxis(-9f * pesoIK, cuerpo.right) * cabeza.rotation;
+                // Manos apoyadas y agarrando el manillar del carrito (carro local z=0.78, asa y=1.0 z=-0.3 -> z=0.48)
                 for (int lado = 0; lado < 2; lado++)
                 {
                     var brazo = lado == 0 ? brazoIzq : brazoDer;
                     float s = lado == 0 ? -1f : 1f;
                     if (brazo[0] == null || brazo[1] == null || brazo[2] == null) continue;
-                    var objetivo = cuerpo.TransformPoint(new Vector3(s * 0.24f, 0.96f, 0.55f));
+                    var objetivo = cuerpo.TransformPoint(new Vector3(s * 0.24f, 0.98f, 0.48f));
                     var pista = brazo[0].position + cuerpo.right * (s * 0.30f) - Vector3.up * 0.35f - delante * 0.08f;
                     DosHuesos(brazo[0], brazo[1], brazo[2], objetivo, pista, pesoIK);
                     OrientarMano(lado, (delante - Vector3.up * 0.25f).normalized, (Vector3.down - delante * 0.25f).normalized, pesoIK);   // palmas sobre el asa

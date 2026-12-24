@@ -54,6 +54,7 @@ namespace TallerInformatico
             var mj = GetComponent<ModelosJugador>();
             if (mj && mj.modelos != null) foreach (var a in mj.modelos) Vestir(a);
             foreach (var m in propios) if (m) m.SetColor("_ColorJugador", Color);
+            GetComponent<Vestidor>()?.Vestir();   // los materiales pueden ser nuevos
             PonerAro();
         }
 
@@ -82,7 +83,7 @@ namespace TallerInformatico
                     var viejo = mats[k];
                     if (!viejo) continue;
                     // (el 2.º jugador del mismo PC es una copia del 1.º: ya trae materiales de color, se duplican)
-                    if (viejo.shader == shader) { var copia = new Material(viejo); lista.Add(copia); mats[k] = copia; continue; }
+                    if (viejo.shader == shader || Vestidor.EsDeSkin(viejo)) { var copia = new Material(viejo); lista.Add(copia); mats[k] = copia; continue; }
                     var m = new Material(shader) { name = viejo.name + " (color jugador)" };
                     if (viejo.HasProperty("_MainTex")) m.SetTexture("_MainTex", viejo.GetTexture("_MainTex"));
                     if (viejo.HasProperty("_Color")) m.SetColor("_Color", viejo.GetColor("_Color"));

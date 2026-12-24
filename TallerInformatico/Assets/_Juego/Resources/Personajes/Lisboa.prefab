@@ -1,5 +1,98 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3741257355441399534
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 317422022100609145}
+  m_Layer: 0
+  m_Name: Ancla_espalda
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &317422022100609145
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3741257355441399534}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.019106751, y: 0.000000030316123, z: -5.7934835e-10, w: 0.99981743}
+  m_LocalPosition: {x: -0.000000008794525, y: -0.81649595, z: -0.14502053}
+  m_LocalScale: {x: 0.97000015, y: 0.9000002, z: 1.0000001}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5175290828137074478}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4343128007987210074
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2544672538921953528}
+  m_Layer: 0
+  m_Name: Ancla_cara
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2544672538921953528
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4343128007987210074}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.00000005960481, y: 0.00000003032176, z: -2.8674708e-14, w: 1}
+  m_LocalPosition: {x: -0.000000005967358, y: -1.0987598, z: -0.09839995}
+  m_LocalScale: {x: 0.8200001, y: 0.8199999, z: 0.8200001}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4658299790951384845}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7396117050869547043
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3517348853306057664}
+  m_Layer: 0
+  m_Name: Ancla_cabeza
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3517348853306057664
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7396117050869547043}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.00000005960481, y: 0.00000003032176, z: -2.8674708e-14, w: 1}
+  m_LocalPosition: {x: -0.000000005967358, y: -1.0987598, z: -0.098399945}
+  m_LocalScale: {x: 0.8200001, y: 0.8199999, z: 0.8200001}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4658299790951384845}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &152872260482440307
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -98,7 +191,16 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: f8375a1d8dcfccb4eb6b8628853d27cc, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -4193608729311866019, guid: 8ee498b4a1b7d6c449d7ff66a972ada2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 317422022100609145}
+    - targetCorrespondingSourceObject: {fileID: -4415068633001223298, guid: 8ee498b4a1b7d6c449d7ff66a972ada2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3517348853306057664}
+    - targetCorrespondingSourceObject: {fileID: -4415068633001223298, guid: 8ee498b4a1b7d6c449d7ff66a972ada2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2544672538921953528}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8ee498b4a1b7d6c449d7ff66a972ada2, type: 3}
       insertIndex: -1
@@ -129,3 +231,13 @@ MonoBehaviour:
   punos: 0
   soloDerecha: 1
   separacionManos: 0.12
+--- !u!4 &4658299790951384845 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -4415068633001223298, guid: 8ee498b4a1b7d6c449d7ff66a972ada2, type: 3}
+  m_PrefabInstance: {fileID: 152872260482440307}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5175290828137074478 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -4193608729311866019, guid: 8ee498b4a1b7d6c449d7ff66a972ada2, type: 3}
+  m_PrefabInstance: {fileID: 152872260482440307}
+  m_PrefabAsset: {fileID: 0}

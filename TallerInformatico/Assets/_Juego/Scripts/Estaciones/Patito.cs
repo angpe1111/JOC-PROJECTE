@@ -31,7 +31,7 @@ namespace TallerInformatico
                 foreach (var s in GestorAverias.Instancia.Rotos)
                     if (s && s.tipo != TipoDispositivo.Portatil && !s.EnLlamas && s.Estado == Servidor.EstadoServidor.Averiado) rotos.Add(s);
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Cuac, transform.position);
-            if (j.EsPropio) Logros.Conseguir(Logros.Id.Patito);
+            Red.DifundirLogro(Logros.Id.Patito);
             if (rotos.Count == 0)
             {
                 gp?.Aviso("Le cuentas tus problemas al patito. Te escucha. Cuac.");

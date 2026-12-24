@@ -47,7 +47,7 @@ namespace TallerInformatico
             if (abiertaPor) abiertaPor = null;
         }
 
-        public int Precio(int i) => i >= 0 && i < precios.Count ? precios[i] : 0;
+        public int Precio(int i) => i >= 0 && i < precios.Count ? Mathf.Max(1, Mathf.RoundToInt(precios[i] * Progreso.PrecioCajas)) : 0;
         public int Total { get { int t = 0; foreach (var i in pedido) t += Precio(i); return t; } }
 
         /// <summary>Lo que queda en el almacén de la pieza que trae esta caja.</summary>

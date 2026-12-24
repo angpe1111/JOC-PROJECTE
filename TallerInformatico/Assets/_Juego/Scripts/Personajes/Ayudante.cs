@@ -42,7 +42,7 @@ namespace TallerInformatico
         {
             enBucle = false;
             pausa = 0f;
-            velocidad = 2.2f;
+            velocidad = 2.2f * Progreso.RitmoPersonal;
             nombreVisible = puesto;
             base.Start();
         }
@@ -138,7 +138,7 @@ namespace TallerInformatico
                     if (!equipo || !equipo.PuedeAyudante) { DejarEquipo(); return; }
                     var mira = Plano(equipo.transform.position - transform.position);
                     if (mira.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(mira), Time.deltaTime * 8f);
-                    equipo.TrabajarAyudante(Time.deltaTime * ritmoReparar);
+                    equipo.TrabajarAyudante(Time.deltaTime * ritmoReparar * Progreso.RitmoPersonal);
                     if (!equipo.Roto) DejarEquipo();
                     return;
             }

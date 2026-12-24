@@ -8,14 +8,17 @@ namespace TallerInformatico
         /// <summary>Nombre que se ve en el juego.</summary>
         public static readonly string[] Nombres = { "Raúl", "Albert", "Artem", "Klemen", "Joan Ramon" };
         public const int Raul = 0, Albert = 1, Lisboa = 2, Klemen = 3, JoanRamon = 4;
-        /// <summary>Qué sabe hacer cada uno (se ve al elegirlo).</summary>
-        public static readonly string[] Habilidades =
+        /// <summary>
+        /// Las dos pasivas de cada uno (la primera de Raúl es una habilidad y se lanza con su tecla). Se ven al elegirlo.
+        /// Valen para todo el equipo mientras alguien juegue con ese personaje; dos iguales no suman.
+        /// </summary>
+        public static readonly string[][] Pasivas =
         {
-            "Hackeo a distancia: cada 15 segundos repara el servidor más urgente sin moverse (la mitad de puntos)",
-            "Subidón: cada vez que repara algo corre más durante 6 segundos",
-            "Manitas: repara un 25 % más rápido",
-            "Trabajo fino: lo que repara no vuelve a fallar en 60 segundos y da un 15 % más de puntos",
-            "Buen ritmo: él y quien tenga cerca se mueven un 12 % más rápido",
+            new[] { "Hackeo a distancia: cada 15 segundos repara el servidor más urgente sin moverse (la mitad de puntos)", "Antivirus: los hackeos tardan el doble en contagiarse" },
+            new[] { "Subidón: quien repara algo corre más durante 6 segundos", "Bombero: los fuegos se apagan el doble de rápido" },
+            new[] { "Manitas: se repara un 25 % más rápido", "Buen ojo: las averías desconocidas se diagnostican el doble de rápido" },
+            new[] { "Trabajo fino: lo reparado no vuelve a fallar en 60 segundos y da un 15 % más de puntos", "Sangre fría: las averías tardan un 10 % más en tirar un equipo" },
+            new[] { "Buen ritmo: os movéis un 12 % más rápido", "Pies ligeros: nadie resbala en los charcos" },
         };
         /// <summary>Nombre de sus archivos (modelo, prefab y retrato). La escena trae los antiguos de Raúl y Albert: ModelosJugador pone estos. Artem es "Lisboa" y Klemen, "Clement".</summary>
         static readonly string[] Archivos = { "Raul", "Albert2", "Lisboa", "Clement", "JoanRamon" };
@@ -32,21 +35,23 @@ namespace TallerInformatico
         public static int Cantidad => Nombres.Length;
         public static int Valido(int i) => Mathf.Clamp(i, 0, Nombres.Length - 1);
 
-        /// <summary>Lo que va más rápido reparando este personaje (1 = normal).</summary>
-        public static float RitmoReparar(int i) => i == Lisboa ? 1.25f : 1f;
-
-        /// <summary>Segundos que aguanta sin averiarse lo que repara Klemen.</summary>
-        public const float SegundosSinFallo = 60f;
-        /// <summary>Metros a los que llega el buen ritmo de Joan Ramon y cuánto ayuda.</summary>
-        public const float RadioRitmo = 6f, FuerzaRitmo = 1.12f;
-
-        /// <summary>¿Hay un Joan Ramon lo bastante cerca (o es él)?</summary>
-        public static bool ConRitmo(Jugador j)
+        /// <summary>¿Juega alguien con este personaje? Entonces sus pasivas valen para todo el equipo.</summary>
+        public static bool EnEquipo(int personaje)
         {
-            foreach (var o in Jugador.Todos)
-                if (o && o.Personaje == JoanRamon && (o == j || (o.transform.position - j.transform.position).sqrMagnitude < RadioRitmo * RadioRitmo)) return true;
+            for (int i = 0; i < Jugador.Todos.Count; i++) { var j = Jugador.Todos[i]; if (j && j.Personaje == personaje) return true; }
             return false;
         }
+
+        // ---- lo que cambian en la partida (1 = nadie juega con él) ----
+        public static float RitmoReparar => EnEquipo(Lisboa) ? 1.25f : 1f;
+        public static float RitmoDiagnostico => EnEquipo(Lisboa) ? 2f : 1f;
+        public static float RitmoFuego => EnEquipo(Albert) ? 2f : 1f;
+        public static float MargenHackeo => EnEquipo(Raul) ? 2f : 1f;
+        public static float MargenAverias => EnEquipo(Klemen) ? 1.1f : 1f;
+        public static float Ritmo => EnEquipo(JoanRamon) ? 1.12f : 1f;
+        public static bool NadieResbala => EnEquipo(JoanRamon);
+        /// <summary>Segundos que aguanta sin averiarse lo que se repara con Klemen en el equipo.</summary>
+        public const float SegundosSinFallo = 60f;
 
         /// <summary>Modelo listo para usar de los personajes que no vienen puestos en la escena (Resources/Personajes).</summary>
         public static GameObject Modelo(int i) => Resources.Load<GameObject>("Personajes/" + Archivos[Valido(i)]);

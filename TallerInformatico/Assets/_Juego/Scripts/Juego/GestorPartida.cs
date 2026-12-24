@@ -258,7 +258,7 @@ namespace TallerInformatico
         /// (<see cref="Dificultad.FactorPuntos"/>); lo que se pierde, no. Devuelve lo sumado de verdad.</summary>
         public int Sumar(int pts)
         {
-            if (pts > 0) pts = Mathf.Max(1, Mathf.RoundToInt(pts * Dificultad.FactorPuntos)) * PowerUps.FactorPuntos;
+            if (pts > 0) pts = Mathf.Max(1, Mathf.RoundToInt(pts * Dificultad.FactorPuntos * Progreso.FactorPuntos)) * PowerUps.FactorPuntos;
             Puntos = Mathf.Max(0, Puntos + pts);
             return pts;
         }
@@ -329,10 +329,13 @@ namespace TallerInformatico
                 if (n && GestorEnergia.Instancia && n.luz < 0.99f) GestorEnergia.Instancia.AjustarLuz(n.luz);
             }
             var nueva = (Estado)fase;
+            // se ha acabado un turno que hemos jugado: el dinero, las estrellas y el récord cuentan para todos, no solo para el anfitrión
+            bool cobrar = nueva == Estado.Fin && (Fase == Estado.Jugando || Fase == Estado.CuentaAtras || Fase == Estado.Pausa);
             if (nueva == Estado.Fin && Fase != Estado.Fin && estrellas > 0) GestorSonido.Instancia?.TocarLocal(GestorSonido.Sonido.Mision);   // sin estrellas suena la cinemática
             Fase = nueva;
             if (Fase != Estado.Jugando && Fase != Estado.CuentaAtras) PausaLocal = false;
             Restante = restante; CuentaAtrasRestante = cuenta; Puntos = puntos; Uptime = uptime; SalaCaida = caida; EstrellasFinales = estrellas;
+            if (cobrar && NivelActual) EsRecord = Progreso.GuardarResultado(NivelActual.nombre, Puntos, EstrellasFinales);
         }
     }
 }

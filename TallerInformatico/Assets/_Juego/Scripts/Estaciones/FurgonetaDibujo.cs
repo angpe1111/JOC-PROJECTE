@@ -126,7 +126,7 @@ namespace TallerInformatico
             {
                 case Fase.Llegando:
                 {
-                    float u = Mathf.Clamp01((tt - espera) / entrada);
+                    float u = Mathf.Clamp01((tt - Espera) / entrada);
                     // entra con decisión, frena, se queda un momento a un metro y termina despacio
                     if (u < 0.68f) { float a = 1f - u / 0.68f; return 0.075f + 0.925f * Mathf.Pow(a, 1.8f); }
                     if (u < 0.77f) return 0.075f;
@@ -152,7 +152,7 @@ namespace TallerInformatico
             float antes = Fuera(Estado, t - e), luego = Fuera(Estado, t + e);
             float vel = (luego - antes) / (2 * e) * largo;                       // m/s; negativa = marcha atrás hacia dentro
             float ace = (luego - 2 * f + antes) / (e * e) * largo;
-            bool llega = Estado == Fase.Llegando && t >= espera, sale = Estado == Fase.Saliendo, enMarcha = llega || sale;
+            bool llega = Estado == Fase.Llegando && t >= Espera, sale = Estado == Fase.Saliendo, enMarcha = llega || sale;
 
             if (cuerpo)
             {
@@ -215,7 +215,7 @@ namespace TallerInformatico
         }
         float cabeceoVe;
 
-        bool MotorEnMarcha => Estado == Fase.Llegando && t >= espera - 0.2f || Estado == Fase.Aparcada && t < 1.4f || Estado == Fase.Saliendo && t > Cerrar - 0.35f;
+        bool MotorEnMarcha => Estado == Fase.Llegando && t >= Espera - 0.2f || Estado == Fase.Aparcada && t < 1.4f || Estado == Fase.Saliendo && t > Cerrar - 0.35f;
 
         void Persiana()
         {
@@ -223,7 +223,7 @@ namespace TallerInformatico
             float x;
             switch (Estado)
             {
-                case Fase.Llegando: x = Mathf.Clamp01((t - (espera - 2f)) / 2f); break;
+                case Fase.Llegando: x = Mathf.Clamp01((t - (Espera - 2f)) / 2f); break;
                 case Fase.Aparcada: x = 1f; break;
                 case Fase.Saliendo: x = 1f - Mathf.Clamp01((t - entrada * 0.68f) / (entrada * 0.32f)); break;
                 default: x = 0f; break;
@@ -233,15 +233,15 @@ namespace TallerInformatico
             persiana.localPosition = persianaEn + (semueve && Time.timeScale > 0 ? new Vector3(Mathf.Sin(Time.time * 60f) * 0.008f, 0, Mathf.Sin(Time.time * 43f) * 0.012f) : Vector3.zero);
             if (avisador)
             {
-                bool on = (semueve || Estado == Fase.Llegando && t > espera - 3f || Estado == Fase.Saliendo) && Mathf.Repeat(t, 0.5f) < 0.28f;
+                bool on = (semueve || Estado == Fase.Llegando && t > Espera - 3f || Estado == Fase.Saliendo) && Mathf.Repeat(t, 0.5f) < 0.28f;
                 avisador.sharedMaterial = on ? Paleta.Luz(new Color(1f, 0.55f, 0.08f)) : Paleta.De(new Color(0.45f, 0.25f, 0.05f));
             }
         }
 
         void Luces(float vel, float ace, bool enMarcha)
         {
-            bool frena = enMarcha && vel * ace < -0.5f || Estado == Fase.Llegando && t >= espera && Mathf.Abs(vel) < 0.3f || Estado == Fase.Aparcada && t < 1.4f;
-            bool atras = Estado == Fase.Llegando && t >= espera;
+            bool frena = enMarcha && vel * ace < -0.5f || Estado == Fase.Llegando && t >= Espera && Mathf.Abs(vel) < 0.3f || Estado == Fase.Aparcada && t < 1.4f;
+            bool atras = Estado == Fase.Llegando && t >= Espera;
             bool parpadeo = (atras || Estado == Fase.Aparcada || Estado == Fase.Saliendo && t < Cerrar) && Mathf.Repeat(t, 0.7f) < 0.36f;
             var rojo = Paleta.Luz(new Color(1f, 0.08f, 0.05f)); var naranja = Paleta.Luz(new Color(1f, 0.5f, 0.06f)); var blanca = Paleta.Luz(new Color(1f, 0.97f, 0.88f));
             var gris = Paleta.De(new Color(0.75f, 0.75f, 0.75f));
@@ -267,11 +267,11 @@ namespace TallerInformatico
             switch (Estado)
             {
                 case Fase.Llegando:
-                    Sonar(1, espera - 2f, GestorSonido.Sonido.Persiana);
-                    Sonar(2, espera - 0.7f, GestorSonido.Sonido.Bocina);
-                    Sonar(3, espera + entrada * 0.55f, GestorSonido.Sonido.Frenazo);
-                    if (t >= espera && t < espera + entrada * 0.97f) { int n = (int)((t - espera) / 0.6f); Sonar(100 + n, espera + n * 0.6f, GestorSonido.Sonido.MarchaAtras); }
-                    if (t >= espera + entrada * 0.55f && t < espera + entrada * 0.68f && polvo && Time.timeScale > 0) polvo.Emit(1);
+                    Sonar(1, Espera - 2f, GestorSonido.Sonido.Persiana);
+                    Sonar(2, Espera - 0.7f, GestorSonido.Sonido.Bocina);
+                    Sonar(3, Espera + entrada * 0.55f, GestorSonido.Sonido.Frenazo);
+                    if (t >= Espera && t < Espera + entrada * 0.97f) { int n = (int)((t - Espera) / 0.6f); Sonar(100 + n, Espera + n * 0.6f, GestorSonido.Sonido.MarchaAtras); }
+                    if (t >= Espera + entrada * 0.55f && t < Espera + entrada * 0.68f && polvo && Time.timeScale > 0) polvo.Emit(1);
                     break;
                 case Fase.Aparcada:
                     Sonar(1, 0f, GestorSonido.Sonido.Frenazo);
@@ -304,7 +304,7 @@ namespace TallerInformatico
 
         void Camara()
         {
-            bool momento = Estado == Fase.Llegando && t > espera - 1.6f || Estado == Fase.Aparcada && t < 2.2f && carga.Count > 0;
+            bool momento = Estado == Fase.Llegando && t > Espera - 1.6f || Estado == Fase.Aparcada && t < 2.2f && carga.Count > 0;
             var j = Jugador.Local;
             // de cerca ya se ve; y con dos jugadores en la pantalla no hay sitio
             if (!momento || !j || JugadoresLocales.Segundo || (j.transform.position - transform.position).sqrMagnitude < 6f * 6f)

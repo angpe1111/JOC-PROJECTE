@@ -54,7 +54,7 @@ namespace TallerInformatico
             TextoFlotante.Crear(transform.position + Vector3.up * 1.8f, "+" + puntos, Tema.Ok);
             GestorPartida.Instancia?.Aviso($"[impresora] [hecho] +{puntos}");
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Reparado, transform.position);
-            if (j.EsPropio) Logros.Conseguir(Logros.Id.Impresora);
+            Red.DifundirLogro(Logros.Id.Impresora);
         }
 
         void Update()
