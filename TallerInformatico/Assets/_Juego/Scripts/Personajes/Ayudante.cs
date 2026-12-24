@@ -156,9 +156,10 @@ namespace TallerInformatico
         bool BuscarEquipo()
         {
             Servidor mejor = null; float dmin = float.MaxValue;
-            foreach (var s in FindObjectsByType<Servidor>())
+            if (!GestorAverias.Instancia) return false;
+            foreach (var s in GestorAverias.Instancia.Equipos)
             {
-                if (!s.PuedeAyudante || reservados.Contains(s)) continue;
+                if (!s || !s.isActiveAndEnabled || !s.PuedeAyudante || reservados.Contains(s)) continue;
                 float d = Vector3.Distance(s.transform.position, transform.position);
                 if (d < dmin) { dmin = d; mejor = s; }
             }

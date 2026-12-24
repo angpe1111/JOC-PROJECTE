@@ -25,6 +25,8 @@ namespace TallerInformatico
         public readonly NetworkVariable<int> statReparaciones = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<int> statTropiezos = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<int> statPiezas = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<int> statFuegos = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<int> statPases = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<float> statMetros = new NetworkVariable<float>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         public readonly NetworkVariable<int> trabajandoEn = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
@@ -122,6 +124,8 @@ namespace TallerInformatico
                 if (statReparaciones.Value != jugador.StatReparaciones) statReparaciones.Value = jugador.StatReparaciones;
                 if (statTropiezos.Value != jugador.StatTropiezos) statTropiezos.Value = jugador.StatTropiezos;
                 if (statPiezas.Value != jugador.StatPiezas) statPiezas.Value = jugador.StatPiezas;
+                if (statFuegos.Value != jugador.StatFuegos) statFuegos.Value = jugador.StatFuegos;
+                if (statPases.Value != jugador.StatPases) statPases.Value = jugador.StatPases;
             }
             if (IsOwner)
             {

@@ -75,6 +75,7 @@ namespace TallerInformatico
         IEnumerator Start()
         {
             inicio = Time.realtimeSinceStartup;
+            Tutorial.Desactivado = true;
             Application.runInBackground = true;
             yield return null;
             gp = GestorPartida.Instancia; ga = GestorAverias.Instancia; gm = GestorMisiones.Instancia;
@@ -124,7 +125,7 @@ namespace TallerInformatico
                 // si mira hacia delante, su mano izquierda queda a la izquierda del jugador
                 float ladoIzq = manoIzq ? j.transform.InverseTransformPoint(manoIzq.position).x : 0;
                 Comprobar(ladoIzq < -0.05f, $"{nom} mira hacia delante (mano izquierda en x {ladoIzq:0.00})");
-                int otros = 0; foreach (var m in mj.modelos) if (m != mj.modelos[pi] && m.gameObject.activeInHierarchy) otros++;
+                int otros = 0; foreach (var m in mj.modelos) if (m && m != mj.modelos[pi] && m.gameObject.activeInHierarchy) otros++;
                 Comprobar(otros == 0, $"{nom}: los demás modelos están ocultos");
                 Comprobar(Personajes.Retrato(pi), $"{nom} tiene foto para el menú");
                 Comprobar(j.animator.HasState(0, Animator.StringToHash("Saltar")) && j.animator.HasState(0, Animator.StringToHash("Tropezar")) && j.animator.HasState(0, Animator.StringToHash("Celebrar")),

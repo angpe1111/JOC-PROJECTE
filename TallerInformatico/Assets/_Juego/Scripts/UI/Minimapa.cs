@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace TallerInformatico
@@ -54,7 +54,7 @@ namespace TallerInformatico
         void GenerarPlano()
         {
             var px = new Color32[Ancho * Alto];
-            for (int i = 0; i < px.Length; i++) px[i] = new Color32(42,59,76,255);
+            for (int i = 0; i < px.Length; i++) px[i] = new Color32(24,52,65,255);
             void Bloque(Bounds b, Color32 color)
             {
                 int x0 = Mathf.FloorToInt(Ancho * Mathf.InverseLerp(mundo.xMin,mundo.xMax,b.min.x));
@@ -72,13 +72,13 @@ namespace TallerInformatico
                 var bb = b.bounds;
                 if (bb.max.y < .45f || bb.min.y > 1.2f || bb.center.z < mundo.yMin || bb.center.z > mundo.yMax) continue;
                 if (b.GetComponentInParent<Estacion>() || b.GetComponentInParent<Npc>() || b.GetComponentInParent<Jugador>()) continue;
-                Bloque(bb, new Color32(75,97,117,255));
+                Bloque(bb, new Color32(50,86,101,255));
             }
             foreach (var e in FindObjectsByType<Estacion>())
             {
                 if (e is EnSuelo || e is Carrito || e is Furgoneta || e is Charco || e is CableSuelo || !e.TryGetComponent<BoxCollider>(out var b)) continue;
                 Bloque(b.bounds, e is Servidor ? new Color32(51,140,159,255) :
-                    e is Dispensador ? new Color32(93,160,135,255) : new Color32(97,117,139,255));
+                    e is Dispensador ? new Color32(200,150,54,255) : new Color32(104,128,130,255));
             }
             // Consultar solo la malla de colisión, sin techo, recortes ni luces del escenario.
             foreach (var muro in FindObjectsByType<MeshCollider>())
@@ -93,7 +93,7 @@ namespace TallerInformatico
                     if (wx<caja.min.x || wx>caja.max.x || wz<caja.min.z || wz>caja.max.z) continue;
                     var rayo = new Ray(new Vector3(wx,caja.max.y+.1f,wz),Vector3.down);
                     if (muro.Raycast(rayo,out var hit,caja.size.y+.2f) && hit.point.y>.35f)
-                        px[y*Ancho+x]=new Color32(167,189,205,255);
+                        px[y*Ancho+x]=new Color32(226,219,200,255);
                 }
             }
             foto = new Texture2D(Ancho,Alto,TextureFormat.RGBA32,false)
@@ -317,7 +317,7 @@ namespace TallerInformatico
             if (Grande && W > 0)
             {
                 float y = r.yMax + 16, x = r.x;
-                void Entrada(Texture t, Color c, string texto) { Pintar(t, new Vector2(x + 8, y + 9), 14, c); var tx = Idioma.T(texto); GUI.Label(new Rect(x + 22, y, 200, 18), tx, leyenda); x += 30 + tx.Length * 7.5f; }
+                void Entrada(Texture t, Color c, string texto) { Pintar(t, new Vector2(x + 8, y + 9), 14, c); var tx = Idioma.T(texto); GUI.Label(new Rect(x + 22, y, 200, 18), tx, leyenda); x += 40 + leyenda.CalcSize(new GUIContent(tx)).x; }
                 Entrada(flecha, Jugador.Local ? ColorJugador.De(Jugador.Local) : Color.white, "Tú");
                 Entrada(circulo, Tema.Acento, "Avería");
                 Entrada(circulo, Tema.Peligro, "Caído");
@@ -328,7 +328,7 @@ namespace TallerInformatico
                 Entrada(circulo, Tema.Info, "A ayudante");
                 Entrada(circulo, Tema.Acento, "! impresora atascada");
                 Entrada(circulo, PowerUps.Colores[0], "Power-up");
-                GUI.Label(new Rect(r.xMax - 260, y, 260, 18), Idioma.T($"{Teclas.Nombre(Teclas.Tecla(0, Teclas.Accion.Mapa))} para cerrar"), leyenda);
+                GUI.Label(new Rect(r.x, y + 20, 260, 18), Idioma.T($"{Teclas.Nombre(Teclas.Tecla(0, Teclas.Accion.Mapa))} para cerrar"), leyenda);
             }
             else
                 GUI.Label(new Rect(r.x, r.yMax + 6, r.width, 18), Idioma.T($"{Teclas.Nombre(Teclas.Tecla(0, Teclas.Accion.Mapa))}: mapa grande"), leyenda);

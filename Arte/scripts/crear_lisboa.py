@@ -318,7 +318,7 @@ def alisa_bordes(o, veces):
 # camiseta ancha, hecha entera aquí: un tronco y dos mangas sueltas que giran en el hombro. (La de Albert lleva las
 # mangas pegadas al costado: al levantar los brazos se estiraba como un ala de murciélago.)
 _an = np.array([[.735, .250, -.172, .222], [.80, .252, -.185, .228], [.95, .248, -.190, .228], [1.10, .248, -.188, .232], [1.22, .250, -.176, .238], [1.32, .252, -.155, .240], [1.39, .250, -.128, .232],
-                [1.435, .247, -.104, .220], [1.468, .226, -.088, .206], [1.498, .166, -.077, .192], [1.532, .112, -.066, .172]])
+                [1.435, .254, -.104, .220], [1.468, .240, -.088, .206], [1.498, .182, -.077, .192], [1.532, .112, -.066, .172]])
 NZ, EXP = 30, 2.4; _z = np.linspace(_an[0, 0], _an[-1, 0], NZ); AR = np.stack([np.interp(_z, _an[:, 0], _an[:, k]) for k in (1, 2, 3)], -1)
 for _ in range(3): AR[1:-1] = (AR[:-2] + 2 * AR[1:-1] + AR[2:]) / 4
 def anillo(z): return [np.interp(z, _z, AR[:, k]) for k in range(3)]
@@ -338,7 +338,7 @@ q = ce + ra * (.0080 * np.cos(bb) - .006 * np.sin(bb))[..., None] + np.array([0,
 telas.append(malla("cuellocam", q.reshape(-1, 3), rejilla(41, 9), en(Z_CAMI, aa / 6.2832, .97 + 0 * aa).reshape(-1, 2), {"Spine2": .7, "Neck": .3})); hacia_fuera(telas[-1])
 for lado, s in (("Left", 1), ("Right", -1)):
     A0, A1 = B[lado + "Arm"][0], B[lado + "ForeArm"][0]; L_ = np.linalg.norm(A1 - A0); e = (A1 - A0) / L_; e1 = norma(np.cross(e, (0, 1, 0))); e2 = np.cross(e, e1)
-    ft = [(-.030 * math.cos(f_), .080 * math.sin(f_)) for f_ in np.linspace(.12, math.pi / 2, 7)] + [(t_ * L_, .080 + .034 * paso(t_, -.05, .60)) for t_ in np.linspace(.10, .97, 9)] + [(.985 * L_, .112), (.96 * L_, .104), (.86 * L_, .098)]
+    ft = [(-.024 * math.cos(f_), .062 * math.sin(f_)) for f_ in np.linspace(.12, math.pi / 2, 7)] + [(t_ * L_, .062 + .018 * paso(t_, 0, .32) + .034 * paso(t_, -.05, .60)) for t_ in np.linspace(.10, .97, 9)] + [(.985 * L_, .112), (.96 * L_, .104), (.86 * L_, .098)]
     aa, ii = np.meshgrid(np.linspace(0, 2 * math.pi, 25), np.arange(len(ft)), indexing='ij'); d_, r_ = np.array(ft)[ii][..., 0], np.array(ft)[ii][..., 1]
     r_ = r_ + .0035 * np.sin(3 * aa + 26 * d_) * paso(d_, .06, .15) * (ii < 15); d_ = d_ + .006 * np.sin(2 * aa + s) * (ii >= 13)
     q = A0 + d_[..., None] * e + r_[..., None] * (np.cos(aa)[..., None] * e1 + np.sin(aa)[..., None] * e2)

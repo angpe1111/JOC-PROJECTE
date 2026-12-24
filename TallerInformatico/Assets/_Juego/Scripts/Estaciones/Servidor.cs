@@ -42,6 +42,8 @@ namespace TallerInformatico
         public float TiempoEnLlamas { get; private set; }
         public float TiempoAveriado { get; private set; }
         public bool YaContagio { get; set; }
+        /// <summary>Ya ha provocado su avería en cadena (una por caída).</summary>
+        public bool YaEncadeno { get; set; }
         public float FraccionRestante => Averia && Averia.tiempoLimite > 0 ? Restante / Averia.tiempoLimite : 0;
         public bool Roto => Estado == EstadoServidor.Averiado || Estado == EstadoServidor.Caido;
         public IEnumerable<ObjetoDef> FaltanParaInstalar => faltan;
@@ -170,12 +172,16 @@ namespace TallerInformatico
         }
 
         // ------------------------------------------------------------------ averías
+        /// <summary>Hasta cuándo no se puede volver a averiar solo (lo ha reparado Clement).</summary>
+        public float SinFalloHasta { get; private set; }
+        public bool Protegido => Time.time < SinFalloHasta;
+
         public bool Averiar(AveriaDef a)
         {
             if (Estado != EstadoServidor.Funcionando || a == null || a.dispositivo != tipo) return false;
             PonerAveria(a, a.tiempoLimite);
             TiempoAveriado = 0;
-            YaContagio = false;
+            YaContagio = YaEncadeno = false;
             Estado = EstadoServidor.Averiado;
             GestorSonido.Instancia?.Tocar(Familias.Sonido(Familias.De(a)), transform.position);   // cada tipo suena distinto
             return true;
@@ -264,6 +270,7 @@ namespace TallerInformatico
         /// <summary>Con el modo admin (power-up) se repara en un momento, sin pieza, herramienta ni escalera.</summary>
         public bool AlInstante => Roto && PowerUps.Activo(PowerUps.Tipo.Admin);
         bool directo, deGolpe;
+        public bool DeGolpe => deGolpe;
 
         /// <summary>Reinicio total: apagado y arreglado, valga lo que valga. La mitad de puntos, como a distancia.</summary>
         public void ArreglarDeGolpe()
@@ -367,6 +374,7 @@ namespace TallerInformatico
             {
                 // fuego apagado: vuelve la avería de antes, con algo de margen
                 var apagado = Averia;
+                if (j) j.StatFuegos++;
                 ApagarFuego();
                 int ptsFuego = gp ? gp.Sumar(apagado.puntos) : apagado.puntos;
                 gp?.Aviso($"Fuego apagado en {nombreServidor}  +{ptsFuego}");
@@ -404,6 +412,7 @@ namespace TallerInformatico
             if (Doble && !aDistancia) pts = pts * 3 / 2;
             if (racha > 1) pts += Mathf.RoundToInt(pts * 0.25f * (racha - 1));
             pts *= GestorSucesos.FactorPuntos;   // hora punta: el doble
+            if (j && j.Personaje == Personajes.Clement && !directo) { pts = Mathf.CeilToInt(pts * 1.15f); SinFalloHasta = Time.time + Personajes.SegundosSinFallo; }   // trabajo fino
             pts = gp ? gp.Sumar(pts) : pts;
             TextoFlotante.Crear(transform.position + Vector3.up * (altura + 0.6f), racha > 1 ? $"+{pts}  x{racha}" : "+" + pts, Tema.Ok);
             if (deGolpe) { }   // ya lo dice el cartel del reinicio

@@ -51,56 +51,61 @@ namespace TallerInformatico
             i = ((i % Colores.Length) + Colores.Length) % Colores.Length;
             if (i == Indice) return;
             Indice = i;
-            if (propios.Count == 0) PrepararMateriales();
+            var mj = GetComponent<ModelosJugador>();
+            if (mj && mj.modelos != null) foreach (var a in mj.modelos) Vestir(a);
             foreach (var m in propios) if (m) m.SetColor("_ColorJugador", Color);
             PonerAro();
         }
 
-        /// <summary>Cambia los materiales de todos los modelos (Poxe, Albert...) por el shader de color, una vez.</summary>
-        void PrepararMateriales()
+        readonly HashSet<Animator> vestidos = new HashSet<Animator>();
+        /// <summary>Prepara un modelo recién puesto para llevar el color de este jugador (una vez por modelo).</summary>
+        public void Vestir(Animator modelo)
+        {
+            if (!modelo || Indice < 0 || !vestidos.Add(modelo)) return;
+            int desde = propios.Count;
+            PrepararMateriales(modelo.gameObject, propios);
+            for (int i = desde; i < propios.Count; i++) propios[i].SetColor("_ColorJugador", Color);
+        }
+
+        /// <summary>Cambia los materiales de un modelo por el shader de color y los apunta en la lista.</summary>
+        public static void PrepararMateriales(GameObject modelo, List<Material> lista)
         {
             if (!shader) shader = Shader.Find("Taller/ColorJugador");
             if (!shader) { Debug.LogWarning("[ColorJugador] No encuentro el shader Taller/ColorJugador"); return; }
-            var mj = GetComponent<ModelosJugador>();
-            if (mj == null || mj.modelos == null) return;
-            foreach (var modelo in mj.modelos)
+            bool albertAntiguo = modelo.name.Contains("Albert") && !modelo.name.Contains("Albert2");
+            foreach (var r in modelo.GetComponentsInChildren<Renderer>(true))
             {
-                if (!modelo) continue;
-                bool porPrendas = modelo.name.Contains("Poxe") || modelo.name.Contains("Lisboa");
-                foreach (var r in modelo.GetComponentsInChildren<Renderer>(true))
+                if (r is ParticleSystemRenderer) continue;
+                var mats = r.sharedMaterials;
+                for (int k = 0; k < mats.Length; k++)
                 {
-                    if (r is ParticleSystemRenderer) continue;
-                    var mats = r.sharedMaterials;
-                    for (int k = 0; k < mats.Length; k++)
+                    var viejo = mats[k];
+                    if (!viejo) continue;
+                    // (el 2.º jugador del mismo PC es una copia del 1.º: ya trae materiales de color, se duplican)
+                    if (viejo.shader == shader) { var copia = new Material(viejo); lista.Add(copia); mats[k] = copia; continue; }
+                    var m = new Material(shader) { name = viejo.name + " (color jugador)" };
+                    if (viejo.HasProperty("_MainTex")) m.SetTexture("_MainTex", viejo.GetTexture("_MainTex"));
+                    if (viejo.HasProperty("_Color")) m.SetColor("_Color", viejo.GetColor("_Color"));
+                    if (viejo.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", viejo.GetFloat("_Glossiness"));
+                    if (albertAntiguo)
                     {
-                        var viejo = mats[k];
-                        if (!viejo) continue;
-                        // (el 2.º jugador del mismo PC es una copia del 1.º: ya trae materiales de color, se duplican)
-                        if (viejo.shader == shader) { var copia = new Material(viejo); propios.Add(copia); mats[k] = copia; continue; }
-                        var m = new Material(shader) { name = viejo.name + " (color jugador)" };
-                        if (viejo.HasProperty("_MainTex")) m.SetTexture("_MainTex", viejo.GetTexture("_MainTex"));
-                        if (viejo.HasProperty("_Color")) m.SetColor("_Color", viejo.GetColor("_Color"));
-                        if (viejo.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", viejo.GetFloat("_Glossiness"));
-                        if (porPrendas)
-                        {
-                            // un material por prenda: se tiñe entera la sudadera de Poxe o las mangas de Lisboa; el resto solo lleva el borde
-                            bool mangas = viejo.name.Contains("Mangas"), ropa = mangas || viejo.name.Contains("Sudadera");
-                            if (mangas) m.SetColor("_Color", new Color(2f, 2f, 2f));   // son azul marino: aclaradas para que se vea el color
-                            m.SetFloat("_Todo", ropa ? 1 : 0);
-                            m.SetFloat("_Fuerza", ropa ? 1 : 0);
-                        }
-                        else
-                        {
-                            // Albert: una sola textura; se cambia la camiseta verde oliva (tono ~0,19)
-                            m.SetFloat("_Todo", 0);
-                            m.SetFloat("_TonoClave", 0.19f);
-                            m.SetFloat("_Rango", 0.07f);
-                        }
-                        propios.Add(m);
-                        mats[k] = m;
+                        // una sola textura: se cambia la camiseta verde oliva (tono ~0,19)
+                        m.SetFloat("_Todo", 0); m.SetFloat("_TonoClave", 0.19f); m.SetFloat("_Rango", 0.07f);
                     }
-                    r.sharedMaterials = mats;
+                    else
+                    {
+                        // un material por prenda. Las mangas de Artem y la sudadera antigua se tiñen enteras; las demás prendas de arriba solo
+                        // toman el tono, para que cada uno siga llevando su ropa. El resto del cuerpo solo lleva el borde de luz
+                        bool mangas = viejo.name.Contains("Mangas"), entera = mangas || viejo.name.Contains("Sudadera");
+                        bool arriba = viejo.name.Contains("Camiseta") && !viejo.name.Contains("Lisboa");
+                        if (mangas) m.SetColor("_Color", new Color(2f, 2f, 2f));   // son azul marino: aclaradas para que se vea el color
+                        m.SetFloat("_Todo", entera || arriba ? 1 : 0);
+                        m.SetFloat("_Fuerza", entera ? 1 : arriba ? 0.45f : 0);
+                    }
+                    lista.Add(m);
+                    mats[k] = m;
                 }
+                r.sharedMaterials = mats;
             }
         }
 

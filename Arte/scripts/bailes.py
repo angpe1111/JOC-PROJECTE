@@ -13,7 +13,7 @@ HUESOS = [b for b in rig.data.bones]                     # los padres van antes 
 REST = {b.name.replace(PRE, ""): b.matrix_local.copy() for b in HUESOS}
 PADRE = {b.name.replace(PRE, ""): (b.parent.name.replace(PRE, "") if b.parent else None) for b in HUESOS}
 REL = {n: (REST[p].inverted() @ REST[n] if p else REST[n].copy()) for n, p in PADRE.items()}
-ORDEN = list(PADRE); POXE = "Coleta1" in PADRE
+ORDEN = list(PADRE); POXE = "Coleta1" in PADRE and "Raul" not in bpy.data.filepath   # el cuerpo del Raúl antiguo
 r0 = lambda n: REST[n].translation.copy()
 V = Vector; LADOS = (("Left", 1), ("Right", -1))
 
@@ -132,7 +132,7 @@ def dedos(L, c):
         for j in (1, 2, 3): POS.q[f"{L}HandThumb{j}"] = Quaternion((1, 0, 0), (.06 - .3 * c))
     POS.g = {}
 def coleta(lado, atras):
-    if POXE:
+    if "Coleta1" in PADRE:
         for i in range(3): k = .5 + .35 * i; gira(f"Coleta{i+1}", (0, 1, 0), lado * k); gira(f"Coleta{i+1}", (1, 0, 0), atras * k)
 
 

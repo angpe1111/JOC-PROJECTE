@@ -20,6 +20,7 @@ namespace TallerInformatico
         Vector3 basePos;
         Quaternion baseRot;
         static AudioClip clipSilbido;
+        public static AudioClip ClipSilbido => clipSilbido ? clipSilbido : (clipSilbido = Silbido());
 
         void Awake() => obj = GetComponent<Objeto>();
 

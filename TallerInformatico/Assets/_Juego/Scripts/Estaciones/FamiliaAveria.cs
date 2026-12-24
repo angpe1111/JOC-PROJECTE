@@ -20,7 +20,7 @@ namespace TallerInformatico
             }
             var n = (a.nombre ?? "").ToLowerInvariant();
             if (n.Contains("virus") || n.Contains("hackeo") || n.Contains("parche")) return FamiliaAveria.Virus;
-            if (n.Contains("calenta") || n.Contains("incendio")) return FamiliaAveria.Calor;
+            if (n.Contains("calenta") || n.Contains("disipador") || n.Contains("incendio")) return FamiliaAveria.Calor;
             if (n.Contains("fuente") || n.Contains("cortocircuito") || n.Contains("corriente") || n.Contains("quemado")) return FamiliaAveria.Energia;
             if (n.Contains("cable") || n.Contains("desenchufado")) return FamiliaAveria.Cable;
             return FamiliaAveria.Pieza;

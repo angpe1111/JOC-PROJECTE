@@ -16,6 +16,9 @@ namespace TallerInformatico
         TextoTraducido traduccion;
         string ultimo;
         float alfaUltimo = -1;
+        MeshRenderer mr;
+        bool visto;
+        int turno;
 
         /// <summary>Lo pone en un texto (una sola vez).</summary>
         public static void Aplicar(TextMesh t)
@@ -26,9 +29,12 @@ namespace TallerInformatico
 
         void Start()
         {
+            turno = GetHashCode() & 7;
             tm = GetComponent<TextMesh>();
             traduccion = GetComponent<TextoTraducido>() ?? gameObject.AddComponent<TextoTraducido>();
+            traduccion.llevado = true;
             traduccion.Actualizar();
+            mr = GetComponent<MeshRenderer>();
             var f = Tema.Fuente;
             if (f)
             {
@@ -57,8 +63,12 @@ namespace TallerInformatico
 
         void LateUpdate()
         {
+            // leer el texto de un TextMesh gasta memoria: se mira cada 6 fotogramas (no todos en el mismo), y los que no se ven, nada
+            if (!tm || !mr.enabled) { visto = false; return; }
+            if (visto && (Time.frameCount + turno) % 6 != 0) return;
+            visto = true;
             if (traduccion) traduccion.Actualizar();   // primero se traduce; luego el contorno copia lo que se ve
-            if (tm && (tm.text != ultimo || !Mathf.Approximately(tm.color.a, alfaUltimo))) Copiar();
+            if ((tm.text != ultimo || !Mathf.Approximately(tm.color.a, alfaUltimo))) Copiar();
         }
 
         void Copiar()

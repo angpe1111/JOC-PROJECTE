@@ -115,6 +115,8 @@ Shader "Taller/ParedRecortable"
             float2 uvP = float2((IN.worldPos.x + IN.worldPos.z) * 0.9, y * 0.9);
             fixed3 franja = tex2D(_Peligro, uvP).rgb;
             pared = lerp(pared, franja, muelle * step(_AltoZocalo, y) * step(y, 0.55));
+            // un poco más oscuro junto al suelo y bajo el remate: la pared deja de ser un plano de un solo color
+            pared *= (0.80 + 0.20 * smoothstep(0, 0.7, y)) * (1 - 0.14 * smoothstep(2.2, 2.9, y));
             c.rgb *= lerp((fixed3)1, pared * (0.88 + 0.12 * estuco / 0.92), _Diseno);
             // desde arriba se ve el canto de las paredes: oscuro, así el plano de la planta se lee de un vistazo
             float arriba = smoothstep(0.6, 0.9, IN.worldNormal.y) * step(0.5, IN.worldPos.y);

@@ -76,12 +76,14 @@ namespace TallerInformatico
             DificultadPartida = Dificultad.Elegida;
             if (materialBase) Paleta.Base = materialBase;
             if (prefabJugadorRed) Red.PrefabJugador = prefabJugadorRed;
+            AveriasNuevas.Preparar(this);
             // la pizarra de tareas (con su ordenador y la caja del pendrive) se crea aquí, igual en todos los ordenadores
             if (!FindAnyObjectByType<GestorPizarra>()) new GameObject("Gestor pizarra").AddComponent<GestorPizarra>();
             MuebleMesa.VestirBancos();
             if (!FindAnyObjectByType<GestorSucesos>()) new GameObject("Gestor sucesos").AddComponent<GestorSucesos>();
             if (!FindAnyObjectByType<RecursosRumanos>()) new GameObject("Recursos Rumanos").AddComponent<RecursosRumanos>();
             if (!FindAnyObjectByType<PowerUps>()) new GameObject("Power-ups").AddComponent<PowerUps>();
+            if (!FindAnyObjectByType<AmbienteSala>()) new GameObject("Techo y luz del día").AddComponent<AmbienteSala>();
         }
 
         void Start()
@@ -149,6 +151,7 @@ namespace TallerInformatico
                         ultimoReinicio = Time.unscaledTime;
                         AvisoLocal($"Pulsa {Teclas.Nombre(Teclas.Tecla(0, Teclas.Accion.Reiniciar))} otra vez para reiniciar el turno");
                     }
+                    if (Tutorial.Guiando) break;   // el reloj no corre mientras se aprende
                     Restante -= Time.deltaTime;
                     if (Restante <= 0) { Restante = 0; Terminar(); }
                     break;

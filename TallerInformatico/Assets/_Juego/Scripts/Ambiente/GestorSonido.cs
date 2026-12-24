@@ -11,7 +11,7 @@ namespace TallerInformatico
     public class GestorSonido : MonoBehaviour
     {
         public static GestorSonido Instancia { get; private set; }
-        public enum Sonido { Coger, Pitido, Averia, Alarma, Reparado, Error, Gota, Telefono, Apagon, Mision, Golpe, Paso, Cuac, Cadena, Impresora, Cafe, Logro, AvCable, AvEnergia, AvCalor, AvVirus, AvRed, AvDesconocida, Marca, Motor, MarchaAtras, Persiana, Portazo, Frenazo, Bocina, PowerCae, PowerUp, PowerFin, Derrota }
+        public enum Sonido { Coger, Pitido, Averia, Alarma, Reparado, Error, Gota, Telefono, Apagon, Mision, Golpe, Paso, Cuac, Cadena, Impresora, Cafe, Logro, AvCable, AvEnergia, AvCalor, AvVirus, AvRed, AvDesconocida, Marca, Motor, MarchaAtras, Persiana, Portazo, Frenazo, Bocina, PowerCae, PowerUp, PowerFin, Derrota, Clonc, Madera, Chispa }
 
         [Range(0, 1)] public float volumenEfectos = 0.6f;
         [Range(0, 1)] public float volumenMusica = 0.18f;
@@ -36,6 +36,10 @@ namespace TallerInformatico
             clips[Sonido.Telefono] = Clip("telefono", 1.2f, t => (t < 0.8f ? (Onda(t, 440) + Onda(t, 480)) * 0.4f * (Mathf.Repeat(t, 0.1f) < 0.05f ? 1 : 0.3f) : 0));
             clips[Sonido.Apagon] = Clip("apagon", 1.0f, t => Sierra(t, 60 - 40 * t) * 0.6f * (1 - t));
             // golpe seco: un "toc" grave y un poco de ruido (puñetazos de Albert al reparar)
+            // el extintorazo (campana hueca), la puerta reventada y el chisporroteo de una reparación
+            clips[Sonido.Clonc] = Clip("clonc", 1.1f, t => (Onda(t, 392) * 0.5f + Onda(t, 1043) * 0.32f * Mathf.Exp(-t * 5) + Onda(t, 1787) * 0.2f * Mathf.Exp(-t * 9)) * Mathf.Exp(-t * 4.2f) + (Random.value - 0.5f) * Mathf.Exp(-t * 90) * 0.8f);
+            clips[Sonido.Madera] = Clip("madera", 0.9f, t => (Random.value - 0.5f) * (Mathf.Exp(-t * 11) + 0.5f * Mathf.Exp(-Mathf.Abs(t - 0.14f) * 60) + 0.35f * Mathf.Exp(-Mathf.Abs(t - 0.3f) * 50)) + Onda(t, 70 - 30 * t) * Mathf.Exp(-t * 9) * 0.8f);
+            clips[Sonido.Chispa] = Clip("chispa", 0.12f, t => (Random.value - 0.5f) * (Random.value > 0.6f ? 0.6f : 0.1f) * Mathf.Exp(-t * 26));
             clips[Sonido.Golpe] = Clip("golpe", 0.16f, t => (Random.value - 0.5f) * Mathf.Exp(-t * 45) * 0.9f + Onda(t, 95 - 120 * t) * Mathf.Exp(-t * 22));
             // pasos suaves, el cuac del patito, la cisterna, la impresora, la cafetera y un logro
             clips[Sonido.Paso] = Clip("paso", 0.07f, t => (Random.value - 0.5f) * Mathf.Exp(-t * 70) * 0.35f + Onda(t, 70) * Mathf.Exp(-t * 60) * 0.25f);

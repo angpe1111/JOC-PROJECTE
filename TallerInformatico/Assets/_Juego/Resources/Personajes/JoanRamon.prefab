@@ -1,0 +1,135 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &2236162317071460269
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8368237698584203456, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: a79edc2e8337ae9419a1bad76d1b91d7, type: 2}
+    - target: {fileID: -8080915410163420878, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 772c76b255e6e75439d4c80acf430669, type: 2}
+    - target: {fileID: -4312850387094135148, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: d6bf40f858a92dc48b4ecdc2b961b598, type: 2}
+    - target: {fileID: -4145486492401093651, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: e4a7069aea9d4514a827a273f943d7f3, type: 2}
+    - target: {fileID: -3768903570701688118, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c303bfcd75e8a3c449b84705f3772828, type: 2}
+    - target: {fileID: -2649366120947885229, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: a39fd1a5300f7af4abaf1d86876b84a8, type: 2}
+    - target: {fileID: -1200098517221093369, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 274eb94ed0085f24b8be48952c29ec11, type: 2}
+    - target: {fileID: 919132149155446097, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: m_Name
+      value: JoanRamon
+      objectReference: {fileID: 0}
+    - target: {fileID: 2794112940431277657, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 98cf0ffa9a3611f49948196ab539546d, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: fdbbf4fa0e75b8343bdc3bf7fea50b02, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1097073263655521794}
+  m_SourcePrefab: {fileID: 100100000, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+--- !u!1 &1425697241907436284 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
+  m_PrefabInstance: {fileID: 2236162317071460269}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1097073263655521794
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1425697241907436284}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c72a44a32c346f64ebb1e61400b3bf78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TallerInformatico.CuerpoJugador
+  golpes:
+  - 0.01
+  - 0.26
+  - 0.51
+  - 0.76
+  punos: 0
+  soloDerecha: 0
+  separacionManos: 0.12

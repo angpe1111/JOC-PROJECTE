@@ -37,7 +37,7 @@ namespace TallerInformatico
             switch (dato)
             {
                 case Dato.Uptime: v = gp ? gp.Uptime / 100f : 1; break;
-                case Dato.Averias: v = ga ? Mathf.Clamp01(System.Linq.Enumerable.Count(ga.Rotos) / 10f) : 0; break;
+                case Dato.Averias: v = ga ? Mathf.Clamp01(ga.CuantosRotos / 10f) : 0; break;
                 case Dato.Temperatura: v = ga ? Mathf.InverseLerp(18f, 45f, ga.Temperatura) : 0.2f; break;
             }
             historia.Enqueue(v);

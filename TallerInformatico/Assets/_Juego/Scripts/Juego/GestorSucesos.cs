@@ -13,9 +13,9 @@ namespace TallerInformatico
     /// No empieza ninguno durante un examen, una alarma o un apagón. Lo decide el anfitrión; los demás
     /// reciben qué hay en marcha con la foto de la partida. Se crea solo (ver GestorPartida.Awake).
     /// </summary>
-    public class GestorSucesos : MonoBehaviour
+    public partial class GestorSucesos : MonoBehaviour
     {
-        public enum Tipo : byte { Nada, HoraPunta, Vip, Ciberataque, Paquete }
+        public enum Tipo : byte { Nada, HoraPunta, Vip, Ciberataque, Paquete, Jefe }
 
         public static GestorSucesos Instancia { get; private set; }
 
@@ -50,7 +50,7 @@ namespace TallerInformatico
         void Start() { if (GestorAverias.Instancia) GestorAverias.Instancia.AlReparar += AlReparar; }
 
         /// <summary>El primer turno solo tiene cliente VIP y paquete; los demás, todo.</summary>
-        public void Configurar(int nivel) { facil = nivel == 0; siguiente = primero; }
+        public void Configurar(int nivel) { facil = nivel == 0; siguiente = primero; ReiniciarJefe(); }
 
         // ------------------------------------------------------------------ textos del cartel (HUD)
         int Seg => Mathf.CeilToInt(Restante);
@@ -60,13 +60,14 @@ namespace TallerInformatico
             Tipo.Vip => Vip ? $"CLIENTE VIP · {Vip.nombreServidor}" : "CLIENTE VIP",
             Tipo.Ciberataque => $"CIBERATAQUE · {Seg} s",
             Tipo.Paquete => "PAQUETE SORPRESA",
+            Tipo.Jefe => $"CIBERATAQUE TOTAL · Fase {FaseJefe}/{FasesJefe} · {Seg} s",
             _ => null
         };
         public string Detalle => Actual switch
         {
             Tipo.HoraPunta => "Se rompe más, pero reparar da el doble",
             Tipo.Vip => "Arréglalo antes de que se caiga",
-            Tipo.Ciberataque => $"Limpia los hackeos con el USB de seguridad: {Hechos}/{Total}",
+            Tipo.Ciberataque or Tipo.Jefe => $"Limpia los hackeos con el USB de seguridad: {Hechos}/{Total}",
             Tipo.Paquete => "Piezas gratis en el pasillo central",
             _ => ""
         };
@@ -74,7 +75,7 @@ namespace TallerInformatico
         // ------------------------------------------------------------------ cada frame
         void Update()
         {
-            MarcaVip();
+            MarcaVip(); VerJefe();
             var gp = GestorPartida.Instancia;
             if (!gp || !gp.Jugando) return;
             if (!avisadoFinal && gp.duracion > 90f && gp.Restante < 60f)
@@ -85,6 +86,7 @@ namespace TallerInformatico
             }
             if (!Red.Simula) return;
 
+            if (TocaJefe(gp)) return;
             if (Actual == Tipo.Nada)
             {
                 if (pausado || (siguiente -= Time.deltaTime) > 0 || gp.Restante < 45f) return;
@@ -93,7 +95,7 @@ namespace TallerInformatico
                 return;
             }
 
-            if (Actual != Tipo.Ciberataque || !PowerUps.Congelado) Restante -= Time.deltaTime;   // con el pantallazo azul, el reloj del ataque también se para
+            if ((Actual != Tipo.Ciberataque && Actual != Tipo.Jefe) || !PowerUps.Congelado) Restante -= Time.deltaTime;   // con el pantallazo azul, el reloj del ataque también se para
             switch (Actual)
             {
                 case Tipo.HoraPunta:
@@ -119,6 +121,11 @@ namespace TallerInformatico
                     break;
                 case Tipo.Paquete:
                     if (Restante <= 0) Acabar();
+                    break;
+                case Tipo.Jefe:
+                    // la fase cambia un momento después: así un "Reinicio total" no se salta las tres de golpe
+                    if (pausaFase > 0) { if ((pausaFase -= Time.deltaTime) <= 0) SiguienteFase(gp); }
+                    else if (Restante <= 0) PerderJefe(gp);
                     break;
             }
         }
@@ -209,6 +216,9 @@ namespace TallerInformatico
                     }
                     Acabar();
                     break;
+                case Tipo.Jefe:
+                    if (!s.Roto && objetivos.Remove(s)) { Hechos++; if (objetivos.Count == 0) pausaFase = FaseJefe < FasesJefe ? 2.2f : 0.3f; }
+                    break;
                 case Tipo.Ciberataque:
                     if (s.Roto || !objetivos.Remove(s)) return;
                     Hechos++;
@@ -294,13 +304,13 @@ namespace TallerInformatico
         public void EscribirRed(FastBufferWriter w)
         {
             w.WriteValueSafe((byte)Actual); w.WriteValueSafe(Restante); w.WriteValueSafe(Red.Ref(Vip));
-            w.WriteValueSafe((byte)Hechos); w.WriteValueSafe((byte)Total);
+            w.WriteValueSafe((byte)Hechos); w.WriteValueSafe((byte)Total); w.WriteValueSafe((byte)FaseJefe);
         }
 
         public void LeerRed(FastBufferReader r)
         {
             r.ReadValueSafe(out byte tipo); r.ReadValueSafe(out float queda); r.ReadValueSafe(out int vip);
-            r.ReadValueSafe(out byte hechos); r.ReadValueSafe(out byte total);
+            r.ReadValueSafe(out byte hechos); r.ReadValueSafe(out byte total); r.ReadValueSafe(out byte fase); FaseJefe = fase;
             Actual = (Tipo)tipo; Restante = queda; Vip = Red.Resolver(vip) as Servidor; Hechos = hechos; Total = total;
         }
     }

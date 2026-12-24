@@ -15,6 +15,10 @@ namespace TallerInformatico
     {
         [Tooltip("Momentos (0 a 1) de la animación de reparar en los que un puño golpea; se alternan izquierda y derecha")]
         public float[] golpes = new float[0];
+        [Tooltip("Los golpes son puñetazos (Albert): suenan. Si no, solo saltan unas chispas de lo que está arreglando")]
+        public bool punos = true;
+        [Tooltip("Todas las chispas salen de la mano derecha")]
+        public bool soloDerecha;
         [Tooltip("Separación de las manos al sujetar algo (metros)")]
         public float separacionManos = 0.12f;
 
@@ -41,6 +45,7 @@ namespace TallerInformatico
             if (cabeza) escalaCabeza = cabeza.localScale;
             pecho = Hueso("Spine2");
             cadera = Hueso("Hips"); columna = Hueso("Spine");
+            for (int i = 0; i < 3; i++) coleta[i] = Hueso("Coleta" + (i + 1));
             PrepararHuesos();
             // los giros de más se suman a la pose del Animator: tiene que reponerla en cada fotograma
             anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
@@ -88,6 +93,28 @@ namespace TallerInformatico
             if (cabeza) cabeza.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.Inverse(giro), 0.6f) * cabeza.rotation;   // la cabeza se queda mirando al frente
         }
 
+        // ---- coleta de Raúl: un muelle. Se queda atrás al arrancar o girar y se pasa un poco al frenar ----
+        readonly Transform[] coleta = new Transform[3];
+        Vector3 posColeta, velColeta;
+        Vector2 angColeta, giroColeta;
+        bool coletaLista;
+        void MoverColeta()
+        {
+            if (!coleta[0] || !cabeza) return;
+            float dt = Mathf.Min(Time.deltaTime, 0.04f);
+            if (dt <= 0) return;
+            var v = coletaLista ? (coleta[0].position - posColeta) / dt : Vector3.zero;
+            posColeta = coleta[0].position;
+            if (!coletaLista || v.sqrMagnitude > 250f) { coletaLista = true; velColeta = v.sqrMagnitude > 250f ? Vector3.zero : v; angColeta = giroColeta = Vector2.zero; return; }
+            var a = Vector3.ClampMagnitude((v - velColeta) / dt, 60f); velColeta = Vector3.Lerp(velColeta, v, 1f - Mathf.Exp(-25f * dt));
+            var fuerza = new Vector2(Vector3.Dot(a, transform.forward) * 9f + Vector3.Dot(v, transform.forward) * 26f, Vector3.Dot(a, transform.right) * 9f + Vector3.Dot(v, transform.right) * 26f);
+            giroColeta += (fuerza - angColeta * 140f - giroColeta * 13f) * dt;
+            angColeta += giroColeta * dt;
+            angColeta = new Vector2(Mathf.Clamp(angColeta.x, -8f, 38f), Mathf.Clamp(angColeta.y, -30f, 30f));   // hacia delante la para la nuca
+            for (int i = 0; i < 3; i++)
+                coleta[i].rotation = Quaternion.AngleAxis(angColeta.x * (0.5f + 0.2f * i), transform.right) * Quaternion.AngleAxis(-angColeta.y * (0.5f + 0.2f * i), transform.forward) * coleta[i].rotation;
+        }
+
         // ---- reponer la pose: aquí todo son giros que se SUMAN a la animación. Si una animación no mueve un hueso (los dedos
         // de Raúl no salen en ninguna), nadie lo devolvía a su sitio y el giro se acumulaba en cada fotograma: dedos dando vueltas ----
         Transform[] huesos;
@@ -104,6 +131,7 @@ namespace TallerInformatico
             Mete(cabeza); Mete(pecho); Mete(columna);
             if (piernaIzq != null) foreach (var t in piernaIzq) Mete(t);
             if (piernaDer != null) foreach (var t in piernaDer) Mete(t);
+            foreach (var t in coleta) Mete(t);
             primerDedo = l.Count;
             foreach (var d in dedosAgarre) l.Add(d.hueso);
             huesos = l.ToArray();
@@ -164,7 +192,7 @@ namespace TallerInformatico
         void PrepararMarcha()
         {
             var modelos = GetComponentInParent<ModelosJugador>();
-            esRaul = modelos && modelos.modelos.Length > 0 && modelos.modelos[0] == anim;
+            esRaul = modelos && name.Contains("Poxe");   // solo el modelo antiguo
             if (!esRaul) return;
             piernaIzq = new[] { Hueso("LeftUpLeg"), Hueso("LeftLeg"), Hueso("LeftFoot") };
             piernaDer = new[] { Hueso("RightUpLeg"), Hueso("RightLeg"), Hueso("RightFoot") };
@@ -253,6 +281,7 @@ namespace TallerInformatico
             }
             if (jugador && anim.isActiveAndEnabled) PesoDelCuerpo();
             Marcha();
+            MoverColeta();
             ManosQueSujetan();
             Dedos();
             GuardarPose();
@@ -263,7 +292,8 @@ namespace TallerInformatico
         // ------------------------------------------------------------------ manos que sujetan (IK propio)
         void ManosQueSujetan()
         {
-            bool libre = jugador && !jugador.Trabajando && !jugador.Celebrando && jugador.Baile == 0;
+            bool rocia = jugador && jugador.Trabajando && !jugador.ConCarrito && jugador.EnMano && jugador.EnMano.EsExtintor;   // apagando un fuego no se suelta el extintor
+            bool libre = jugador && (!jugador.Trabajando || rocia) && !jugador.Celebrando && jugador.Baile == 0;
             bool empujaCarro = libre && jugador.ConCarrito;
             bool sujetaPieza = libre && !jugador.ConCarrito && jugador.mano && jugador.EnMano;
             bool sujeta = empujaCarro || sujetaPieza;
@@ -466,7 +496,7 @@ namespace TallerInformatico
                 {
                     float g = golpes[i];
                     bool cruza = ultimoT <= t ? (ultimoT < g && g <= t) : (g > ultimoT || g <= t);   // también al dar la vuelta
-                    if (cruza) Golpe(i % 2 == 0 ? brazoIzq[2] : brazoDer[2]);
+                    if (cruza) Golpe(i % 2 == 0 && !soloDerecha ? brazoIzq[2] : brazoDer[2]);
                 }
             ultimoT = t;
         }
@@ -474,10 +504,10 @@ namespace TallerInformatico
         void Golpe(Transform hueso)
         {
             var donde = hueso ? hueso.position + transform.forward * 0.08f : transform.position + Vector3.up * 1.1f;
-            GestorSonido.Instancia?.TocarLocal(GestorSonido.Sonido.Golpe, donde);   // cada ordenador lo oye a su ritmo (la animación va en todos)
+            GestorSonido.Instancia?.TocarLocal(punos ? GestorSonido.Sonido.Golpe : GestorSonido.Sonido.Chispa, donde);   // cada ordenador lo oye a su ritmo (la animación va en todos)
             if (!chispas) chispas = CrearChispas();
             chispas.transform.position = donde;
-            chispas.Emit(14);
+            chispas.Emit(punos ? 14 : 7);
         }
 
         ParticleSystem CrearChispas()

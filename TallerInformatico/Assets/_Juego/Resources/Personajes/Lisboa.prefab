@@ -126,8 +126,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TallerInformatico.CuerpoJugador
   golpes:
-  - 0.075
-  - 0.325
-  - 0.575
-  - 0.825
+  - 0.11
+  - 0.36
+  - 0.61
+  - 0.86
+  punos: 0
+  soloDerecha: 1
   separacionManos: 0.12

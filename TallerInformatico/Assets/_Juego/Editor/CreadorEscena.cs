@@ -663,7 +663,7 @@ namespace TallerInformatico.Editor
         static readonly Dictionary<string, float> BrilloParte = new Dictionary<string, float>
         {
             { "Cuerpo", 0.38f }, { "Piel", 0.38f }, { "Pelo", 0.3f }, { "Camiseta", 0.1f }, { "Mangas", 0.12f }, { "Estampa", 0.2f }, { "Sudadera", 0.12f }, { "Pantalon", 0.22f },
-            { "Zapatos", 0.45f }, { "Panuelo", 0.12f }, { "Guantes", 0.3f }, { "Ojos", 0.85f },
+            { "Zapatos", 0.45f }, { "Panuelo", 0.12f }, { "Guantes", 0.3f }, { "Ojos", 0.85f }, { "Extras", 0.45f },
         };
         /// <summary>Color liso de la piel que queda debajo de la ropa (media de la textura de la piel).</summary>
         static readonly Dictionary<string, Color> ColorPiel = new Dictionary<string, Color>
@@ -717,7 +717,14 @@ namespace TallerInformatico.Editor
         {
             const string destino = Raiz + "/Resources/Personajes";
             if (!AssetDatabase.IsValidFolder(destino)) AssetDatabase.CreateFolder(Raiz + "/Resources", "Personajes");
-            foreach (var p in new[] { ("Lisboa", "Reparar", 0.25f, new[] { 0.075f, 0.325f, 0.575f, 0.825f }) })
+            foreach (var p in new[]
+            {
+                ("Raul", "Reparar", 0.25f, new[] { 0.10f, 0.35f, 0.845f }),
+                ("Albert2", "Reparar", 0.25f, new[] { 0.075f, 0.325f, 0.575f, 0.825f }),   // directo, cruzado, gancho y uppercut
+                ("Lisboa", "Reparar", 0.25f, new[] { 0.11f, 0.36f, 0.61f, 0.86f }),         // cada vuelta de destornillador
+                ("Clement", "Reparar", 0.25f, new[] { 0.46f, 0.55f, 0.63f }),
+                ("JoanRamon", "Reparar", 0.25f, new[] { 0.01f, 0.26f, 0.51f, 0.76f }),      // en cada golpe de compás
+            })
             {
                 var a = ModeloPersonaje(null, p);
                 if (!a) continue;
@@ -730,6 +737,8 @@ namespace TallerInformatico.Editor
                         AssetDatabase.MoveAsset(de, a2);
                     }
                 a.gameObject.name = p.Item1;
+                var cj = a.GetComponent<CuerpoJugador>();
+                cj.punos = p.Item1 == "Albert2"; cj.soloDerecha = p.Item1 != "Albert2" && p.Item1 != "JoanRamon";
                 PrefabUtility.SaveAsPrefabAsset(a.gameObject, $"{destino}/{p.Item1}.prefab");
                 Object.DestroyImmediate(a.gameObject);
             }
@@ -872,7 +881,7 @@ namespace TallerInformatico.Editor
             }
             if (clips.TryGetValue("Tropezar", out var tro))
             {
-                var st = sm.AddState("Tropezar"); st.motion = tro;
+                var st = sm.AddState("Tropezar"); st.motion = tro; st.speed = Mathf.Max(1f, tro.length / 0.95f);   // de vuelta en pie cuando ya se puede andar
                 var ida = sm.AddAnyStateTransition(st); ida.AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0, "Tropezar"); ida.duration = 0.08f; ida.canTransitionToSelf = false;
                 var vuelta = st.AddTransition(estado); vuelta.hasExitTime = true; vuelta.exitTime = 0.9f; vuelta.duration = 0.15f;
             }
@@ -882,6 +891,17 @@ namespace TallerInformatico.Editor
                 var ida = sm.AddAnyStateTransition(st); ida.AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0, "EnElAire"); ida.duration = 0.1f; ida.canTransitionToSelf = false;
                 var vuelta = st.AddTransition(estado); vuelta.AddCondition(UnityEditor.Animations.AnimatorConditionMode.IfNot, 0, "EnElAire"); vuelta.duration = 0.12f; vuelta.hasExitTime = false;
             }
+            // patinar en un charco y rociar con el extintor (solo los modelos que traen esas animaciones)
+            foreach (var (clip, nombre, param, dur) in new[] { ("Patinar", "Patinar", "Patinando", 0.15f), ("Esc_Espuma", "Rociar", "Rociando", 0.15f) })
+            {
+                if (!clips.TryGetValue(clip, out var cp)) continue;
+                ctrl.AddParameter(param, AnimatorControllerParameterType.Bool);
+                var st = sm.AddState(nombre); st.motion = cp;
+                var ida = sm.AddAnyStateTransition(st); ida.AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0, param); ida.duration = dur; ida.canTransitionToSelf = false;
+                var vuelta = st.AddTransition(estado); vuelta.AddCondition(UnityEditor.Animations.AnimatorConditionMode.IfNot, 0, param); vuelta.duration = 0.2f; vuelta.hasExitTime = false;
+            }
+            // gestos de la escena de Recursos Rumanos: sueltos, los pone ella con Play/CrossFade
+            foreach (var c in clips) if (c.Key.StartsWith("Esc_")) sm.AddState(c.Key).motion = c.Value;
             // bailes de la ruleta: parámetro Baile (0 = nada, 1..6 = baile); se sale en cuanto vuelve a 0
             ctrl.AddParameter("Baile", AnimatorControllerParameterType.Int);
             for (int b = 1; b <= Bailes.Cantidad; b++)

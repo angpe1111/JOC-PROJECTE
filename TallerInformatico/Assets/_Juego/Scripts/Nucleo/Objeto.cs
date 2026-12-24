@@ -42,6 +42,9 @@ namespace TallerInformatico
         {
             if (string.IsNullOrEmpty(nombre)) return null;
             string n = nombre.ToLowerInvariant();
+            if (n.Contains("procesador")) return "Procesador";
+            if (n.Contains("disipador")) return "Disipador";
+            if (n.Contains("gráfica")) return "Grafica";
             if (n.Contains("bebida")) return "Bebida";
             if (n.Contains("patata")) return "Patata";
             if (n.Contains("ram")) return "RAM";
@@ -80,9 +83,15 @@ namespace TallerInformatico
             return b;
         }
 
+        bool? extintor;
+        public bool EsExtintor { get { if (extintor == null && Def) extintor = Def.nombre != null && Def.nombre.ToLowerInvariant().Contains("extintor"); return extintor ?? false; } }
+
         // El modelo del extintor se copia de la escena una sola vez (antes se recorría todo el mapa cada vez que se cogía uno).
         static GameObject plantillaExtintor;
         static UnityEngine.SceneManagement.Scene escenaSinExtintor;
+
+        /// <summary>Copia del extintor del mapa sin nada más que la forma (para la escena final). Devuelve null si el mapa no tiene.</summary>
+        public static GameObject MaquetaExtintor(Transform padre) => ClonarExtintorDeEscena(padre);
 
         static GameObject ClonarExtintorDeEscena(Transform padre)
         {

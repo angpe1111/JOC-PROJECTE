@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -147,11 +147,12 @@ namespace TallerInformatico
             float esc = Mathf.Max(0.35f, Mathf.Min(Screen.height / 1080f, Screen.width / 1600f));
             GUI.matrix = Matrix4x4.Scale(new Vector3(esc, esc, 1));
             float W = Screen.width / esc, H = Screen.height / esc;
-            const float ancho = 900, alto = 600;
+            const float ancho = 900; float alto = 260 + 40 * Mathf.Max(8, catalogo.Count) + 20;   // crece con el catálogo
             var marco = new Rect((W - ancho) / 2, (H - alto) / 2, ancho, alto);
-            Tema.Marco(marco, Tema.Panel, Tema.Linea);
+            Tema.Placa(marco, Tema.Panel, true);
             float x = marco.x + 32, y = marco.y + 24;
-            Etiq(new Rect(x, y, 600, 40), "ENCARGADO DEL ALMACÉN", sTitulo);
+            Tema.Icono(new Rect(x, y, 34, 34), "tienda", Tema.Acento);
+            Etiq(new Rect(x + 48, y, 540, 40), "ENCARGADO DEL ALMACÉN", sTitulo);
             var gp = GestorPartida.Instancia;
             int puntos = gp ? gp.Puntos : 0;
             GUI.Label(new Rect(marco.xMax - 332, y + 4, 300, 30), $"{Idioma.T("Puntos")}: {puntos}", sPrecio);
@@ -165,9 +166,10 @@ namespace TallerInformatico
             {
                 if (!catalogo[i]) continue;
                 var fila = new Rect(x, y + i * 40, colAncho, 36);
-                Tema.Caja(new Rect(fila.x, fila.y, 10, fila.height), catalogo[i].color, 3);
-                Etiq(new Rect(fila.x + 20, fila.y + 4, 200, 30), catalogo[i].nombre, sTexto);
-                GUI.Label(new Rect(fila.x + 210, fila.y + 7, 90, 26), Existencias(catalogo[i]), sApagado);
+                var dentro = catalogo[i].contenidoCaja ? catalogo[i].contenidoCaja : catalogo[i];   // la foto y el nombre, de lo que trae la caja
+                Tema.Pieza(new Rect(fila.x, fila.y, 42, fila.height), dentro, dentro.color);
+                Etiq(new Rect(fila.x + 52, fila.y + 4, 180, 30), dentro.nombre, sTexto);
+                GUI.Label(new Rect(fila.x + 236, fila.y + 7, 90, 26), Existencias(catalogo[i]), sApagado);
                 GUI.Label(new Rect(fila.x + 250, fila.y + 2, 100, 32), Precio(i).ToString(), sPrecio);
                 GUI.enabled = aqui && pedido.Count < maximoPedido;
                 if (GUI.Button(new Rect(fila.xMax - 108, fila.y + 2, 108, 32), Idioma.T("Añadir"), sBoton)) Pedir(i);

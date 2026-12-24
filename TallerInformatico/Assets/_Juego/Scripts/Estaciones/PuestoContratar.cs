@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace TallerInformatico
@@ -93,9 +93,10 @@ namespace TallerInformatico
             const float ancho = 820;
             float alto = 190 + plantilla.Count * 120;
             var marco = new Rect((W - ancho) / 2, (H - alto) / 2, ancho, alto);
-            Tema.Marco(marco, Tema.Panel, Tema.Linea);
+            Tema.Placa(marco, Tema.Panel, true);
             float x = marco.x + 32, y = marco.y + 24;
-            Etiq(new Rect(x, y, 560, 40), "OFICINA DE PERSONAL", sTitulo);
+            Tema.Icono(new Rect(x, y, 34, 34), "gente", Tema.Acento);
+            Etiq(new Rect(x + 48, y, 500, 40), "OFICINA DE PERSONAL", sTitulo);
             var gp = GestorPartida.Instancia;
             int puntos = gp ? gp.Puntos : 0;
             GUI.Label(new Rect(marco.xMax - 332, y + 4, 300, 30), $"{Idioma.T("Puntos")}: {puntos}", sPrecio);
@@ -108,9 +109,9 @@ namespace TallerInformatico
                 if (!a) continue;
                 var fila = new Rect(x, y + i * 120, ancho - 64, 108);
                 Tema.Marco(fila, Tema.PanelAlto, Tema.Linea, 6);
-                Tema.Caja(new Rect(fila.x, fila.y, 10, fila.height), a.oficio == Ayudante.Oficio.Mozo ? new Color(1f, 0.55f, 0.1f) : new Color(0.15f, 0.6f, 0.95f), 3);
-                Etiq(new Rect(fila.x + 26, fila.y + 10, 420, 32), a.puesto, sTexto);
-                Etiq(new Rect(fila.x + 26, fila.y + 44, fila.width - 300, 60), a.descripcion, sApagado);
+                Tema.Ranura(new Rect(fila.x + 14, fila.y + 16, 76, 76)); Tema.Icono(new Rect(fila.x + 28, fila.y + 30, 48, 48), a.oficio == Ayudante.Oficio.Mozo ? "tareas" : "llave", a.oficio == Ayudante.Oficio.Mozo ? new Color(1f, 0.6f, 0.2f) : Tema.Info);
+                Etiq(new Rect(fila.x + 106, fila.y + 10, 350, 32), a.puesto, sTexto);
+                Etiq(new Rect(fila.x + 106, fila.y + 44, fila.width - 300, 60), a.descripcion, sApagado);
                 GUI.Label(new Rect(fila.xMax - 280, fila.y + 10, 90, 32), a.precio.ToString(), sPrecio);
                 bool puede = !a.Contratado && puntos >= a.precio;
                 GUI.enabled = puede;

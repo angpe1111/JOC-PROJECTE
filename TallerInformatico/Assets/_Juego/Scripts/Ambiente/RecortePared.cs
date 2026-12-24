@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace TallerInformatico
 {
@@ -51,6 +51,8 @@ namespace TallerInformatico
             Shader.PropertyToID("_Recorte0"), Shader.PropertyToID("_Recorte1"), Shader.PropertyToID("_Recorte2"), Shader.PropertyToID("_Recorte3"),
         };
         static readonly int idRadio = Shader.PropertyToID("_RadioRecorte");
+
+        void Start() => RelievePared.Poner(null);
 
         void LateUpdate()
         {

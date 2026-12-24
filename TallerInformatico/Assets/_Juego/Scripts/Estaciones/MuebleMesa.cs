@@ -122,6 +122,9 @@ namespace TallerInformatico
         {
             string s = def.nombre.ToLowerInvariant();
             if (s.Contains("ram") || s.Contains("ssd") || s.Contains("ventilador")) return (2, 4, true);
+            if (s.Contains("procesador")) return (3, 2, true);
+            if (s.Contains("gráfica")) return (2, 3, false);
+            if (s.Contains("disipador")) return (3, 2, false);
             if (s.Contains("usb")) return (4, 2, true);
             if (s.Contains("bebida")) return (3, 2, false);
             if (s.Contains("fuente")) return (4, 2, false);

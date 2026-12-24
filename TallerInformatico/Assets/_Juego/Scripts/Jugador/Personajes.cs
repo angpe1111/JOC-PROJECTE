@@ -6,22 +6,26 @@ namespace TallerInformatico
     public static class Personajes
     {
         /// <summary>Nombre que se ve en el juego.</summary>
-        public static readonly string[] Nombres = { "Raúl", "Albert", "Artem" };
-        public const int Raul = 0, Albert = 1, Lisboa = 2;
+        public static readonly string[] Nombres = { "Raúl", "Albert", "Artem", "Clement", "Joan Ramon" };
+        public const int Raul = 0, Albert = 1, Lisboa = 2, Clement = 3, JoanRamon = 4;
         /// <summary>Qué sabe hacer cada uno (se ve al elegirlo).</summary>
         public static readonly string[] Habilidades =
         {
             "Hackeo a distancia: cada 15 segundos repara el servidor más urgente sin moverse (la mitad de puntos)",
             "Subidón: cada vez que repara algo corre más durante 6 segundos",
             "Manitas: repara un 25 % más rápido",
+            "Trabajo fino: lo que repara no vuelve a fallar en 60 segundos y da un 15 % más de puntos",
+            "Buen ritmo: él y quien tenga cerca se mueven un 12 % más rápido",
         };
-        /// <summary>Nombre de sus archivos (modelo, retrato): el primero se sigue llamando Poxe.</summary>
-        static readonly string[] Archivos = { "Poxe", "Albert", "Lisboa" };
+        /// <summary>Nombre de sus archivos (modelo, prefab y retrato). La escena trae los antiguos de Raúl y Albert: ModelosJugador pone estos.</summary>
+        static readonly string[] Archivos = { "Raul", "Albert2", "Lisboa", "Clement", "JoanRamon" };
         public static readonly string[] Descripciones =
         {
-            "Coleta y sudadera. Repara con calma y buena cara.",
+            "Coleta, pañuelo y guantes. Teclea como si le persiguieran.",
             "Anda como un chad, corre como un loco y repara a puñetazos.",
             "Camiseta de Lisboa y manga larga. Pocas palabras y manos rápidas.",
+            "Gafas y sudadera. Mira dos veces, toca una y sale bien.",
+            "Auriculares puestos. Todo lo hace al compás.",
         };
         static readonly Texture2D[] retratos = new Texture2D[Nombres.Length];
 
@@ -30,6 +34,19 @@ namespace TallerInformatico
 
         /// <summary>Lo que va más rápido reparando este personaje (1 = normal).</summary>
         public static float RitmoReparar(int i) => i == Lisboa ? 1.25f : 1f;
+
+        /// <summary>Segundos que aguanta sin averiarse lo que repara Clement.</summary>
+        public const float SegundosSinFallo = 60f;
+        /// <summary>Metros a los que llega el buen ritmo de Joan Ramon y cuánto ayuda.</summary>
+        public const float RadioRitmo = 6f, FuerzaRitmo = 1.12f;
+
+        /// <summary>¿Hay un Joan Ramon lo bastante cerca (o es él)?</summary>
+        public static bool ConRitmo(Jugador j)
+        {
+            foreach (var o in Jugador.Todos)
+                if (o && o.Personaje == JoanRamon && (o == j || (o.transform.position - j.transform.position).sqrMagnitude < RadioRitmo * RadioRitmo)) return true;
+            return false;
+        }
 
         /// <summary>Modelo listo para usar de los personajes que no vienen puestos en la escena (Resources/Personajes).</summary>
         public static GameObject Modelo(int i) => Resources.Load<GameObject>("Personajes/" + Archivos[Valido(i)]);

@@ -10,13 +10,13 @@ namespace TallerInformatico
     /// despido: si el turno acaba sin ninguna estrella, sale el de personal, pone al equipo en fila y lo echa a la calle.
     /// Cada ordenador la hace por su cuenta con copias de los personajes: no viaja nada por la red ni mueve a los jugadores.
     /// </summary>
-    public class RecursosRumanos : MonoBehaviour
+    public partial class RecursosRumanos : MonoBehaviour
     {
         public static RecursosRumanos Instancia { get; private set; }
         /// <summary>La cinemática está en marcha: el HUD solo dibuja sus franjas y sus rótulos.</summary>
         public static bool EnCurso => Instancia && Instancia.t >= 0 && !Instancia.acabada;
         /// <summary>La cámara es suya (también al terminar, con los resultados delante).</summary>
-        public static bool LlevaCamara => Instancia && Instancia.t >= TPuerta;
+        public static bool LlevaCamara => Instancia && Instancia.t >= (Instancia.victoria ? 0.02f : TPuerta);
 
         // el hueco: 1,5 m en la pared este, con el suelo de fuera detrás
         static readonly Vector3 Sitio = new Vector3(14.95f, 0, -2.6f);
@@ -37,6 +37,7 @@ namespace TallerInformatico
             public Transform t; public Animator a; public Transform cabeza;
             public Quaternion poseCabeza, puestaCabeza; public bool volando;
             public string nombre; public int personaje, reparaciones;
+            public Transform manoIzq, manoDer; public bool rocia;
         }
         readonly List<Doble> dobles = new List<Doble>();
         DePersonal actor;
@@ -97,15 +98,18 @@ namespace TallerInformatico
             if (!gp) return;
             bool despedidos = gp.Fase == GestorPartida.Estado.Fin && gp.NivelActual && gp.EstrellasFinales == 0;
             if (despedidos && t < 0) { t = 0; paso = 0; acabada = false; Sonar(GestorSonido.Sonido.Derrota); }
-            if (!despedidos && t >= 0) { Restaurar(); t = -1; }
+            bool ganado = gp.Fase == GestorPartida.Estado.Fin && gp.NivelActual && gp.EstrellasFinales > 0;
+            if (ganado && t < 0) EmpezarVictoria();
+            if (!despedidos && !ganado && t >= 0) { Restaurar(); t = -1; }
 
             float abrir = 0;
             if (t >= 0)
             {
                 t += Time.deltaTime;
                 if (!acabada && t > 1f && (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.JoystickButton0))) Saltar();
-                Guion();
-                abrir = t > TPuerta + 0.55f && t < TPortazo ? 1 : 0;
+                if (victoria) { if (!acabada || vPaso == 12) GuionVictoria(); }
+                else Guion();
+                abrir = victoria ? 0 : t > TPuerta + 0.55f && t < TPortazo ? 1 : 0;
             }
             else
             {
@@ -125,6 +129,7 @@ namespace TallerInformatico
 
         void Saltar()
         {
+            if (victoria) { SaltarVictoria(); return; }
             if (paso < 1) Montar();
             t = TFinal; paso = 99; acabada = true;
             foreach (var d in dobles) if (d.t) d.t.gameObject.SetActive(false);
@@ -190,6 +195,20 @@ namespace TallerInformatico
         // ------------------------------------------------------------------ montaje
         void Montar()
         {
+            HacerDobles();
+            actor = new GameObject("De personal").AddComponent<DePersonal>();
+            actor.transform.position = new Vector3(16.6f, 0, -2.6f);
+
+            var luz = new GameObject("Foco").AddComponent<Light>();   // para que se vean las caras aunque haya apagón
+            luz.transform.SetParent(actor.transform.parent, false);
+            luz.transform.position = new Vector3(13.3f, 2.7f, -3.2f);
+            luz.type = LightType.Point; luz.range = 6f; luz.intensity = 1.5f; luz.color = new Color(1f, 0.93f, 0.82f);
+            foco = luz.gameObject;
+        }
+
+        /// <summary>Copias de los jugadores para la cinemática; los de verdad y lo que estorba dejan de verse.</summary>
+        void HacerDobles()
+        {
             foreach (var j in Jugador.Todos.Where(x => x).OrderBy(x => x.IdPartida))
             {
                 if (!j.animator) continue;
@@ -203,7 +222,7 @@ namespace TallerInformatico
                 var d = new Doble { t = go.transform, a = go.GetComponent<Animator>(), reparaciones = j.ReparacionesTotal };
                 d.a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 d.a.Rebind();
-                foreach (var h in go.GetComponentsInChildren<Transform>()) if (h.name.EndsWith("Head")) { d.cabeza = h; break; }
+                foreach (var h in go.GetComponentsInChildren<Transform>()) { if (h.name.EndsWith("Head")) d.cabeza = h; else if (h.name.EndsWith("LeftHand")) d.manoIzq = h; else if (h.name.EndsWith("RightHand")) d.manoDer = h; }
                 if (d.cabeza && d.cabeza.localScale.x < 0.1f) d.cabeza.localScale *= 1000f;   // en primera persona se la encoge
                 if (d.cabeza) d.poseCabeza = d.puestaCabeza = d.cabeza.localRotation;
                 var mj = j.GetComponent<ModelosJugador>();
@@ -219,15 +238,6 @@ namespace TallerInformatico
             foreach (var tm in FindObjectsByType<TextMesh>()) if (tm.name != "Placa") Apartar(tm.transform);
             foreach (var j in Jugador.Todos)
                 if (j && j.EsPropio && j.camara) { camaras.Add((j.camara, j.camara.cullingMask, j.camara.nearClipPlane)); j.camara.cullingMask &= ~(1 << CapaOculta); }
-
-            actor = new GameObject("De personal").AddComponent<DePersonal>();
-            actor.transform.position = new Vector3(16.6f, 0, -2.6f);
-
-            var luz = new GameObject("Foco").AddComponent<Light>();   // para que se vean las caras aunque haya apagón
-            luz.transform.SetParent(actor.transform.parent, false);
-            luz.transform.position = new Vector3(13.3f, 2.7f, -3.2f);
-            luz.type = LightType.Point; luz.range = 6f; luz.intensity = 1.5f; luz.color = new Color(1f, 0.93f, 0.82f);
-            foco = luz.gameObject;
         }
         GameObject foco;
 
@@ -248,6 +258,7 @@ namespace TallerInformatico
             foreach (var d in dobles) if (d.t) Destroy(d.t.gameObject);
             if (actor) Destroy(actor.gameObject);
             if (foco) Destroy(foco);
+            RestaurarVictoria();
             apartados.Clear(); camaras.Clear(); dobles.Clear();
         }
 
@@ -274,15 +285,16 @@ namespace TallerInformatico
             // cabizbajos mientras les cae la bronca (el giro se suma a la pose de la animación, sin acumularse)
             foreach (var d in dobles)
             {
-                if (!d.cabeza || d.volando) continue;
+                if (!d.cabeza || d.volando || victoria) continue;
                 var q = d.cabeza.localRotation;
                 if (!q.Equals(d.puestaCabeza)) d.poseCabeza = q; else d.cabeza.localRotation = d.poseCabeza;
                 if (t >= TFila) d.cabeza.rotation = Quaternion.AngleAxis(24f, d.t.right) * d.cabeza.rotation;
                 d.puestaCabeza = d.cabeza.localRotation;
             }
-            if (t < TPuerta) return;
+            if (t < 0 || (!victoria && t < TPuerta)) return;
             Vector3 p, m; float fov;
-            if (t < TFila)
+            if (victoria) { ExtintoresEnMano(); CamaraVictoria(out p, out m, out fov); }
+            else if (t < TFila)
             {
                 float k = Mathf.SmoothStep(0, 1, (t - TPuerta) / (TFila - TPuerta));
                 p = Vector3.Lerp(new Vector3(11.1f, 0.95f, -1.95f), new Vector3(12.0f, 1.25f, -2.0f), k); m = Vector3.Lerp(new Vector3(14.9f, 1.75f, -2.55f), new Vector3(14.5f, 1.5f, -2.6f), k); fov = 48;
@@ -332,6 +344,12 @@ namespace TallerInformatico
             Tema.Caja(new Rect(0, 0, W, franja), Color.black, 0);
             Tema.Caja(new Rect(0, H - franja, W, franja), Color.black, 0);
 
+            if (victoria)
+            {
+                DibujarVictoria(W, H, franja);
+                if (t > 1f) Letra(new Rect(W - 330, 14, 300, 30), "Espacio: saltar", 18, Tema.Apagado, TextAnchor.MiddleRight);
+                return;
+            }
             if (t < TPuerta + 0.1f)
             {
                 // el cartel del final, a lo ancho
@@ -399,7 +417,7 @@ namespace TallerInformatico
     /// <summary>El de personal: el mismo muñeco que los demás de la sala, movido por la cinemática.</summary>
     public class DePersonal : Npc
     {
-        public enum Gesto { Nada, Senalar, Sacudirse }
+        public enum Gesto { Nada, Senalar, Sacudirse, Firmar, Susto, Aplastado, Mareado, Caido }
         Gesto gesto;
         float patada, peso;
 
@@ -418,11 +436,56 @@ namespace TallerInformatico
 
         public void Patada(float k) { patada = k; }
 
+        // ---- la escena de la victoria: aquí no anda solo, lo colocan ----
+        float desde;
+        public void Poner(Gesto g, bool yaHecho = false) { gesto = g; peso = yaHecho ? 1 : 0; desde = yaHecho ? -9 : Time.time; }
+        public void Llevar(Vector3 p, Vector3 mira) { transform.SetPositionAndRotation(p, Quaternion.LookRotation(mira)); }
+        public Vector3 Cabeza => cuerpo ? cuerpo.TransformPoint(new Vector3(0, 1.55f, 0)) : transform.position + Vector3.up * 1.5f;
+
+        void PoseVictoria()
+        {
+            float s = Time.time - desde, k = Mathf.SmoothStep(0, 1, peso);
+            cuerpo.localScale = Vector3.one;
+            if (gesto == Gesto.Firmar || gesto == Gesto.Susto)
+            {
+                // sentado: firma, y al oír los pasos deja de mover la mano; con la puerta por los aires se levanta con las manos arriba
+                float de = gesto == Gesto.Susto ? k : 0;
+                cuerpo.localPosition = Vector3.Lerp(new Vector3(0, -0.12f, 0), new Vector3(0, 0.05f * Mathf.Abs(Mathf.Sin(s * 14f)), 0), de);
+                cuerpo.localRotation = Quaternion.Euler(Mathf.Lerp(s < 1.45f ? 13 : 2, Mathf.Lerp(-7, 23, Mathf.SmoothStep(0, 1, (s - 0.7f) / 0.35f)), de), 0, 0);
+                for (int i = 0; i < 2; i++)
+                {
+                    piernas[i].localRotation = Quaternion.Euler(Mathf.Lerp(-82, 0, de), 0, 0);
+                    float firma = i == 1 && s < 1.5f ? Mathf.Sin(s * 17f) * 7f : 0;
+                    brazos[i].localRotation = Quaternion.Slerp(Quaternion.Euler(-58 + firma, (i == 0 ? 14 : -14) + firma, 0), s < 0.85f ? Quaternion.Euler(-160 + 12 * Mathf.Sin(s * 22f + i), 0, i == 0 ? -18 : 18) : Quaternion.Euler(i == 0 ? -50 : -100 + 14 * Mathf.Sin(s * 13f), 0, i == 0 ? -10 : 0), de);
+                }
+            }
+            else if (gesto == Gesto.Aplastado)
+            {
+                float q = Mathf.Clamp01(s / 0.1f) * Mathf.Exp(-s * 1.5f);   // se encoge como un acordeón y rebota
+                cuerpo.localScale = new Vector3(1 + 0.2f * q, 1 - 0.32f * q, 1 + 0.2f * q);
+                cuerpo.localRotation = Quaternion.Euler(8 * q, 0, 0);
+                for (int i = 0; i < 2; i++) brazos[i].localRotation = Quaternion.Euler(0, 0, (i == 0 ? -75 : 75) * q);
+            }
+            else if (gesto == Gesto.Mareado)
+            {
+                cuerpo.localRotation = Quaternion.Euler(9 * Mathf.Sin(s * 5.1f), 0, 13 * Mathf.Sin(s * 6.3f));
+                for (int i = 0; i < 2; i++) { brazos[i].localRotation = Quaternion.Euler(24 * Mathf.Sin(s * 6f + i * 2), 0, i == 0 ? -34 : 34); piernas[i].localRotation = Quaternion.Euler((i == 0 ? 24 : -24) * Mathf.Sin(s * 11f), 0, 0); }
+            }
+            else
+            {
+                float q = Mathf.Clamp01(s / 0.36f); q *= q;   // tieso como una tabla
+                cuerpo.localRotation = Quaternion.Euler(-88 * q, 0, 0);
+                cuerpo.localPosition = new Vector3(0, 0.17f * q + (s > 0.36f ? 0.07f * Mathf.Exp(-(s - 0.36f) * 9f) * Mathf.Abs(Mathf.Sin((s - 0.36f) * 16f)) : 0), 0);
+                for (int i = 0; i < 2; i++) { brazos[i].localRotation = Quaternion.Euler(0, 0, (i == 0 ? -70 : 70) * q); piernas[i].localRotation = Quaternion.Euler(s > 0.36f && s < 1.1f ? -16 * Mathf.Abs(Mathf.Sin((s - 0.36f) * 12f + i)) : 0, 0, (i == 0 ? -9 : 9) * q); }
+            }
+        }
+
         protected override void LateUpdate()
         {
             base.LateUpdate();
             if (!cuerpo) return;
             peso = Mathf.MoveTowards(peso, 1, Time.deltaTime * 4f);
+            if (gesto >= Gesto.Firmar) { PoseVictoria(); return; }
             if (gesto == Gesto.Senalar)
                 brazos[1].localRotation = Quaternion.Slerp(brazos[1].localRotation, Quaternion.Euler(-82 + 14 * Mathf.Sin(Time.time * 9f), 8 * Mathf.Sin(Time.time * 4f), 0), peso);
             else if (gesto == Gesto.Sacudirse)

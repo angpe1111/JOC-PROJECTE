@@ -52,7 +52,7 @@ namespace TallerInformatico
 
         float siguiente;
 
-        void Awake() { Instancia = this; }
+        void Awake() { Instancia = this; AveriasNuevas.Anadir(averias); }
 
         void Start()
         {
@@ -69,13 +69,16 @@ namespace TallerInformatico
         /// <summary>Equipos que cuentan para la sala (los portátiles de los usuarios no).</summary>
         IEnumerable<Servidor> DeSala => Equipos.Where(e => e.tipo != TipoDispositivo.Portatil);
         public IEnumerable<Servidor> Rotos => Equipos.Where(s => s.Roto);
-        public int Caidos => DeSala.Count(s => s.Estado == Servidor.EstadoServidor.Caido);
+        // (sin LINQ: el HUD, los monitores y cada equipo lo preguntan varias veces por fotograma)
+        public int Caidos { get { int n = 0; for (int i = 0; i < Equipos.Count; i++) if (Equipos[i].tipo != TipoDispositivo.Portatil && Equipos[i].Estado == Servidor.EstadoServidor.Caido) n++; return n; } }
+        public int CuantosRotos { get { int n = 0; for (int i = 0; i < Equipos.Count; i++) if (Equipos[i].Roto) n++; return n; } }
+        int Ardiendo { get { int n = 0; for (int i = 0; i < Equipos.Count; i++) if (Equipos[i].EnLlamas) n++; return n; } }
         public int ClimatizacionRota
         {
             get { int n = 0; for (int i = 0; i < Equipos.Count; i++) if (Equipos[i].tipo == TipoDispositivo.Climatizacion && Equipos[i].Roto) n++; return n; }
         }
         /// <summary>Temperatura de la sala (para mostrarla): sube con la climatización rota y los equipos caídos.</summary>
-        public float Temperatura => 21f + 7f * ClimatizacionRota + 1.5f * Caidos + Equipos.Count(e => e.EnLlamas) * 4f;
+        public float Temperatura => 21f + 7f * ClimatizacionRota + 1.5f * Caidos + Ardiendo * 4f;
         float MultiplicadorCalor => 1f + 0.6f * ClimatizacionRota;
 
         /// <summary>Peso máximo de caídos que cuenta para bajar el uptime.</summary>
@@ -101,6 +104,7 @@ namespace TallerInformatico
             for (int i = 0; i < Equipos.Count; i++)
             {
                 var e = Equipos[i];
+                if (e.Estado == Servidor.EstadoServidor.Caido && !e.YaEncadeno && e.TiempoCaido > SegundosCadena) Encadenar(e);
                 if (e.tipo != TipoDispositivo.Servidor) continue;
                 // incendio si lleva mucho caído
                 if (e.Estado == Servidor.EstadoServidor.Caido && !e.EnLlamas && e.TiempoCaido > tiempoHastaIncendio)
@@ -116,7 +120,7 @@ namespace TallerInformatico
                 if (e.Roto && !e.YaContagio && e.Averia && e.Averia.seContagia && e.TiempoAveriado > e.Averia.segundosParaContagiar)
                 {
                     e.YaContagio = true;
-                    var v = Vecino(e, x => x.Estado == Servidor.EstadoServidor.Funcionando);
+                    var v = Vecino(e, x => x.Estado == Servidor.EstadoServidor.Funcionando && !x.Protegido);
                     if (v && Romper(v, e.Averia, true)) gp.Aviso($"¡El hackeo se extiende a {v.nombreServidor}!");
                 }
             }
@@ -128,6 +132,22 @@ namespace TallerInformatico
                 Romper();
                 siguiente = Mathf.Lerp(intervaloInicial, intervaloFinal, gp.ProgresoPartida) * UnityEngine.Random.Range(0.75f, 1.25f);
             }
+        }
+
+        const float SegundosCadena = 7f;
+        /// <summary>
+        /// Averías en cadena (desde el segundo turno): el clima caído recalienta un servidor, el SAI caído le quema la fuente y el switch
+        /// caído lo deja sin cable. Arreglar el origen a tiempo lo evita. El disipador caído quema el procesador (ver NotificarReparado).
+        /// </summary>
+        void Encadenar(Servidor e)
+        {
+            e.YaEncadeno = true;
+            if (!AveriasNuevas.Activas || pausado || PowerUps.Congelado) return;
+            var a = e.tipo == TipoDispositivo.Climatizacion ? AveriasNuevas.DisipadorRoto : e.tipo == TipoDispositivo.SAI ? averias.Find(x => x && x.nombre == "Fuente quemada")
+                : e.tipo == TipoDispositivo.Switch ? averias.Find(x => x && x.nombre == "Cable suelto") : null;
+            if (!a) return;
+            var v = Romper(null, a, true);
+            if (v) GestorPartida.Instancia?.Aviso($"Avería en cadena: {e.nombreServidor} ha estropeado {v.nombreServidor}");
         }
 
         /// <summary>El servidor más cercano (a menos de 1,6 m) que cumpla la condición.</summary>
@@ -153,7 +173,7 @@ namespace TallerInformatico
                 var cand = a ?? AveriaAlAzar();
                 if (cand == null) return null;
                 // el servidor escondido del armario no se rompe solo: nadie sabría dónde está
-                var sanos = Equipos.Where(x => x.Estado == Servidor.EstadoServidor.Funcionando && x.tipo == cand.dispositivo && !x.escondido).ToList();
+                var sanos = Equipos.Where(x => x.Estado == Servidor.EstadoServidor.Funcionando && x.tipo == cand.dispositivo && !x.escondido && !x.Protegido).ToList();
                 if (sanos.Count == 0) { if (a != null) return null; continue; }
                 s = sanos[UnityEngine.Random.Range(0, sanos.Count)];
                 a = cand;
@@ -175,7 +195,8 @@ namespace TallerInformatico
 
         AveriaDef AveriaAlAzar(TipoDispositivo? solo = null)
         {
-            var lista = averias.Where(a => a && a.probabilidad > 0 && a.dispositivo != TipoDispositivo.Portatil && (solo == null || a.dispositivo == solo)).ToList();
+            bool nuevas = AveriasNuevas.Activas;
+            var lista = averias.Where(a => a && a.probabilidad > 0 && a.dispositivo != TipoDispositivo.Portatil && (nuevas || !AveriasNuevas.Es(a)) && (solo == null || a.dispositivo == solo)).ToList();
             float total = lista.Sum(Peso);
             float r = UnityEngine.Random.value * total;
             foreach (var a in lista) { r -= Peso(a); if (r <= 0) return a; }
@@ -185,7 +206,7 @@ namespace TallerInformatico
         /// <summary>Una avería "de verdad" para un equipo (lo que sale al diagnosticar una avería desconocida).</summary>
         public AveriaDef AveriaReal(TipoDispositivo tipo)
         {
-            var lista = averias.Where(a => a && a.dispositivo == tipo && a.probabilidad > 0 && !a.diagnostico && !a.seContagia).ToList();
+            var lista = averias.Where(a => a && a.dispositivo == tipo && a.probabilidad > 0 && !a.diagnostico && !a.seContagia && (AveriasNuevas.Activas || !AveriasNuevas.Es(a))).ToList();
             return lista.Count > 0 ? lista[UnityEngine.Random.Range(0, lista.Count)] : null;
         }
 
@@ -214,6 +235,12 @@ namespace TallerInformatico
             Reparados++;
             if (a) { PorTipo.TryGetValue(a, out int n); PorTipo[a] = n + 1; }
             AlReparar?.Invoke(s, a, estabaCaido);
+            // sin disipador demasiado rato, el procesador también se ha quemado
+            if (estabaCaido && a && a == AveriasNuevas.DisipadorRoto && Red.Simula && !s.DeGolpe && !s.Protegido && s.Averiar(AveriasNuevas.ProcesadorQuemado))
+            {
+                AlAveriar?.Invoke(s, AveriasNuevas.ProcesadorQuemado);
+                GestorPartida.Instancia?.Aviso($"{s.nombreServidor}: tanto rato sin disipador ha quemado el procesador");
+            }
         }
     }
 }

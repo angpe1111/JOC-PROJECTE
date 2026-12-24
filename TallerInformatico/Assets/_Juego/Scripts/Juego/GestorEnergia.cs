@@ -29,8 +29,13 @@ namespace TallerInformatico
 
         public bool Apagon { get; private set; }
         public float CargaSAI { get; private set; } = 100f;
-        public bool HaySAI => CargaSAI > 0 && SAIs.Any(s => !s.Roto);
-        IEnumerable<Servidor> SAIs => GestorAverias.Instancia ? GestorAverias.Instancia.Equipos.Where(e => e.tipo == TipoDispositivo.SAI) : Enumerable.Empty<Servidor>();
+        public bool HaySAI => CargaSAI > 0 && ContarSAIs(false) > 0;
+        static int ContarSAIs(bool rotos)
+        {
+            int n = 0; var ga = GestorAverias.Instancia;
+            if (ga) for (int i = 0; i < ga.Equipos.Count; i++) if (ga.Equipos[i].tipo == TipoDispositivo.SAI && ga.Equipos[i].Roto == rotos) n++;
+            return n;
+        }
 
         float siguiente, siguienteCorte, intensidadNormal;
         Color ambienteNormal;
@@ -69,7 +74,7 @@ namespace TallerInformatico
                 return;
             }
 
-            int rotos = SAIs.Count(s => s.Roto);
+            int rotos = ContarSAIs(true);
             float consumo = consumoSAI / (1f + 0.4f * Progreso.Nivel(Progreso.Mejora.SAI)) * (1f + rotos);
             CargaSAI = Mathf.Max(0, CargaSAI - consumo * Time.deltaTime);
             if (!HaySAI && sinCorriente && GestorAverias.Instancia)
@@ -105,13 +110,28 @@ namespace TallerInformatico
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Reparado);
         }
 
+        // ---- la hora del día tiñe la luz (ver AmbienteSala) ----
+        Color tinteLuz = Color.white, tinteAmbiente = Color.white, luzNormal; bool luzGuardada;
+        public void Tintar(Color luz, Color ambiente)
+        {
+            if (luzPrincipal && !luzGuardada) { luzNormal = luzPrincipal.color; luzGuardada = true; }
+            tinteLuz = luz; tinteAmbiente = ambiente;
+            if (luzPrincipal) luzPrincipal.color = luzNormal * tinteLuz;
+            Ambientar(Apagon);
+        }
+        void Ambientar(bool apagon)
+        {
+            float k = apagon ? 0.25f : 1f;
+            RenderSettings.ambientLight = ambienteNormal * tinteAmbiente * k;
+            RenderSettings.ambientEquatorColor = ecuadorNormal * tinteAmbiente * k;
+            RenderSettings.ambientGroundColor = sueloNormal * tinteAmbiente * k;
+        }
+
         /// <summary>Luces del apagón (o normales).</summary>
         void VerApagon(bool si)
         {
             if (luzPrincipal) luzPrincipal.intensity = si ? intensidadNormal * 0.12f : intensidadNormal;
-            RenderSettings.ambientLight = si ? ambienteNormal * 0.25f : ambienteNormal;
-            RenderSettings.ambientEquatorColor = si ? ecuadorNormal * 0.25f : ecuadorNormal;
-            RenderSettings.ambientGroundColor = si ? sueloNormal * 0.25f : sueloNormal;
+            Ambientar(si);
             foreach (var l in lucesSala) if (l) l.enabled = !si;
             foreach (var l in lucesEmergencia) if (l) l.enabled = si;
             if (si && matPanelApagado) foreach (var r in panelesTecho) r.sharedMaterial = matPanelApagado;

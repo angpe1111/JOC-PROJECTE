@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace TallerInformatico
@@ -24,6 +24,9 @@ namespace TallerInformatico
             F("RAM", "Del almacén. Arregla la RAM dañada."),
             F("Ventilador", "Del almacén. Arregla el sobrecalentamiento."),
             F("Fuente", "Del almacén. Arregla fuentes quemadas y cortocircuitos."),
+            F("Disipador", "Del almacén, pared oeste. Arregla el disipador roto; si se deja, se quema el procesador."),
+            F("Procesador", "Del almacén, pared oeste. Arregla el procesador quemado."),
+            F("Tarjeta gráfica", "Del almacén, pared oeste. Arregla la gráfica frita."),
             F("SSD vacío", "Del almacén. Así no sirve: llévalo a Clonar SO."),
             F("SSD con SO", "Sale de Clonar SO. Arregla el disco roto."),
             F("USB vacío", "Del almacén. Llévalo a Grabar USB."),
@@ -38,6 +41,15 @@ namespace TallerInformatico
             new Ficha("Carrito", "Lleva varias piezas a la vez. Con él no se puede correr.", null, new Color(0.55f, 0.58f, 0.62f)),
             new Ficha("Café", "De la máquina del pasillo. Vas más rápido durante 10 segundos.", null, new Color(0.45f, 0.28f, 0.16f)),
         };
+
+        /// <summary>El objeto de la ficha, para su foto (null si no es algo que se lleve).</summary>
+        public static ObjetoDef DefDe(Ficha f)
+        {
+            var gp = GestorPartida.Instancia;
+            if (f.objeto == null || !gp) return null;
+            foreach (var d in gp.catalogoObjetos) if (d && d.nombre == f.objeto) return d;
+            return null;
+        }
 
         static Dictionary<string, Color> colores;
         public static Color ColorDe(Ficha f)

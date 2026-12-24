@@ -211,6 +211,7 @@ namespace TallerInformatico
             {
                 float m = 1f + 0.1f * Progreso.Nivel(Progreso.Mejora.Zapatillas);
                 if (Time.time < impulsoHasta) m *= FuerzaImpulso[(int)impulso];
+                if (Personajes.ConRitmo(this)) m *= Personajes.FuerzaRitmo;   // Joan Ramon anda cerca
                 if (ConCarrito) m *= 0.75f;
                 else if (enMano) m *= enMano.Def.velocidadAlLlevar;
                 return m;
@@ -313,11 +314,15 @@ namespace TallerInformatico
         public int StatReparaciones { get; set; }
         public int StatTropiezos { get; set; }
         public int StatPiezas { get; set; }
+        public int StatFuegos { get; set; }
+        public int StatPases { get; set; }
         public float StatMetros { get; private set; }
         // lo que enseña el resumen: en red, lo que cuenta el anfitrión (los clientes no ejecutan las acciones)
         bool StatsDeRed => red && red.IsSpawned && Red.EsCliente;
         public int ReparacionesTotal => StatsDeRed ? red.statReparaciones.Value : StatReparaciones;
         public int TropiezosTotal => StatsDeRed ? red.statTropiezos.Value : StatTropiezos;
+        public int FuegosTotal => StatsDeRed ? red.statFuegos.Value : StatFuegos;
+        public int PasesTotal => StatsDeRed ? red.statPases.Value : StatPases;
         public int PiezasTotal => StatsDeRed ? red.statPiezas.Value : StatPiezas;
         public float MetrosTotal => red && red.IsSpawned && !EsPropio ? red.statMetros.Value : StatMetros;
         float tPaso;
@@ -538,7 +543,10 @@ namespace TallerInformatico
         {
             if (!animator) return;
             animator.SetFloat("Velocidad", velActual, velActual < 0.35f ? 0.045f : 0.095f, Time.deltaTime);
-            animator.SetBool("Trabajando", Trabajando);
+            bool rocia = Trabajando && EnMano && EnMano.EsExtintor && TieneParametro("Rociando");
+            animator.SetBool("Trabajando", Trabajando && !rocia);
+            if (TieneParametro("Rociando")) animator.SetBool("Rociando", rocia);
+            if (TieneParametro("Patinando")) animator.SetBool("Patinando", velActual > 0.6f && !Trabajando && !Celebrando && Baile == 0 && Aturdido <= 0 && (EsPropio ? Resbalando : SobreCharco()));
             // en el aire: el mío lo sabe por el CharacterController; los de los demás, mirando si hay suelo debajo
             bool aire;
             if (EsPropio) { tAire = cc && !cc.isGrounded ? tAire + Time.deltaTime : 0; aire = tAire > 0.15f; }
@@ -671,10 +679,11 @@ namespace TallerInformatico
 
         static readonly RaycastHit[] tapan = new RaycastHit[16];
         /// <summary>Lo alto que queda entre la cámara y el personaje (racks, armarios) se vuelve invisible un momento (su sombra sigue).</summary>
+        static readonly float[] alturasTapa = { 0.3f, 1.0f, 1.6f };
         void OcultarLoQueTapa(Vector3 pies)
         {
             var origen = camara.transform.position;
-            foreach (var alto in new[] { 0.3f, 1.0f, 1.6f })
+            foreach (var alto in alturasTapa)
             {
                 var destino = pies + Vector3.up * alto;
                 var d = destino - origen;
@@ -794,12 +803,14 @@ namespace TallerInformatico
             ojos.localRotation = Quaternion.Euler(Pitch, 0, 0);
         }
 
+        bool SobreCharco() => Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, out var suelo, 0.6f, ~0, QueryTriggerInteraction.Collide)
+                              && suelo.collider.GetComponentInParent<Charco>();
+
         /// <summary>Mueve en coordenadas del mundo. 'dir' incluye el extra de correr (1 = andar).</summary>
         public void Mover(Vector3 dir, float dt)
         {
             // ¿pisando un charco? Se resbala: cuesta frenar y girar
-            Resbalando = Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, out var suelo, 0.6f, ~0, QueryTriggerInteraction.Collide)
-                         && suelo.collider.GetComponentInParent<Charco>() && !PowerUps.Activo(PowerUps.Tipo.Overclock);
+            Resbalando = SobreCharco() && !PowerUps.Activo(PowerUps.Tipo.Overclock);
             var deseada = dir * velocidad * Multiplicador;
             velHorizontal = Resbalando ? Vector3.Lerp(velHorizontal, deseada, dt * 0.9f) : deseada;
 
@@ -915,6 +926,7 @@ namespace TallerInformatico
         {
             if (Mirando is PuestoVendedor pv) { pv.Abrir(this); return; }   // el catálogo se abre en este ordenador
             if (Mirando is PuestoContratar pc) { pc.Abrir(this); return; }   // la oficina de personal, igual
+            if (!Mirando && Lleva && Companero()) { SoltarAlSuelo(); return; }   // con un compañero delante: se lo da en la mano
             if (PideAlAnfitrion) { if (Mirando) red.Pedir(Red.Accion.Pulsar, Red.Ref(Mirando)); return; }
             using (Red.Como(this)) EjecutarPulsar();
         }
@@ -993,8 +1005,29 @@ namespace TallerInformatico
 
         public void EjecutarSoltarAlSuelo()
         {
+            var amigo = Companero();
             var o = Soltar();
-            if (o) EnSuelo.Crear(o, PuntoSuelo(), transform.rotation);
+            if (!o) return;
+            if (!amigo) { EnSuelo.Crear(o, PuntoSuelo(), transform.rotation); return; }
+            StatPases++;
+            int piezas = amigo.StatPiezas;
+            amigo.Coger(o);
+            amigo.StatPiezas = piezas;   // recibirla no es haberla ido a buscar
+            GestorPartida.Instancia?.Aviso($"Le has dado {o.Def.nombre} a {amigo.NombrePartida}");
+        }
+
+        /// <summary>El compañero que tiene delante, a un paso y con sitio en las manos: lo que suelte se lo queda él.</summary>
+        public Jugador Companero()
+        {
+            Jugador mejor = null; float cerca = 1.9f;
+            for (int i = 0; i < Todos.Count; i++)
+            {
+                var x = Todos[i];
+                if (!x || x == this || !x.isActiveAndEnabled || !x.PuedeCoger) continue;
+                var d = x.transform.position - transform.position; d.y = 0; float m = d.magnitude;
+                if (m < cerca && (m < 0.3f || Vector3.Dot(d / m, transform.forward) > 0.6f)) { cerca = m; mejor = x; }
+            }
+            return mejor;
         }
 
         public void EjecutarCambiarSeleccion()
