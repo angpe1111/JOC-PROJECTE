@@ -22,8 +22,8 @@ namespace TallerInformatico
         {
             "Muévete con WASD (o con la palanca del mando). La rueda del ratón acerca y aleja la cámara.",
             "Un servidor se ha averiado: tiene la RAM dañada. Sigue la columna de luz hasta el almacén y coge una RAM con E.",
-            "Llévala al servidor averiado y pulsa E para metérsela. En el minimapa parpadea en rojo.",
-            "Ahora mantén F (o el clic izquierdo) hasta que se llene la barra.",
+            "Llévala al servidor averiado: encima, y en el minimapa, se ve la pieza que pide. Pulsa E para metérsela.",
+            "Ahora mantén F (o el clic izquierdo) hasta que se cierre el aro.",
             "¡Reparado! Te has quedado con la pieza rota: tírala con E en una papelera verde de reciclaje.",
             "Otro servidor tiene un virus, y para eso hay que preparar un USB. Coge un USB vacío del almacén.",
             "Déjalo con E en la mesa de Grabar USB y espera a que termine. Luego recógelo.",

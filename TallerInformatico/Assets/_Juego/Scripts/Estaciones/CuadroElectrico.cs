@@ -8,8 +8,6 @@ namespace TallerInformatico
     {
         public float tiempoRearme = 3f;
         float progreso;
-        BarraProgreso barra;
-        TextMesh texto;
         Renderer palanca;
 
         public float Progreso => progreso;
@@ -18,8 +16,7 @@ namespace TallerInformatico
         {
             altoMesa = 1.9f;
             base.Awake();
-            barra = BarraProgreso.Crear(transform, new Vector3(0, 2.3f, 0));
-            texto = Paleta.Etiqueta(transform, "", new Vector3(0, 2.05f, -0.2f), 0.05f, new Color(1f, 0.85f, 0.2f));
+            cartel = CartelIcono.Crear(transform, new Vector3(0, 2.3f, -0.2f), 0.55f, true);
             palanca = Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(0, 1.25f, -0.2f), new Vector3(0.12f, 0.25f, 0.08f), Color.green).GetComponent<Renderer>();
         }
 
@@ -41,11 +38,11 @@ namespace TallerInformatico
         void Update()
         {
             bool apagon = GestorEnergia.Instancia && GestorEnergia.Instancia.Apagon;
-            texto.text = apagon ? "¡REARMAR!" : "Cuadro eléctrico";
+            cartel.SoloCerca = !apagon;
+            cartel.Escala = apagon ? 1.3f + 0.12f * Mathf.Sin(Time.time * 8f) : 1f;
+            cartel.Poner(CartelIcono.Dibujo("rayo", progreso > 0 ? Tema.Info : apagon ? Tema.Acento : Tema.Linea, progreso > 0 ? progreso : 1f, apagon ? Tema.Acento : Tema.Tinta));
             palanca.sharedMaterial = Paleta.De(apagon ? (Mathf.Repeat(Time.time * 3, 1) > 0.5f ? Color.red : new Color(0.3f, 0, 0)) : Color.green);
             palanca.transform.localRotation = Quaternion.Euler(apagon ? 35 : -35, 0, 0);
-            barra.Mostrar(apagon && progreso > 0);
-            if (progreso > 0) barra.Valor(progreso, new Color(0.3f, 0.8f, 1f));
             if (!apagon) progreso = 0;
         }
 

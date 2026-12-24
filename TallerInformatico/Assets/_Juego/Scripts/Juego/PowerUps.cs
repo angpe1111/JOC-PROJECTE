@@ -295,7 +295,6 @@ namespace TallerInformatico
             c.giro.SetParent(c.go.transform, false);
             Modelo(c.tipo, c.giro, 0);
             foreach (var r in c.giro.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
-            Paleta.Etiqueta(c.go.transform, Nombres[(int)c.tipo], new Vector3(0, 1.75f, 0), 0.06f, col);
 
             // resplandor: halo detrás, charco de luz en el suelo y motas que suben
             Halo(c.go.transform, new Vector3(0, 0.95f, 0), new Vector3(1.7f, 1.9f, 1f), Tema.ConAlfa(col, 0.55f), true);

@@ -4,7 +4,8 @@ Uso: blender --background X.blend --python animaciones_equipo.py -- <nombre> <bl
 import bpy, sys, os, math
 _aqui = os.path.dirname(os.path.abspath(__file__)); _s = open(os.path.join(_aqui, "bailes.py"), encoding="utf-8").read()
 exec(compile(_s[:_s.index('if __name__ == "__main__":')], "bailes.py", "exec"))
-ARG = sys.argv[sys.argv.index("--") + 1:]; QUIEN = ARG[0].rstrip("2"); TIENE_COLETA = "Coleta1" in PADRE; POXE = False   # Raúl ya va sobre este mismo cuerpo
+ARG = sys.argv[sys.argv.index("--") + 1:]; QUIEN = ARG[0].rstrip("2"); TIENE_COLETA = "Coleta1" in PADRE; POXE = TOON
+MONTURA = V((-.250, -.315, 1.505)) if TOON else V((-.050, -.262, 1.690))   # dónde va la muñeca al tocarse las gafas (con la cabeza grande, por la patilla)
 def mezcla(a, b, k): return V(a).lerp(V(b), max(0, min(1, k)))
 def suelta_mano(L, y=0.0, x=.14, z=-.95, c=.3): mano(L, (x, y - .05, z), (.45, 1, -.2), mano=(.05, -.18, -1), cierre=c)
 
@@ -48,7 +49,7 @@ def quieto_clement(t, D=5.0):
     """tranquilo; de vez en cuando se sube las gafas con un dedo"""
     r = base_quieto(t, D, .02); g = ss(2.0, 2.45, t) * (1 - ss(3.2, 3.7, t)); emp = salto((t - 2.6) / .4) if 2.6 < t < 3.0 else 0
     cabeza(yaw=.10 * seno(t / D) * (1 - g), pitch=.03 * r + .10 * g - .10 * emp, roll=.03); suelta_mano("Left", .01 * r, .15)
-    Hd = glob("Head") @ REST["Head"].inverted(); puente = Hd @ V((-.050, -.262, 1.690)); S = cab("RightArm"); rep = S + dif("Spine2") @ V((-.15, -.06, -.95)) * BRAZO; T = rep.lerp(puente + V((0, .012, .010)) * emp, g)
+    Hd = glob("Head") @ REST["Head"].inverted(); puente = Hd @ MONTURA; S = cab("RightArm"); rep = S + dif("Spine2") @ V((-.15, -.06, -.95)) * BRAZO; T = rep.lerp(puente + V((0, .012, .010)) * emp, g)
     mano("Right", T, mezcla((.45, 1, -.2), (.75, -.1, -1), g), mano=mezcla((.05, -.18, -1), (-.30, .10, 1), g), palma=None, cierre=.3 + .4 * g, mundo=True)
 def quieto_joanramon(t, D=4.8):
     """escucha música: cabecea, marca con el pie y con los dedos"""
@@ -114,13 +115,15 @@ def celebrar_clement(t, D=3.6):
     h = max(0, math.sin(math.pi * (t - .25) / .55)) if .25 < t < .80 else 0; ag = salto(t / .3) if t < .3 else salto((t - .8) / .3) if .8 < t < 1.1 else 0; ab = ss(.15, .35, t) * (1 - ss(.95, 1.25, t)); g = ss(1.25, 1.5, t) * (1 - ss(1.85, 2.1, t)); pu = ss(2.05, 2.3, t) * (1 - ss(3.25, 3.55, t)); b = salto((t - 2.3) / .4) if 2.3 < t < 3.1 else 0
     cadera(z=.34 * h - .15 * ag - .02 * b, yaw=.10 * pu); torso(pitch=-.10 * h + .12 * ag, yaw=.08 * pu); cabeza(pitch=-.12 * h + .10 * g, roll=.10 * pu, yaw=-.08 * pu)
     for L, s in LADOS: pie(L, x=.05 + .12 * h, alto=.30 * h, talon=.6 * min(1, 3 * h), yaw=.25)
-    Hd = glob("Head") @ REST["Head"].inverted(); pte = Hd @ V((-.050, -.262, 1.690)); 
+    Hd = glob("Head") @ REST["Head"].inverted(); pte = Hd @ MONTURA; 
     for L, s in LADOS:
         T = V((.15, -.05, -.95)).lerp(V((.78, -.10, .50)), ab).lerp(V((.10, -.58, -.12 + .04 * b)), pu); po = mezcla((.45, 1, -.2), (.7, .4, -.8), max(ab, pu)); M = mezcla((.05, -.18, -1), (.7, -.1, .75), ab).lerp(V((-.35, -1, .25)), pu); W = cab(L + "Arm") + dif("Spine2") @ V((s * T.x, T.y, T.z)) * BRAZO
         if s < 0 and g > 0: W = W.lerp(pte, g); M = M.lerp(V((-.30, .10, 1)), g); po = po.lerp(V((.75, -.1, -1)), g)
         mano(L, W, po, mano=M, palma=(-1, .15, 0) if pu > .3 else None, cierre=.3 - .3 * ab + .7 * pu, mundo=True)
         if pu > .3:
-            for j in (1, 2, 3): POS.q[f"{L}HandThumb{j}"] = Quaternion((1, 0, 0), .35 * pu)
+            if DEDOS: dedo(L, "Thumb", .3 - .7 * pu)
+            else:
+                for j in (1, 2, 3): POS.q[f"{L}HandThumb{j}"] = Quaternion((1, 0, 0), .35 * pu)
             POS.g = {}
 def celebrar_joanramon(t, D=3.6):
     """baila: una mano en el auricular y la otra señalando arriba y abajo, cambiando de lado"""
@@ -129,8 +132,43 @@ def celebrar_joanramon(t, D=3.6):
     for L, s in LADOS: pie(L, x=.12, yaw=.32, talon=.35 * max(0, -s * w))
     Hd = glob("Head") @ REST["Head"].inverted(); mano("Left", Hd @ V((ANCHO_CABEZA + .075, .035, ALTO_OREJA - .15)), (1, .1, -.35), mano=(-.25, .10, 1), palma=(-1, 0, 0), cierre=.25, mundo=True)
     mano("Right", mezcla((-.25, -.40, -.62), (.42, -.10, .86), arr), mezcla((.9, .3, -.6), (1, -.1, .1), arr), mano=mezcla((-.6, -.45, -.8), (.4, -.1, 1), arr), cierre=.8)
-    for j in (1, 2, 3): POS.q[f"RightHandIndex{j}"] = Quaternion((1, 0, 0), .10)
+    if DEDOS: dedo("Right", "Index", 0)
+    else:
+        for j in (1, 2, 3): POS.q[f"RightHandIndex{j}"] = Quaternion((1, 0, 0), .10)
     POS.g = {}
+
+# ---------------------------------------------------------------- Albert y Artem
+def quieto_albert(t, D=5.0):
+    """chulito: brazos separados, saca pecho y hace crujir el cuello a cada lado"""
+    x = .035 * seno(t / D); r = base_quieto(t, D, x); n = claves(t, [(0, 0), (1.6, 0), (2.0, 1), (2.35, 1), (2.75, -1), (3.1, -1), (3.5, 0), (5, 0)])
+    torso(pitch=-.07 - .02 * r, roll=-x * .4); cabeza(yaw=.10 * seno(t / D), roll=.24 * n, pitch=-.03)
+    for L, s in LADOS: encoge(L, .04 + .05 * abs(n)); mano(L, (.36, -.10 + .01 * r, -.86), (.9, .8, -.1), mano=(-.12, -.25, -1), cierre=.75)
+def quieto_artem(t, D=5.0):
+    """con prisa: brazos en jarras no, mira el reloj y vuelve a lo suyo"""
+    r = base_quieto(t, D, -.02); g = ss(2.0, 2.4, t) * (1 - ss(3.4, 3.8, t)); b = max(0, math.sin((t - 2.4) * TAU / .5)) * ss(2.3, 2.5, t) * (1 - ss(3.3, 3.5, t))
+    torso(yaw=.10 * g, pitch=.03 * g); cabeza(yaw=.14 * seno(t / D) * (1 - g) + .22 * g, pitch=.02 * r + .24 * g); suelta_mano("Right", .01 * r, .15)
+    mano("Left", mezcla((.15, -.05, -.95), (-.20, -.62, -.20), g), mezcla((.45, 1, -.2), (.9, .2, -.8), g), mano=mezcla((.05, -.18, -1), (-1, -.15, .05), g), palma=None if g < .3 else (0, .2, -1), cierre=.3 + .3 * g); pie("Right", x=.05, yaw=.30, talon=-.22 * b)
+def reparar_albert(t, D=2.0):
+    """a puñetazos: derecha, izquierda, derecha y mazazo; los golpes caen en .075, .325, .575 y .825"""
+    p = t / D; i = int(((p + .175) % 1.0) * 4) % 4; x = (((p + .175) % 1.0) * 4) % 1.0      # el impacto cae en x = 0 del golpe siguiente
+    lado = -1 if i % 2 == 0 else 1; car = ss(.05, .62, x) * (1 - ss(.80, 1.0, x)); gol = ss(.80, 1.0, x); vue = 1 - ss(0, .30, x); w = lado * (car - gol) + lado * vue
+    base_reparar(.12, -.09 + .02 * car - .03 * gol); torso(pitch=.10 - .06 * car + .10 * max(gol, vue), yaw=.42 * w * (1 if lado < 0 else 1) * -1 * -1); cabeza(pitch=.12, yaw=.05 * w)
+    for L, s in LADOS:
+        guar = V((-.02, -.44, -.08)); T = guar.copy()
+        if s == lado: T = guar.lerp(V((.22, -.10, .06)), car).lerp(V((-.22, -.93, -.10)), gol)
+        else: T = guar.lerp(V((-.22, -.93, -.10)), vue)
+        mano(L, T, (.9, .25, -.6), mano=(-.15, -1, .0), palma=(-.4, 0, -1), cierre=1.0)
+def celebrar_albert(t, D=3.6):
+    """posa de culturista: doble bíceps, se gira, pectoral y vuelve"""
+    a = ss(.10, .45, t) * (1 - ss(1.55, 1.85, t)); b = ss(1.70, 2.05, t) * (1 - ss(3.05, 3.45, t)); ap = .5 + .5 * math.sin(t * 13); w = claves(t, [(0, 0), (.5, .22), (1.0, -.22), (1.5, 0), (3.6, 0)])
+    cadera(z=-.06 - .02 * ap * (a + b), yaw=.30 * b, x=.02 * w); torso(pitch=-.10 * a + .10 * b, yaw=w + .12 * b); cabeza(yaw=1.6 * w * a - .10 * b, pitch=-.05 * a + .05 * b, roll=.05 * b)
+    for L, s in LADOS:
+        pie(L, x=.13, yaw=.32); encoge(L, .10 * (a + b)); rep = V((.36, -.10, -.86))
+        T = rep.lerp(V((.60, -.12, .46 - .03 * ap)), a).lerp(V((-.12 - .02 * ap, -.55, -.52)), b); mano(L, T, mezcla((.9, .8, -.1), (1, .05, -.35), a).lerp(V((1, .2, .1)), b), mano=mezcla((-.12, -.25, -1), (-.8, 0, .6), a).lerp(V((-1, -.35, .0)), b), cierre=.75 + .25 * (a + b))
+def saltar(t, D=.8):
+    h = math.sin(math.pi * ss(.15, .85, t / D)); ag = 1 - ss(.0, .22, abs(((t / D + .5) % 1) - .5)); cadera(z=.34 * h - .13 * ag); torso(pitch=.10 * ag - .05 * h); cabeza(pitch=-.05 * h)
+    for L, s in LADOS: pie(L, x=.05, alto=.32 * h, y=.05 * s * h, talon=.6 * h); mano(L, (.40 + .25 * h, -.20, -.80 + .75 * h), (.8, .7, -.4), cierre=.4)
+    coleta(0, .6 * h - .4 * ag)
 
 # ---------------------------------------------------------------- patinar en un charco y caerse
 def patinar(t, D=.8):
@@ -144,9 +182,12 @@ def tropezar(t, D=1.25):
     c = claves(t, [(0, 0), (.14, .22), (.36, 1), (.44, .92), (.50, 1), (.66, 1), (1.12, 0), (1.25, 0)]); s_ = math.sin((t - .5) * 34) * ss(.50, .54, t) * (1 - ss(.68, .78, t)); g = ss(.02, .12, t) * (1 - ss(.20, .34, t))
     cadera(y=-.10 * c, z=-.02 - .44 * c, pitch=.62 * c); torso(pitch=.62 * c, yaw=.10 * g); cabeza(pitch=.42 * c, yaw=.40 * s_, roll=.15 * s_)
     pie("Left", x=.10 * c, y=-.10 * c, alto=0, yaw=.2, talon=.30 * c); pie("Right", x=.08 * c, y=.30 * c + .10 * g, alto=.10 * g, yaw=.10, talon=1.05 * c, rodilla=(-.10, -1, -.6))
+    B_ = dif("Spine2").inverted()
     for L, s in LADOS:
+        md = lambda v: (lambda q: V((s * q.x, q.y, q.z)))(B_ @ V((s * v[0], v[1], v[2])))      # una dirección del mundo en los ejes del pecho
         S = cab(L + "Arm"); suelo = V((S.x + s * .10 * BRAZO, S.y - .20 * BRAZO, GROSOR_MANO + .02)); rep = S + dif("Spine2") @ V((s * .15, -.05, -.95)) * BRAZO; vue = S + V((s * .55, -.45, .10)) * BRAZO
-        mano(L, rep.lerp(vue, g).lerp(suelo, ss(.45, .95, c)), mezcla((.45, 1, -.2), (.9, .7, .1), c), mano=mezcla((.05, -.18, -1), (.15, -1, 0), c), palma=(0, 0, -1) if c > .5 else None, cierre=.3 * (1 - c), mundo=True)
+        mano(L, rep.lerp(vue, g).lerp(suelo, ss(.45, .95, c)), mezcla((.45, 1, -.2), (.9, .7, .1), c), mano=mezcla((.05, -.18, -1), md((.15, -1, .02)) if TOON else (.15, -1, 0), c), palma=(md((0, 0, -1)) if TOON else (0, 0, -1)) if c > .5 else None, cierre=.3 * (1 - c), mundo=True)
+        if TOON: pulgar_plano(L, ss(.5, .9, c))
     coleta(.4 * s_, -.7 * c + .5 * g)
 
 # ---------------------------------------------------------------- la escena de Recursos Rumanos (el extintor va de la mano izquierda, abajo, a la derecha, arriba)
@@ -164,10 +205,13 @@ def esc_golpe(t, D=1.6):
     """lo levanta por encima de la cabeza y lo deja caer con todo el cuerpo"""
     a = ss(0, .55, t) * (1 - ss(.66, .80, t)); g = ss(.66, .80, t) * (1 - ss(1.20, 1.55, t)); cadera(z=-.05 + .05 * a - .13 * g, y=.05 * a - .10 * g, pitch=-.08 * a + .16 * g); torso(pitch=-.20 * a + .46 * g); cabeza(pitch=-.05 * a + .20 * g)
     pie("Left", x=.08, y=-.18, yaw=.2, talon=.0); pie("Right", x=.10, y=.16, yaw=.4, talon=.30 * a + .25 * g)
-    k = a; T = lambda z0, y0: V((0, y0, z0)); m = V((-HOMBRO / BRAZO + .06, -.46, -.42)).lerp(V((-HOMBRO / BRAZO + .10, .02, .86)), a).lerp(V((-HOMBRO / BRAZO + .06, -.80, -.10)), g)
+    k = a; T = lambda z0, y0: V((0, y0, z0)); m = V((-HOMBRO / BRAZO + .06, -.46, -.42)).lerp(V((-HOMBRO / BRAZO + .10, -.52 if TOON else .02, .78 if TOON else .86)), a).lerp(V((-HOMBRO / BRAZO + .06, -.80, -.10)), g)
     d = V((0, .10, .20)).lerp(V((0, .26, .10)), a).lerp(V((0, .24, .10)), g)      # de la izquierda (abajo) a la derecha (arriba), en largos de brazo
+    I, D_ = m - d, m + d
+    if TOON:      # brazos cortos y cabezón: lo carga sobre el hombro derecho, sin taparse la cara
+        I = V((-HOMBRO / BRAZO + .06, -.56, -.62)).lerp(V((-.66, -.72, .14)), a).lerp(V((-HOMBRO / BRAZO + .06, -1.04, -.20)), g); D_ = V((-HOMBRO / BRAZO + .06, -.36, -.22)).lerp(V((.26, -.42, .66)), a).lerp(V((-HOMBRO / BRAZO + .06, -.56, 0)), g)
     # en alto y al caer, el extintor apunta hacia delante
-    mano("Left", m - d, (.9, -.2, -.3), mano=mezcla((-.4, -.9, .2), (-.3, -.2, 1), a), palma=(-.8, 0, .5), cierre=.6); mano("Right", m + d, (1, -.2, -.3), mano=mezcla((-.4, -.9, .2), (-.3, -.2, 1), a), palma=(-.8, 0, -.4), cierre=.9); coleta(0, .5 * a - .9 * g)
+    mano("Left", I, (.9, -.2, -.3), mano=mezcla((-.4, -.9, .2), (-.3, -.2, 1), a), palma=(-.8, 0, .5), cierre=.6); mano("Right", D_, (1, -.2, -.3), mano=mezcla((-.4, -.9, .2), (-.3, -.2, 1), a), palma=(-.8, 0, -.4), cierre=.9); coleta(0, .5 * a - .9 * g)
 def esc_espuma(t, D=1.2):
     """rocía de lado a lado con la manguera"""
     w = seno(t / D); v = math.sin(t * 60) * .006; cadera(z=-.09 + v, yaw=.10 * w, y=.03); torso(yaw=.30 * w, pitch=-.04); cabeza(yaw=.20 * w, pitch=.02)
@@ -175,8 +219,9 @@ def esc_espuma(t, D=1.2):
     mano("Right", (-.12, -.72 + v * 2, -.22), (.9, .3, -.9), mano=(-.15, -1, .05), palma=(-.9, 0, -.3), cierre=.9); mano("Left", (.10, -.26, -.60), (.8, .8, -.4), mano=(-.5, -.8, -.2), palma=(-.6, .1, .8), cierre=.8); coleta(-.2 * w, .05)
 
 COMUN = {"Caminar_Llevando": (lambda t: andar(t, .70, True), .70), "Patinar": (patinar, .8), "Tropezar": (tropezar, 1.25), "Esc_Hombro": (esc_hombro, 1.05), "Esc_Decidido": (esc_decidido, 1.05), "Esc_Ariete": (esc_ariete, 1.2), "Esc_Golpe": (esc_golpe, 1.6), "Esc_Espuma": (esc_espuma, 1.2)}
-PROPIAS = {"Raul": {"Andar": (andar, .70), "Correr": (correr, .5), "Quieto": (quieto_raul, 5.0), "Reparar": (reparar_raul, 2.4), "Celebrar": (celebrar_raul, 3.6)}, "Albert": {},
-    "Lisboa": {"Reparar": (reparar_artem, 2.0), "Celebrar": (celebrar_artem, 3.6)},
+if TOON: COMUN.update({"Saltar": (saltar, .8), **{n: LISTA[n] for n in LISTA if n != "Celebrar"}})      # con el cuerpo nuevo todo se hornea desde cero
+PROPIAS = {"Raul": {"Andar": (andar, .70), "Correr": (correr, .5), "Quieto": (quieto_raul, 5.0), "Reparar": (reparar_raul, 2.4), "Celebrar": (celebrar_raul, 3.6)}, "Albert": {"Andar": (andar, .70), "Correr": (correr, .5), "Quieto": (quieto_albert, 5.0), "Reparar": (reparar_albert, 2.0), "Celebrar": (celebrar_albert, 3.6)} if TOON else {},
+    "Lisboa": {**({"Andar": (andar, .70), "Correr": (correr, .5), "Quieto": (quieto_artem, 5.0)} if TOON else {}), "Reparar": (reparar_artem, 2.0), "Celebrar": (celebrar_artem, 3.6)},
     "Clement": {"Andar": (andar, .70), "Correr": (correr, .5), "Quieto": (quieto_clement, 5.0), "Reparar": (reparar_clement, 3.2), "Celebrar": (celebrar_clement, 3.6)},
     "JoanRamon": {"Andar": (andar, .70), "Correr": (correr, .5), "Quieto": (quieto_joanramon, 4.8), "Reparar": (reparar_joanramon, 2.4), "Celebrar": (celebrar_joanramon, 3.6)}}
 for o in bpy.data.objects:

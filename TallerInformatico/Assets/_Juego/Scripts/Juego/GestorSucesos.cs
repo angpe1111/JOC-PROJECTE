@@ -274,7 +274,7 @@ namespace TallerInformatico
         }
 
         // ------------------------------------------------------------------ marca del cliente VIP (en todos los ordenadores)
-        GameObject marca; Servidor marcado; Transform estrella; Light brillo;
+        GameObject marca; Servidor marcado; CartelIcono corona; Light brillo;
         void MarcaVip()
         {
             if (marcado != Vip)
@@ -285,9 +285,10 @@ namespace TallerInformatico
                 var oro = Tema.Acento;
                 marca = new GameObject("Marca VIP");
                 marca.transform.SetParent(Vip.transform, false);
-                // aro dorado en el suelo, delante del equipo, y una estrella encima
+                // aro dorado en el suelo, delante del equipo, y una corona encima
                 Paleta.Forma(PrimitiveType.Cylinder, marca.transform, new Vector3(0, 0.012f, -0.9f), new Vector3(1.1f, 0.006f, 1.1f), oro).GetComponent<Renderer>().sharedMaterial = Paleta.Luz(oro, 0.8f);
-                estrella = Paleta.Etiqueta(marca.transform, "★ VIP ★", new Vector3(0, Vip.altura + 1.35f, 0), 0.11f, oro).transform;
+                corona = CartelIcono.Crear(marca.transform, new Vector3(0, Vip.altura + 1.55f, 0), 0.5f);
+                corona.Poner(CartelIcono.Dibujo("corona", oro, 1f, oro));
                 var l = new GameObject("Brillo");
                 l.transform.SetParent(marca.transform, false);
                 l.transform.localPosition = new Vector3(0, Vip.altura * 0.6f, -1.1f);
@@ -296,7 +297,7 @@ namespace TallerInformatico
             }
             if (!marca) return;
             float lat = Mathf.Sin(Time.time * 4f);
-            estrella.localScale = Vector3.one * (1f + 0.12f * lat);
+            corona.Escala = 1f + 0.12f * lat;
             brillo.intensity = 1.6f + 0.6f * lat;
         }
 

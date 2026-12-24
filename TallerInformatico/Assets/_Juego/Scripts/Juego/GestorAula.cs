@@ -256,8 +256,9 @@ namespace TallerInformatico
                 var p = largoX ? new Vector3(e * r.width, 0.35f, 0) : new Vector3(0, 0.35f, e * r.height);
                 Paleta.Forma(PrimitiveType.Cylinder, go.transform, p, new Vector3(0.3f, 0.35f, 0.3f), new Color(1f, 0.45f, 0.1f)).name = "Cono";
             }
-            var cartel = Paleta.Etiqueta(go.transform, "OBRAS", new Vector3(0, 1.1f, 0), 0.05f, new Color(1f, 0.8f, 0.2f));
+            var cartel = CartelIcono.Crear(go.transform, new Vector3(0, 1.25f, 0), 0.5f);
             cartel.name = "Cartel obras";
+            cartel.Poner(CartelIcono.Dibujo("aviso", Tema.Acento, 1f, Tema.Acento));
             return go;
         }
 

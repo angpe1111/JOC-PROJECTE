@@ -17,6 +17,7 @@ namespace TallerInformatico
         public static Texture2D De(ObjetoDef d)
         {
             if (!d) return null;
+            if (d.contenidoCaja) d = d.contenidoCaja;   // de una caja del pedido interesa lo que trae (la insignia ya dice que es una caja)
             if (fotos.TryGetValue(d, out var t) && t) return t;
             if (Event.current != null && Event.current.type != EventType.Repaint || ultimoFotograma == Time.frameCount) return null;
             ultimoFotograma = Time.frameCount;
@@ -30,7 +31,7 @@ namespace TallerInformatico
             var b = new Bounds(Sitio, Vector3.zero); bool hay = false;
             foreach (var r in o.GetComponentsInChildren<Renderer>())
             {
-                if (r is ParticleSystemRenderer || r.GetComponent<TextMesh>()) { r.enabled = false; continue; }
+                if (r is ParticleSystemRenderer || r.GetComponent<TextMesh>() || CartelIcono.Es(r)) { r.enabled = false; continue; }
                 if (hay) b.Encapsulate(r.bounds); else { b = r.bounds; hay = true; }
             }
             var raiz = new GameObject("Foto de pieza"); raiz.transform.position = b.center;

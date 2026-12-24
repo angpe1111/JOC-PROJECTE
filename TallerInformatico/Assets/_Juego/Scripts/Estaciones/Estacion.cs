@@ -33,6 +33,20 @@ namespace TallerInformatico
             centroMarco = new Vector3(col.center.x, altoMesa + 0.015f, col.center.z);
             tamMarco = col.size;
             mueble = MuebleMesa.Vestir(this);
+            // el rótulo con letras de la escena se cambia por un cartel con un dibujo
+            var rotulo = transform.Find("Etiqueta");
+            if (rotulo && rotulo.GetComponent<TextMesh>()) { rotulo.gameObject.SetActive(false); Destroy(rotulo.gameObject); }
+            if (IconoCartel != null) PonerCartel(IconoCartel);
+        }
+
+        /// <summary>Dibujo del cartel que se ve encima al acercarse (null = sin cartel, o lo pone cada clase).</summary>
+        protected virtual string IconoCartel => null;
+        protected CartelIcono cartel;
+
+        protected void PonerCartel(string icono, float alto = 0.85f)
+        {
+            if (!cartel) cartel = CartelIcono.Crear(transform, new Vector3(0, altoMesa + alto, 0), 0.5f, true);
+            cartel.Poner(CartelIcono.Dibujo(icono, Tema.Linea));
         }
 
         /// <summary>La mesa que se ve (su -Z mira al jugador), o null si esta estación tiene otro mueble.</summary>

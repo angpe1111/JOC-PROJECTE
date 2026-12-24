@@ -9,8 +9,6 @@ namespace TallerInformatico
         public float tiempoAtender = 3f;
 
         float progreso;
-        BarraProgreso barra;
-        TextMesh texto;
         Transform auricular;
 
         public bool Sonando => GestorMisiones.Instancia && GestorMisiones.Instancia.HayActiva(TipoMision.AtenderLlamada);
@@ -18,12 +16,11 @@ namespace TallerInformatico
         protected override void Awake()
         {
             base.Awake();
-            barra = BarraProgreso.Crear(transform, new Vector3(0, altoMesa + 1.0f, 0));
-            texto = Paleta.Etiqueta(transform, "", new Vector3(0, altoMesa + 0.7f, 0), 0.07f, new Color(1f, 0.85f, 0.2f));
             Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(0, altoMesa + 0.05f, 0), new Vector3(0.35f, 0.1f, 0.25f), new Color(0.12f, 0.12f, 0.14f));
             auricular = Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(0, altoMesa + 0.13f, 0), new Vector3(0.38f, 0.06f, 0.09f), new Color(0.15f, 0.15f, 0.18f)).transform;
         }
 
+        protected override string IconoCartel => "telefono";
         public override void Pulsar(Jugador j) { }
         public override bool Acepta(ObjetoDef def) => false;
 
@@ -46,11 +43,11 @@ namespace TallerInformatico
         void Update()
         {
             bool suena = Sonando;
-            texto.text = suena ? "¡RING RING!" : "";
+            cartel.SoloCerca = !suena;
+            cartel.Escala = suena ? 1.2f + 0.12f * Mathf.Sin(Time.time * 12f) : 1f;
+            cartel.Poner(CartelIcono.Dibujo("telefono", progreso > 0 ? Tema.Info : suena ? Tema.Acento : Tema.Linea, progreso > 0 ? progreso : 1f, suena ? Tema.Acento : Tema.Tinta));
             float vibra = suena ? Mathf.Sin(Time.time * 40f) * 0.02f : 0f;
             auricular.localPosition = new Vector3(vibra, altoMesa + 0.13f + Mathf.Abs(vibra), 0);
-            barra.Mostrar(suena && progreso > 0);
-            if (progreso > 0) barra.Valor(progreso, new Color(0.3f, 0.8f, 1f));
             if (!suena) progreso = 0;
         }
     }

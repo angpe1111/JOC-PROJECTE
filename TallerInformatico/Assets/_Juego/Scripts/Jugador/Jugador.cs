@@ -274,8 +274,8 @@ namespace TallerInformatico
         {
             var gp = GestorPartida.Instancia;
             if (!PuedeHackear) { gp?.AvisoLocal(Personaje == Personajes.Albert ? "La habilidad de Albert salta sola cada vez que repara" : "La habilidad de este personaje funciona siempre"); return; }
-            if (HackeoRestante > 0) { gp?.AvisoLocal($"Hackeo a distancia: faltan {Mathf.CeilToInt(HackeoRestante)} s"); return; }
-            if (!ObjetivoHackeo()) { gp?.AvisoLocal("No hay ningún servidor que hackear"); return; }
+            if (HackeoRestante > 0) { gp?.AvisoLocal($"[hackear] [reloj] {Mathf.CeilToInt(HackeoRestante)} s"); return; }
+            if (!ObjetivoHackeo()) { gp?.AvisoLocal("[hackear] [cruz]"); return; }
             if (PideAlAnfitrion) { hackeoListoEn = Time.time + EsperaHackeo; red.Pedir(Red.Accion.Habilidad, 0); return; }
             using (Red.Como(this)) EjecutarHabilidad();
         }
@@ -307,7 +307,7 @@ namespace TallerInformatico
             Destroy(Soltar().gameObject);
             DarImpulso(Impulso.Bebida, seg);
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Cafe, transform.position);
-            GestorPartida.Instancia?.Aviso("¡Bebida energética! Corres mucho más un rato");
+            GestorPartida.Instancia?.Aviso("[zapatilla] [rayo]");
         }
 
         // ---- estadísticas del turno (las cuenta quien lleva la partida) ----
@@ -1013,7 +1013,7 @@ namespace TallerInformatico
             int piezas = amigo.StatPiezas;
             amigo.Coger(o);
             amigo.StatPiezas = piezas;   // recibirla no es haberla ido a buscar
-            GestorPartida.Instancia?.Aviso($"Le has dado {o.Def.nombre} a {amigo.NombrePartida}");
+            GestorPartida.Instancia?.Aviso($"[p:{o.Def.nombre}] [flecha] {amigo.NombrePartida}");
         }
 
         /// <summary>El compañero que tiene delante, a un paso y con sitio en las manos: lo que suelte se lo queda él.</summary>
@@ -1119,7 +1119,7 @@ namespace TallerInformatico
         /// <summary>Empieza a empujar un carrito (con lo que llevara dentro).</summary>
         public bool CogerCarrito(List<Objeto> contenido)
         {
-            if (ConCarrito || enMano) { GestorPartida.Instancia?.Aviso("Suelta lo que llevas para empujar el carrito"); return false; }
+            if (ConCarrito || enMano) { GestorPartida.Instancia?.Aviso("[t:Soltar] [soltar] [flecha] [carro]"); return false; }
             ConCarrito = true;
             carro.gameObject.SetActive(true);
             carga.Clear();

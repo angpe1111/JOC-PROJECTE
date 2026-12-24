@@ -25,6 +25,7 @@ namespace TallerInformatico
             base.Awake();
             useGUILayout = false;
             Instancia = this;
+            foreach (var t in FindObjectsByType<TextMesh>()) if (t.text == "CONTRATAR") t.gameObject.SetActive(false);   // el rótulo del mostrador: ahora es un dibujo
         }
 
         void OnDestroy()
@@ -33,6 +34,7 @@ namespace TallerInformatico
             if (abiertaPor) abiertaPor = null;
         }
 
+        protected override string IconoCartel => "gente";
         public override void Pulsar(Jugador j) { }   // la ventana se abre en el ordenador de cada uno (ver Jugador.PulsarAccion)
         public override bool Acepta(ObjetoDef def) => false;
 

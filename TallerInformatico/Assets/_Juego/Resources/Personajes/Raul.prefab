@@ -68,6 +68,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 2f3e8e0a91cc4314eb3a556cbc17e99f, type: 2}
+    - target: {fileID: -4005114151629748537, guid: a11ab2034f96ffa4796924c3aaaa141b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f8193879887100642b6de0f1b86cb9f0, type: 2}
     - target: {fileID: -806031175738261053, guid: a11ab2034f96ffa4796924c3aaaa141b, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -76,10 +80,6 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 9d86edb7ed97a48448450c56eb87e909, type: 2}
-    - target: {fileID: -30389276131062394, guid: a11ab2034f96ffa4796924c3aaaa141b, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 092a266e0fb39964884ae6af07b019f6, type: 2}
     - target: {fileID: 151940185450600619, guid: a11ab2034f96ffa4796924c3aaaa141b, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -88,6 +88,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Raul
       objectReference: {fileID: 0}
+    - target: {fileID: 4436869510825954871, guid: a11ab2034f96ffa4796924c3aaaa141b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4855cc7c7a3216a4193294ecea8ca56b, type: 2}
     - target: {fileID: 5033356941888176459, guid: a11ab2034f96ffa4796924c3aaaa141b, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 

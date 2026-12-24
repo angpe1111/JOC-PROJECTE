@@ -60,6 +60,7 @@ namespace TallerInformatico
             return max > 0 ? $"{n}/{max}" : "";
         }
 
+        protected override string IconoCartel => "tienda";
         public override void Pulsar(Jugador j) { }   // el catálogo se abre en el ordenador de cada uno (ver Jugador.PulsarAccion)
         public override bool Acepta(ObjetoDef def) => false;
 
@@ -89,7 +90,7 @@ namespace TallerInformatico
                 if (Furgo && !Furgo.Enviar(cajas)) return;
                 gp?.Sumar(-total);
                 pedido.Clear();
-                gp?.Aviso($"Pedido pagado: la furgoneta llega en {Mathf.RoundToInt(Furgo ? Furgo.FaltaParaLlegar : 0)} s");
+                gp?.Aviso($"[furgoneta] [reloj] {Mathf.RoundToInt(Furgo ? Furgo.FaltaParaLlegar : 0)} s");
                 GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Mision, transform.position);
                 return;
             }

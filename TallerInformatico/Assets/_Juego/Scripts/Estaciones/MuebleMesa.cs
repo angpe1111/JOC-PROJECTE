@@ -25,8 +25,7 @@ namespace TallerInformatico
             var m = Poner(viejo, piezas ? "Prop_MesaPiezas" : "Prop_MesaTaller", c);
             if (!m) return null;
             if (tapete) tapete.gameObject.SetActive(false);
-            if (piezas) Rotulo(e, m);
-            else if (e is Cafetera) Aparato(e, m, "Prop_Cafetera", "Cafetera", "Vaso");
+            if (e is Cafetera) Aparato(e, m, "Prop_Cafetera", "Cafetera", "Vaso");
             else if (e is Impresora) Aparato(e, m, "Prop_Impresora", "Carcasa", "Bandeja");
             return m;
         }
@@ -60,16 +59,6 @@ namespace TallerInformatico
         {
             if (!Paleta.Prop(modelo, mueble, new Vector3(0, 0.886f, 0.08f))) return;
             foreach (var n in cajas) { var t = e.transform.Find(n); if (t) t.gameObject.SetActive(false); }
-        }
-
-        /// <summary>El nombre de la pieza va en el atril; si el mostrador no mira al sur, por fuera del lado sur,
-        /// que es el que se ve desde la cámara de arriba (el texto ya gira solo hacia la cámara).</summary>
-        static void Rotulo(Estacion e, Transform mueble)
-        {
-            var et = e.transform.Find("Etiqueta");
-            if (!et) return;
-            bool alSur = Vector3.Dot(mueble.forward, Vector3.forward) > 0.9f;
-            et.position = e.transform.position + (alSur ? new Vector3(0, 0.9f, -0.46f) : new Vector3(0, 0.97f, -0.53f));
         }
 
         // ------------------------------------------------------------------ piezas del mostrador

@@ -31,3 +31,6 @@
 
 # Vídeos
 *.mp4   filter=lfs diff=lfs merge=lfs -text
+
+# Scripts de bash: con finales de línea de Windows no funcionan
+*.sh text eol=lf

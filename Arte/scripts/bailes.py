@@ -13,7 +13,7 @@ HUESOS = [b for b in rig.data.bones]                     # los padres van antes 
 REST = {b.name.replace(PRE, ""): b.matrix_local.copy() for b in HUESOS}
 PADRE = {b.name.replace(PRE, ""): (b.parent.name.replace(PRE, "") if b.parent else None) for b in HUESOS}
 REL = {n: (REST[p].inverted() @ REST[n] if p else REST[n].copy()) for n, p in PADRE.items()}
-ORDEN = list(PADRE); POXE = "Coleta1" in PADRE and "Raul" not in bpy.data.filepath   # el cuerpo del Raúl antiguo
+ORDEN = list(PADRE); TOON = bool(rig.get("toon")); POXE = TOON or "Coleta1" in PADRE and "Raul" not in bpy.data.filepath   # el cuerpo del Raúl antiguo: brazos cortos y cabezón
 r0 = lambda n: REST[n].translation.copy()
 V = Vector; LADOS = (("Left", 1), ("Right", -1))
 
@@ -84,15 +84,26 @@ def alinea(n, hijo, d):
     pon_rot(n, act.rotation_difference(d) @ glob(n).to_quaternion())
 
 
+SUELA = {}
+def suela(L):
+    """puntos del contorno de la planta (los del pie y los de la puntera), respecto a la articulación de los dedos"""
+    if L not in SUELA:
+        q = [i for i in range(len(MP)) if ORDEN[MI[i, 0]] in (L + "Foot", L + "ToeBase") and MP[i, 2] < .055]; P = MP[q][:, :3]; de = np.array([ORDEN[MI[i, 0]] == L + "ToeBase" for i in q]); b = np.array(r0(L + "ToeBase")); R = []
+        for m in (~de, de): Q = P[m] - b; R.append(Q[sorted({int(np.argmax(Q[:, 0] * math.cos(a) + Q[:, 1] * math.sin(a) - .5 * Q[:, 2])) for a in np.linspace(0, TAU, 40)})])
+        SUELA[L] = R
+    return SUELA[L]
 def pie(L, x=0, y=0, alto=0, yaw=.18, talon=0, rodilla=None, junto=None):
     """x, y, alto: dónde está la planta respecto al reposo, en largos de pierna (x: hacia fuera). talon: cuánto lo levanta (rad)"""
     s = 1 if L == "Left" else -1; b0 = r0(L + "ToeBase"); suelo = V((b0.x + s * x * PIERNA, b0.y + y * PIERNA, b0.z + alto * PIERNA))
     if junto is not None: suelo = junto
-    R = Quaternion((0, 0, 1), s * yaw) @ Quaternion((1, 0, 0), talon); tob = suelo - R @ (b0 - r0(L + "Foot"))
+    R = Quaternion((0, 0, 1), s * yaw) @ Quaternion((1, 0, 0), talon); plana = talon > 0 and alto <= .001
+    if TOON:      # zapatones: si al girar el pie alguna esquina de la suela baja del suelo, sube lo justo
+        A, D = suela(L); Rf, Rd = np.array(R.to_matrix()), np.array((Quaternion((0, 0, 1), s * yaw) if plana else R).to_matrix()); suelo = V((suelo.x, suelo.y, max(suelo.z, -min((A @ Rf.T)[:, 2].min(), (D @ Rd.T)[:, 2].min()))))
+    tob = suelo - R @ (b0 - r0(L + "Foot"))
     polo = V(rodilla) if rodilla else V((s * (.12 + yaw), -1, .1)); S = cab(L + "UpLeg"); E, F = dos_huesos(S, tob, MU, PA, polo)
     alinea(L + "UpLeg", L + "Leg", E - S); alinea(L + "Leg", L + "Foot", F - cab(L + "Leg"))
     pon_rot(L + "Foot", R @ REST[L + "Foot"].to_quaternion())
-    if talon > 0 and alto <= .001: pon_rot(L + "ToeBase", Quaternion((0, 0, 1), s * yaw) @ REST[L + "ToeBase"].to_quaternion())
+    if plana: pon_rot(L + "ToeBase", Quaternion((0, 0, 1), s * yaw) @ REST[L + "ToeBase"].to_quaternion())
 
 
 H0 = {}
@@ -122,15 +133,26 @@ def brazo_dir(L, arriba, ante, mano=None, palma=None, cierre=.3):
     s = 1 if L == "Left" else -1; B = dif("Spine2"); e = lambda v: (B @ V((s * v[0], v[1], v[2]))).normalized(); S = cab(L + "Arm"); E = S + e(arriba) * BR
     brazo(L, E, E + e(ante) * AN, e(mano or ante), e(palma) if palma else None, cierre)
 def encoge(L, k): s = 1 if L == "Left" else -1; gira(L + "Shoulder", dif("Spine2") @ V((0, 1, 0)), -s * k)
+DEDOS = bool(rig.get("dedos"))      # los muñecos nuevos: cada dedo con sus tres falanges; girar en positivo lo cierra
+def dedo(L, f, c):
+    """un dedo suelto: 0 estirado, .3 en reposo, 1 cerrado del todo"""
+    for j, (a, b) in enumerate(((4, 12), (8, 30), (6, 36)) if f == "Thumb" else ((8, 60), (20, 80), (14, 50)), 1): POS.q[f"{L}Hand{f}{j}"] = Quaternion((1, 0, 0), math.radians(a * (c - .3) / .3 if c < .3 else b * (c - .3) / .7))
+    POS.g = {}
 def dedos(L, c):
     s = 1 if L == "Left" else -1
-    if POXE:
+    if DEDOS:
+        for f, k in (("Index", .94), ("Middle", 1), ("Ring", 1.03), ("Pinky", 1.06), ("Thumb", 1)): dedo(L, f, c * k)
+    elif POXE:
         for n, a in ((L + "HandMiddle1", 20 + 70 * c), (L + "HandThumb2", 10 + 35 * c)): POS.q[n] = Quaternion((1, 0, 0), math.radians(a * s))
     else:
         for f in ("Index", "Middle", "Ring", "Pinky"):
             for j, k in ((1, .9), (2, 1.0), (3, .8)): POS.q[f"{L}Hand{f}{j}"] = Quaternion((1, 0, 0), (.25 - .75 * c) * k)
         for j in (1, 2, 3): POS.q[f"{L}HandThumb{j}"] = Quaternion((1, 0, 0), (.06 - .3 * c))
     POS.g = {}
+def pulgar_plano(L, k=1):
+    """con la palma en el suelo, el pulgar se abre a un lado en vez de clavarse"""
+    if not DEDOS: return
+    s = 1 if L == "Left" else -1; n = L + "HandThumb1"; q = glob(n).to_quaternion(); alinea(n, L + "HandThumb3", V((-s * .80, -.60, .10)).normalized()); pon_rot(n, q.slerp(glob(n).to_quaternion(), k))
 def coleta(lado, atras):
     if "Coleta1" in PADRE:
         for i in range(3): k = .5 + .35 * i; gira(f"Coleta{i+1}", (0, 1, 0), lado * k); gira(f"Coleta{i+1}", (1, 0, 0), atras * k)
@@ -229,7 +251,7 @@ def gusano(t):
     POS.loc = POS.loc + REST["Hips"].to_quaternion().inverted() @ V((0, -c.y - .30 * LARGO - .04 * math.sin(ph), -q[:, 2].min())); POS.g = {}
     for L, s in LADOS:
         T = V((s * (HOMBRO + .16 * BRAZO), -.30 * LARGO - .28 * LARGO - .10 * BRAZO, GROSOR_MANO)); mano(L, T, (.9, .75, .1), mano=None, cierre=0, mundo=True)
-        h0, p0 = H0[L]; pon_rot(L + "Hand", marco(V((s * -.12, -1, 0)), V((0, 0, -1))) @ marco(h0, p0).inverted() @ REST[L + "Hand"].to_quaternion())
+        h0, p0 = H0[L]; pon_rot(L + "Hand", marco(V((s * -.12, -1, 0)), V((0, 0, -1))) @ marco(h0, p0).inverted() @ REST[L + "Hand"].to_quaternion()); pulgar_plano(L)
     coleta(0, .3 + .2 * math.sin(ph))
 
 
@@ -281,7 +303,8 @@ def saludar(t):
     D = 2.4; w = seno(t / .6); m = seno(t / D); bote = .5 - .5 * math.cos(TAU * t / .6)
     cadera(x=.05 * m, z=-.03 + .035 * bote, roll=.05 * m); torso(roll=.10 + .05 * m, yaw=.10); cabeza(roll=-.12 - .07 * m, yaw=-.05 + .12 * m, pitch=-.08)
     for L, s in LADOS: pie(L, x=.03, talon=.16 * bote)
-    encoge("Right", .28); B = V((.86, -.22, .42)); f = V((.10 + .52 * w, -.18, 1)); brazo_dir("Right", B, f, mano=(.10 + .85 * w, -.12, 1), palma=(0, -1, -.1), cierre=0)
+    encoge("Right", .28); B = V((.86, -.22, .42)); c, a = (.40, .38) if TOON else (.10, .52)      # los cabezones saludan más abiertos, sin darse en la sien
+    f = V((c + a * w, -.18, 1)); brazo_dir("Right", B, f, mano=(c + .85 * a / .52 * w, -.12, 1), palma=(0, -1, -.1), cierre=0)
     mano("Left", (.36, -.10 + .02 * m, -.62), (1, .55, .1), mano=(-.7, -.55, -.5), palma=(-.6, .7, 0), cierre=.35)
     coleta(.12 * m, .10 * bote)
 
@@ -336,7 +359,7 @@ def rebote(t):
 
 # medidas que salen de la malla
 _c = [i for i in range(len(MP)) if ORDEN[MI[i, 0]] == "Head"]; _p = MP[_c][:, :3]; _zm = r0("Head").z + (.17 if not POXE else .20)
-ALTO_OREJA = _zm; ANCHO_CABEZA = float(np.percentile(np.abs(_p[np.abs(_p[:, 2] - _zm) < .05][:, 0]), 96)); GROSOR_MANO = .078 if not POXE else .115
+ALTO_OREJA = _zm; ANCHO_CABEZA = float(np.percentile(np.abs(_p[np.abs(_p[:, 2] - _zm) < .05][:, 0]), 96)); GROSOR_MANO = .060 if DEDOS else .115 if POXE else .078
 print("CABEZA", round(ANCHO_CABEZA, 3), "hombro", round(HOMBRO, 3), "brazo", round(BRAZO, 3), "pierna", round(PIERNA, 3), "fps", FPS)
 
 LISTA = {"Baile_Pantallazo": (pantallazo, 4.7), "Baile_Reiniciar": (reiniciar, 5.1), "Baile_Pollo": (pollo, 3.36), "Baile_Gusano": (gusano, 1.5), "Baile_Robot": (robot, 4.0), "Baile_Giro": (giro, 3.1),

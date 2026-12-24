@@ -19,7 +19,6 @@ namespace TallerInformatico
         /// <summary>Los extintores son herramienta, no pieza: no se gastan (ni los de pared ni los de estante).</summary>
         public bool Ilimitado => esDecoradoPared || (objeto && objeto.nombre != null && objeto.nombre.ToLowerInvariant().Contains("extintor"));
         GameObject[] cajitas;
-        TextMesh contador;
         int mostradas = -1;
 
         [HideInInspector] public bool esDecoradoPared;
@@ -35,7 +34,6 @@ namespace TallerInformatico
                     var muestra = Objeto.Crear(objeto, ancla.position);
                     muestra.Colocar(ancla);
                     muestra.enabled = false;
-                    var et = muestra.transform.Find("Etiqueta"); if (et) et.gameObject.SetActive(false);
                 }
                 CrearHuecos();
 
@@ -43,6 +41,26 @@ namespace TallerInformatico
                 if (objeto.nombre != null && objeto.nombre.ToLowerInvariant().Contains("extintor"))
                     ActivarExtintoresDePared(objeto);
             }
+        }
+
+        float mirar;
+        /// <summary>
+        /// La foto de la pieza con un aro de tantos trozos como caben: encendidos, los que quedan. De cerca se ven todos los
+        /// mostradores; el de una pieza que hace falta en ese momento se ve desde cualquier sitio.
+        /// </summary>
+        void Cartel()
+        {
+            if (!objeto || Time.time < mirar) return;
+            mirar = Time.time + 0.2f;
+            if (!cartel) cartel = CartelIcono.Crear(transform, new Vector3(0, altoMesa + (esDecoradoPared ? 0.55f : 0.8f), 0), 0.52f, true, 4.5f);
+            bool falta = Necesidades.Falta(objeto), vacio = !Ilimitado && existencias <= 0;
+            cartel.SoloCerca = !falta;
+            cartel.Escala = falta ? 1.25f : 1f;
+            var aro = vacio ? Tema.Peligro : falta ? Tema.Acento : !Ilimitado && existencias <= 2 ? Tema.Hex(0xF08A3C) : Tema.Crema;
+            var f = Ilimitado ? CartelIcono.Foto(objeto, falta ? Tema.Acento : objeto.color) : CartelIcono.Foto(objeto, aro, vacio ? 1f : existencias / (float)maximo, vacio ? 0 : maximo);
+            f.apagada = vacio;
+            if (vacio) { f.aviso = "tienda"; f.colorAviso = Tema.Peligro; }   // hay que pedirlo
+            cartel.Poner(f);
         }
 
         /// <summary>Lo usa el creador de la escena: convierte un objeto decorado (el extintor colgado) en dispensador.</summary>
@@ -96,13 +114,12 @@ namespace TallerInformatico
             }
         }
 
-        /// <summary>Las piezas que se ven en el mostrador (una por unidad) y el contador "4/8".</summary>
+        /// <summary>Las piezas que se ven en el mostrador (una por unidad).</summary>
         void CrearHuecos()
         {
             if (Ilimitado) return;
             if (mueble) cajitas = MuebleMesa.Piezas(mueble, objeto, maximo);
             else CrearCajitas();
-            contador = Paleta.Etiqueta(transform, "", new Vector3(0, altoMesa + 0.55f, 0), 0.08f, Color.white);
             Mostrar();
         }
 
@@ -125,14 +142,9 @@ namespace TallerInformatico
             if (cajitas == null || mostradas == existencias) return;
             mostradas = existencias;
             for (int i = 0; i < cajitas.Length; i++) if (cajitas[i]) cajitas[i].SetActive(i < existencias);
-            if (contador)
-            {
-                contador.text = $"{existencias}/{maximo}";
-                contador.color = existencias == 0 ? new Color(1f, 0.3f, 0.25f) : existencias <= 2 ? new Color(1f, 0.75f, 0.2f) : Color.white;
-            }
         }
 
-        void Update() => Mostrar();
+        void Update() { Mostrar(); Cartel(); }
 
         public override void Pulsar(Jugador j)
         {
@@ -143,10 +155,10 @@ namespace TallerInformatico
             if (lleva && lleva.Def.contenidoCaja)
             {
                 if (Ilimitado) return;
-                if (lleva.Def.contenidoCaja != objeto) { gp?.Aviso($"Esta caja va en la estantería de {lleva.Def.contenidoCaja.nombre}"); return; }
+                if (lleva.Def.contenidoCaja != objeto) { gp?.Aviso($"[caja] [flecha] [p:{lleva.Def.contenidoCaja.nombre}]"); return; }
                 int libres = maximo - existencias;
-                if (libres <= 0) { gp?.Aviso("La estantería está llena"); return; }
-                if (lleva.Def.unidadesCaja > libres) { gp?.Aviso($"No cabe la caja: solo hay sitio para {libres}"); return; }
+                if (libres <= 0) { gp?.Aviso($"[p:{objeto.nombre}] {existencias}/{maximo}"); return; }
+                if (lleva.Def.unidadesCaja > libres) { gp?.Aviso($"[caja] [cruz] [p:{objeto.nombre}] {existencias}/{maximo}"); return; }
                 existencias += lleva.Def.unidadesCaja;
                 Destroy(j.Soltar().gameObject);
                 GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Coger, transform.position);
@@ -154,18 +166,18 @@ namespace TallerInformatico
             }
             if (!j.ConCarrito && lleva && lleva.Def == objeto)   // devolverla
             {
-                if (!Ilimitado && existencias >= maximo) { gp?.Aviso("La estantería está llena"); return; }
+                if (!Ilimitado && existencias >= maximo) { gp?.Aviso($"[p:{objeto.nombre}] {existencias}/{maximo}"); return; }
                 if (!Ilimitado) existencias++;
                 Destroy(j.Soltar().gameObject);
                 return;
             }
-            if (!Ilimitado && existencias <= 0) { gp?.Aviso($"No quedan: {objeto.nombre}. Pedidlo al encargado del muelle"); return; }
+            if (!Ilimitado && existencias <= 0) { gp?.Aviso($"[p:{objeto.nombre}] 0 [flecha] [tienda]"); return; }
             if (j.PuedeCoger)
             {
                 if (!Ilimitado) existencias--;
                 j.Coger(Objeto.Crear(objeto, ancla.position));
             }
-            else gp?.Aviso(j.ConCarrito ? "El carrito está lleno" : "Ya llevas algo en la mano");
+            else gp?.Aviso(j.ConCarrito ? "[carro] [cruz]" : "[mano] [cruz]");
         }
 
         /// <summary>Mete n piezas (lo que quepa). Devuelve cuántas ha metido. Lo usa el mozo de almacén.</summary>

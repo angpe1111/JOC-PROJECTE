@@ -104,8 +104,7 @@ namespace TallerInformatico
                 c.objeto = piezas[i]; c.existencias = 3; c.maximo = 6; c.frente = Vector3.right;
                 c.transform.SetPositionAndRotation(new Vector3(-14.4f, 0, -3.7f - i * 1.25f), Quaternion.Euler(0, -90, 0));
                 foreach (Transform h in c.transform)
-                    if (h.TryGetComponent<TextMesh>(out var tm)) { tm.text = piezas[i].nombre; h.rotation = Quaternion.Euler(58, 0, 0); }
-                    else if (h.name == "Tapete" && h.TryGetComponent<Renderer>(out var r)) r.sharedMaterial = Paleta.De(Color.Lerp(piezas[i].color, Color.white, 0.2f));
+                    if (h.name == "Tapete" && h.TryGetComponent<Renderer>(out var r)) r.sharedMaterial = Paleta.De(Color.Lerp(piezas[i].color, Color.white, 0.2f));
                 c.transform.SetParent(modelo.transform.parent, true);
             }
             Object.Destroy(apagado);

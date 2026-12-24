@@ -6,8 +6,8 @@ namespace TallerInformatico
     public static class Personajes
     {
         /// <summary>Nombre que se ve en el juego.</summary>
-        public static readonly string[] Nombres = { "Raúl", "Albert", "Artem", "Clement", "Joan Ramon" };
-        public const int Raul = 0, Albert = 1, Lisboa = 2, Clement = 3, JoanRamon = 4;
+        public static readonly string[] Nombres = { "Raúl", "Albert", "Artem", "Klemen", "Joan Ramon" };
+        public const int Raul = 0, Albert = 1, Lisboa = 2, Klemen = 3, JoanRamon = 4;
         /// <summary>Qué sabe hacer cada uno (se ve al elegirlo).</summary>
         public static readonly string[] Habilidades =
         {
@@ -17,7 +17,7 @@ namespace TallerInformatico
             "Trabajo fino: lo que repara no vuelve a fallar en 60 segundos y da un 15 % más de puntos",
             "Buen ritmo: él y quien tenga cerca se mueven un 12 % más rápido",
         };
-        /// <summary>Nombre de sus archivos (modelo, prefab y retrato). La escena trae los antiguos de Raúl y Albert: ModelosJugador pone estos.</summary>
+        /// <summary>Nombre de sus archivos (modelo, prefab y retrato). La escena trae los antiguos de Raúl y Albert: ModelosJugador pone estos. Artem es "Lisboa" y Klemen, "Clement".</summary>
         static readonly string[] Archivos = { "Raul", "Albert2", "Lisboa", "Clement", "JoanRamon" };
         public static readonly string[] Descripciones =
         {
@@ -35,7 +35,7 @@ namespace TallerInformatico
         /// <summary>Lo que va más rápido reparando este personaje (1 = normal).</summary>
         public static float RitmoReparar(int i) => i == Lisboa ? 1.25f : 1f;
 
-        /// <summary>Segundos que aguanta sin averiarse lo que repara Clement.</summary>
+        /// <summary>Segundos que aguanta sin averiarse lo que repara Klemen.</summary>
         public const float SegundosSinFallo = 60f;
         /// <summary>Metros a los que llega el buen ritmo de Joan Ramon y cuánto ayuda.</summary>
         public const float RadioRitmo = 6f, FuerzaRitmo = 1.12f;

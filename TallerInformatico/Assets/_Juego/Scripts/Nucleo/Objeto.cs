@@ -197,10 +197,7 @@ namespace TallerInformatico
             if (Def.nombre != null && Def.nombre.ToLowerInvariant().Contains("extintor") && !GetComponent<ChorroExtintor>())
                 gameObject.AddComponent<ChorroExtintor>();   // chorro, silbido y retroceso al disparar
             if (esExtintor && ClonarExtintorDeEscena(transform) != null)
-            {
-                Paleta.Etiqueta(transform, Def.nombre, new Vector3(0, Def.escala.y + 0.18f, 0), 0.045f);
                 return;
-            }
 
             string clave = Def.prefab || Def.contenidoCaja ? null : ClaveModelo(Def.nombre);   // las cajas del pedido son cajas, no la pieza que llevan
             var modelo = Def.prefab ? Def.prefab : (clave != null ? Resources.Load<GameObject>("ModelosPiezas/" + clave) : null);
@@ -339,9 +336,11 @@ namespace TallerInformatico
             {
                 Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(0, Def.escala.y / 2, 0), Def.escala, Def.color);
             }
-            Paleta.Etiqueta(transform, Def.nombre, new Vector3(0, Def.escala.y + 0.18f, 0), 0.045f);
-            var mira = transform.Find("Etiqueta").GetComponent<MirarCamara>();
-            mira.soloCerca = true; mira.radioCerca = 2.6f;   // solo el nombre de lo que se tiene al lado
+            if (!Def.contenidoCaja || !Application.isPlaying) return;
+            // las cajas del pedido son todas iguales por fuera: un cartel con la foto de lo que traen
+            var cartel = CartelIcono.Crear(transform, new Vector3(0, Def.escala.y + 0.42f, 0), 0.46f, true, 5f);
+            cartel.name = "Etiqueta";   // con este nombre lo apagan quien lo lleva en la mano y la foto de red
+            cartel.Poner(CartelIcono.Foto(Def.contenidoCaja, Def.contenidoCaja.color, 1, Def.unidadesCaja));
         }
 
         /// <summary>

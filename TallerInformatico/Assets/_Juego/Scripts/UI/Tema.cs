@@ -236,21 +236,78 @@ namespace TallerInformatico
 
         // ---- iconos (Resources/UI, blancos: se tiñen aquí) ----
         static readonly System.Collections.Generic.Dictionary<string, Texture2D> iconos = new System.Collections.Generic.Dictionary<string, Texture2D>();
+        public static Texture2D Dibujo(string nombre)
+        {
+            if (nombre == null) return null;
+            if (!iconos.TryGetValue(nombre, out var t) || !t) iconos[nombre] = t = Resources.Load<Texture2D>("UI/ico_" + nombre);
+            return t;
+        }
+
         public static void Icono(Rect r, string nombre, Color c)
         {
-            if (!iconos.TryGetValue(nombre, out var t) || !t) iconos[nombre] = t = Resources.Load<Texture2D>("UI/ico_" + nombre);
+            var t = Dibujo(nombre);
             if (!t) return;
             var antes = GUI.color; GUI.color = antes * c;
             GUI.DrawTexture(r, t, ScaleMode.ScaleToFit, true);
             GUI.color = antes;
         }
 
+        /// <summary>Lo que distingue a las piezas que comparten forma: el USB ya grabado, el SSD con sistema y lo que está roto.</summary>
+        public static (string icono, Color color) InsigniaDe(ObjetoDef d)
+        {
+            if (!d || d.nombre == null) return (null, default);
+            if (d.contenidoCaja) return ("caja", Hex(0xD9A25C));
+            if (d.esRoto) return ("cruz", Peligro);
+            if (d.nombre == "SSD con SO") return ("sistema", Info);
+            if (d.nombre == "USB de seguridad") return ("escudo", Ok);
+            return (null, default);
+        }
+
+        /// <summary>Foto de una pieza sin casilla, con su insignia en la esquina.</summary>
+        public static void Foto(Rect r, ObjetoDef d, float alfa = 1f)
+        {
+            if (!d) return;
+            var foto = FotosPiezas.De(d);
+            var antes = GUI.color; GUI.color = new Color(antes.r, antes.g, antes.b, antes.a * alfa);
+            if (foto) GUI.DrawTexture(r, foto, ScaleMode.ScaleToFit, true);
+            else Caja(new Rect(r.x + r.width * 0.25f, r.y + r.height * 0.25f, r.width * 0.5f, r.height * 0.5f), d.color, 4);
+            var (ins, c) = InsigniaDe(d);
+            if (ins != null)
+            {
+                float l = Mathf.Min(r.width, r.height) * 0.46f;
+                var q = new Rect(r.xMax - l * 0.92f, r.yMax - l * 0.92f, l, l);
+                Caja(q, Fondo, l / 2); Caja(new Rect(q.x + 1.5f, q.y + 1.5f, l - 3, l - 3), c, l / 2);
+                Icono(new Rect(q.x + l * 0.2f, q.y + l * 0.2f, l * 0.6f, l * 0.6f), ins, Fondo);
+            }
+            GUI.color = antes;
+        }
+
+        /// <summary>Disco con un aro y, dentro, la foto de una pieza o un dibujo: igual que los carteles del taller.</summary>
+        public static void Disco(Vector2 c, float lado, IconoDe.Cosa q, Color aro, float filo = 3f, float alfa = 1f)
+        {
+            if (Event.current.type != EventType.Repaint || alfa <= 0) return;
+            var r = new Rect(c.x - lado / 2, c.y - lado / 2, lado, lado);
+            Caja(new Rect(r.x - 1.5f, r.y - 1.5f, lado + 3, lado + 3), Hex(0x05090B, 0.55f * alfa), lado / 2 + 1.5f);
+            Caja(r, ConAlfa(aro, aro.a * alfa), lado / 2);
+            float d = lado - filo * 2, l = q.pieza ? d * 0.96f : d * 0.62f;
+            Caja(new Rect(r.x + filo, r.y + filo, d, d), Hex(0x12303C, alfa), d / 2);
+            var dentro = new Rect(c.x - l / 2, c.y - l / 2, l, l);
+            if (q.pieza) Foto(dentro, q.pieza, alfa); else if (q.icono != null) Icono(dentro, q.icono, ConAlfa(q.color, q.color.a * alfa));
+        }
+
+        /// <summary>Disco pequeño y macizo para una esquina: hacen falta dos, una escalera, hay fuego...</summary>
+        public static void Insignia(Vector2 c, float lado, string icono, Color color)
+        {
+            Caja(new Rect(c.x - lado / 2, c.y - lado / 2, lado, lado), Fondo, lado / 2);
+            Caja(new Rect(c.x - lado / 2 + 2, c.y - lado / 2 + 2, lado - 4, lado - 4), color, lado / 2 - 2);
+            Icono(new Rect(c.x - lado * 0.3f, c.y - lado * 0.3f, lado * 0.6f, lado * 0.6f), icono, Fondo);
+        }
+
         /// <summary>Casilla con la foto de una pieza y el filo de su color; sin foto, el color solo.</summary>
         public static void Pieza(Rect r, ObjetoDef d, Color c)
         {
             Ranura(r, Hex(0x0E2630));
-            var foto = d ? FotosPiezas.De(d) : null;
-            if (foto) GUI.DrawTexture(new Rect(r.x + 2, r.y + 1, r.width - 4, r.height - 5), foto, ScaleMode.ScaleToFit, true);
+            if (d) Foto(new Rect(r.x + 2, r.y + 1, r.width - 4, r.height - 5), d);
             else Caja(new Rect(r.x + r.width * 0.25f, r.y + r.height * 0.2f, r.width * 0.5f, r.height * 0.5f), c, 4);
             Caja(new Rect(r.x + 3, r.yMax - 5, r.width - 6, 3), c, 1);
         }

@@ -15,8 +15,14 @@ namespace TallerInformatico
         [Tooltip("Manual: solo avanza mientras un jugador mantiene Reparar (como cortar en una cocina)")]
         public bool manual;
 
+        /// <summary>Todas las que hay en la sala.</summary>
+        public static readonly List<EstacionProceso> Todas = new List<EstacionProceso>();
+        void OnEnable() { if (!Todas.Contains(this)) Todas.Add(this); }
+        void OnDisable() { Todas.Remove(this); }
+
         float t;
-        BarraProgreso barra;
+        /// <summary>Lo que lleva hecho el proceso en marcha (0 a 1).</summary>
+        public float Hecho => t;
         MaquinaProceso maquina;
         float tVisto, ultimoAvance = -10;
 
@@ -25,7 +31,7 @@ namespace TallerInformatico
         protected override void Awake()
         {
             base.Awake();
-            barra = BarraProgreso.Crear(transform, new Vector3(0, altoMesa + 0.95f, 0));
+            cartel = CartelIcono.Crear(transform, new Vector3(0, altoMesa + 1.1f, 0), 0.5f, true, 4.5f);
             maquina = MaquinaProceso.Crear(transform, tipo, altoMesa, frente);
             if (maquina) { ancla.SetParent(maquina.Apoyo, false); ancla.localPosition = Vector3.zero; ancla.localRotation = Quaternion.identity; }
         }
@@ -50,11 +56,47 @@ namespace TallerInformatico
             Avanzar(proc, dt);
         }
 
+        /// <summary>
+        /// Sin nada dentro: qué entra y qué sale. Trabajando: lo que va a salir, con el aro llenándose. Hecho: con su visto
+        /// bueno, hasta que alguien lo recoge. Si se puede estropear, el aro se vuelve rojo y parpadea.
+        /// </summary>
+        void Cartel()
+        {
+            var dentro = Contenido ? Contenido.Def : null;
+            var proc = dentro ? ProcesoPara(dentro) : null;
+            if (dentro)
+            {
+                CartelIcono.Ficha f;
+                if (proc)
+                {
+                    f = CartelIcono.Foto(proc.salida, manual ? Tema.Info : Tema.Ok, t);
+                    f.apagada = false;
+                    if (manual) { f.aviso = "llave"; f.colorAviso = Tema.Acento; }   // hay que ponerse a ello
+                }
+                else if (QuemadoPara(dentro) != null && t > 0.15f)
+                {
+                    f = CartelIcono.Foto(dentro, t > 0.4f && Mathf.Repeat(Time.time * (2f + 6f * t), 1f) > 0.5f ? Color.white : Tema.Peligro, t);
+                    f.aviso = "aviso"; f.colorAviso = Tema.Peligro;
+                }
+                else { f = CartelIcono.Foto(dentro, Tema.Ok); f.aviso = "hecho"; f.colorAviso = Tema.Ok; }
+                cartel.SoloCerca = false; cartel.Escala = 1.1f;
+                cartel.Poner(f);
+                return;
+            }
+            ProcesoDef p = null;
+            foreach (var x in procesos) if (x && x.estacion == tipo && x.entrada && x.salida) { p = x; break; }
+            cartel.Mostrar(p);
+            if (!p) return;
+            // con lo que entra en la mano, la máquina se señala sola
+            bool toca = false;
+            foreach (var j in Jugador.Todos) if (j && j.EsPropio && j.Lleva && j.Lleva.Def == p.entrada) toca = true;
+            cartel.SoloCerca = !toca; cartel.Escala = toca ? 1.15f : 1f;
+            cartel.Poner(CartelIcono.Foto(p.entrada, toca ? Tema.Acento : Tema.Linea), CartelIcono.Foto(p.salida, toca ? Tema.Ok : Tema.Linea));
+        }
+
         void Avanzar(ProcesoDef proc, float dt)
         {
             t += dt / Mathf.Max(0.1f, proc.tiempo);
-            barra.Mostrar(true);
-            barra.Valor(t, manual ? new Color(0.3f, 0.8f, 1f) : Color.green);
             if (t >= 1f) Reemplazar(proc.salida);      // AlPoner pone t = 0
         }
 
@@ -70,37 +112,22 @@ namespace TallerInformatico
 
         void Update()
         {
-            if (Contenido == null) { barra.Mostrar(false); return; }
-            if (!Red.Simula)
-            {
-                // en los demás ordenadores solo se pinta el progreso que manda el anfitrión
-                barra.Mostrar(t > 0.01f);
-                if (t > 0.01f) barra.Valor(t, ProcesoPara(Contenido.Def) != null ? (manual ? new Color(0.3f, 0.8f, 1f) : Color.green) : new Color(1f, 0.25f, 0.1f));
-                return;
-            }
+            Cartel();
+            if (Contenido == null || !Red.Simula) return;   // en los demás ordenadores el progreso lo manda el anfitrión
             if (GestorPartida.Instancia && !GestorPartida.Instancia.Jugando) return;
 
             var proc = ProcesoPara(Contenido.Def);
             if (proc != null)
             {
-                if (manual) { barra.Mostrar(t > 0); return; }
+                if (manual) return;
                 t += Time.deltaTime / Mathf.Max(0.1f, proc.tiempo);
-                barra.Mostrar(true);
-                barra.Valor(t, Color.green);
                 if (t >= 1f) Reemplazar(proc.salida);      // AlPoner pone t = 0
                 return;
             }
             var quema = QuemadoPara(Contenido.Def);
-            if (quema != null)
-            {
-                t += Time.deltaTime / Mathf.Max(0.1f, quema.tiempoQuemado);
-                bool parpadeo = t > 0.4f && Mathf.Repeat(Time.time * (2f + 6f * t), 1f) > 0.5f;
-                barra.Mostrar(t > 0.15f);
-                barra.Valor(t, parpadeo ? Color.white : new Color(1f, 0.25f, 0.1f));
-                if (t >= 1f) Reemplazar(quema.quemado);
-                return;
-            }
-            barra.Mostrar(false);
+            if (quema == null) return;
+            t += Time.deltaTime / Mathf.Max(0.1f, quema.tiempoQuemado);
+            if (t >= 1f) Reemplazar(quema.quemado);
         }
     }
 }

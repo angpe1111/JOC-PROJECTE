@@ -36,7 +36,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Andar
       internalID: -4774003931174443041
       firstFrame: 0
-      lastFrame: 17
+      lastFrame: 21
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -65,7 +65,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Baile_67
       internalID: -8763942832421759765
       firstFrame: 0
-      lastFrame: 40
+      lastFrame: 50
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -94,7 +94,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Baile_Caballito
       internalID: 6104821338505017691
       firstFrame: 0
-      lastFrame: 84
+      lastFrame: 106
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -123,7 +123,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Baile_Giro
       internalID: 9145152006745423756
       firstFrame: 0
-      lastFrame: 74
+      lastFrame: 93
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -152,36 +152,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Baile_Gusano
       internalID: 5291129840363356878
       firstFrame: 0
-      lastFrame: 36
-      wrapMode: 0
-      orientationOffsetY: 0
-      level: 0
-      cycleOffset: 0
-      loop: 0
-      hasAdditiveReferencePose: 0
-      loopTime: 1
-      loopBlend: 0
-      loopBlendOrientation: 1
-      loopBlendPositionY: 1
-      loopBlendPositionXZ: 1
-      keepOriginalOrientation: 1
-      keepOriginalPositionY: 1
-      keepOriginalPositionXZ: 1
-      heightFromFeet: 0
-      mirror: 0
-      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
-      curves: []
-      events: []
-      transformMask: []
-      maskType: 3
-      maskSource: {instanceID: 0}
-      additiveReferencePoseFrame: 0
-    - serializedVersion: 16
-      name: Baile_Ola
-      takeName: JoanRamon_Rig|Baile_Ola
-      internalID: -1546155469519993394
-      firstFrame: 0
-      lastFrame: 40
+      lastFrame: 45
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -210,7 +181,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Baile_Pantallazo
       internalID: -1329495028924212898
       firstFrame: 0
-      lastFrame: 113
+      lastFrame: 141
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -239,7 +210,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Baile_Pollo
       internalID: 1481442428401566416
       firstFrame: 0
-      lastFrame: 81
+      lastFrame: 101
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -268,7 +239,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Baile_Rebote
       internalID: -9002438126175069457
       firstFrame: 0
-      lastFrame: 44
+      lastFrame: 55
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -297,7 +268,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Baile_Reiniciar
       internalID: 2550977575796325819
       firstFrame: 0
-      lastFrame: 122
+      lastFrame: 153
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -326,36 +297,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Baile_Robot
       internalID: 1640497318398947075
       firstFrame: 0
-      lastFrame: 96
-      wrapMode: 0
-      orientationOffsetY: 0
-      level: 0
-      cycleOffset: 0
-      loop: 0
-      hasAdditiveReferencePose: 0
-      loopTime: 1
-      loopBlend: 0
-      loopBlendOrientation: 1
-      loopBlendPositionY: 1
-      loopBlendPositionXZ: 1
-      keepOriginalOrientation: 1
-      keepOriginalPositionY: 1
-      keepOriginalPositionXZ: 1
-      heightFromFeet: 0
-      mirror: 0
-      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
-      curves: []
-      events: []
-      transformMask: []
-      maskType: 3
-      maskSource: {instanceID: 0}
-      additiveReferencePoseFrame: 0
-    - serializedVersion: 16
-      name: Baile_Saltitos
-      takeName: JoanRamon_Rig|Baile_Saltitos
-      internalID: -6214706882506851963
-      firstFrame: 0
-      lastFrame: 24
+      lastFrame: 120
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -384,7 +326,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Caminar_Llevando
       internalID: 564068762645810152
       firstFrame: 0
-      lastFrame: 17
+      lastFrame: 21
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -413,7 +355,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Celebrar
       internalID: 8248378440778796776
       firstFrame: 0
-      lastFrame: 86
+      lastFrame: 108
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -442,7 +384,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Correr
       internalID: 5673008358172583768
       firstFrame: 0
-      lastFrame: 12
+      lastFrame: 15
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -471,7 +413,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Esc_Ariete
       internalID: -6476051125185238294
       firstFrame: 0
-      lastFrame: 29
+      lastFrame: 36
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -500,7 +442,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Esc_Decidido
       internalID: 5598909552135037155
       firstFrame: 0
-      lastFrame: 25
+      lastFrame: 32
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -529,7 +471,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Esc_Espuma
       internalID: 9056172222129559945
       firstFrame: 0
-      lastFrame: 29
+      lastFrame: 36
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -558,7 +500,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Esc_Golpe
       internalID: -6937430765403196709
       firstFrame: 0
-      lastFrame: 38
+      lastFrame: 48
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -587,7 +529,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Esc_Hombro
       internalID: -5326204614927184768
       firstFrame: 0
-      lastFrame: 25
+      lastFrame: 32
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -616,7 +558,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Patinar
       internalID: -6504791243015448895
       firstFrame: 0
-      lastFrame: 19
+      lastFrame: 24
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -645,7 +587,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Quieto
       internalID: -224621856592655533
       firstFrame: 0
-      lastFrame: 115
+      lastFrame: 144
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -674,7 +616,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Reparar
       internalID: -6070744906871755472
       firstFrame: 0
-      lastFrame: 58
+      lastFrame: 72
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -703,7 +645,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Saltar
       internalID: 7402559703330739565
       firstFrame: 0
-      lastFrame: 20
+      lastFrame: 24
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -732,7 +674,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Saludar
       internalID: 2158900242166737139
       firstFrame: 0
-      lastFrame: 58
+      lastFrame: 72
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -761,7 +703,7 @@ ModelImporter:
       takeName: JoanRamon_Rig|Tropezar
       internalID: -5077998260346188935
       firstFrame: 0
-      lastFrame: 30
+      lastFrame: 38
       wrapMode: 0
       orientationOffsetY: 0
       level: 0

@@ -114,14 +114,14 @@ namespace TallerInformatico
                 {
                     e.ForzarTiempoEnLlamas(0);
                     var v = Vecino(e, x => !x.EnLlamas && x.Estado != Servidor.EstadoServidor.Vacio);
-                    if (v) { v.Incendiar(averiaIncendio, averiaQuemado ? averiaQuemado : averias.FirstOrDefault()); gp.Aviso($"¡El fuego ha pasado a {v.nombreServidor}!"); }
+                    if (v) { v.Incendiar(averiaIncendio, averiaQuemado ? averiaQuemado : averias.FirstOrDefault()); gp.Aviso($"[llama] {e.Corto} [flecha] {v.Corto}"); }
                 }
                 // el hackeo se contagia
                 if (e.Roto && !e.YaContagio && e.Averia && e.Averia.seContagia && e.TiempoAveriado > e.Averia.segundosParaContagiar)
                 {
                     e.YaContagio = true;
                     var v = Vecino(e, x => x.Estado == Servidor.EstadoServidor.Funcionando && !x.Protegido);
-                    if (v && Romper(v, e.Averia, true)) gp.Aviso($"¡El hackeo se extiende a {v.nombreServidor}!");
+                    if (v && Romper(v, e.Averia, true)) gp.Aviso($"[hackear] {e.Corto} [flecha] {v.Corto}");
                 }
             }
 
@@ -147,7 +147,7 @@ namespace TallerInformatico
                 : e.tipo == TipoDispositivo.Switch ? averias.Find(x => x && x.nombre == "Cable suelto") : null;
             if (!a) return;
             var v = Romper(null, a, true);
-            if (v) GestorPartida.Instancia?.Aviso($"Avería en cadena: {e.nombreServidor} ha estropeado {v.nombreServidor}");
+            if (v) GestorPartida.Instancia?.Aviso($"[aviso] {e.Corto} [flecha] {v.Corto}");
         }
 
         /// <summary>El servidor más cercano (a menos de 1,6 m) que cumpla la condición.</summary>
@@ -239,7 +239,7 @@ namespace TallerInformatico
             if (estabaCaido && a && a == AveriasNuevas.DisipadorRoto && Red.Simula && !s.DeGolpe && !s.Protegido && s.Averiar(AveriasNuevas.ProcesadorQuemado))
             {
                 AlAveriar?.Invoke(s, AveriasNuevas.ProcesadorQuemado);
-                GestorPartida.Instancia?.Aviso($"{s.nombreServidor}: tanto rato sin disipador ha quemado el procesador");
+                GestorPartida.Instancia?.Aviso($"{s.Corto} [p:{a.pieza.nombre}] [flecha] [aviso] [p:{AveriasNuevas.Procesador.nombre}]");
             }
         }
     }

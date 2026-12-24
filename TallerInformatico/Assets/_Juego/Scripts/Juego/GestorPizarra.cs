@@ -212,7 +212,8 @@ namespace TallerInformatico
         public bool Colgado { get; private set; }
         public bool TienePendrive => Contenido && Contenido.Def == GestorPizarra.Pendrive;
         float progreso;
-        BarraProgreso barra;
+        /// <summary>Lo que lleva restaurado (0 a 1).</summary>
+        public float Hecho => progreso;
         Renderer pantalla;
 
         protected override void Awake()
@@ -222,15 +223,20 @@ namespace TallerInformatico
             Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(0, 0.37f, 0), new Vector3(0.9f, 0.74f, 0.6f), new Color(0.55f, 0.42f, 0.3f));          // mesa
             Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(0.25f, 0.95f, 0.1f), new Vector3(0.18f, 0.4f, 0.4f), new Color(0.15f, 0.15f, 0.17f)); // torre
             pantalla = Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(-0.12f, 1.0f, 0.15f), new Vector3(0.5f, 0.32f, 0.04f), Color.black).GetComponent<Renderer>();
-            Paleta.Etiqueta(transform, "PC pizarra", new Vector3(0, 1.45f, 0), 0.04f, new Color(0.7f, 0.9f, 1f));
-            barra = BarraProgreso.Crear(transform, new Vector3(0, 1.7f, 0));
+            cartel = CartelIcono.Crear(transform, new Vector3(0, 1.65f, 0), 0.5f, true);
             PonerPantalla();
         }
 
         void PonerPantalla()
         {
             if (pantalla) pantalla.sharedMaterial = Colgado ? Paleta.Luz(new Color(0.1f, 0.25f, 0.9f), 1.5f) : Paleta.Luz(new Color(0.2f, 0.9f, 0.5f), 1.2f);
-            if (barra) { barra.Mostrar(Colgado); barra.Valor(progreso, new Color(0.2f, 0.85f, 1f)); }
+            if (!cartel) return;
+            // colgado, pide el pendrive de la copia; con él puesto, el aro se llena mientras se restaura
+            var f = !Colgado ? CartelIcono.Dibujo("sistema", Tema.Linea)
+                  : TienePendrive ? CartelIcono.Dibujo("llave", Tema.Info, progreso) : CartelIcono.Foto(GestorPizarra.Pendrive, Tema.Peligro);
+            if (Colgado && !TienePendrive) { f.aviso = "sistema"; f.colorAviso = Tema.Peligro; }
+            cartel.SoloCerca = !Colgado; cartel.Escala = Colgado ? 1.2f : 1f;
+            cartel.Poner(f);
         }
 
         /// <summary>Se cuelga (pantalla azul): la pizarra se queda sin tareas y la caja se llena de cosas con el pendrive dentro.</summary>
@@ -239,7 +245,7 @@ namespace TallerInformatico
             if (Colgado) return;
             Colgado = true; progreso = 0;
             GestorPizarra.Instancia?.Caja?.Rellenar();
-            GestorPartida.Instancia?.Aviso("¡Se ha colgado el PC de la pizarra! Busca el pendrive con la copia en la caja de material");
+            GestorPartida.Instancia?.Aviso($"[sistema] [aviso] [flecha] [caja] [p:{GestorPizarra.Pendrive.nombre}]");
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Error, transform.position);
             PonerPantalla();
         }
@@ -248,20 +254,20 @@ namespace TallerInformatico
 
         public override void Pulsar(Jugador j)
         {
-            if (!Colgado) { GestorPartida.Instancia?.Aviso("El PC de la pizarra funciona"); return; }
+            if (!Colgado) { GestorPartida.Instancia?.Aviso("[sistema] [hecho]"); return; }
             if (j.Lleva && j.Lleva.Def == GestorPizarra.Pendrive && !Contenido)
             {
                 Poner(j.Soltar());
-                GestorPartida.Instancia?.Aviso("Pendrive puesto: mantén Reparar para restaurar la copia");
+                GestorPartida.Instancia?.Aviso("[t:Reparar] [llave]");
                 return;
             }
-            if (!Contenido) GestorPartida.Instancia?.Aviso("Necesitas el pendrive con la copia de seguridad (caja de material)");
+            if (!Contenido) GestorPartida.Instancia?.Aviso($"[caja] [flecha] [p:{GestorPizarra.Pendrive.nombre}]");
         }
 
         public override void Trabajar(Jugador j, float dt)
         {
             if (!Colgado) return;
-            if (!TienePendrive) { GestorPartida.Instancia?.Aviso("Primero mete el pendrive con la copia (E)"); return; }
+            if (!TienePendrive) { GestorPartida.Instancia?.Aviso($"[t:Coger] [meter] [p:{GestorPizarra.Pendrive.nombre}]"); return; }
             j.Trabajando = true;
             progreso += dt / tiempoRestaurar;
             if (progreso < 1f) { PonerPantalla(); return; }
@@ -270,12 +276,12 @@ namespace TallerInformatico
             if (Contenido) Destroy(Quitar().gameObject);
             int pts = GestorPartida.Instancia ? GestorPartida.Instancia.Sumar(20) : 20;
             TextoFlotante.Crear(transform.position + Vector3.up * 1.6f, "+" + pts, Tema.Ok);
-            GestorPartida.Instancia?.Aviso($"Copia restaurada: la pizarra vuelve a funcionar  +{pts}");
+            GestorPartida.Instancia?.Aviso($"[sistema] [hecho] +{pts}");
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Reparado, transform.position);
             PonerPantalla();
         }
 
-        void Update() { if (barra && Colgado) barra.Valor(progreso, new Color(0.2f, 0.85f, 1f)); }
+        void Update() { if (Colgado) PonerPantalla(); }
 
         public override void EscribirRed(FastBufferWriter w) { base.EscribirRed(w); w.WriteValueSafe(Colgado); w.WriteValueSafe(progreso); }
         public override void LeerRed(FastBufferReader r)
@@ -294,7 +300,6 @@ namespace TallerInformatico
     {
         // lo que hay dentro, de arriba (final de la lista) a abajo; son índices del catálogo de objetos
         readonly List<short> dentro = new List<short>();
-        TextMesh etiqueta;
         public int Cantidad => dentro.Count;
         public bool TienePendrive
         {
@@ -316,11 +321,21 @@ namespace TallerInformatico
                 Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(0, 0.27f, 0), new Vector3(0.8f, 0.54f, 0.6f), new Color(0.72f, 0.55f, 0.32f));
                 Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(0, 0.55f, -0.29f), new Vector3(0.82f, 0.06f, 0.04f), new Color(0.6f, 0.45f, 0.25f));
             }
-            etiqueta = Paleta.Etiqueta(transform, "", new Vector3(0, 1.05f, 0), 0.04f, new Color(1f, 0.85f, 0.5f));
+            cartel = CartelIcono.Crear(transform, new Vector3(0, 1.25f, 0), 0.5f, true);
             PonerEtiqueta();
         }
 
-        void PonerEtiqueta() { if (etiqueta) etiqueta.text = dentro.Count > 0 ? $"Caja de material ({dentro.Count})" : "Caja de material"; }
+        /// <summary>Una caja con tantos trozos encendidos como trastos quedan; con el pendrive dentro, se ve de lejos.</summary>
+        void PonerEtiqueta()
+        {
+            if (!cartel) return;
+            bool aqui = TienePendrive;
+            var f = CartelIcono.Dibujo("caja", dentro.Count > 0 ? Tema.Acento : Tema.Linea);
+            f.trozos = Mathf.Min(8, dentro.Count);
+            if (aqui) { f.aviso = "senalar"; f.colorAviso = Tema.Acento; }
+            cartel.SoloCerca = !aqui;
+            cartel.Poner(f);
+        }
 
         /// <summary>La llena de trastos (de 4 a 6) con el pendrive escondido en medio.</summary>
         public void Rellenar()
@@ -351,15 +366,15 @@ namespace TallerInformatico
         public override void Pulsar(Jugador j)
         {
             var gp = GestorPartida.Instancia;
-            if (dentro.Count == 0) { gp?.Aviso("La caja está vacía"); return; }
-            if (!j.PuedeCoger) { gp?.Aviso("Suelta lo que llevas (Q) para seguir rebuscando"); return; }
+            if (dentro.Count == 0) { gp?.Aviso("[caja] [cruz]"); return; }
+            if (!j.PuedeCoger) { gp?.Aviso("[t:Soltar] [soltar]"); return; }
             var def = gp ? gp.ObjetoPorIndice(dentro[dentro.Count - 1]) : null;
             dentro.RemoveAt(dentro.Count - 1);
             PonerEtiqueta();
             if (!def) return;
             j.Coger(Objeto.Crear(def, transform.position + Vector3.up * altoMesa));
-            if (def == GestorPizarra.Pendrive) gp?.Aviso("¡Aquí está el pendrive con la copia! Llévalo al PC de la pizarra");
-            else gp?.Aviso($"Sacas {def.nombre}… no es el pendrive. Suéltalo (Q) y sigue buscando");
+            if (def == GestorPizarra.Pendrive) gp?.Aviso($"[p:{def.nombre}] [flecha] [sistema]");
+            else gp?.Aviso($"[p:{def.nombre}] [cruz] [t:Soltar] [soltar]");
         }
 
         public override void EscribirRed(FastBufferWriter w)

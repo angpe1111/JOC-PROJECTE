@@ -21,8 +21,11 @@ namespace TallerInformatico
         void Awake()
         {
             escalaBase = transform.localScale;
-            rs = GetComponentsInChildren<Renderer>();
+            rs = GetComponentsInChildren<Renderer>(true);
         }
+
+        /// <summary>Se le ha añadido algo dentro: vuelve a buscar qué tiene que enseñar u ocultar.</summary>
+        public void Refrescar() { rs = null; }
 
         static Camera camCache;
         static int frameCache = -1;
@@ -40,11 +43,12 @@ namespace TallerInformatico
             float d = Vector3.Distance(cam.transform.position, transform.position);
             var j = Jugador.Local;
             bool cenital = j && j.vistaCenital;
+            CartelIcono.Vista(cenital);
             transform.localScale = cenital ? escalaBase * Mathf.Clamp(d / 13f, 0.7f, 2.0f)
                                            : escalaBase * Mathf.Clamp(d / 6f, 0.25f, 1.1f);
             bool ver = cenital ? (!soloCerca || HayJugadorCerca()) : d < distanciaVisible;
             if (j && j.VistaDeCelebracion && soloCerca) ver = false;
-            if (rs == null || rs.Length == 0 || hijos != transform.childCount) { rs = GetComponentsInChildren<Renderer>(); hijos = transform.childCount; }   // (el contorno se añade después)
+            if (rs == null || rs.Length == 0 || hijos != transform.childCount) { rs = GetComponentsInChildren<Renderer>(true); hijos = transform.childCount; }   // (el contorno se añade después)
             foreach (var r in rs) if (r && r.enabled != ver) r.enabled = ver;
         }
 

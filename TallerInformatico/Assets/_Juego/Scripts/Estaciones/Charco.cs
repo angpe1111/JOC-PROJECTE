@@ -15,6 +15,8 @@ namespace TallerInformatico
         public float segundosHastaCorto = 25f;
 
         float progreso, vida;
+        /// <summary>Lo que se lleva fregado o recogido (0 a 1).</summary>
+        public float Hecho => progreso;
         bool hizoCorto;
         Transform agua;
         readonly Transform[] gotas = new Transform[3];
@@ -22,7 +24,6 @@ namespace TallerInformatico
         public float Progreso => progreso;
         /// <summary>Papeles de la impresora (no es agua): sin goteo, sin cortocircuito y se recogen a mano.</summary>
         public bool EsPapel { get; private set; }
-        TextMesh etiqueta;
 
         /// <summary>Lo convierte en un montón de papeles (lo llama quien lo crea; en red llega con su estado).</summary>
         public void PonerPapel()
@@ -31,7 +32,6 @@ namespace TallerInformatico
             EsPapel = true;
             if (agua) foreach (var r in agua.GetComponentsInChildren<Renderer>()) r.sharedMaterial = Paleta.De(new Color(0.95f, 0.95f, 0.9f));
             foreach (var g in gotas) if (g) g.gameObject.SetActive(false);
-            if (etiqueta) { etiqueta.text = "Papeles"; etiqueta.color = new Color(0.95f, 0.95f, 0.85f); }
         }
 
         public static Charco Crear(Vector3 pos, ObjetoDef fregona, AveriaDef corto)
@@ -54,7 +54,7 @@ namespace TallerInformatico
             agua = Paleta.Forma(PrimitiveType.Cylinder, transform, new Vector3(0, 0.01f, 0), new Vector3(1.5f, 0.005f, 1.5f), new Color(0.35f, 0.6f, 0.95f)).transform;
             for (int i = 0; i < gotas.Length; i++)
                 gotas[i] = Paleta.Forma(PrimitiveType.Sphere, transform, Vector3.zero, Vector3.one * 0.06f, new Color(0.5f, 0.75f, 1f)).transform;
-            etiqueta = Paleta.Etiqueta(transform, "¡Fuga!", new Vector3(0, 1.2f, 0), 0.05f, new Color(0.5f, 0.8f, 1f));
+            cartel = CartelIcono.Crear(transform, new Vector3(0, 1.2f, 0), 0.52f);
         }
 
         void Start()
@@ -62,8 +62,19 @@ namespace TallerInformatico
             if (Red.Simula && !EsPapel) GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Gota, transform.position);
         }
 
+        /// <summary>Agua: la fregona. Papeles: se recogen a mano.</summary>
+        void Cartel()
+        {
+            var aro = progreso > 0 ? Tema.Info : EsPapel ? Tema.Crema : Tema.Hex(0x7FCBFF);
+            var f = EsPapel ? CartelIcono.Dibujo("papel", aro) : fregona ? CartelIcono.Foto(fregona, aro) : CartelIcono.Dibujo("gota", aro);
+            if (progreso > 0) f.relleno = progreso;
+            f.aviso = EsPapel ? "mano" : fregona ? "gota" : null; f.colorAviso = EsPapel ? Tema.Acento : Tema.Info;
+            cartel.Poner(f);
+        }
+
         void Update()
         {
+            Cartel();
             if (GestorPartida.Instancia && !GestorPartida.Instancia.Jugando) return;
             if (Red.Simula) vida += Time.deltaTime;
             float crece = Mathf.Min(1f, 0.5f + vida / 20f);
@@ -83,7 +94,7 @@ namespace TallerInformatico
                     if (s.tipo == TipoDispositivo.Servidor && s.Estado == Servidor.EstadoServidor.Funcionando && d < mejor) { mejor = d; cerca = s; }
                 }
                 if (cerca && GestorAverias.Instancia.Romper(cerca, cortocircuito, true))
-                    GestorPartida.Instancia?.Aviso($"¡El agua ha llegado a {cerca.nombreServidor}! Cortocircuito");
+                    GestorPartida.Instancia?.Aviso($"[gota] [flecha] [rayo] {cerca.Corto}");
             }
         }
 
@@ -107,18 +118,18 @@ namespace TallerInformatico
                 progreso += dt / 1.2f;
                 if (progreso < 1f) return;
                 int pts = GestorPartida.Instancia ? GestorPartida.Instancia.Sumar(3) : 3;
-                GestorPartida.Instancia?.Aviso($"Papeles recogidos  +{pts}");
+                GestorPartida.Instancia?.Aviso($"[papel] [hecho] +{pts}");
                 GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Coger, transform.position);
                 Destroy(gameObject);
                 return;
             }
-            if (!j.Lleva || j.Lleva.Def != fregona) { GestorPartida.Instancia?.Aviso("Necesitas la fregona"); return; }
+            if (!j.Lleva || j.Lleva.Def != fregona) { GestorPartida.Instancia?.Aviso($"[gota] [flecha] [p:{fregona.nombre}]"); return; }
             j.Trabajando = true;
             progreso += dt / tiempoSecado;
             if (progreso >= 1f)
             {
                 int pts = GestorPartida.Instancia ? GestorPartida.Instancia.Sumar(8) : 8;
-                GestorPartida.Instancia?.Aviso($"Charco seco  +{pts}");
+                GestorPartida.Instancia?.Aviso($"[gota] [hecho] +{pts}");
                 GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Reparado, transform.position);
                 Destroy(gameObject);
             }

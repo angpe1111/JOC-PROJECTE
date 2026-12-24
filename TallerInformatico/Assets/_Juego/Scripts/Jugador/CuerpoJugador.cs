@@ -450,7 +450,7 @@ namespace TallerInformatico
             var m = jugador.mano; bool hay = false; var min = Vector3.zero; var max = Vector3.zero;
             foreach (var mf in o.GetComponentsInChildren<MeshFilter>())
             {
-                if (!mf.sharedMesh || mf.GetComponent<TextMesh>()) continue;
+                if (!mf.sharedMesh || mf.GetComponent<TextMesh>() || CartelIcono.Es(mf)) continue;
                 var c = mf.sharedMesh.bounds;
                 for (int k = 0; k < 8; k++)
                 {

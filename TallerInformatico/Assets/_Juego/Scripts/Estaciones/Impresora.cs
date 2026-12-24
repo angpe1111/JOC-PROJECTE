@@ -20,6 +20,7 @@ namespace TallerInformatico
         float tPapel;
         GameObject luz;
 
+        protected override string IconoCartel => "impresora";
         public override bool Acepta(ObjetoDef def) => false;
 
         protected override void Awake()
@@ -33,13 +34,13 @@ namespace TallerInformatico
         {
             if (Atascada) return;
             Atascada = true; Progreso = 0; tPapel = 1.5f;
-            GestorPartida.Instancia?.Aviso("¡La impresora del aula se ha atascado y escupe papeles!");
+            GestorPartida.Instancia?.Aviso("[impresora] [aviso] [papel]");
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Impresora, transform.position);
         }
 
         public override void Pulsar(Jugador j)
         {
-            if (!Atascada) GestorPartida.Instancia?.Aviso("La impresora funciona (por ahora)");
+            if (!Atascada) GestorPartida.Instancia?.Aviso("[impresora] [hecho]");
         }
 
         public override void Trabajar(Jugador j, float dt)
@@ -51,7 +52,7 @@ namespace TallerInformatico
             Atascada = false; Progreso = 0;
             GestorPartida.Instancia?.Sumar(puntos);
             TextoFlotante.Crear(transform.position + Vector3.up * 1.8f, "+" + puntos, Tema.Ok);
-            GestorPartida.Instancia?.Aviso($"Impresora desatascada  +{puntos}");
+            GestorPartida.Instancia?.Aviso($"[impresora] [hecho] +{puntos}");
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Reparado, transform.position);
             if (j.EsPropio) Logros.Conseguir(Logros.Id.Impresora);
         }
@@ -59,6 +60,11 @@ namespace TallerInformatico
         void Update()
         {
             if (luz && luz.activeSelf != Atascada) luz.SetActive(Atascada);
+            cartel.SoloCerca = !Atascada;
+            cartel.Escala = Atascada ? 1.25f + 0.08f * Mathf.Sin(Time.time * 7f) : 1f;
+            var f = CartelIcono.Dibujo("impresora", Progreso > 0 ? Tema.Info : Atascada ? Tema.Peligro : Tema.Linea, Progreso > 0 ? Progreso : 1f);
+            if (Atascada) { f.aviso = "llave"; f.colorAviso = Tema.Acento; }
+            cartel.Poner(f);
             if (!Atascada || !Red.Simula || !escupePapeles) return;
             var gp = GestorPartida.Instancia;
             if (gp && !gp.Jugando) return;

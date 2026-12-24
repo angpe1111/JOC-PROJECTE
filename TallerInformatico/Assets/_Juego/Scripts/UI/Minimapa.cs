@@ -5,8 +5,9 @@ namespace TallerInformatico
 {
     /// <summary>
     /// Minimapa (abajo a la derecha) y mapa grande (tecla "Mapa", N por defecto).
-    /// Encima de un plano del aula generado al cargar la escena: nombres de las salas, lo que ve la cámara,
-    /// los jugadores como flechas, las averías con un anillo que late y los eventos del aula.
+    /// Encima de un plano del aula generado al cargar la escena: dónde está cada cosa (la foto de las piezas de cada
+    /// mostrador, las herramientas, las máquinas, el teléfono...), lo que pide cada avería, los personajes y los jugadores.
+    /// Lo que hace falta en ese momento sale más grande y con un anillo que late.
     /// Lo dibuja el HUD con <see cref="Dibujar"/>.
     /// </summary>
     public class Minimapa : MonoBehaviour
@@ -78,7 +79,7 @@ namespace TallerInformatico
             {
                 if (e is EnSuelo || e is Carrito || e is Furgoneta || e is Charco || e is CableSuelo || !e.TryGetComponent<BoxCollider>(out var b)) continue;
                 Bloque(b.bounds, e is Servidor ? new Color32(51,140,159,255) :
-                    e is Dispensador ? new Color32(200,150,54,255) : new Color32(104,128,130,255));
+                    new Color32(84,112,120,255));
             }
             // Consultar solo la malla de colisión, sin techo, recortes ni luces del escenario.
             foreach (var muro in FindObjectsByType<MeshCollider>())
@@ -135,10 +136,14 @@ namespace TallerInformatico
             for (int y = 0; y < 48; y++)
                 for (int x = 0; x < 48; x++)
                 {
-                    // flecha hacia arriba (punta en y alta) con muesca atrás
-                    float u = (x - 23.5f) / 24f, v = (y - 23.5f) / 24f;
-                    bool dentro = v < 0.95f - Mathf.Abs(u) * 1.9f && v > -0.85f + Mathf.Abs(u) * 0.9f;
-                    flecha.SetPixel(x, y, dentro ? Color.white : Color.clear);
+                    // flecha hacia arriba (punta en y alta) con muesca atrás; 16 muestras por punto, para que no salga a escalones
+                    int dentro = 0;
+                    for (int m = 0; m < 16; m++)
+                    {
+                        float u = Mathf.Abs((x + (m % 4 + 0.5f) / 4f - 24f) / 24f), v = (y + (m / 4 + 0.5f) / 4f - 24f) / 24f;
+                        if (v < 0.95f - u * 2f && v > -0.38f - u * 0.62f) dentro++;
+                    }
+                    flecha.SetPixel(x, y, new Color(1, 1, 1, dentro / 16f));
                 }
             flecha.Apply();
         }
@@ -180,16 +185,148 @@ namespace TallerInformatico
             GUI.color = antes; GUI.matrix = m;
         }
 
+        // ------------------------------------------------------------------ qué hay en cada sitio
+        class Punto
+        {
+            public Vector2 p; public float radio, peso, alfa; public IconoDe.Cosa que; public Color aro; public bool late, hueco;
+            public string aviso; public Color colorAviso;
+        }
+        readonly List<Punto> puntos = new List<Punto>(), libres = new List<Punto>();
+
+        /// <summary>hueco = sin disco, solo el dibujo (lo que está siempre ahí y no hay que ir a buscar).</summary>
+        Punto Apuntar(Vector2 p, IconoDe.Cosa que, Color aro, float radio, bool late = false, bool hueco = false)
+        {
+            Punto q;
+            if (libres.Count > 0) { q = libres[libres.Count - 1]; libres.RemoveAt(libres.Count - 1); } else q = new Punto();
+            q.p = p; q.que = que; q.aro = aro; q.radio = radio; q.late = late; q.hueco = hueco;
+            q.peso = late ? 0.5f : 1f; q.alfa = 1f; q.aviso = null;
+            puntos.Add(q);
+            return q;
+        }
+
+        static bool LlevaAlguien(System.Func<ObjetoDef, bool> vale)
+        {
+            foreach (var j in Jugador.Todos) if (j && j.EsPropio && j.Lleva && vale(j.Lleva.Def)) return true;
+            return false;
+        }
+
+        void Reunir(Rect r, float k)
+        {
+            libres.AddRange(puntos); puntos.Clear();
+            Color filo = Tema.Hex(0x7E9DA8), gris = Tema.Hex(0xB9CDD4);
+            foreach (var e in IconoDe.Estaciones())
+            {
+                if (!e || !e.isActiveAndEnabled) continue;
+                var pos = e.transform.position;
+                if (!mundo.Contains(new Vector2(pos.x, pos.z)) && !(e is Furgoneta)) continue;
+                var p = APantalla(pos, r);
+                var que = IconoDe.Sitio(e);
+                if (!que.Hay) continue;
+                switch (e)
+                {
+                    case Servidor s:
+                        if (s.Roto)
+                        {
+                            var q = Apuntar(p, que, IconoDe.Urgencia(s), 12.5f * k, true);
+                            if (s.EnLlamas) { q.aviso = "llama"; q.colorAviso = Tema.Hex(0xFF8A2A); }
+                            else if (s.Doble) { q.aviso = "gente"; q.colorAviso = Tema.Info; }
+                        }
+                        else if (s.Estado == Servidor.EstadoServidor.Vacio) Apuntar(p, que, Tema.Info, 7f * k);
+                        break;
+                    case Dispensador d:
+                    {
+                        bool falta = Necesidades.Falta(d.objeto), vacio = !d.Ilimitado && d.existencias <= 0;
+                        var q = Apuntar(p, que, vacio ? Tema.Peligro : falta ? Tema.Acento : filo, (falta ? 10f : 8f) * k, falta);
+                        if (vacio) { q.alfa = 0.55f; q.aviso = "tienda"; q.colorAviso = Tema.Peligro; }
+                        break;
+                    }
+                    case EstacionProceso m:
+                    {
+                        // la foto de lo que sale; si está hecho o hay que llevarle algo, se destaca
+                        bool trabaja = m.Contenido && m.Acepta(m.Contenido.Def), hecho = m.Contenido && !trabaja;
+                        bool toca = !m.Contenido && LlevaAlguien(m.Acepta);
+                        Apuntar(p, que, hecho ? Tema.Ok : trabaja ? Tema.Info : toca ? Tema.Acento : Tema.Info, (hecho || toca ? 10.5f : 8.5f) * k, hecho || toca);
+                        break;
+                    }
+                    case Papelera _:
+                    {
+                        bool toca = LlevaAlguien(o => o.esRoto);
+                        Apuntar(p, IconoDe.Dibujo("reciclar", toca ? Tema.Ok : gris), Tema.Ok, (toca ? 10.5f : 6f) * k, toca, !toca);
+                        break;
+                    }
+                    case Telefono t: Suelto(p, "telefono", t.Sonando, Tema.Acento, gris, k); break;
+                    case Impresora im: Suelto(p, "impresora", im.Atascada, Tema.Peligro, gris, k); break;
+                    case CuadroElectrico _: Suelto(p, "rayo", GestorEnergia.Instancia && GestorEnergia.Instancia.Apagon, Tema.Acento, gris, k); break;
+                    case OrdenadorPizarra pc: if (pc.Colgado) Apuntar(p, que, Tema.Peligro, 11.5f * k, true); else Suelto(p, "sistema", false, filo, gris, k); break;
+                    case CajaMaterial cm: if (cm.TienePendrive) Apuntar(p, que, Tema.Acento, 11.5f * k, true); else Suelto(p, "caja", false, filo, gris, k); break;
+                    case Furgoneta f: if (f.Estado == Furgoneta.Fase.Aparcada && f.Cajas > 0) Apuntar(p, que, Tema.Info, 12.5f * k, true); break;
+                    case Charco _: case CableSuelo _: Apuntar(p, que, que.color, 9f * k); break;
+                    case Cafetera _: case PuestoVendedor _: case PuestoContratar _: Suelto(p, que.icono, false, filo, gris, k); break;
+                    case Carrito _: Apuntar(p, que, Tema.Crema, 8f * k); break;
+                    default:   // piezas y herramientas sueltas, en el suelo o en una mesa (las rotas no: hay que tirarlas, no buscarlas)
+                        if (e.Contenido && !e.Contenido.Def.esRoto)
+                        {
+                            bool falta = Necesidades.Falta(e.Contenido.Def);
+                            Apuntar(p, que, falta ? Tema.Acento : Tema.Crema, (falta ? 11f : 8.5f) * k, falta);
+                        }
+                        break;
+                }
+            }
+            Separar(r);
+        }
+
+        /// <summary>Lo que normalmente solo se señala con un dibujo y a veces pide que vaya alguien.</summary>
+        void Suelto(Vector2 p, string icono, bool llama, Color c, Color normal, float k) =>
+            Apuntar(p, IconoDe.Dibujo(icono, llama ? c : normal), c, (llama ? 12f : 6.5f) * k, llama, !llama);
+
+        /// <summary>Los que caen encima unos de otros se apartan lo justo; los que piden ayuda apenas se mueven de su sitio.</summary>
+        void Separar(Rect r)
+        {
+            for (int vuelta = 0; vuelta < 40; vuelta++)
+            {
+                bool quieto = true;
+                for (int i = 0; i < puntos.Count; i++)
+                    for (int j = i + 1; j < puntos.Count; j++)
+                    {
+                        var a = puntos[i]; var b = puntos[j];
+                        float hace = a.radio + b.radio + 1f;
+                        var d = b.p - a.p;
+                        if (Mathf.Abs(d.x) >= hace || Mathf.Abs(d.y) >= hace) continue;
+                        float lejos = d.magnitude;
+                        if (lejos >= hace) continue;
+                        if (lejos < 0.01f) { d = new Vector2(0.7f, i % 2 == 0 ? 0.7f : -0.7f); lejos = 1f; }
+                        d *= (hace - lejos) / lejos / (a.peso + b.peso);
+                        a.p -= d * a.peso; b.p += d * b.peso;
+                        quieto = false;
+                    }
+                foreach (var q in puntos)
+                    q.p = new Vector2(Mathf.Clamp(q.p.x, r.xMin + q.radio + 2, r.xMax - q.radio - 2), Mathf.Clamp(q.p.y, r.yMin + q.radio + 2, r.yMax - q.radio - 2));
+                if (quieto) break;
+            }
+        }
+
+        void PintarPuntos(bool losQueLaten, float k, float pulso)
+        {
+            foreach (var q in puntos)
+            {
+                if (q.late != losQueLaten) continue;
+                if (q.hueco) { float l = q.radio * 2; Tema.Icono(new Rect(q.p.x - l / 2, q.p.y - l / 2, l, l), q.que.icono, Tema.ConAlfa(q.que.color, 0.8f)); continue; }
+                if (q.late) Pintar(anillo, q.p, q.radio * (2.3f + 0.9f * pulso), Tema.ConAlfa(q.aro, 0.9f - 0.75f * pulso));
+                Tema.Disco(q.p, q.radio * 2, q.que, q.aro, (q.late ? 2.4f : 1.4f) * Mathf.Max(1f, k * 0.8f), q.alfa);
+                if (q.aviso != null) Tema.Insignia(q.p + new Vector2(0.72f, -0.72f) * q.radio, q.radio * 1.05f, q.aviso, q.colorAviso);
+            }
+        }
+
         void Estilos(float escala)
         {
             if (sala == null)
             {
                 sala = Tema.Texto(14, Tema.ConAlfa(Tema.Tinta, 0.98f), true, TextAnchor.MiddleCenter);
                 leyenda = Tema.Texto(13, Tema.Apagado, false, TextAnchor.MiddleLeft);
-                letra = Tema.Texto(11, Tema.Fondo, true, TextAnchor.MiddleCenter);
+                letra = Tema.Texto(15, Tema.TintaOscura, true, TextAnchor.MiddleCenter);
             }
-            sala.fontSize = Mathf.RoundToInt(13 * escala);
-            letra.fontSize = Mathf.RoundToInt(10 * escala);
+            sala.fontSize = Mathf.RoundToInt(12 * escala);
+            sala.normal.textColor = Tema.ConAlfa(Tema.Tinta, Grande ? 0.75f : 0.5f);   // de fondo: lo que manda son los dibujos
         }
 
         /// <summary>Lo pinta en el rectángulo (coordenadas del HUD). En grande, ocupa el centro de la pantalla.</summary>
@@ -203,7 +340,8 @@ namespace TallerInformatico
                 Tema.Caja(new Rect(0, 0, W, H), Tema.ConAlfa(Tema.Fondo, 0.55f), 0);
                 r = new Rect((W - ancho) / 2, (H - alto) / 2 - 10, ancho, alto);
             }
-            float esc = r.width / 375f;
+            if (Event.current.type != EventType.Repaint) return;   // no hay nada que pulsar
+            float esc = r.width / 375f, k = Grande && W > 0 ? esc * 0.72f : esc;   // k: tamaño de los dibujos (en el grande sobra sitio)
             float escTexto = Mathf.Clamp(esc, 1f, 2.2f);   // el hueco crece con la letra: en el mapa grande los nombres salían cortados
             Estilos(escTexto);
 
@@ -241,26 +379,9 @@ namespace TallerInformatico
             }
 
             float pulso = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f);
-            // eventos del aula y mostrador
-            var gau = GestorAula.Instancia;
-            if (gau && gau.impresora && gau.impresora.Atascada) Icono(APantalla(gau.impresora.transform.position, r), "!", Tema.Acento, esc, pulso);
-            // furgoneta con cajas por descargar
-            var fur = Furgoneta.Instancia;
-            if (fur && fur.Estado == Furgoneta.Fase.Aparcada && fur.Cajas > 0) Icono(APantalla(fur.transform.position, r), "F", Tema.Info, esc, pulso);
-
-            // equipos averiados: anillo que late (más grande y rojo si está caído o arde)
-            var ga = GestorAverias.Instancia;
-            if (ga)
-                foreach (var s in ga.Rotos)
-                {
-                    if (!s) continue;
-                    var p = APantalla(s.transform.position, r);
-                    bool caido = s.Estado == Servidor.EstadoServidor.Caido;
-                    var c = s.EnLlamas ? Tema.Hex(0xFF8A2A) : caido ? Tema.Peligro : Tema.Acento;
-                    float urg = s.EnLlamas || caido ? 1f : 1f - s.FraccionRestante;
-                    Pintar(anillo, p, (14 + 16 * pulso * (0.5f + urg)) * esc, Tema.ConAlfa(c, 0.85f - 0.5f * pulso));
-                    Pintar(circulo, p, 8 * esc, c);
-                }
+            Reunir(r, k);
+            PintarPuntos(false, k, pulso);
+            PintarPuntos(true, k, pulso);
 
             // jefe y becario
             if (Time.unscaledTime > buscarNpcs)
@@ -274,8 +395,7 @@ namespace TallerInformatico
                 if (!n || !n.isActiveAndEnabled || n is Cliente) continue;
                 var p = APantalla(n.transform.position, r);
                 var c = n is Jefe ? Tema.Acento : n is Becario ? Tema.Ok : n is Ayudante ? Tema.Info : Tema.Apagado;
-                Pintar(circulo, p, 13 * esc, c);
-                GUI.Label(new Rect(p.x - 10 * esc, p.y - 10 * esc, 20 * esc, 20 * esc), n is Jefe ? "J" : n is Becario ? "B" : n is Ayudante ? "A" : "P", letra);
+                Tema.Insignia(p, 17 * k, n is Jefe ? "corona" : n is Ayudante ? "llave" : "persona", c);
             }
 
             // jugadores: flecha hacia donde miran
@@ -287,8 +407,8 @@ namespace TallerInformatico
                 var f = j.transform.forward;
                 float ang = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
                 var col = ColorJugador.De(j);   // cada uno con su color (el de la ropa y el aro); el tuyo con borde blanco
-                Pintar(flecha, p, (yo ? 25 : 20) * esc, yo ? Color.white : Tema.ConAlfa(Color.black, 0.7f), ang);
-                Pintar(flecha, p, (yo ? 19 : 16) * esc, col, ang);
+                Pintar(flecha, p, (yo ? 25 : 20) * k, yo ? Color.white : Tema.ConAlfa(Color.black, 0.7f), ang);
+                Pintar(flecha, p, (yo ? 19 : 16) * k, col, ang);
             }
 
             // power-ups caídos
@@ -298,9 +418,9 @@ namespace TallerInformatico
                     var p = APantalla(c.pos, r);
                     var col = PowerUps.Colores[(int)c.tipo];
                     float f = Mathf.Repeat(Time.unscaledTime * 0.9f, 1f);
-                    Pintar(anillo, p, (18 + 18 * f) * esc, Tema.ConAlfa(col, 1f - f));
-                    Pintar(circulo, p, 20 * esc, Tema.Fondo);
-                    Pintar(PowerUps.Icono(c.tipo), p, 20 * esc, Color.white);
+                    Pintar(anillo, p, (18 + 18 * f) * k, Tema.ConAlfa(col, 1f - f));
+                    Pintar(circulo, p, 20 * k, Tema.Fondo);
+                    Pintar(PowerUps.Icono(c.tipo), p, 20 * k, Color.white);
                 }
 
             // marcas de los compañeros ("¡aquí!"): anillo que se abre, del color de quien la pone
@@ -308,38 +428,39 @@ namespace TallerInformatico
             {
                 var p = APantalla(m.pos, r);
                 float f = Mathf.Repeat(Time.unscaledTime * 1.2f, 1f);
-                Pintar(anillo, p, (14 + 34 * f) * esc, Tema.ConAlfa(m.color, 1f - f));
-                Pintar(circulo, p, 12 * esc, Color.white);
-                Pintar(circulo, p, 9 * esc, m.color);
+                Pintar(anillo, p, (14 + 34 * f) * k, Tema.ConAlfa(m.color, 1f - f));
+                Pintar(circulo, p, 12 * k, Color.white);
+                Pintar(circulo, p, 9 * k, m.color);
             }
 
-            // leyenda (en el grande) o pista de la tecla (en el pequeño)
+            // leyenda (en el grande) o la tecla que lo abre (en el pequeño)
+            var tecla = Teclas.Nombre(Teclas.Tecla(0, Teclas.Accion.Mapa));
             if (Grande && W > 0)
             {
-                float y = r.yMax + 16, x = r.x;
-                void Entrada(Texture t, Color c, string texto) { Pintar(t, new Vector2(x + 8, y + 9), 14, c); var tx = Idioma.T(texto); GUI.Label(new Rect(x + 22, y, 200, 18), tx, leyenda); x += 40 + leyenda.CalcSize(new GUIContent(tx)).x; }
-                Entrada(flecha, Jugador.Local ? ColorJugador.De(Jugador.Local) : Color.white, "Tú");
-                Entrada(circulo, Tema.Acento, "Avería");
-                Entrada(circulo, Tema.Peligro, "Caído");
-                Entrada(circulo, Tema.Hex(0xFF8A2A), "Fuego");
-                Entrada(circulo, Tema.Acento, "J jefe");
-                Entrada(circulo, Tema.Ok, "B becario");
-                Entrada(circulo, Tema.Info, "F furgoneta por descargar");
-                Entrada(circulo, Tema.Info, "A ayudante");
-                Entrada(circulo, Tema.Acento, "! impresora atascada");
-                Entrada(circulo, PowerUps.Colores[0], "Power-up");
-                GUI.Label(new Rect(r.x, y + 20, 260, 18), Idioma.T($"{Teclas.Nombre(Teclas.Tecla(0, Teclas.Accion.Mapa))} para cerrar"), leyenda);
+                float y = r.yMax + 26, x = r.x;
+                void Texto(string texto) { var tx = Idioma.T(texto); float an = leyenda.CalcSize(new GUIContent(tx)).x; GUI.Label(new Rect(x + 20, y - 11, an + 6, 22), tx, leyenda); x += 48 + an; }
+                void Disco(IconoDe.Cosa q, Color c, string texto) { Tema.Disco(new Vector2(x + 6, y), 26, q, c, 2.4f); Texto(texto); }
+                void Ficha(string icono, Color c, string texto) { Tema.Insignia(new Vector2(x + 6, y), 24, icono, c); Texto(texto); }
+                x += 8;
+                Pintar(flecha, new Vector2(x + 4, y), 22, Jugador.Local ? ColorJugador.De(Jugador.Local) : Color.white); Texto("Tú");
+                Disco("llave", Tema.Peligro, "Avería: lo que pide");
+                Disco("mano", Tema.Hex(0x7E9DA8), "Piezas y herramientas");
+                Disco("mano", Tema.Acento, "Hace falta ahora");
+                Ficha("corona", Tema.Acento, "Jefe");
+                Ficha("persona", Tema.Ok, "Becario");
+                Ficha("llave", Tema.Info, "Ayudante");
+                Ficha("rayo", PowerUps.Colores[0], "Power-up");
+                TeclaMapa(new Vector2(r.xMax - 70, y), tecla, "cruz");
             }
-            else
-                GUI.Label(new Rect(r.x, r.yMax + 6, r.width, 18), Idioma.T($"{Teclas.Nombre(Teclas.Tecla(0, Teclas.Accion.Mapa))}: mapa grande"), leyenda);
+            else TeclaMapa(new Vector2(r.x + 2, r.yMax + 26), tecla, "mapa");
         }
 
-        void Icono(Vector2 p, string signo, Color c, float esc, float pulso)
+        void TeclaMapa(Vector2 p, string tecla, string icono)
         {
-            Pintar(anillo, p, (16 + 10 * pulso) * esc, Tema.ConAlfa(c, 0.8f - 0.4f * pulso));
-            Pintar(circulo, p, 14 * esc, c);
-            GUI.Label(new Rect(p.x - 10 * esc, p.y - 10 * esc, 20 * esc, 20 * esc), signo, letra);
+            float an = Mathf.Max(30, letra.CalcSize(new GUIContent(tecla)).x + 16);
+            Tema.Tecla(new Rect(p.x, p.y - 14, an, 28), false);
+            GUI.Label(new Rect(p.x, p.y - 16, an, 28), tecla, letra);
+            Tema.Icono(new Rect(p.x + an + 8, p.y - 11, 22, 22), icono, Tema.Apagado);
         }
-
     }
 }

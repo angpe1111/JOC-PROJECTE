@@ -70,7 +70,7 @@ namespace TallerInformatico
                             if (t >= espera + entrada)
                             {
                                 Estado = Fase.Aparcada; t = 0;
-                                gp?.Aviso("¡Ha llegado la furgoneta! Descargadla y llevad las cajas al almacén");
+                                gp?.Aviso($"[furgoneta] [flecha] [caja] x{carga.Count}");
                                 GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Pitido, transform.position);
                             }
                             break;
@@ -92,11 +92,11 @@ namespace TallerInformatico
             var gp = GestorPartida.Instancia;
             if (Estado != Fase.Aparcada)
             {
-                gp?.Aviso(Estado == Fase.Llegando ? "La furgoneta todavía no ha llegado" : "No hay ninguna furgoneta: haced un pedido al encargado");
+                gp?.Aviso(Estado == Fase.Llegando ? "[furgoneta] [reloj]" : "[furgoneta] [cruz] [flecha] [tienda]");
                 return;
             }
             if (carga.Count == 0) return;
-            if (!j.PuedeCoger) { gp?.Aviso(j.ConCarrito ? "El carrito está lleno" : "Ya llevas algo en la mano"); return; }
+            if (!j.PuedeCoger) { gp?.Aviso(j.ConCarrito ? "[carro] [cruz]" : "[mano] [cruz]"); return; }
             var def = carga[carga.Count - 1];
             carga.RemoveAt(carga.Count - 1);
             j.Coger(Objeto.Crear(def, ancla.position));

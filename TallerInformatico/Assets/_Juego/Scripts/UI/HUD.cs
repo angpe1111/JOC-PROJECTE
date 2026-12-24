@@ -12,7 +12,7 @@ namespace TallerInformatico
     {
         GUIStyle titulo, normal, pequeno, grande, centrado, normalAjustado;
         // estilos derivados: se crean una sola vez (antes se creaban decenas en cada dibujado)
-        GUIStyle ayudaSt, centroNormal, resbalaSt, derechaPeq, subtituloPeq, errorSt, portadaSt, subPortadaSt, oroNormal, oroCentro, oroCentroPeq, oroTitulo, campoSt, oroCentroTitulo, pequenoCentro, avisoSt, relojSt, cabeceraSt, etiquetaSt, oscuroSt, chapaSt, avisoGrandeSt, finSt, oroPistaSt, puntosFinSt, chapitaSt, numeroSt, miniSt, oscuroClaroSt;
+        GUIStyle ayudaSt, centroNormal, resbalaSt, derechaPeq, subtituloPeq, errorSt, portadaSt, subPortadaSt, oroNormal, oroCentro, oroCentroPeq, oroTitulo, campoSt, oroCentroTitulo, pequenoCentro, equipoSt, avisoSt, relojSt, cabeceraSt, etiquetaSt, oscuroSt, chapaSt, avisoGrandeSt, finSt, oroPistaSt, puntosFinSt, chapitaSt, numeroSt, miniSt, oscuroClaroSt;
         Texture2D blanco;
         static readonly Color Oro = Tema.Acento, EstrellaApagada = Tema.Linea;
 
@@ -56,6 +56,7 @@ namespace TallerInformatico
             oscuroSt = Tema.Texto(Tema.TPequeno, Tema.TintaOscura, true, TextAnchor.MiddleCenter);
             oscuroClaroSt = Tema.Texto(Tema.TPequeno, Tema.Tinta, false, TextAnchor.MiddleCenter);
             miniSt = Tema.Texto(14, Tema.Apagado, false, TextAnchor.MiddleLeft, true);
+            equipoSt = Tema.Texto(15, Tema.Apagado, true, TextAnchor.MiddleCenter);
             numeroSt = Tema.Texto(44, Tema.Acento, true, TextAnchor.MiddleCenter);
             chapitaSt = Tema.Texto(Tema.TNormal + 2, Tema.Tinta, true, TextAnchor.MiddleRight);
             finSt = Tema.Texto(40, Tema.Tinta, true, TextAnchor.MiddleCenter); oroPistaSt = Tema.Texto(Tema.TNormal, Oro, true, TextAnchor.MiddleCenter, true); puntosFinSt = Tema.Texto(36, Tema.TintaOscura, true, TextAnchor.MiddleCenter);
@@ -172,47 +173,30 @@ namespace TallerInformatico
                 for (int i = 0; i < eqs.Count; i++)
                     if (eqs[i] && eqs[i].Roto) rotosCache.Add(eqs[i]);
                 rotosCache.Sort(CompararRotos);
-                int maxVer = Mathf.Min(rotosCache.Count, Mathf.Max(1, Mathf.FloorToInt((W - 380) / 200)));
+                const float anT = 132;
+                int maxVer = Mathf.Min(rotosCache.Count, Mathf.Max(1, Mathf.FloorToInt((W - 380) / (anT + 8))));
                 for (int i = 0; i < maxVer; i++)
                 {
+                    // sin letras: lo que pide (con su aro), lo que hace falta además y el tiempo que queda
                     var s = rotosCache[i];
-                    bool caido = s.Estado == Servidor.EstadoServidor.Caido;
-                    var r = new Rect(x, 18, 190, 110);
-                    var cEstado = s.EnLlamas ? Tema.Hex(0xFF8A2A) : caido ? Tema.Peligro : Tema.Acento;
+                    bool caido = s.Estado == Servidor.EstadoServidor.Caido, late = Mathf.Repeat(Time.unscaledTime, 0.7f) < 0.45f;
+                    var r = new Rect(x, 18, anT, 110);
+                    var c = IconoDe.Urgencia(s);
                     Caja(r, s.EnLlamas ? Tema.Hex(0x5E300F, 0.96f) : caido ? Tema.PeligroOscuro : Tema.Panel);
-                    if (GestorSucesos.Instancia && GestorSucesos.Instancia.Vip == s) { Tema.Marco(r, Color.clear, Oro); Tema.Icono(new Rect(r.xMax - 30, r.y + 7, 22, 22), "corona", Oro); }
-                    // piloto de estado, como el del propio equipo: naranja fuego, rojo caído, mostaza averiado
-                    bool encendido = !caido || Mathf.Repeat(Time.unscaledTime, 0.7f) < 0.45f;
-                    Tema.Caja(new Rect(r.x + 9, r.y + 12, 13, 13), Tema.Hex(0x0A1B23), 7);
-                    Tema.Caja(new Rect(r.x + 11, r.y + 14, 9, 9), Tema.ConAlfa(cEstado, encendido ? 1 : 0.3f), 5);
-                    Etiq(new Rect(r.x + 28, r.y + 5, 150, 26), s.nombreServidor, normal);
-                    Etiq(new Rect(r.x + 10, r.y + 30, 172, 22), s.Averia.nombre, pequeno);
-                    if (s.Doble)
-                    {
-                        // avería para dos
-                        Tema.Caja(new Rect(r.xMax - 42, r.y + 8, 34, 22), Tema.Info, 4);
-                        EstilosTeclas();
-                        GUI.Label(new Rect(r.xMax - 42, r.y + 7, 34, 22), "x2", teclaSt);
-                    }
-                    if (s.Averia.pieza)
-                    {
-                        bool puesta = s.PiezaPuesta && !s.Averia.herramienta;
-                        Tema.Pieza(new Rect(r.x + 9, r.y + 53, 34, 30), s.Averia.pieza, s.Averia.pieza.color);
-                        Etiq(new Rect(r.x + 49, r.y + 52, puesta ? 114 : 136, 34), puesta ? "pieza puesta" : s.Averia.pieza.nombre, miniSt);
-                        if (puesta) Tema.Icono(new Rect(r.xMax - 26, r.y + 59, 18, 18), "hecho", Tema.Ok);
-                    }
-                    else
-                    {
-                        Tema.Ranura(new Rect(r.x + 9, r.y + 53, 34, 30)); Tema.Icono(new Rect(r.x + 16, r.y + 57, 21, 21), "llave", Tema.Apagado);
-                        Etiq(new Rect(r.x + 49, r.y + 52, 136, 34), "solo reparar", miniSt);
-                    }
-                    if (caido)
-                    {
-                        Tema.Caja(new Rect(r.x + 8, r.y + 86, r.width - 16, 20), cEstado, 3);
-                        Etiq(new Rect(r.x + 8, r.y + 86, r.width - 16, 20), s.EnLlamas ? "¡FUEGO!" : "¡CAÍDO!", oscuroSt);
-                    }
-                    else Barra(new Rect(r.x + 11, r.y + 91, 168, 10), s.FraccionRestante, s.FraccionRestante < 0.25f ? Tema.Peligro : s.FraccionRestante < 0.55f ? Tema.Acento : Tema.Ok);
-                    x += 198;
+                    bool vip = GestorSucesos.Instancia && GestorSucesos.Instancia.Vip == s;
+                    if (vip) Tema.Marco(r, Color.clear, Oro);
+                    Tema.Disco(new Vector2(r.x + 46, r.y + 47), 74, IconoDe.Averia(s), caido && !late ? Tema.ConAlfa(c, 0.45f) : c, 4);
+                    if (s.Corto.Length <= 5) GUI.Label(new Rect(r.xMax - 50, r.y + 68, 48, 20), s.Corto, equipoSt);   // lo mismo que lleva pintado en el techo
+                    float by = r.y + 22;
+                    void Tambien(string icono, Color ci) { if (by > r.y + 60) return; Tema.Insignia(new Vector2(r.xMax - 26, by), 29, icono, ci); by += 31; }
+                    if (s.EnLlamas) Tambien("llama", Tema.Hex(0xFF8A2A));
+                    if (s.Doble) Tambien("gente", Tema.Info);
+                    if (s.Averia && s.Averia.necesitaAltura && !s.EnLlamas) Tambien("escalera", Tema.Crema);
+                    if (vip) Tambien("corona", Oro);
+                    if (caido && !s.EnLlamas) Tambien("aviso", Tema.Peligro);
+                    if (s.Progreso > 0) Barra(new Rect(r.x + 11, r.y + 92, r.width - 22, 10), s.Progreso, Tema.Info);
+                    else Barra(new Rect(r.x + 11, r.y + 92, r.width - 22, 10), caido ? 1f : s.FraccionRestante, caido && !late ? Tema.ConAlfa(c, 0.35f) : c);
+                    x += anT + 8;
                 }
             }
 
@@ -286,8 +270,12 @@ namespace TallerInformatico
 
                 if (gp.TiempoAviso > 0 && !string.IsNullOrEmpty(gp.MensajeAviso))
                 {
-                    float am = Mathf.Max(420, centrado.CalcSize(new GUIContent(Idioma.T(gp.MensajeAviso))).x + 60);
-                    Tema.Etiqueta(new Rect(W / 2 - am / 2, 140, am, 46), Idioma.T(gp.MensajeAviso), avisoGrandeSt, Tema.Crema);
+                    if (AvisoDibujos.Es(gp.MensajeAviso)) AvisoDibujos.Grande(new Vector2(W / 2, 172), gp.MensajeAviso);
+                    else
+                    {
+                        float am = Mathf.Max(420, centrado.CalcSize(new GUIContent(Idioma.T(gp.MensajeAviso))).x + 60);
+                        Tema.Etiqueta(new Rect(W / 2 - am / 2, 140, am, 46), Idioma.T(gp.MensajeAviso), avisoGrandeSt, Tema.Crema);
+                    }
                 }
 
                 if (gp.Jugando) Sucesos(gp, W);
@@ -366,7 +354,8 @@ namespace TallerInformatico
             }
             // ---- minimapa (abajo a la derecha) ----
             var mm = Minimapa.Instancia;
-            if (mm && gp && gp.Jugando && !mm.Grande) mm.Dibujar(new Rect(W - 400, H - 360, 375, 250));
+            if (mm && gp && gp.Jugando && !mm.Grande)
+                mm.Dibujar(JugadoresLocales.Segundo ? new Rect(W - 400, H - 460, 375, 250) : new Rect(W - 475, H - 410, 450, 300));
             // ---- eventos del aula (examen, alarma) ----
             var gau = GestorAula.Instancia;
             if (gau && gp && gp.Jugando && gau.Banner != null)
@@ -405,10 +394,10 @@ namespace TallerInformatico
             {
                 if (Event.current.type == EventType.Repaint) Logros.TiempoUltimo -= Time.unscaledDeltaTime;
                 int li = (int)Logros.Ultimo;
-                Tema.Placa(new Rect(W / 2 - 320, H - 304, 640, 92), Tema.AcentoOscuro, true);
-                Tema.Icono(new Rect(W / 2 - 292, H - 288, 60, 60), "trofeo", Oro);
-                Etiq(new Rect(W / 2 - 230, H - 294, 520, 34), "¡LOGRO!  " + Logros.Nombres[li], oroCentro);
-                Etiq(new Rect(W / 2 - 230, H - 258, 520, 34), Logros.Descripciones[li], pequenoCentro);
+                Tema.Placa(new Rect(W / 2 - 320, H - 344, 640, 92), Tema.AcentoOscuro, true);
+                Tema.Icono(new Rect(W / 2 - 292, H - 328, 60, 60), "trofeo", Oro);
+                Etiq(new Rect(W / 2 - 230, H - 334, 520, 34), "¡LOGRO!  " + Logros.Nombres[li], oroCentro);
+                Etiq(new Rect(W / 2 - 230, H - 298, 520, 34), Logros.Descripciones[li], pequenoCentro);
             }
             if (mm && gp && gp.Jugando && mm.Grande) mm.Dibujar(Rect.zero, W, H);   // mapa grande, encima de todo
             if (j && j.RuletaAbierta) Ruleta(j, W, H);
@@ -419,24 +408,48 @@ namespace TallerInformatico
         /// <summary>Ayuda, lo que lleva y avisos de un jugador, en su parte de la pantalla (toda o media).</summary>
         void InfoJugador(Jugador j, float x0, float W, float H)
         {
-                TeclasAhora(j, x0, W, H);
-                if (j.ConCarrito)
+            TeclasAhora(j, x0, W, H);
+            float cx = x0 + W / 2;
+            if (j.ConCarrito)
+            {
+                // una casilla por hueco; la pieza elegida, más grande y con el filo mostaza
+                float paso = 58, x = cx - j.CapacidadCarrito * paso / 2;
+                Tema.Placa(new Rect(x - 52, H - 136, j.CapacidadCarrito * paso + 62, 58), Tema.Panel);
+                Tema.Icono(new Rect(x - 42, H - 123, 32, 32), "carro", Tema.Apagado);
+                for (int i = 0; i < j.CapacidadCarrito; i++, x += paso)
                 {
-                    string c = "Carrito: ";
-                    for (int i = 0; i < j.CapacidadCarrito; i++)
-                        c += i < j.Carga.Count ? (i == j.Seleccion ? $"[{j.Carga[i].Def.nombre}] " : j.Carga[i].Def.nombre + " ") : "· ";
-                    Ficha(x0 + W / 2, H - 122, c, Tema.Info);
+                    bool esta = i < j.Carga.Count && j.Carga[i], elegida = esta && i == j.Seleccion;
+                    var r = new Rect(x + 3, H - (elegida ? 135 : 131), paso - 6, elegida ? 54 : 48);
+                    if (!esta) { Tema.Ranura(r); continue; }
+                    if (elegida) Tema.Caja(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), Tema.Acento, 6);
+                    Tema.Pieza(r, j.Carga[i].Def, j.Carga[i].Def.color);
                 }
-                else if (j.Lleva)
+            }
+            else if (j.Lleva)
+            {
+                var d = j.Lleva.Def;
+                bool pila = j.Lleva.Usos >= 0;
+                var r = new Rect(cx - (pila ? 68 : 40), H - 136, pila ? 136 : 80, 58);
+                Tema.Placa(r, Tema.Panel);
+                Tema.Pieza(new Rect(r.x + 5, r.y + 4, 70, 50), d, d.color);
+                if (pila)
                 {
-                    string extra = j.Lleva.Usos >= 0 ? $"  (batería {j.Lleva.Usos})" : "";
-                    Ficha(x0 + W / 2, H - 122, "Llevas: " + j.Lleva.Def.nombre + extra, j.Lleva.Def.color, j.Lleva.Def);
+                    EstilosTeclas();
+                    Tema.Icono(new Rect(r.x + 80, r.y + 18, 24, 24), "bateria", j.Lleva.Usos <= 1 ? Tema.Peligro : Tema.Ok);
+                    GUI.Label(new Rect(r.x + 107, r.y, 28, r.height), j.Lleva.Usos.ToString(), teclaTextoSt);
                 }
-                if (j.Resbalando) Etiq(new Rect(x0, H / 2 + 100, W, 30), "¡Resbala!", resbalaSt);
+            }
+            if (j.Resbalando) Etiq(new Rect(x0, H / 2 + 100, W, 30), "¡Resbala!", resbalaSt);
             if (j.ConImpulso && j.ImpulsoActual != Jugador.Impulso.Turbo)   // el turbo ya sale con los power-ups
-                Etiq(new Rect(x0, H - 226, W, 30), j.ImpulsoActual == Jugador.Impulso.Bebida ? "Bebida energética: corres mucho más" :
-                    j.ImpulsoActual == Jugador.Impulso.Subidon ? "Subidón: vas más rápido" : "Café: vas más rápido", centroNormal);
+            {
+                int n = Mathf.Clamp(j.numeroLocal, 0, 1);
+                impulsoMax[n] = Mathf.Max(impulsoMax[n], j.ImpulsoRestante);
+                Tema.Disco(new Vector2(cx - 90, H - 222), 38, j.ImpulsoActual == Jugador.Impulso.Cafe ? "cafe" : "zapatilla", Oro);
+                Barra(new Rect(cx - 62, H - 227, 150, 10), j.ImpulsoRestante / impulsoMax[n], Oro);
+            }
+            else impulsoMax[Mathf.Clamp(j.numeroLocal, 0, 1)] = 0.1f;
         }
+        readonly float[] impulsoMax = { 0.1f, 0.1f };
 
         /// <summary>Suceso en marcha (hora punta, cliente VIP...) y, debajo, los últimos avisos. A la izquierda, bajo las averías.</summary>
         void Sucesos(GestorPartida gp, float W)
@@ -458,113 +471,195 @@ namespace TallerInformatico
             {
                 GUI.color = new Color(1, 1, 1, Mathf.Clamp01(queda));
                 Caja(new Rect(20, y, ancho, 40), Tema.ConAlfa(Tema.Panel, 0.6f * Mathf.Clamp01(queda)));
-                Etiq(new Rect(30, y, ancho - 16, 40), texto, avisoSt);
+                if (AvisoDibujos.Es(texto)) AvisoDibujos.Fila(32, y + 20, 32, texto, Mathf.Clamp01(queda));
+                else Etiq(new Rect(30, y, ancho - 16, 40), texto, avisoSt);
                 y += 44;
             }
             GUI.color = antes;
         }
 
         // ------------------------------------------------------------------ teclas grandes: solo lo que se puede hacer ahora
-        struct TeclaAyuda { public string tecla, texto; public bool apagada; }
+        /// <summary>Una tecla con lo que hace: un dibujo de la acción y, si va con algo, su foto. Las de mantener pulsadas llevan una barra.</summary>
+        struct TeclaAyuda { public string tecla, numero; public bool raton, mantener, apagada; public float hecho; public IconoDe.Cosa que, con; }
         readonly System.Collections.Generic.List<TeclaAyuda> teclasAhora = new System.Collections.Generic.List<TeclaAyuda>(6);
-        GUIStyle teclaSt, teclaTextoSt, fichaSt;
+        /// <summary>Lo que pide lo que se tiene delante (la foto de la pieza que falta...). hay = ya se lleva en la mano.</summary>
+        readonly System.Collections.Generic.List<(IconoDe.Cosa que, bool hay)> pide = new System.Collections.Generic.List<(IconoDe.Cosa, bool)>(4);
+        GUIStyle teclaSt, teclaTextoSt;
 
         void EstilosTeclas()
         {
             if (teclaSt != null) return;
             teclaSt = Tema.Texto(22, Tema.TintaOscura, true, TextAnchor.MiddleCenter);
             teclaTextoSt = Tema.Texto(20, Tema.Tinta, true, TextAnchor.MiddleLeft);
-            fichaSt = Tema.Texto(20, Tema.Tinta, true, TextAnchor.MiddleLeft);
-        }
-
-        /// <summary>Renglón centrado con un cuadrito de color delante (lo que llevas, el equipo que miras).</summary>
-        void Ficha(float cx, float y, string texto, Color c, ObjetoDef pieza = null)
-        {
-            EstilosTeclas();
-            float an = fichaSt.CalcSize(new GUIContent(Idioma.T(texto))).x, hueco = pieza ? 54 : 34;
-            var r = new Rect(cx - (an + hueco + 24) / 2, y, an + hueco + 24, 40);
-            Tema.Placa(r, Tema.Panel);
-            if (pieza) Tema.Pieza(new Rect(r.x + 7, r.y + 3, 40, 34), pieza, c);
-            else { Tema.Caja(new Rect(r.x + 11, r.y + 12, 16, 16), Tema.Hex(0x0A1B23), 4); Tema.Caja(new Rect(r.x + 13, r.y + 14, 12, 12), c, 3); }
-            GUI.Label(new Rect(r.x + hueco, r.y, an + 8, r.height), Idioma.T(texto), fichaSt);
         }
 
         /// <summary>
-        /// Lo que se puede hacer en este momento. Las ayudas se escriben "[E] coger RAM · [Clic] trabajar": lo que va
-        /// entre corchetes sale como una tecla grande (la que el jugador tenga elegida) y lo demás, como título.
+        /// Lo que se puede hacer en este momento, sin letras: cada tecla (la que el jugador tenga elegida) con el dibujo de lo que
+        /// hace y la foto de la pieza. Encima, si lo que se mira pide algo que no se lleva, la foto de lo que falta.
         /// </summary>
         void TeclasAhora(Jugador j, float x0, float W, float H)
         {
             EstilosTeclas();
-            teclasAhora.Clear();
-            string T(Teclas.Accion a) => Teclas.Nombre(Teclas.Tecla(j.numeroLocal, a));
-            string titulo = null;
-            var ayuda = Ayuda(j);
-            if (!string.IsNullOrEmpty(ayuda))
-                foreach (var linea in ayuda.Split('\n'))
-                    foreach (var trozo in Idioma.T(linea).Split(new[] { " · " }, System.StringSplitOptions.None))
-                    {
-                        int a = trozo.IndexOf('['), b = a >= 0 ? trozo.IndexOf(']', a) : -1;
-                        string antes = b > a ? trozo.Substring(0, a) : trozo;
-                        antes = antes.Trim().TrimEnd(':');
-                        if (antes.Length > 0) titulo = titulo == null ? antes : titulo + " · " + antes;
-                        if (b <= a) continue;
-                        bool coger = trozo.Substring(a + 1, b - a - 1).Trim() == "E";
-                        teclasAhora.Add(new TeclaAyuda { tecla = T(coger ? Teclas.Accion.Coger : Teclas.Accion.Reparar), texto = trozo.Substring(b + 1).Trim() });
-                    }
-            void Mas(Teclas.Accion a, string texto, bool apagada = false) { if (teclasAhora.Count < 4) teclasAhora.Add(new TeclaAyuda { tecla = T(a), texto = Idioma.T(texto), apagada = apagada }); }
-
+            teclasAhora.Clear(); pide.Clear();
+            Delante(j);
             if (j.ConCarrito)
             {
-                if (j.Carga.Count > 1) Mas(Teclas.Accion.Pieza, "otra pieza");
-                Mas(Teclas.Accion.Carrito, "aparcar");
+                if (j.Carga.Count > 1) Mas(j, Teclas.Accion.Pieza, "repetir");
+                Mas(j, Teclas.Accion.Carrito, "carro", (IconoDe.Cosa)"soltar");
             }
             else if (j.Lleva)
             {
-                if (j.Lleva.Def.segundosBebida > 0) Mas(Teclas.Accion.Reparar, "beber");
+                if (j.Lleva.Def.segundosBebida > 0) Mas(j, Teclas.Accion.Reparar, "zapatilla", j.Lleva.Def);
                 var amigo = j.Companero();
-                Mas(!amigo || j.Mirando ? Teclas.Accion.Soltar : Teclas.Accion.Coger, amigo ? $"dar a {amigo.NombrePartida}" : "soltar");
+                Mas(j, !amigo || j.Mirando ? Teclas.Accion.Soltar : Teclas.Accion.Coger, amigo ? "gente" : "soltar");
             }
             if (j.PuedeHackear)
             {
                 bool listo = j.HackeoRestante <= 0;
-                if (!listo) Mas(Teclas.Accion.Habilidad, $"{Mathf.CeilToInt(j.HackeoRestante)} s", true);
-                else if (GestorAverias.Instancia && rotosCache.Count > 0) Mas(Teclas.Accion.Habilidad, "hackear a distancia");
+                if (!listo) Mas(j, Teclas.Accion.Habilidad, "hackear", default, true, $"{Mathf.CeilToInt(j.HackeoRestante)}");
+                else if (GestorAverias.Instancia && rotosCache.Count > 0) Mas(j, Teclas.Accion.Habilidad, "hackear");
             }
-            if (Jugador.Todos.Count > 1 && teclasAhora.Count < 3) Mas(Teclas.Accion.Marcar, "señalar");
+            if (Jugador.Todos.Count > 1 && teclasAhora.Count < 3) Mas(j, Teclas.Accion.Marcar, "senalar");
             if (teclasAhora.Count == 0)
             {
                 // con las manos vacías y nada delante: lo básico
-                teclasAhora.Add(new TeclaAyuda { tecla = $"{T(Teclas.Accion.Arriba)} {T(Teclas.Accion.Izquierda)} {T(Teclas.Accion.Abajo)} {T(Teclas.Accion.Derecha)}", texto = Idioma.T("andar") });
-                Mas(Teclas.Accion.Correr, "correr");
-                if (j.numeroLocal == 0) Mas(Teclas.Accion.Mapa, "mapa");
+                string T(Teclas.Accion a) => Teclas.Nombre(Teclas.Tecla(j.numeroLocal, a));
+                teclasAhora.Add(new TeclaAyuda { tecla = $"{T(Teclas.Accion.Arriba)} {T(Teclas.Accion.Izquierda)} {T(Teclas.Accion.Abajo)} {T(Teclas.Accion.Derecha)}", que = "mover" });
+                Mas(j, Teclas.Accion.Correr, "zapatilla");
+                if (j.numeroLocal == 0) Mas(j, Teclas.Accion.Mapa, "mapa");
             }
 
-            bool lleva = j.ConCarrito || j.Lleva;
-            if (titulo != null)
+            if (pide.Count > 0)
             {
-                var s = j.Mirando as Servidor;
-                Color c = s && s.Roto ? (s.Averia.pieza ? s.Averia.pieza.color : Tema.Acento) : j.Mirando is Dispensador d && d.objeto ? d.objeto.color : Tema.Apagado;
-                Ficha(x0 + W / 2, H - (lleva ? 170 : 122), titulo, c, s && s.Roto ? s.Averia.pieza : j.Mirando is Dispensador d2 ? d2.objeto : null);
+                float lado = 58, paso = 66, xp = x0 + W / 2 - (pide.Count - 1) * paso / 2, yp = H - (j.ConCarrito || j.Lleva ? 172 : 112);
+                foreach (var (que, hay) in pide)
+                {
+                    Tema.Disco(new Vector2(xp, yp), lado, que, hay ? Tema.Ok : Tema.Acento, 4);
+                    if (hay) Tema.Insignia(new Vector2(xp + 22, yp + 20), 24, "hecho", Tema.Ok);
+                    xp += paso;
+                }
             }
 
-            // fila de teclas, centrada; si no cabe, se encoge el hueco entre ellas
+            // fila de teclas, centrada
             const float alto = 44, hueco = 26;
             float total = -hueco;
-            foreach (var t in teclasAhora) total += AnchoTecla(t.tecla) + 10 + teclaTextoSt.CalcSize(new GUIContent(t.texto)).x + hueco;
+            foreach (var t in teclasAhora) total += AnchoAyuda(t) + hueco;
             float x = x0 + (W - total) / 2, y = H - 66;
             Tema.Placa(new Rect(x - 16, y - 8, total + 32, alto + 16), Tema.ConAlfa(Tema.Panel, 0.86f));
             foreach (var t in teclasAhora)
             {
-                float at = AnchoTecla(t.tecla), ax = teclaTextoSt.CalcSize(new GUIContent(t.texto)).x;
-                var r = new Rect(x, y, at, alto);
-                Tema.Tecla(r, t.apagada);
-                GUI.Label(new Rect(r.x, r.y - 2, r.width, r.height - 2), t.tecla, teclaSt);
-                GUI.Label(new Rect(x + at + 10, y, ax + 4, alto), t.texto, teclaTextoSt);
-                x += at + 10 + ax + hueco;
+                float at = AnchoTecla(t.tecla), alfa = t.apagada ? 0.45f : 1f, xi = x;
+                Tema.Tecla(new Rect(xi, y, at, alto), t.apagada);
+                GUI.Label(new Rect(xi, y - 2, at, alto - 2), t.tecla, teclaSt);
+                xi += at;
+                if (t.raton)
+                {
+                    Tema.Tecla(new Rect(xi + 4, y, 40, alto), t.apagada);
+                    Tema.Icono(new Rect(xi + 11, y + 7, 26, 26), "raton", Tema.TintaOscura);
+                    xi += 44;
+                }
+                if (t.mantener)
+                {
+                    // hay que mantenerla pulsada: la barra se llena sola una y otra vez, o con lo que se lleva hecho
+                    float an = xi - x - 12, f = t.hecho > 0 ? t.hecho : Mathf.Clamp01(Mathf.Repeat(Time.unscaledTime * 0.7f, 1.25f));
+                    Tema.Caja(new Rect(x + 6, y + alto - 1, an, 6), Tema.Fondo, 3);
+                    Tema.Caja(new Rect(x + 7, y + alto, (an - 2) * f, 4), Tema.Info, 2);
+                }
+                xi += 10;
+                if (t.que.Hay) { Tema.Icono(new Rect(xi, y + 6, 32, 32), t.que.icono, Tema.ConAlfa(t.que.color, alfa)); xi += 38; }
+                if (t.con.pieza) { Tema.Foto(new Rect(xi, y - 2, 48, 48), t.con.pieza, alfa); xi += 52; }
+                else if (t.con.Hay) { Tema.Icono(new Rect(xi, y + 9, 26, 26), t.con.icono, Tema.ConAlfa(t.con.color, alfa)); xi += 32; }
+                if (t.numero != null) GUI.Label(new Rect(xi, y, 60, alto), t.numero, teclaTextoSt);
+                x += AnchoAyuda(t) + hueco;
             }
         }
         float AnchoTecla(string t) => Mathf.Max(44, teclaSt.CalcSize(new GUIContent(t)).x + 22);
+        float AnchoAyuda(TeclaAyuda t) => AnchoTecla(t.tecla) + (t.raton ? 44 : 0) + 10 + (t.que.Hay ? 38 : 0) + (t.con.pieza ? 52 : t.con.Hay ? 32 : 0)
+            + (t.numero != null ? teclaTextoSt.CalcSize(new GUIContent(t.numero)).x + 4 : 0) - 6;
+
+        void Mas(Jugador j, Teclas.Accion a, IconoDe.Cosa que, IconoDe.Cosa con = default, bool apagada = false, string numero = null)
+        {
+            if (teclasAhora.Count < 4) teclasAhora.Add(new TeclaAyuda { tecla = Teclas.Nombre(Teclas.Tecla(j.numeroLocal, a)), que = que, con = con, apagada = apagada, numero = numero });
+        }
+
+        /// <summary>Tecla de reparar (o el clic, para el jugador del ratón): hay que mantenerla. hecho = lo que se lleva de trabajo.</summary>
+        void Trabajar(Jugador j, IconoDe.Cosa que, IconoDe.Cosa con = default, float hecho = 0, bool apagada = false)
+        {
+            teclasAhora.Add(new TeclaAyuda { tecla = Teclas.Nombre(Teclas.Tecla(j.numeroLocal, Teclas.Accion.Reparar)), raton = j.numeroLocal == 0, mantener = !apagada, hecho = hecho, que = que, con = con, apagada = apagada });
+        }
+
+        /// <summary>Lo que se puede hacer con lo que se tiene delante.</summary>
+        void Delante(Jugador j)
+        {
+            var e = j.Mirando;
+            if (!e) return;
+            const Teclas.Accion E = Teclas.Accion.Coger;
+            var lleva = j.Lleva ? j.Lleva.Def : null;
+            var dentro = e.Contenido ? e.Contenido.Def : null;
+            switch (e)
+            {
+                case Servidor s:
+                    if (s.Estado == Servidor.EstadoServidor.Vacio)
+                    {
+                        bool falta = false, mete = false;
+                        foreach (var d in s.FaltanParaInstalar) { falta = true; mete |= d == lleva; pide.Add((d, d == lleva)); }
+                        if (!falta) Trabajar(j, "llave", default, s.Progreso); else if (mete) Mas(j, E, "meter", lleva);
+                        return;
+                    }
+                    if (!s.Roto) return;
+                    if (s.AlInstante) { Trabajar(j, IconoDe.Dibujo("rayo", Tema.Acento), default, s.Progreso); return; }
+                    if (s.PiezaPuesta && !s.Averia.herramienta && !s.EnLlamas) { Trabajar(j, s.Doble ? "gente" : "llave", default, s.Progreso); return; }
+                    bool sirve = s.Sirve(lleva);
+                    if (s.Averia.herramienta || s.EnLlamas)
+                    {
+                        if (sirve) Trabajar(j, s.EnLlamas ? "llama" : "llave", lleva, s.Progreso); else pide.Add((s.Averia.pieza, false));
+                        return;
+                    }
+                    if (sirve) Mas(j, E, "meter", lleva); else pide.Add((s.Averia.pieza, false));
+                    return;
+                case Dispensador d:
+                    if (!d.objeto) return;
+                    if (lleva && lleva.contenidoCaja) { if (lleva.contenidoCaja == d.objeto) Mas(j, E, "meter", lleva); else pide.Add((d.objeto, false)); return; }
+                    if (!j.ConCarrito && lleva == d.objeto) { Mas(j, E, "meter", lleva); return; }
+                    if (j.PuedeCoger) { if (d.Ilimitado || d.existencias > 0) Mas(j, E, "mano", d.objeto); else pide.Add((IconoDe.Dibujo("tienda", Tema.Peligro), false)); }
+                    return;
+                case Charco c:
+                    if (c.EsPapel) Trabajar(j, "papel", default, c.Hecho);
+                    else if (lleva && lleva == c.fregona) Trabajar(j, "gota", lleva, c.Hecho);
+                    else if (c.fregona) pide.Add((c.fregona, false));
+                    return;
+                case CableSuelo _: Mas(j, E, "mano"); return;
+                case CuadroElectrico _: if (GestorEnergia.Instancia && GestorEnergia.Instancia.Apagon) Trabajar(j, IconoDe.Dibujo("rayo", Tema.Acento)); return;
+                case Telefono t: if (t.Sonando) Trabajar(j, "telefono"); return;
+                case Impresora im: if (im.Atascada) Trabajar(j, "llave", default, im.Progreso); return;
+                case Carrito _: if (!lleva) Mas(j, E, "carro"); return;
+                case Papelera _: if (lleva) Mas(j, E, "reciclar", lleva); return;
+                case Cafetera _: Mas(j, E, "cafe"); return;
+                case PuestoVendedor _: Mas(j, E, "tienda"); return;
+                case PuestoContratar _: Mas(j, E, "gente"); return;
+                case Furgoneta f: if (f.Cajas > 0 && f.Estado == Furgoneta.Fase.Aparcada && j.PuedeCoger) Mas(j, E, "mano", IconoDe.Dibujo("caja", Tema.Hex(0xD9A25C))); return;
+                case CajaMaterial cm: if (cm.Cantidad > 0 && j.PuedeCoger) Mas(j, E, "mano", IconoDe.Dibujo("caja", Tema.Hex(0xD9A25C))); return;
+                case OrdenadorPizarra pc:
+                    if (!pc.Colgado) return;
+                    if (pc.TienePendrive) Trabajar(j, "llave", default, pc.Hecho);
+                    else if (lleva && lleva == GestorPizarra.Pendrive) Mas(j, E, "meter", lleva);
+                    else pide.Add((GestorPizarra.Pendrive, false));
+                    return;
+                case EstacionProceso p:
+                    if (dentro)
+                    {
+                        if (p.manual && p.Acepta(dentro)) Trabajar(j, "llave", default, p.Hecho);
+                        if (j.PuedeCoger) Mas(j, E, "mano", dentro);
+                    }
+                    else if (lleva && p.Acepta(lleva)) Mas(j, E, "meter", lleva);
+                    else foreach (var x in p.procesos) if (x && x.estacion == p.tipo && x.entrada && x.salida) { pide.Add((x.entrada, false)); break; }
+                    return;
+                default:
+                    if (dentro) { if (j.PuedeCoger) Mas(j, E, "mano", dentro); }
+                    else if (lleva && e.Acepta(lleva)) Mas(j, E, "meter", lleva);
+                    return;
+            }
+        }
 
         GUIStyle[] powerSt;
         /// <summary>Power-ups: cartel grande al activar uno y, abajo, los que están activos con lo que les queda.</summary>
@@ -604,7 +699,7 @@ namespace TallerInformatico
             for (int i = 0; i < PowerUps.Cantidad; i++) if (pu.Restante((PowerUps.Tipo)i) > 0) n++;
             if (n == 0) return;
             const float lado = 86, hueco = 14;
-            float x = W / 2 - (n * (lado + hueco) - hueco) / 2, y = H - (Logros.TiempoUltimo > 0 ? 412 : 322);
+            float x = W / 2 - (n * (lado + hueco) - hueco) / 2, y = H - (Logros.TiempoUltimo > 0 ? 444 : 336);
             for (int i = 0; i < PowerUps.Cantidad; i++)
             {
                 float queda = pu.Restante((PowerUps.Tipo)i);
@@ -634,7 +729,9 @@ namespace TallerInformatico
             Tema.Placa(new Rect(r.x - 8, r.y - 40, r.width + 16, r.height + 48), Tema.Panel);
             GUI.DrawTexture(r, img, ScaleMode.ScaleAndCrop, false);
             if (Mathf.Repeat(Time.unscaledTime, 1f) < 0.6f) Tema.Caja(new Rect(r.x + 6, r.y - 25, 12, 12), Tema.Peligro, 6);
-            Etiq(new Rect(r.x + 28, r.y - 33, an - 36, 28), f.Estado == Furgoneta.Fase.Aparcada ? $"Cajas por descargar: {f.Cajas}" : "CÁMARA DEL MUELLE", pequeno);
+            Tema.Icono(new Rect(r.x + 28, r.y - 34, 30, 30), "furgoneta", Tema.Tinta);
+            if (f.Estado == Furgoneta.Fase.Aparcada)
+                for (int i = 0; i < Mathf.Min(f.Cajas, 14); i++) Tema.Icono(new Rect(r.x + 70 + i * 26, r.y - 30, 22, 22), "caja", Tema.Hex(0xD9A25C));
         }
 
         /// <summary>Marcas de los compañeros: aro del color de quien la pone sobre el sitio (o en el borde, si no se ve).</summary>
@@ -665,13 +762,13 @@ namespace TallerInformatico
                 GUI.color = Tema.ConAlfa(m.color, alfa); GUI.DrawTexture(new Rect(c.x - 21, c.y - 21, 42, 42), flecha);
                 GUI.matrix = antes;
                 GUI.color = new Color(1, 1, 1, alfa);
-                string texto = Idioma.T(m.texto);
-                float an = Mathf.Max(avisoSt.CalcSize(new GUIContent(texto)).x, avisoSt.CalcSize(new GUIContent(m.quien)).x) + 28;
-                var r = new Rect(Mathf.Clamp(px - an / 2, 10, W - an - 10), c.y - 74, an, 44);
-                Tema.Caja(r, Tema.ConAlfa(Tema.Fondo, 0.85f * alfa));
-                Tema.Caja(new Rect(r.x, r.y + 6, 4, r.height - 12), Tema.ConAlfa(m.color, alfa), 2);
-                GUI.Label(new Rect(r.x + 14, r.y + 2, an, 20), m.quien, avisoSt);
-                GUI.Label(new Rect(r.x + 14, r.y + 21, an, 20), texto, avisoSt);
+                var que = IconoDe.En(m.pos);
+                if (!que.Hay) que = "senalar";
+                float an = avisoSt.CalcSize(new GUIContent(m.quien)).x + 62;
+                var r = new Rect(Mathf.Clamp(px - an / 2, 10, W - an - 10), c.y - 78, an, 44);
+                Tema.Caja(new Rect(r.x + 18, r.y + 7, r.width - 18, 30), Tema.ConAlfa(Tema.Fondo, 0.85f * alfa), 6);
+                Tema.Disco(new Vector2(r.x + 22, r.y + 22), 44, que, m.color, 3, alfa);
+                GUI.Label(new Rect(r.x + 50, r.y + 7, an, 30), m.quien, avisoSt);
                 GUI.color = antesC;
             }
         }
@@ -755,7 +852,7 @@ namespace TallerInformatico
         static Vector2 FueraDePaneles(float px, float py, float W, float H, Rect cr)
         {
             if (cr.width < 0.99f) return new Vector2(px, py);   // pantalla partida: cada mitad es estrecha
-            if (px > W - 440 && (py < 350 || py > H - 400)) px = W - 440;
+            if (px > W - 520 && (py < 350 || py > H - 450)) px = W - 520;
             if (px < 520 && py < 400) px = 520;
             return new Vector2(px, Mathf.Clamp(py, 250, H - 250));
         }
@@ -794,7 +891,8 @@ namespace TallerInformatico
                 GUI.color = col;
                 GUI.DrawTexture(new Rect(px - 22, py - 22, 44, 44), flecha);
                 GUI.matrix = antes; GUI.color = antesC;
-                Etiq(new Rect(px - 80, py + (d.y > 0 ? 22 : -48), 160, 26), s.nombreServidor, pequenoCentro);
+                var hacia = new Vector2(d.x, -d.y).normalized;   // la foto de lo que pide, por dentro de la flecha
+                Tema.Disco(new Vector2(px, py) - hacia * 50f, 54, IconoDe.Averia(s), IconoDe.Urgencia(s), 3.5f);
             }
         }
 
@@ -1303,20 +1401,34 @@ namespace TallerInformatico
         void PaginaGuia(float W, float H, System.Action volver)
         {
             EstilosMenu();
-            Cabecera(W, H, "GUÍA DE OBJETOS", "libro");
+            Cabecera(W, H, guiaIconos ? "GUÍA DE ICONOS" : "GUÍA DE OBJETOS", "libro");
             var fichas = GuiaObjetos.Fichas;
-            const float ancho = 720, alto = 82, sep = 8;
-            int filas = (fichas.Length + 1) / 2;
-            for (int i = 0; i < fichas.Length; i++)
+            int n = guiaIconos ? GuiaObjetos.Iconos.Length : fichas.Length, filas = (n + 1) / 2;
+            const float ancho = 720, sep = 8;
+            float alto = Mathf.Min(82, (H - 144 - 92) / filas - sep);   // que los botones de abajo quepan siempre
+            for (int i = 0; i < n; i++)
             {
                 var r = new Rect(W / 2 - ancho - 10 + (i / filas) * (ancho + 20), 144 + (i % filas) * (alto + sep), ancho, alto);
                 Caja(r, Tema.Panel);
-                Tema.Pieza(new Rect(r.x + 10, r.y + 9, 66, 64), GuiaObjetos.DefDe(fichas[i]), GuiaObjetos.ColorDe(fichas[i]));
+                var q = new Rect(r.x + 10, r.y + 8, 66, alto - 16);
+                if (guiaIconos)
+                {
+                    var g = GuiaObjetos.Iconos[i];
+                    Tema.Ranura(q);
+                    Tema.Icono(new Rect(q.x + 14, q.y + (q.height - 38) / 2, 38, 38), g.icono, g.color);
+                    Etiq(new Rect(r.x + 90, r.y + 6, ancho - 106, 30), g.nombre, normal);
+                    Etiq(new Rect(r.x + 90, r.y + 34, ancho - 106, 42), g.texto, pequeno);
+                    continue;
+                }
+                Tema.Pieza(q, GuiaObjetos.DefDe(fichas[i]), GuiaObjetos.ColorDe(fichas[i]));
                 Etiq(new Rect(r.x + 90, r.y + 6, ancho - 106, 30), fichas[i].nombre, normal);
-                Etiq(new Rect(r.x + 90, r.y + 36, ancho - 106, 44), fichas[i].texto, pequeno);
+                Etiq(new Rect(r.x + 90, r.y + 34, ancho - 106, 42), fichas[i].texto, pequeno);
             }
-            if (Boton(new Rect(W / 2 - 160, 144 + filas * (alto + sep) + 12, 320, 60), "Volver")) volver();
+            float yb = 144 + filas * (alto + sep) + 12;
+            if (Boton(new Rect(W / 2 - 330, yb, 320, 60), "Volver")) { guiaIconos = false; volver(); }
+            if (Boton(new Rect(W / 2 + 10, yb, 320, 60), guiaIconos ? "Ver los objetos" : "Ver los iconos")) guiaIconos = !guiaIconos;
         }
+        bool guiaIconos;
 
         void PaginaLogros(float W, float H)
         {
@@ -1442,49 +1554,6 @@ namespace TallerInformatico
                 Tema.Marco(r, sel ? Tema.AcentoOscuro : Tema.Panel, sel ? Oro : Tema.Linea);
                 Etiq(new Rect(r.x, r.y + 6, r.width, 40), Bailes.Nombres[i - 1], sel ? oroCentroTitulo : centrado);
                 Etiq(new Rect(r.x, r.y + 44, r.width, 26), i.ToString(), pequenoCentro);
-            }
-        }
-
-        /// <summary>Texto de ayuda según lo que hay en el punto de mira.</summary>
-        static string Ayuda(Jugador j)
-        {
-            var e = j.Mirando;
-            if (!e) return "";
-            string lleva = j.Lleva ? j.Lleva.Def.nombre : null;
-            switch (e)
-            {
-                case Servidor s:
-                    if (s.Estado == Servidor.EstadoServidor.Vacio)
-                        return s.FaltanParaInstalar.Any() ? $"{s.nombreServidor}: falta {string.Join(", ", s.FaltanParaInstalar.Select(p => p.nombre))}" + (lleva != null ? "\n[E] meter " + lleva : "")
-                                                          : $"{s.nombreServidor}: [Clic] montar servidor";
-                    if (!s.Roto) return $"{s.nombreServidor}: funciona";
-                    if (s.AlInstante) return $"{s.nombreServidor}: {s.Averia.nombre}\n[Clic] reparar al instante";
-                    if (s.Averia.herramienta) return $"{s.nombreServidor}: {s.Averia.nombre}\n[Clic] reparar con {s.Averia.pieza.nombre} en la mano";
-                    if (s.Doble && s.PiezaPuesta) return $"{s.nombreServidor}: {s.Averia.nombre}\n[Clic] reparar entre dos";
-                    if (!s.PiezaPuesta) return $"{s.nombreServidor}: {s.Averia.nombre}\n" + (lleva != null ? $"[E] meter {lleva}" : $"necesita {s.Averia.pieza.nombre}");
-                    return $"{s.nombreServidor}: {s.Averia.nombre}\n[Clic] reparar";
-                case Dispensador d:
-                    return lleva == null ? $"[E] coger {d.objeto.nombre}" : (d.objeto == j.Lleva.Def ? $"[E] devolver {lleva}" : d.objeto.nombre);
-                case Charco _:
-                    return lleva == "Fregona" ? "[Clic] fregar" : "Charco: trae la fregona";
-                case CableSuelo _:
-                    return "[E] recoger el cable";
-                case CuadroElectrico _:
-                    return GestorEnergia.Instancia && GestorEnergia.Instancia.Apagon ? "[Clic] rearmar la luz" : "Cuadro eléctrico";
-                case Carrito _:
-                    return lleva == null ? "[E] empujar el carrito" : "Suelta lo que llevas para empujar el carrito";
-                case EnSuelo s2:
-                    return s2.Contenido ? $"[E] coger {s2.Contenido.Def.nombre}" : "";
-                case Papelera _:
-                    return lleva != null ? $"[E] reciclar {lleva}" : "Reciclaje";
-                case Telefono t:
-                    return t.Sonando ? "[Clic] atender la llamada" : "Teléfono del jefe";
-                case EstacionProceso p:
-                    if (p.Contenido) return p.manual ? $"{p.Contenido.Def.nombre}\n[Clic] trabajar · [E] coger" : $"[E] coger {p.Contenido.Def.nombre}";
-                    return lleva != null ? $"[E] dejar {lleva}" : "Vacía";
-                default:
-                    if (e.Contenido) return lleva == null ? $"[E] coger {e.Contenido.Def.nombre}" : "";
-                    return lleva != null ? $"[E] dejar {lleva}" : "";
             }
         }
     }

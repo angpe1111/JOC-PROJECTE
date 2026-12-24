@@ -92,10 +92,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: JoanRamon
       objectReference: {fileID: 0}
-    - target: {fileID: 2794112940431277657, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 98cf0ffa9a3611f49948196ab539546d, type: 2}
     - target: {fileID: 5866666021909216657, guid: 84241c285ff55454ba2c2cb73fcd3a31, type: 3}
       propertyPath: m_Controller
       value: 

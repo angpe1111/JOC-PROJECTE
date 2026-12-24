@@ -42,6 +42,29 @@ namespace TallerInformatico
             new Ficha("Café", "De la máquina del pasillo. Vas más rápido durante 10 segundos.", null, new Color(0.45f, 0.28f, 0.16f)),
         };
 
+        /// <summary>Qué significa cada dibujo de los carteles, las teclas y el minimapa.</summary>
+        public static readonly (string icono, Color color, string nombre, string texto)[] Iconos =
+        {
+            ("llave", Tema.Acento, "Reparar", "Mantén la tecla, o el clic izquierdo, hasta que se cierre el aro."),
+            ("reloj", Tema.Ok, "El aro", "Se vacía con el tiempo que queda. En azul, lo que llevas reparado."),
+            ("mano", Tema.Tinta, "Coger", "Coge lo que se ve al lado del dibujo."),
+            ("meter", Tema.Tinta, "Meter o dejar", "Pon la pieza en el equipo, la mesa o la estantería."),
+            ("soltar", Tema.Tinta, "Soltar", "Deja en el suelo lo que llevas."),
+            ("gente", Tema.Info, "Hacen falta dos", "Esa avería se repara entre dos a la vez."),
+            ("escalera", Tema.Crema, "Está en alto", "Trae la escalera y súbete para llegar."),
+            ("llama", Tema.Hex(0xFF8A2A), "Fuego", "Apágalo con el extintor antes de reparar."),
+            ("aviso", Tema.Peligro, "Caído", "Se ha acabado el tiempo: arréglalo cuanto antes."),
+            ("tienda", Tema.Peligro, "No quedan", "Pídelas al encargado del muelle."),
+            ("caja", Tema.Hex(0xD9A25C), "Caja del pedido", "Vacíala en la estantería de la pieza que enseña."),
+            ("cruz", Tema.Peligro, "Pieza rota", "Ya no sirve: tírala al reciclaje."),
+            ("sistema", Tema.Info, "SSD con SO", "El disco que ya ha pasado por la clonadora."),
+            ("escudo", Tema.Ok, "USB de seguridad", "El USB que ya está grabado."),
+            ("rayo", Tema.Acento, "Corriente", "Rearma el cuadro eléctrico cuando se va la luz."),
+            ("hackear", Tema.Tinta, "A distancia", "Raúl arregla un equipo sin ir hasta él."),
+            ("senalar", Tema.Tinta, "Señalar", "Enseña un sitio a tus compañeros."),
+            ("corona", Tema.Acento, "Cliente VIP", "Ese equipo vale más: que no se caiga."),
+        };
+
         /// <summary>El objeto de la ficha, para su foto (null si no es algo que se lleve).</summary>
         public static ObjetoDef DefDe(Ficha f)
         {

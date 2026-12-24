@@ -36,7 +36,7 @@ ModelImporter:
       takeName: Raul_Rig|Andar
       internalID: 2166433374523795306
       firstFrame: 0
-      lastFrame: 17
+      lastFrame: 21
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -65,7 +65,7 @@ ModelImporter:
       takeName: Raul_Rig|Baile_67
       internalID: -3584802713394412316
       firstFrame: 0
-      lastFrame: 40
+      lastFrame: 50
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -94,7 +94,7 @@ ModelImporter:
       takeName: Raul_Rig|Baile_Caballito
       internalID: -4625325181784714585
       firstFrame: 0
-      lastFrame: 84
+      lastFrame: 106
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -123,7 +123,7 @@ ModelImporter:
       takeName: Raul_Rig|Baile_Giro
       internalID: 6762232209200808264
       firstFrame: 0
-      lastFrame: 74
+      lastFrame: 93
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -152,36 +152,7 @@ ModelImporter:
       takeName: Raul_Rig|Baile_Gusano
       internalID: -6131827742556706647
       firstFrame: 0
-      lastFrame: 36
-      wrapMode: 0
-      orientationOffsetY: 0
-      level: 0
-      cycleOffset: 0
-      loop: 0
-      hasAdditiveReferencePose: 0
-      loopTime: 1
-      loopBlend: 0
-      loopBlendOrientation: 1
-      loopBlendPositionY: 1
-      loopBlendPositionXZ: 1
-      keepOriginalOrientation: 1
-      keepOriginalPositionY: 1
-      keepOriginalPositionXZ: 1
-      heightFromFeet: 0
-      mirror: 0
-      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
-      curves: []
-      events: []
-      transformMask: []
-      maskType: 3
-      maskSource: {instanceID: 0}
-      additiveReferencePoseFrame: 0
-    - serializedVersion: 16
-      name: Baile_Ola
-      takeName: Raul_Rig|Baile_Ola
-      internalID: 7179907294908911462
-      firstFrame: 0
-      lastFrame: 40
+      lastFrame: 45
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -210,7 +181,7 @@ ModelImporter:
       takeName: Raul_Rig|Baile_Pantallazo
       internalID: 1827649627057604674
       firstFrame: 0
-      lastFrame: 113
+      lastFrame: 141
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -239,7 +210,7 @@ ModelImporter:
       takeName: Raul_Rig|Baile_Pollo
       internalID: -2926751866266312549
       firstFrame: 0
-      lastFrame: 81
+      lastFrame: 101
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -268,7 +239,7 @@ ModelImporter:
       takeName: Raul_Rig|Baile_Rebote
       internalID: 3253294039159019407
       firstFrame: 0
-      lastFrame: 44
+      lastFrame: 55
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -297,7 +268,7 @@ ModelImporter:
       takeName: Raul_Rig|Baile_Reiniciar
       internalID: 8049328021851000319
       firstFrame: 0
-      lastFrame: 122
+      lastFrame: 153
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -326,36 +297,7 @@ ModelImporter:
       takeName: Raul_Rig|Baile_Robot
       internalID: -4304213485492423597
       firstFrame: 0
-      lastFrame: 96
-      wrapMode: 0
-      orientationOffsetY: 0
-      level: 0
-      cycleOffset: 0
-      loop: 0
-      hasAdditiveReferencePose: 0
-      loopTime: 1
-      loopBlend: 0
-      loopBlendOrientation: 1
-      loopBlendPositionY: 1
-      loopBlendPositionXZ: 1
-      keepOriginalOrientation: 1
-      keepOriginalPositionY: 1
-      keepOriginalPositionXZ: 1
-      heightFromFeet: 0
-      mirror: 0
-      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
-      curves: []
-      events: []
-      transformMask: []
-      maskType: 3
-      maskSource: {instanceID: 0}
-      additiveReferencePoseFrame: 0
-    - serializedVersion: 16
-      name: Baile_Saltitos
-      takeName: Raul_Rig|Baile_Saltitos
-      internalID: 7352906982836370428
-      firstFrame: 0
-      lastFrame: 24
+      lastFrame: 120
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -384,7 +326,7 @@ ModelImporter:
       takeName: Raul_Rig|Caminar_Llevando
       internalID: 2267084741816483902
       firstFrame: 0
-      lastFrame: 17
+      lastFrame: 21
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -413,7 +355,7 @@ ModelImporter:
       takeName: Raul_Rig|Celebrar
       internalID: 3334967900749024390
       firstFrame: 0
-      lastFrame: 86
+      lastFrame: 108
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -442,7 +384,7 @@ ModelImporter:
       takeName: Raul_Rig|Correr
       internalID: 5809348596968482003
       firstFrame: 0
-      lastFrame: 12
+      lastFrame: 15
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -471,7 +413,7 @@ ModelImporter:
       takeName: Raul_Rig|Esc_Ariete
       internalID: 7673315185099640413
       firstFrame: 0
-      lastFrame: 29
+      lastFrame: 36
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -500,7 +442,7 @@ ModelImporter:
       takeName: Raul_Rig|Esc_Decidido
       internalID: -151571266914044509
       firstFrame: 0
-      lastFrame: 25
+      lastFrame: 32
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -529,7 +471,7 @@ ModelImporter:
       takeName: Raul_Rig|Esc_Espuma
       internalID: 4773362978573158006
       firstFrame: 0
-      lastFrame: 29
+      lastFrame: 36
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -558,7 +500,7 @@ ModelImporter:
       takeName: Raul_Rig|Esc_Golpe
       internalID: 5448751023150705416
       firstFrame: 0
-      lastFrame: 38
+      lastFrame: 48
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -587,7 +529,7 @@ ModelImporter:
       takeName: Raul_Rig|Esc_Hombro
       internalID: -3661201612387283640
       firstFrame: 0
-      lastFrame: 25
+      lastFrame: 32
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -616,7 +558,7 @@ ModelImporter:
       takeName: Raul_Rig|Patinar
       internalID: -7665601970263891495
       firstFrame: 0
-      lastFrame: 19
+      lastFrame: 24
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -645,7 +587,7 @@ ModelImporter:
       takeName: Raul_Rig|Quieto
       internalID: 7125156087374752681
       firstFrame: 0
-      lastFrame: 120
+      lastFrame: 150
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -674,7 +616,7 @@ ModelImporter:
       takeName: Raul_Rig|Reparar
       internalID: 8462468815227861817
       firstFrame: 0
-      lastFrame: 58
+      lastFrame: 72
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -703,7 +645,7 @@ ModelImporter:
       takeName: Raul_Rig|Saltar
       internalID: -5229053357287295157
       firstFrame: 0
-      lastFrame: 20
+      lastFrame: 24
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -732,7 +674,7 @@ ModelImporter:
       takeName: Raul_Rig|Saludar
       internalID: 7525966654652185251
       firstFrame: 0
-      lastFrame: 58
+      lastFrame: 72
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -761,7 +703,7 @@ ModelImporter:
       takeName: Raul_Rig|Tropezar
       internalID: 6563180646602407453
       firstFrame: 0
-      lastFrame: 30
+      lastFrame: 38
       wrapMode: 0
       orientationOffsetY: 0
       level: 0

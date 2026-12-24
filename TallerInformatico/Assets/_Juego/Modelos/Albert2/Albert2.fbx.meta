@@ -36,7 +36,7 @@ ModelImporter:
       takeName: Albert2_Rig|Andar
       internalID: 2482533716400207688
       firstFrame: 0
-      lastFrame: 52
+      lastFrame: 21
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -65,7 +65,7 @@ ModelImporter:
       takeName: Albert2_Rig|Baile_67
       internalID: 3590092928253405895
       firstFrame: 0
-      lastFrame: 40
+      lastFrame: 50
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -94,7 +94,7 @@ ModelImporter:
       takeName: Albert2_Rig|Baile_Caballito
       internalID: -9172712610367957691
       firstFrame: 0
-      lastFrame: 84
+      lastFrame: 106
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -123,7 +123,7 @@ ModelImporter:
       takeName: Albert2_Rig|Baile_Giro
       internalID: 7197396064353986026
       firstFrame: 0
-      lastFrame: 74
+      lastFrame: 93
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -152,36 +152,7 @@ ModelImporter:
       takeName: Albert2_Rig|Baile_Gusano
       internalID: -2025427441512006465
       firstFrame: 0
-      lastFrame: 36
-      wrapMode: 0
-      orientationOffsetY: 0
-      level: 0
-      cycleOffset: 0
-      loop: 0
-      hasAdditiveReferencePose: 0
-      loopTime: 1
-      loopBlend: 0
-      loopBlendOrientation: 1
-      loopBlendPositionY: 1
-      loopBlendPositionXZ: 1
-      keepOriginalOrientation: 1
-      keepOriginalPositionY: 1
-      keepOriginalPositionXZ: 1
-      heightFromFeet: 0
-      mirror: 0
-      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
-      curves: []
-      events: []
-      transformMask: []
-      maskType: 3
-      maskSource: {instanceID: 0}
-      additiveReferencePoseFrame: 0
-    - serializedVersion: 16
-      name: Baile_Ola
-      takeName: Albert2_Rig|Baile_Ola
-      internalID: 1632370904154453935
-      firstFrame: 0
-      lastFrame: 40
+      lastFrame: 45
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -210,7 +181,7 @@ ModelImporter:
       takeName: Albert2_Rig|Baile_Pantallazo
       internalID: 5296856269837942051
       firstFrame: 0
-      lastFrame: 113
+      lastFrame: 141
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -239,7 +210,7 @@ ModelImporter:
       takeName: Albert2_Rig|Baile_Pollo
       internalID: 1162296264992579752
       firstFrame: 0
-      lastFrame: 81
+      lastFrame: 101
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -268,7 +239,7 @@ ModelImporter:
       takeName: Albert2_Rig|Baile_Rebote
       internalID: -4000478926198828989
       firstFrame: 0
-      lastFrame: 44
+      lastFrame: 55
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -297,7 +268,7 @@ ModelImporter:
       takeName: Albert2_Rig|Baile_Reiniciar
       internalID: 8579963031823297378
       firstFrame: 0
-      lastFrame: 122
+      lastFrame: 153
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -326,36 +297,7 @@ ModelImporter:
       takeName: Albert2_Rig|Baile_Robot
       internalID: 4388122061128287625
       firstFrame: 0
-      lastFrame: 96
-      wrapMode: 0
-      orientationOffsetY: 0
-      level: 0
-      cycleOffset: 0
-      loop: 0
-      hasAdditiveReferencePose: 0
-      loopTime: 1
-      loopBlend: 0
-      loopBlendOrientation: 1
-      loopBlendPositionY: 1
-      loopBlendPositionXZ: 1
-      keepOriginalOrientation: 1
-      keepOriginalPositionY: 1
-      keepOriginalPositionXZ: 1
-      heightFromFeet: 0
-      mirror: 0
-      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
-      curves: []
-      events: []
-      transformMask: []
-      maskType: 3
-      maskSource: {instanceID: 0}
-      additiveReferencePoseFrame: 0
-    - serializedVersion: 16
-      name: Baile_Saltitos
-      takeName: Albert2_Rig|Baile_Saltitos
-      internalID: -6159196769921643606
-      firstFrame: 0
-      lastFrame: 24
+      lastFrame: 120
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -384,7 +326,7 @@ ModelImporter:
       takeName: Albert2_Rig|Caminar_Llevando
       internalID: -65061340284967919
       firstFrame: 0
-      lastFrame: 17
+      lastFrame: 21
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -413,7 +355,7 @@ ModelImporter:
       takeName: Albert2_Rig|Celebrar
       internalID: 5133146366509147940
       firstFrame: 0
-      lastFrame: 86
+      lastFrame: 108
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -442,7 +384,7 @@ ModelImporter:
       takeName: Albert2_Rig|Correr
       internalID: -5048429166349307682
       firstFrame: 0
-      lastFrame: 18
+      lastFrame: 15
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -471,7 +413,7 @@ ModelImporter:
       takeName: Albert2_Rig|Esc_Ariete
       internalID: -1602859785867592385
       firstFrame: 0
-      lastFrame: 29
+      lastFrame: 36
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -500,7 +442,7 @@ ModelImporter:
       takeName: Albert2_Rig|Esc_Decidido
       internalID: -2440013296620620513
       firstFrame: 0
-      lastFrame: 25
+      lastFrame: 32
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -529,7 +471,7 @@ ModelImporter:
       takeName: Albert2_Rig|Esc_Espuma
       internalID: 6379901792254717644
       firstFrame: 0
-      lastFrame: 29
+      lastFrame: 36
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -558,7 +500,7 @@ ModelImporter:
       takeName: Albert2_Rig|Esc_Golpe
       internalID: 244578824266914054
       firstFrame: 0
-      lastFrame: 38
+      lastFrame: 48
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -587,7 +529,7 @@ ModelImporter:
       takeName: Albert2_Rig|Esc_Hombro
       internalID: 3950008935883742695
       firstFrame: 0
-      lastFrame: 25
+      lastFrame: 32
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -616,7 +558,7 @@ ModelImporter:
       takeName: Albert2_Rig|Patinar
       internalID: 2406228654810164095
       firstFrame: 0
-      lastFrame: 19
+      lastFrame: 24
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -645,7 +587,7 @@ ModelImporter:
       takeName: Albert2_Rig|Quieto
       internalID: -4712284665258497467
       firstFrame: 0
-      lastFrame: 60
+      lastFrame: 150
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -674,7 +616,7 @@ ModelImporter:
       takeName: Albert2_Rig|Reparar
       internalID: 5371271312314035558
       firstFrame: 0
-      lastFrame: 48
+      lastFrame: 60
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -703,7 +645,7 @@ ModelImporter:
       takeName: Albert2_Rig|Saltar
       internalID: 501732786030287202
       firstFrame: 0
-      lastFrame: 20
+      lastFrame: 24
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -732,7 +674,7 @@ ModelImporter:
       takeName: Albert2_Rig|Saludar
       internalID: 3095878453229627195
       firstFrame: 0
-      lastFrame: 58
+      lastFrame: 72
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -761,7 +703,7 @@ ModelImporter:
       takeName: Albert2_Rig|Tropezar
       internalID: -3861092084425426012
       firstFrame: 0
-      lastFrame: 30
+      lastFrame: 38
       wrapMode: 0
       orientationOffsetY: 0
       level: 0

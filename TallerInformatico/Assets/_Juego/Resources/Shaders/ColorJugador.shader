@@ -3,6 +3,7 @@
 //  1) Cambia la ropa por el color elegido. O se tiñe todo el material (_Todo = 1, p. ej. la sudadera de Poxe)
 //     o solo los píxeles de un tono concreto (_TonoClave, p. ej. la camiseta verde oliva de Albert).
 //     Se conserva la luz y la sombra de la tela: solo cambian el tono y la saturación.
+//     Lo que en la textura tiene el alfa a 0 (los estampados) se queda como está.
 //  2) Un borde de luz del color del jugador (efecto "fresnel"), para reconocerlo de lejos y desde arriba.
 Shader "Taller/ColorJugador"
 {
@@ -66,7 +67,7 @@ Shader "Taller/ColorJugador"
             float d = abs(hsv.x - _TonoClave);
             d = min(d, 1.0 - d);   // el tono da la vuelta (0 y 1 son el mismo rojo)
             float esRopa = (1.0 - smoothstep(_Rango * 0.6, _Rango, d)) * smoothstep(0.12, 0.25, hsv.y);
-            float mascara = max(_Todo, esRopa) * _Fuerza;
+            float mascara = max(_Todo, esRopa) * _Fuerza * c.a;   // el estampado de la camiseta (transparente en la textura) no se tiñe
 
             // el color del jugador, con la luz y la sombra de la tela original
             float3 j = RgbAHsv(_ColorJugador.rgb);

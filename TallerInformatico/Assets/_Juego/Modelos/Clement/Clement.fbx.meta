@@ -36,7 +36,7 @@ ModelImporter:
       takeName: Clement_Rig|Andar
       internalID: 1844535954295081298
       firstFrame: 0
-      lastFrame: 17
+      lastFrame: 21
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -65,7 +65,7 @@ ModelImporter:
       takeName: Clement_Rig|Baile_67
       internalID: -363464441120548550
       firstFrame: 0
-      lastFrame: 40
+      lastFrame: 50
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -94,7 +94,7 @@ ModelImporter:
       takeName: Clement_Rig|Baile_Caballito
       internalID: 8834031668584663258
       firstFrame: 0
-      lastFrame: 84
+      lastFrame: 106
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -123,7 +123,7 @@ ModelImporter:
       takeName: Clement_Rig|Baile_Giro
       internalID: -1121225753525798205
       firstFrame: 0
-      lastFrame: 74
+      lastFrame: 93
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -152,36 +152,7 @@ ModelImporter:
       takeName: Clement_Rig|Baile_Gusano
       internalID: 437372047637577606
       firstFrame: 0
-      lastFrame: 36
-      wrapMode: 0
-      orientationOffsetY: 0
-      level: 0
-      cycleOffset: 0
-      loop: 0
-      hasAdditiveReferencePose: 0
-      loopTime: 1
-      loopBlend: 0
-      loopBlendOrientation: 1
-      loopBlendPositionY: 1
-      loopBlendPositionXZ: 1
-      keepOriginalOrientation: 1
-      keepOriginalPositionY: 1
-      keepOriginalPositionXZ: 1
-      heightFromFeet: 0
-      mirror: 0
-      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
-      curves: []
-      events: []
-      transformMask: []
-      maskType: 3
-      maskSource: {instanceID: 0}
-      additiveReferencePoseFrame: 0
-    - serializedVersion: 16
-      name: Baile_Ola
-      takeName: Clement_Rig|Baile_Ola
-      internalID: 7199369391085531286
-      firstFrame: 0
-      lastFrame: 40
+      lastFrame: 45
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -210,7 +181,7 @@ ModelImporter:
       takeName: Clement_Rig|Baile_Pantallazo
       internalID: 5504690453634220191
       firstFrame: 0
-      lastFrame: 113
+      lastFrame: 141
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -239,7 +210,7 @@ ModelImporter:
       takeName: Clement_Rig|Baile_Pollo
       internalID: 1851044907459420101
       firstFrame: 0
-      lastFrame: 81
+      lastFrame: 101
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -268,7 +239,7 @@ ModelImporter:
       takeName: Clement_Rig|Baile_Rebote
       internalID: 1823807256946505944
       firstFrame: 0
-      lastFrame: 44
+      lastFrame: 55
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -297,7 +268,7 @@ ModelImporter:
       takeName: Clement_Rig|Baile_Reiniciar
       internalID: -3037812701877875074
       firstFrame: 0
-      lastFrame: 122
+      lastFrame: 153
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -326,36 +297,7 @@ ModelImporter:
       takeName: Clement_Rig|Baile_Robot
       internalID: -6019296451473563591
       firstFrame: 0
-      lastFrame: 96
-      wrapMode: 0
-      orientationOffsetY: 0
-      level: 0
-      cycleOffset: 0
-      loop: 0
-      hasAdditiveReferencePose: 0
-      loopTime: 1
-      loopBlend: 0
-      loopBlendOrientation: 1
-      loopBlendPositionY: 1
-      loopBlendPositionXZ: 1
-      keepOriginalOrientation: 1
-      keepOriginalPositionY: 1
-      keepOriginalPositionXZ: 1
-      heightFromFeet: 0
-      mirror: 0
-      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
-      curves: []
-      events: []
-      transformMask: []
-      maskType: 3
-      maskSource: {instanceID: 0}
-      additiveReferencePoseFrame: 0
-    - serializedVersion: 16
-      name: Baile_Saltitos
-      takeName: Clement_Rig|Baile_Saltitos
-      internalID: -5439842642459312650
-      firstFrame: 0
-      lastFrame: 24
+      lastFrame: 120
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -384,7 +326,7 @@ ModelImporter:
       takeName: Clement_Rig|Caminar_Llevando
       internalID: -1572717447568795011
       firstFrame: 0
-      lastFrame: 17
+      lastFrame: 21
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -413,7 +355,7 @@ ModelImporter:
       takeName: Clement_Rig|Celebrar
       internalID: -899044103068430725
       firstFrame: 0
-      lastFrame: 86
+      lastFrame: 108
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -442,7 +384,7 @@ ModelImporter:
       takeName: Clement_Rig|Correr
       internalID: -5025724859526279351
       firstFrame: 0
-      lastFrame: 12
+      lastFrame: 15
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -471,7 +413,7 @@ ModelImporter:
       takeName: Clement_Rig|Esc_Ariete
       internalID: -1448119541236789182
       firstFrame: 0
-      lastFrame: 29
+      lastFrame: 36
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -500,7 +442,7 @@ ModelImporter:
       takeName: Clement_Rig|Esc_Decidido
       internalID: 6998086820392990705
       firstFrame: 0
-      lastFrame: 25
+      lastFrame: 32
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -529,7 +471,7 @@ ModelImporter:
       takeName: Clement_Rig|Esc_Espuma
       internalID: 5163021126218819574
       firstFrame: 0
-      lastFrame: 29
+      lastFrame: 36
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -558,7 +500,7 @@ ModelImporter:
       takeName: Clement_Rig|Esc_Golpe
       internalID: -4287891575254752213
       firstFrame: 0
-      lastFrame: 38
+      lastFrame: 48
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -587,7 +529,7 @@ ModelImporter:
       takeName: Clement_Rig|Esc_Hombro
       internalID: -7823684472243181989
       firstFrame: 0
-      lastFrame: 25
+      lastFrame: 32
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -616,7 +558,7 @@ ModelImporter:
       takeName: Clement_Rig|Patinar
       internalID: 6247930551634019100
       firstFrame: 0
-      lastFrame: 19
+      lastFrame: 24
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -645,7 +587,7 @@ ModelImporter:
       takeName: Clement_Rig|Quieto
       internalID: 7191164126944260398
       firstFrame: 0
-      lastFrame: 120
+      lastFrame: 150
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -674,7 +616,7 @@ ModelImporter:
       takeName: Clement_Rig|Reparar
       internalID: 3056917092550623843
       firstFrame: 0
-      lastFrame: 77
+      lastFrame: 96
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -703,7 +645,7 @@ ModelImporter:
       takeName: Clement_Rig|Saltar
       internalID: 7205191310073642860
       firstFrame: 0
-      lastFrame: 20
+      lastFrame: 24
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -732,7 +674,7 @@ ModelImporter:
       takeName: Clement_Rig|Saludar
       internalID: 6453200279758931082
       firstFrame: 0
-      lastFrame: 58
+      lastFrame: 72
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -761,7 +703,7 @@ ModelImporter:
       takeName: Clement_Rig|Tropezar
       internalID: -3479515218588074531
       firstFrame: 0
-      lastFrame: 30
+      lastFrame: 38
       wrapMode: 0
       orientationOffsetY: 0
       level: 0

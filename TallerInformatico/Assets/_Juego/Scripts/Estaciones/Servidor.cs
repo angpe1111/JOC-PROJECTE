@@ -17,6 +17,8 @@ namespace TallerInformatico
         public enum EstadoServidor { Vacio, Funcionando, Averiado, Caido }
 
         public string nombreServidor = "SRV-01";
+        /// <summary>El nombre como lo lleva pintado en el techo: A5, SW-2...</summary>
+        public string Corto => nombreServidor.Replace("SRV-", "");
         public TipoDispositivo tipo = TipoDispositivo.Servidor;
         [Tooltip("Alto del armario (para colocar luces y textos)")]
         public float altura = 2f;
@@ -50,8 +52,6 @@ namespace TallerInformatico
 
         Renderer[] leds;
         EquipoSala aspecto;
-        TextMesh texto;
-        BarraProgreso barra;
         AveriaDef averiaAntesDelFuego;
         readonly List<ObjetoDef> faltan = new List<ObjetoDef>();
         readonly List<Objeto> puestas = new List<Objeto>();
@@ -70,7 +70,7 @@ namespace TallerInformatico
             return false;
         }
 
-        // ---- el equipo que tiene al lado cada jugador de este ordenador: solo ese enseña el texto entero ----
+        // ---- el equipo que tiene al lado cada jugador de este ordenador: su cartel se ve algo mayor ----
         static readonly List<Servidor> cercanos = new List<Servidor>();
         static int fotogramaCercanos = -1;
         bool EsCercano
@@ -104,18 +104,6 @@ namespace TallerInformatico
             }
         }
         Light luzAlarma;
-        GameObject etiquetaNombre;
-        float revisarNombre;
-
-        /// <summary>El nombre solo se ve en el equipo que se tiene al lado (los de una fila se amontonaban).</summary>
-        void VerNombre()
-        {
-            if (!etiquetaNombre || Time.time < revisarNombre) return;
-            revisarNombre = Time.time + 0.25f;
-            var local = Jugador.Local;
-            bool ver = !local || EsCercano && !Roto;   // averiado, su nombre ya sale abajo, con lo que necesita
-            if (etiquetaNombre.activeSelf != ver) etiquetaNombre.SetActive(ver);
-        }
         ParticleSystem chispas, humo, espuma;
         float tiempoEspuma;
         bool usoDestornillador;
@@ -138,9 +126,8 @@ namespace TallerInformatico
                     new Vector3(0.1f, 0.06f, 0.02f), Color.green).GetComponent<Renderer>();
             var oc = GetComponent<Ocultable>();
             if (oc && aspecto) oc.renderers = GetComponentsInChildren<Renderer>();   // que esconda el modelo nuevo, no el de la escena
-            texto = Paleta.Etiqueta(transform, "", new Vector3(0, altura + 0.55f, 0), 0.06f, new Color(1f, 0.85f, 0.2f));
-            if (!discreto) etiquetaNombre = Paleta.Etiqueta(transform, nombreServidor, new Vector3(0, altura + 0.25f, 0), 0.04f, new Color(0.7f, 0.9f, 1f)).gameObject;
-            barra = BarraProgreso.Crear(transform, new Vector3(0, altura + 0.9f, 0));
+            cartel = CartelIcono.Crear(transform, new Vector3(0, altura + 0.6f, 0), discreto ? 0.5f : 0.64f);
+            cartel.Mostrar(false);
 
             if (empiezaVacio)
             {
@@ -172,7 +159,7 @@ namespace TallerInformatico
         }
 
         // ------------------------------------------------------------------ averías
-        /// <summary>Hasta cuándo no se puede volver a averiar solo (lo ha reparado Clement).</summary>
+        /// <summary>Hasta cuándo no se puede volver a averiar solo (lo ha reparado Klemen).</summary>
         public float SinFalloHasta { get; private set; }
         public bool Protegido => Time.time < SinFalloHasta;
 
@@ -217,7 +204,7 @@ namespace TallerInformatico
             Progreso = 0;
             CrearLlamas();
             GestorPartida.Instancia?.CortarRacha();
-            GestorPartida.Instancia?.Aviso($"¡FUEGO en {nombreServidor}! Trae el extintor");
+            GestorPartida.Instancia?.Aviso($"[llama] {Corto} [flecha] [p:{incendio.pieza.nombre}]");
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Alarma, transform.position);
         }
 
@@ -240,7 +227,7 @@ namespace TallerInformatico
             if (Estado == EstadoServidor.Vacio) { PulsarInstalacion(j); return; }
             if (!Roto)
             {
-                if (j.Lleva != null) GestorPartida.Instancia?.Aviso($"{nombreServidor} funciona bien");
+                if (j.Lleva != null) GestorPartida.Instancia?.Aviso($"{Corto} [hecho]");
                 return;
             }
             if (EnLlamas)
@@ -249,22 +236,22 @@ namespace TallerInformatico
                 {
                     // Pulsar E con el extintor también rocía espuma y ayuda a apagar el fuego
                     Trabajar(j, 0.45f);
-                    if (EnLlamas) GestorPartida.Instancia?.Aviso("Mantén F (o clic izq.) para apagar el fuego con el extintor");
+                    if (EnLlamas) GestorPartida.Instancia?.Aviso($"[t:Reparar] [p:{Averia.pieza.nombre}] [flecha] [llama]");
                 }
                 else
                 {
-                    GestorPartida.Instancia?.Aviso("¡Coge el extintor (E) para apagar el fuego!");
+                    GestorPartida.Instancia?.Aviso($"[llama] {Corto} [flecha] [p:{Averia.pieza.nombre}]");
                 }
                 return;
             }
             if (PiezaPuesta)
             {
-                if (j.Lleva != null && !Averia.herramienta && !j.Lleva.Def.aceleraReparacion) GestorPartida.Instancia?.Aviso("Ya tiene la pieza: mantén Reparar");
+                if (j.Lleva != null && !Averia.herramienta && !j.Lleva.Def.aceleraReparacion) GestorPartida.Instancia?.Aviso("[t:Reparar] [llave]");
                 return;
             }
             if (j.Lleva == null) return;
             if (Sirve(j.Lleva.Def)) { Poner(j.Soltar()); PiezaPuesta = true; GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Coger, transform.position); }
-            else GestorPartida.Instancia?.Aviso($"{nombreServidor} necesita {Averia.pieza.nombre}");
+            else GestorPartida.Instancia?.Aviso($"{Corto} [flecha] [p:{Averia.pieza.nombre}]");
         }
 
         /// <summary>Con el modo admin (power-up) se repara en un momento, sin pieza, herramienta ni escalera.</summary>
@@ -297,12 +284,12 @@ namespace TallerInformatico
             if (!Roto || !PiezaPuesta) return;
             if (Averia.necesitaAltura && j.ojos.position.y < 2.0f)
             {
-                GestorPartida.Instancia?.Aviso("No llegas: sube a una escalera");
+                GestorPartida.Instancia?.Aviso($"{Corto} [flecha] [escalera]");
                 return;
             }
             if (Averia.herramienta && (j.Lleva == null || !Sirve(j.Lleva.Def)))
             {
-                GestorPartida.Instancia?.Aviso($"Necesitas {Averia.pieza.nombre} en la mano");
+                GestorPartida.Instancia?.Aviso($"[mano] [p:{Averia.pieza.nombre}]");
                 return;
             }
             if (!Averia.herramienta && j.Lleva && j.Lleva.Def.aceleraReparacion) { dt *= 2f; usoDestornillador = true; }
@@ -318,7 +305,7 @@ namespace TallerInformatico
             {
                 trabajando[j] = Time.time;
                 if (HayOtro(j)) dt *= 0.75f;   // entre los dos, vez y media más rápido que uno en una avería normal
-                else { dt *= 0.25f; GestorPartida.Instancia?.Aviso("Esta avería es para dos: que un compañero repare a la vez"); }
+                else { dt *= 0.25f; GestorPartida.Instancia?.Aviso("[gente] [t:Reparar] [llave]"); }
             }
             Progreso += dt / Mathf.Max(0.1f, Averia.tiempoReparacion * Dificultad.TiempoReparar);
             j.Trabajando = true;
@@ -339,7 +326,7 @@ namespace TallerInformatico
         }
 
         /// <summary>¿Vale este objeto para la avería que tiene? La pieza que pide, o el comodín (la patata), que no apaga fuegos.</summary>
-        bool Sirve(ObjetoDef d) => d && Averia && (d == Averia.pieza || (d.comodin && Averia.pieza && !EnLlamas));
+        public bool Sirve(ObjetoDef d) => d && Averia && (d == Averia.pieza || (d.comodin && Averia.pieza && !EnLlamas));
 
         bool aDistancia;
         /// <summary>Habilidad de Raúl: lo deja arreglado sin ir hasta él. Vale la mitad de puntos y no saca pieza rota.</summary>
@@ -366,7 +353,7 @@ namespace TallerInformatico
             if (usoDestornillador && j && j.Lleva && j.Lleva.Def.aceleraReparacion && j.Lleva.Gastar() && j.Lleva.Def.gastado)
             {
                 j.Cambiar(j.Lleva.Def.gastado);
-                gp?.Aviso("El destornillador se ha quedado sin batería");
+                gp?.Aviso($"[p:{j.Lleva.Def.nombre}] [bateria]");
             }
             usoDestornillador = false;
 
@@ -377,7 +364,7 @@ namespace TallerInformatico
                 if (j) j.StatFuegos++;
                 ApagarFuego();
                 int ptsFuego = gp ? gp.Sumar(apagado.puntos) : apagado.puntos;
-                gp?.Aviso($"Fuego apagado en {nombreServidor}  +{ptsFuego}");
+                gp?.Aviso($"[llama] {Corto} [hecho] +{ptsFuego}");
                 PonerAveria(averiaAntesDelFuego, averiaAntesDelFuego.tiempoLimite * 0.5f);
                 Estado = EstadoServidor.Averiado;
                 son?.Tocar(GestorSonido.Sonido.Reparado, transform.position);
@@ -394,7 +381,7 @@ namespace TallerInformatico
                     float quedaba = Restante;
                     PonerAveria(real, Mathf.Max(quedaba, real.tiempoLimite * 0.6f));
                     gp?.Sumar(5);
-                    gp?.Aviso($"Diagnóstico de {nombreServidor}: {real.nombre}");
+                    gp?.Aviso($"{Corto} [flecha] {(real.pieza ? "[p:" + real.pieza.nombre + "]" : "[llave]")}");
                     son?.Tocar(GestorSonido.Sonido.Pitido, transform.position);
                     return;
                 }
@@ -412,12 +399,12 @@ namespace TallerInformatico
             if (Doble && !aDistancia) pts = pts * 3 / 2;
             if (racha > 1) pts += Mathf.RoundToInt(pts * 0.25f * (racha - 1));
             pts *= GestorSucesos.FactorPuntos;   // hora punta: el doble
-            if (j && j.Personaje == Personajes.Clement && !directo) { pts = Mathf.CeilToInt(pts * 1.15f); SinFalloHasta = Time.time + Personajes.SegundosSinFallo; }   // trabajo fino
+            if (j && j.Personaje == Personajes.Klemen && !directo) { pts = Mathf.CeilToInt(pts * 1.15f); SinFalloHasta = Time.time + Personajes.SegundosSinFallo; }   // trabajo fino
             pts = gp ? gp.Sumar(pts) : pts;
             TextoFlotante.Crear(transform.position + Vector3.up * (altura + 0.6f), racha > 1 ? $"+{pts}  x{racha}" : "+" + pts, Tema.Ok);
             if (deGolpe) { }   // ya lo dice el cartel del reinicio
-            else if (aDistancia) gp?.Aviso($"{nombreServidor} hackeado a distancia  +{pts}");
-            else gp?.Aviso(racha > 1 ? $"{nombreServidor} reparado  +{pts}  (racha x{racha})" : $"{nombreServidor} reparado  +{pts}");
+            else if (aDistancia) gp?.Aviso($"[hackear] {Corto} [hecho] +{pts}");
+            else gp?.Aviso(racha > 1 ? $"{Corto} [hecho] +{pts}  x{racha}" : $"{Corto} [hecho] +{pts}");
             if (aDistancia || directo) { }
             else if (Averia.piezaRota && j && j.PuedeCoger) j.Coger(Objeto.Crear(Averia.piezaRota, j.transform.position));
             else if (Averia.piezaRota) EnSuelo.Crear(Objeto.Crear(Averia.piezaRota, transform.position), PuntoDeUso);
@@ -460,8 +447,8 @@ namespace TallerInformatico
             }
             else
             {
-                var falta = string.Join(", ", faltan.Select(f => f.nombre));
-                GestorPartida.Instancia?.Aviso(faltan.Count > 0 ? $"Para montarlo falta: {falta}" : "Ya están todas las piezas: mantén Reparar");
+                var falta = string.Join(" ", faltan.Select(f => $"[p:{f.nombre}]"));
+                GestorPartida.Instancia?.Aviso(faltan.Count > 0 ? $"{Corto} [flecha] {falta}" : "[t:Reparar] [llave]");
             }
         }
 
@@ -478,7 +465,7 @@ namespace TallerInformatico
             Estado = EstadoServidor.Funcionando;
             if (visualInstalado) visualInstalado.SetActive(true);
             int pts = GestorPartida.Instancia ? GestorPartida.Instancia.Sumar(20) : 20;
-            GestorPartida.Instancia?.Aviso($"{nombreServidor} instalado y en marcha  +{pts}");
+            GestorPartida.Instancia?.Aviso($"{Corto} [hecho] +{pts}");
             GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Reparado, transform.position);
             GestorMisiones.Instancia?.Notificar(TipoMision.InstalarServidores);
         }
@@ -501,7 +488,7 @@ namespace TallerInformatico
                         Restante = 0;
                         Estado = EstadoServidor.Caido;
                         if (tipo != TipoDispositivo.Portatil) GestorPartida.Instancia?.CortarRacha();
-                        GestorPartida.Instancia?.Aviso($"¡{nombreServidor} se ha caído!");
+                        GestorPartida.Instancia?.Aviso($"[aviso] {Corto}");
                         GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Alarma, transform.position);
                     }
                 }
@@ -535,30 +522,59 @@ namespace TallerInformatico
             Piloto(m);
 
             Efectos();
-            VerNombre();
+            Cartel();
+        }
 
-            // texto y barra
-            if (Estado == EstadoServidor.Vacio)
-                texto.text = !EsCercano ? "" : faltan.Count > 0 ? "Rack vacío\nFalta: " + string.Join(", ", faltan.Select(f => f.nombre)) : "Rack vacío\nMantén Reparar";
-            else if (!Roto) texto.text = "";
-            else if (!discreto && !EsCercano)
+        static readonly List<CartelIcono.Ficha> fichas = new List<CartelIcono.Ficha>();
+        /// <summary>
+        /// Lo que hay que saber, sin letras: la foto de la pieza o la herramienta que pide (una llave si basta con reparar) y un
+        /// aro con el tiempo que le queda, que pasa a azul y se llena mientras se repara. Arriba, si hacen falta dos, una
+        /// escalera o hay fuego. El rack vacío enseña las piezas que le faltan.
+        /// </summary>
+        void Cartel()
+        {
+            bool vacio = Estado == EstadoServidor.Vacio, cerca = EsCercano;
+            cartel.Mostrar(Roto || vacio && cerca);
+            if (!Roto && !(vacio && cerca)) return;
+            Colocar();
+            fichas.Clear();
+            if (vacio)
             {
-                // de lejos, solo una señal: el nombre y la pieza se leen al acercarse (y en las tarjetas de arriba)
-                texto.text = EnLlamas ? "¡FUEGO!" : Doble ? "! x2" : "!";
-                texto.color = EnLlamas ? new Color(1f, 0.55f, 0.15f) : Estado == EstadoServidor.Caido ? new Color(1f, 0.33f, 0.28f) : Familias.Luz(Familias.De(Averia));
+                foreach (var d in faltan) fichas.Add(CartelIcono.Foto(d, Tema.Acento));
+                if (fichas.Count == 0) fichas.Add(CartelIcono.Dibujo("llave", Tema.Info, Progreso));
+                cartel.Escala = 1f;
+                cartel.Poner(fichas);
+                return;
             }
-            else if (EnLlamas) texto.text = "¡FUEGO!\nExtintor";
-            else if (Estado == EstadoServidor.Caido) texto.text = PiezaPuesta ? "¡CAÍDO!\nReparar" : $"¡CAÍDO!\n{NombrePieza}";
-            else texto.text = Doble && PiezaPuesta ? $"{Averia.nombre}\nReparad entre dos" : PiezaPuesta && !Averia.herramienta ? $"{Averia.nombre}\nMantén Reparar" : $"{Averia.nombre}\n{NombrePieza}";
-            // desde arriba basta con la pieza: la avería y el nombre salen abajo, y dos renglones tapaban a los de al lado
-            if (Roto && !discreto && EsCercano && Jugador.Local && Jugador.Local.vistaCenital)
-                texto.text = EnLlamas ? "Extintor" : PiezaPuesta && !Averia.herramienta ? Doble ? "Reparad entre dos" : "Mantén Reparar" : NombrePieza;
-            if (AlInstante && EsCercano) texto.text = "Mantén Reparar";
-            if (EsCercano || discreto) texto.color = new Color(1f, 0.85f, 0.2f);
+            bool caido = Estado == EstadoServidor.Caido, prisa = caido || FraccionRestante < 0.25f;
+            float late = 0.5f + 0.5f * Mathf.Sin(Time.time * (caido ? 9f : 6f));
+            Color aro = Progreso > 0 ? Tema.Info : PowerUps.Congelado ? Tema.Hex(0x9BE4FF)
+                      : EnLlamas ? Color.Lerp(Tema.Hex(0xFF8A2A), Tema.Hex(0xFFD24A), late)
+                      : prisa ? Color.Lerp(Tema.Peligro, Tema.Hex(0xFFB0A0), late * 0.6f) : FraccionRestante < 0.55f ? Tema.Acento : Tema.Ok;
+            float relleno = Progreso > 0 ? Progreso : caido ? 1f : FraccionRestante;
+            var pide = IconoDe.Averia(this);
+            var f = pide.pieza ? CartelIcono.Foto(pide.pieza, aro, relleno) : CartelIcono.Dibujo(pide.icono, aro, relleno, pide.color);
+            if (AlInstante) { }
+            else if (EnLlamas) { f.aviso = "llama"; f.colorAviso = Tema.Hex(0xFF8A2A); }
+            else if (Doble) { f.aviso = "gente"; f.colorAviso = Tema.Info; }
+            else if (Averia.necesitaAltura) { f.aviso = "escalera"; f.colorAviso = Tema.Crema; }
+            else if (caido) { f.aviso = "aviso"; f.colorAviso = Tema.Peligro; }
+            cartel.Escala = (cerca ? 1.2f : 1f) * (caido ? 1.05f + 0.1f * late : 1f);
+            cartel.Poner(f);
+        }
 
-            if (Progreso > 0) { barra.Mostrar(true); barra.Valor(Progreso, new Color(0.3f, 0.8f, 1f)); }
-            else if (Estado == EstadoServidor.Averiado) { barra.Mostrar(true); barra.Valor(FraccionRestante, Color.Lerp(Color.red, new Color(1f, 0.8f, 0.1f), FraccionRestante)); }
-            else barra.Mostrar(false);
+        /// <summary>Encima del equipo; en primera persona, al acercarse baja delante de la puerta, donde se está mirando.</summary>
+        void Colocar()
+        {
+            var p = new Vector3(0, altura + 0.6f, 0);
+            var j = Jugador.Local;
+            if (j && !j.vistaCenital && j.camara && altura > 1.3f)
+            {
+                var d = j.camara.transform.position - transform.position; d.y = 0;
+                float k = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(1.7f, 4f, d.magnitude));
+                p = Vector3.Lerp(new Vector3(0, 1.62f, -0.62f), p, k);
+            }
+            if ((cartel.transform.localPosition - p).sqrMagnitude > 0.0001f) cartel.transform.localPosition = p;
         }
 
         int nivelHumo;
