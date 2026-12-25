@@ -307,6 +307,9 @@ namespace TallerInformatico
         }
 
         // ------------------------------------------------------------------ cambios de sitio
+        // en el pasillo, detrás del primero: un sitio para cada uno de los seis
+        static readonly Vector2[] SitiosPasillo = { new Vector2(-0.95f, 0), new Vector2(-1.55f, -0.5f), new Vector2(-1.55f, 0.5f), new Vector2(-1.85f, -0.95f), new Vector2(-1.85f, 0.95f), new Vector2(-2.15f, 0) };
+
         /// <summary>Corte al despacho: el equipo se queda al otro lado de la puerta cerrada.</summary>
         void EntrarEnPlato()
         {
@@ -314,7 +317,8 @@ namespace TallerInformatico
             for (int i = 0; i < dobles.Count; i++)
             {
                 var d = dobles[i];
-                d.t.SetPositionAndRotation(i == 0 ? P(-0.95f, 0, 0) : P(-1.55f - 0.25f * (i / 3), 0, (i % 2 == 0 ? 0.5f : -0.5f) * (1 + i / 3 * 0.6f)), Quaternion.Euler(0, 90, 0));
+                var s = SitiosPasillo[Mathf.Min(i, SitiosPasillo.Length - 1)];
+                d.t.SetPositionAndRotation(P(s.x, 0, s.y), Quaternion.Euler(0, 90, 0));
                 if (i > 0) Gesto(d, "Moverse", 0); else Gesto(d, "Esc_Hombro", 0);
                 d.a.SetFloat("Velocidad", 0);
             }
@@ -457,15 +461,18 @@ namespace TallerInformatico
             }
         }
 
+        // foto de equipo: hacia el fondo y hacia el lado, desde el centro
+        static readonly Vector2[] SitiosFoto = { new Vector2(0, 0), new Vector2(0.16f, -0.8f), new Vector2(0.16f, 0.8f), new Vector2(0.48f, -0.4f), new Vector2(0.48f, 0.4f), new Vector2(0.48f, -1.2f) };
+
         void Posar()
         {
             CrecerEspuma(1);
             int n = dobles.Count;
             for (int i = 0; i < n; i++)
             {
-                // el mejor en el centro y los demás a los lados, mirando a la cámara (que está en la puerta)
-                int fila = (i + 1) / 2; float lado = i == 0 ? 0 : i % 2 == 0 ? 1 : -1; var d = dobles[i];
-                d.t.SetPositionAndRotation(P(2.0f + 0.16f * fila, 0, 0.35f + lado * fila * 0.8f), Quaternion.Euler(0, -90 - lado * fila * 7f, 0));
+                // el mejor en el centro, los dos siguientes a los lados y el resto asomando por detrás, mirando a la cámara (que está en la puerta)
+                var s = SitiosFoto[Mathf.Min(i, SitiosFoto.Length - 1)]; var d = dobles[i];
+                d.t.SetPositionAndRotation(P(2.0f + s.x, 0, 0.35f + s.y + (n > 5 ? 0.2f : 0)), Quaternion.Euler(0, -90 - s.y * 8.75f, 0));
                 d.rocia = false; d.a.SetBool("Trabajando", false); d.a.SetBool("Celebrando", true); Gesto(d, "Celebrar", 0.12f);
                 extintores[i].ext.gameObject.SetActive(false);
             }
@@ -554,10 +561,10 @@ namespace TallerInformatico
             }
             else
             {
-                float k = Suave(VPose, VPose + 5f, t), an = Mathf.Max(0, dobles.Count - 3) * 5f;
-                p = Vector3.Lerp(P(-0.05f, 1.05f, 0.1f), P(-0.45f, 1.2f, 0.1f), k); m = P(2.2f, 1.02f, 0.1f);
+                float k = Suave(VPose, VPose + 5f, t);
+                p = Vector3.Lerp(P(-0.05f, 1.05f, 0.1f), P(-0.45f, 1.2f, 0.1f), k); m = P(2.2f, 1.24f, 0.1f);   // algo por encima, para que el cartel y las estrellas no caigan en las caras
                 m += Vector3.forward * (0.95f * Suave(VFinal, VFinal + 0.9f, t));   // con los resultados delante, el equipo queda a la derecha
-                fov = 54 + an;
+                fov = 54;
             }
         }
 

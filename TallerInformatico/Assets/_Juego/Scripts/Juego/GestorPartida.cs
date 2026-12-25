@@ -37,8 +37,51 @@ namespace TallerInformatico
         public Estado Fase { get; private set; } = Estado.Menu;
         public bool Jugando => Fase == Estado.Jugando;
         public NivelDef NivelActual { get; private set; }
+        /// <summary>Con el que viaja por la red el nivel del tutorial. No está en <see cref="niveles"/>: es opcional, y ni da estrellas ni desbloquea nada.</summary>
+        public const int IndiceTutorial = 100;
+        static NivelDef nivelTutorial;
+        public static NivelDef NivelTutorial
+        {
+            get
+            {
+                if (nivelTutorial) return nivelTutorial;
+                nivelTutorial = ScriptableObject.CreateInstance<NivelDef>();
+                nivelTutorial.hideFlags = HideFlags.HideAndDontSave;
+                nivelTutorial.name = nivelTutorial.nombre = "Tutorial";
+                nivelTutorial.descripcion = "Aprende a tu ritmo, sin reloj y sin que nada se caiga.";
+                nivelTutorial.intervaloMisiones = 0;
+                nivelTutorial.jefe = nivelTutorial.profe = nivelTutorial.impresora = nivelTutorial.examen = nivelTutorial.simulacro = nivelTutorial.pizarra = false;
+                return nivelTutorial;
+            }
+        }
+        /// <summary>¿Se está jugando el tutorial? Sin reloj, sin estrellas y sin nada que pase por su cuenta: lo lleva <see cref="Tutorial"/>.</summary>
+        public bool EsTutorial => NivelActual && NivelActual == nivelTutorial;
+        /// <summary>El contrarreloj tampoco está en <see cref="niveles"/>: tiene su mapa, sus medallas y su propio récord.</summary>
+        public const int IndiceContrarreloj = 101;
+        static NivelDef nivelContrarreloj;
+        public static NivelDef NivelContrarreloj
+        {
+            get
+            {
+                if (nivelContrarreloj) return nivelContrarreloj;
+                var n = nivelContrarreloj = ScriptableObject.CreateInstance<NivelDef>();
+                n.hideFlags = HideFlags.HideAndDontSave;
+                n.name = n.nombre = "Contrarreloj";
+                n.descripcion = "Reparar suma segundos y cada caída los quita. ¿Cuánto aguantas?";
+                n.novedades = "El reloj empieza en 1:15. Cada reparación le suma segundos, más cuanto más cuesta, y cada equipo que se cae te quita 6. Cuanto más aguantas, más deprisa se rompe todo. Las piezas no se acaban.";
+                n.duracion = Contrarreloj.Inicio; n.intervaloInicial = 5f; n.intervaloFinal = 2.2f; n.maxSimultaneas = 8; n.intervaloMisiones = 0;
+                n.estrella1 = Contrarreloj.Medallas[0]; n.estrella2 = Contrarreloj.Medallas[1]; n.estrella3 = Contrarreloj.Medallas[2];
+                n.jefe = n.profe = n.impresora = n.examen = n.simulacro = n.pizarra = false;
+                return n;
+            }
+        }
+        public bool EsContrarreloj => NivelActual && NivelActual == nivelContrarreloj;
+        /// <summary>Segundos jugados. Lo que suma o quita el contrarreloj cambia a la vez lo que queda y la duración, así que la resta siempre es esto.</summary>
+        public float Aguantado => Mathf.Max(0f, duracion - Restante);
+        NivelDef NivelPorIndice(int i) => i == IndiceTutorial ? NivelTutorial : i == IndiceContrarreloj ? NivelContrarreloj : i >= 0 && i < niveles.Count ? niveles[i] : null;
+        int IndiceNivel(NivelDef n) => !n ? -1 : n == nivelTutorial ? IndiceTutorial : n == nivelContrarreloj ? IndiceContrarreloj : niveles.IndexOf(n);
         public float Restante { get; private set; }
-        public float ProgresoPartida => duracion > 0 ? 1f - Restante / duracion : 1f;
+        public float ProgresoPartida => EsContrarreloj ? Mathf.Clamp01(Aguantado / Contrarreloj.Subida) : duracion > 0 ? 1f - Restante / duracion : 1f;
         public float CuentaAtrasRestante { get; private set; }
         public int Puntos { get; private set; }
         /// <summary>Salud de la sala, de 0 a 100. A 0 se acaba la partida.</summary>
@@ -90,7 +133,7 @@ namespace TallerInformatico
         {
             Restante = duracion;
             if (Red.EsCliente) { Fase = Estado.Menu; return; }   // en la partida de otro, lo que manda es su foto
-            if (siguienteNivel >= 0 && siguienteNivel < niveles.Count) { ElegirNivel(siguienteNivel); siguienteNivel = -1; }
+            if (NivelPorIndice(siguienteNivel)) { ElegirNivel(siguienteNivel); siguienteNivel = -1; }
             else if (saltarMenu || niveles.Count == 0) { Fase = Estado.CuentaAtras; CuentaAtrasRestante = cuentaAtras; }
             else Fase = Estado.Menu;
         }
@@ -98,14 +141,15 @@ namespace TallerInformatico
         /// <summary>Configura todos los gestores para un turno y empieza la cuenta atrás.</summary>
         public void ElegirNivel(int i)
         {
-            if (i < 0 || i >= niveles.Count || !Red.Simula) return;
-            var n = niveles[i];
+            var n = NivelPorIndice(i);
+            if (!n || !Red.Simula) return;
             NivelActual = n;
             DificultadPartida = Dificultad.Elegida;
             Racha = 1; Seguidas = 0; MejorSeguidas = 0;
             Marcas.Limpiar();
             TiempoNovedades = string.IsNullOrEmpty(n.novedades) ? 0 : 9f;
             duracion = n.duracion; Restante = duracion;
+            Mapas.Instancia?.Poner(EsContrarreloj);   // antes que los gestores: cada mapa tiene sus equipos
             GestorAverias.Instancia?.Configurar(n);
             GestorEnergia.Instancia?.Configurar(n.intervaloApagon);
             if (GestorEnergia.Instancia && n.luz < 0.99f) GestorEnergia.Instancia.AjustarLuz(n.luz);
@@ -116,9 +160,25 @@ namespace TallerInformatico
             GestorPizarra.Instancia?.Configurar(n);
             GestorSucesos.Instancia?.Configurar(i);
             PowerUps.Instancia?.Configurar();
+            if (EsTutorial)   // nada por su cuenta: las averías las va poniendo Tutorial (al salir se recarga la sala y vuelve todo)
+            {
+                if (GestorAverias.Instancia) GestorAverias.Instancia.pausado = true;
+                if (GestorSucesos.Instancia) GestorSucesos.Instancia.pausado = true;
+                if (GestorMisiones.Instancia) GestorMisiones.Instancia.pausado = true;
+                if (PowerUps.Instancia) PowerUps.Instancia.pausado = true;
+            }
+            if (EsContrarreloj)   // solo averías, power-ups y reloj
+            {
+                if (GestorSucesos.Instancia) GestorSucesos.Instancia.pausado = true;
+                if (GestorMisiones.Instancia) GestorMisiones.Instancia.pausado = true;
+            }
             foreach (var j in FindObjectsByType<Jefe>(FindObjectsInactive.Include)) j.gameObject.SetActive(n.jefe);
             foreach (var b in FindObjectsByType<Becario>(FindObjectsInactive.Include)) b.gameObject.SetActive(n.becario);
             foreach (var a in FindObjectsByType<Ayudante>(FindObjectsInactive.Include)) a.Despedir();   // los contratados duran un turno
+            // con cinco o seis se rompen más cosas a la vez: las estanterías empiezan con más piezas, en la misma proporción
+            int cuantos = 0;
+            foreach (var j in Jugador.Todos) if (j && j.gameObject.activeInHierarchy) cuantos++;
+            if (cuantos > 4) foreach (var d in FindObjectsByType<Dispensador>()) d.Rellenar(Mathf.RoundToInt(d.existencias * (Dificultad.AveriasCon(cuantos) - 1)));
             Fase = Estado.CuentaAtras;
             CuentaAtrasRestante = cuentaAtras;
         }
@@ -151,7 +211,8 @@ namespace TallerInformatico
                         ultimoReinicio = Time.unscaledTime;
                         AvisoLocal($"Pulsa {Teclas.Nombre(Teclas.Tecla(0, Teclas.Accion.Reiniciar))} otra vez para reiniciar el turno");
                     }
-                    if (Tutorial.Guiando) break;   // el reloj no corre mientras se aprende
+                    if (EsTutorial) break;   // sin reloj
+                    if (EsContrarreloj && PowerUps.Congelado) break;   // el pantallazo azul también para el reloj
                     Restante -= Time.deltaTime;
                     if (Restante <= 0) { Restante = 0; Terminar(); }
                     break;
@@ -192,12 +253,38 @@ namespace TallerInformatico
         {
             if (Fase == Estado.Fin) return;
             Fase = Estado.Fin;
-            if (NivelActual)
+            if (EsContrarreloj)
+            {
+                EstrellasFinales = Contrarreloj.MedallasCon(Aguantado);
+                EsRecord = Progreso.GuardarContrarreloj(DificultadPartida, Aguantado, Puntos, EstrellasFinales);
+            }
+            else if (NivelActual && !EsTutorial)
             {
                 EstrellasFinales = SalaCaida ? 0 : Puntos >= NivelActual.estrella3 ? 3 : Puntos >= NivelActual.estrella2 ? 2 : Puntos >= NivelActual.estrella1 ? 1 : 0;
                 EsRecord = Progreso.GuardarResultado(NivelActual.nombre, Puntos, EstrellasFinales);
             }
-            if (EstrellasFinales > 0 || !NivelActual) GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Mision);   // sin estrellas, la cinemática de Recursos Rumanos pone lo suyo
+            if (EstrellasFinales > 0 || !NivelActual || EsTutorial || EsContrarreloj) GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Mision);   // sin estrellas, la cinemática de Recursos Rumanos pone lo suyo
+        }
+
+        /// <summary>Todos han acabado los pasos del tutorial (o el anfitrión lo da por hecho).</summary>
+        public void AcabarTutorial() { if (EsTutorial && Red.Simula) Terminar(); }
+
+        // ---- contrarreloj: el reloj sube y baja ----
+        void MoverReloj(float s) { s = Mathf.Min(Restante + s, Mathf.Max(Restante, Contrarreloj.Tope)) - Restante; s = Mathf.Max(s, -Restante); Restante += s; duracion += s; }
+        /// <summary>Algo arreglado: segundos de más. Los manda el anfitrión; a los demás les llegan con el reloj.</summary>
+        public void GanarTiempo(Servidor s, AveriaDef a, bool estabaCaido)
+        {
+            if (!EsContrarreloj || !Jugando || !Red.Simula) return;
+            float mas = Contrarreloj.Premio(a, estabaCaido, s && s.DeGolpe, Aguantado);
+            MoverReloj(mas);
+            if (s) TextoFlotante.Crear(s.transform.position + Vector3.up * (s.altura + 2.2f), $"+{mas:0} s", Tema.Info);
+        }
+        /// <summary>Un equipo que se cae.</summary>
+        public void PerderTiempo(Servidor s)
+        {
+            if (!EsContrarreloj || !Jugando || !Red.Simula) return;
+            MoverReloj(-Contrarreloj.Penalizacion);
+            if (s) TextoFlotante.Crear(s.transform.position + Vector3.up * (s.altura + 0.9f), $"-{Contrarreloj.Penalizacion:0} s", Tema.Peligro);
         }
 
         Estado antesDePausa;
@@ -239,17 +326,21 @@ namespace TallerInformatico
         public void Repetir()
         {
             if (Red.EsCliente) return;   // lo decide el anfitrión
-            Time.timeScale = 1f; AudioListener.pause = false;
-            siguienteNivel = NivelActual ? niveles.IndexOf(NivelActual) : -1;
-            Red.Recargar();
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            Empezar(IndiceNivel(NivelActual));
         }
 
         public void Menu()
         {
             if (Red.EsCliente) return;
+            Empezar(-1);
+        }
+
+        /// <summary>Recarga la sala y empieza ese turno (-1 = se queda en el menú).</summary>
+        public void Empezar(int nivel)
+        {
+            if (Red.EsCliente) return;
             Time.timeScale = 1f; AudioListener.pause = false;
-            siguienteNivel = -1;
+            siguienteNivel = nivel;
             Red.Recargar();
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
@@ -264,13 +355,13 @@ namespace TallerInformatico
         }
 
         /// <summary>Una reparación más sin caídas: sube la racha (hasta x4). Devuelve la racha con la que cuenta esta.</summary>
-        public int SumarRacha() { int r = Racha; Seguidas++; MejorSeguidas = Mathf.Max(MejorSeguidas, Seguidas); Racha = Mathf.Min(RachaMaxima, Racha + 1); if (r == RachaMaxima) Red.DifundirLogro(Logros.Id.RachaMaxima); return r; }
+        public int SumarRacha() { if (EsTutorial) return 1; int r = Racha; Seguidas++; MejorSeguidas = Mathf.Max(MejorSeguidas, Seguidas); Racha = Mathf.Min(RachaMaxima, Racha + 1); if (r == RachaMaxima) Red.DifundirLogro(Logros.Id.RachaMaxima); return r; }
         /// <summary>Se ha caído algo: se pierde la racha.</summary>
         public void CortarRacha() { if (Racha > 1 && Jugando) AvisoLocal("¡Racha perdida!"); Racha = 1; Seguidas = 0; }
 
         public void CambiarUptime(float delta)
         {
-            if (!Jugando) return;
+            if (!Jugando || EsTutorial || EsContrarreloj) return;
             Uptime = Mathf.Clamp(Uptime + delta, 0f, 100f);
             if (Uptime <= 0f) { SalaCaida = true; Terminar(); }
         }
@@ -305,7 +396,7 @@ namespace TallerInformatico
         public void EscribirRed(FastBufferWriter w)
         {
             w.WriteValueSafe((byte)(Fase == Estado.Pausa ? Estado.Jugando : Fase));
-            w.WriteValueSafe((sbyte)(NivelActual ? niveles.IndexOf(NivelActual) : -1));
+            w.WriteValueSafe((sbyte)IndiceNivel(NivelActual));
             w.WriteValueSafe(Restante); w.WriteValueSafe(CuentaAtrasRestante); w.WriteValueSafe(duracion);
             w.WriteValueSafe(Puntos); w.WriteValueSafe(Uptime); w.WriteValueSafe(SalaCaida); w.WriteValueSafe((byte)EstrellasFinales);
             w.WriteValueSafe((byte)DificultadPartida); w.WriteValueSafe((byte)Racha); w.WriteValueSafe(TiempoNovedades);
@@ -322,20 +413,22 @@ namespace TallerInformatico
             r.ReadValueSafe(out ushort seguidas); MejorSeguidas = seguidas;
             GestorAverias.Instancia.LeerResumen(r);
             DificultadPartida = (Dificultad.Nivel)dif; Racha = racha; TiempoNovedades = novedades;
-            var n = nivel >= 0 && nivel < niveles.Count ? niveles[nivel] : null;
+            var n = NivelPorIndice(nivel);
             if (n != NivelActual)
             {
                 NivelActual = n;
+                if (n) Mapas.Instancia?.Poner(EsContrarreloj);
                 if (n && GestorEnergia.Instancia && n.luz < 0.99f) GestorEnergia.Instancia.AjustarLuz(n.luz);
             }
             var nueva = (Estado)fase;
             // se ha acabado un turno que hemos jugado: el dinero, las estrellas y el récord cuentan para todos, no solo para el anfitrión
             bool cobrar = nueva == Estado.Fin && (Fase == Estado.Jugando || Fase == Estado.CuentaAtras || Fase == Estado.Pausa);
-            if (nueva == Estado.Fin && Fase != Estado.Fin && estrellas > 0) GestorSonido.Instancia?.TocarLocal(GestorSonido.Sonido.Mision);   // sin estrellas suena la cinemática
+            if (nueva == Estado.Fin && Fase != Estado.Fin && (estrellas > 0 || EsTutorial || EsContrarreloj)) GestorSonido.Instancia?.TocarLocal(GestorSonido.Sonido.Mision);   // sin estrellas suena la cinemática
             Fase = nueva;
             if (Fase != Estado.Jugando && Fase != Estado.CuentaAtras) PausaLocal = false;
             Restante = restante; CuentaAtrasRestante = cuenta; Puntos = puntos; Uptime = uptime; SalaCaida = caida; EstrellasFinales = estrellas;
-            if (cobrar && NivelActual) EsRecord = Progreso.GuardarResultado(NivelActual.nombre, Puntos, EstrellasFinales);
+            if (cobrar && EsContrarreloj) EsRecord = Progreso.GuardarContrarreloj(DificultadPartida, Aguantado, Puntos, EstrellasFinales);
+            else if (cobrar && NivelActual && !EsTutorial) EsRecord = Progreso.GuardarResultado(NivelActual.nombre, Puntos, EstrellasFinales);
         }
     }
 }

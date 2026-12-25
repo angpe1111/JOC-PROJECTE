@@ -83,6 +83,22 @@ namespace TallerInformatico
             Pon(Tipo.Skin, "cromo", "Cromo", 2500, "De la cabeza a los pies. Se ven los fluorescentes en ti.");
             Pon(Tipo.Skin, "holograma", "Holograma", 3000, "Hoy teletrabajas.");
             Pon(Tipo.Skin, "oro", "Oro macizo", 3500, "La estatua del empleado del mes.");
+            // con mochila a juego, en el mismo orden (abajo, en la espalda)
+            Pon(Tipo.Skin, "bombero", "Bombero", 600, "Para cuando el servidor echa humo de verdad.");
+            Pon(Tipo.Skin, "astronauta", "Astronauta", 1400, "Lo de la nube se te ha ido de las manos.");
+            Pon(Tipo.Skin, "cocinero", "Cocinero", 500, "Hoy hay sopa de cables y RAM a la plancha.");
+            Pon(Tipo.Skin, "abeja", "Abeja obrera", 700, "Trabaja sin parar y zumba más que los ventiladores.");
+            Pon(Tipo.Skin, "esqueleto", "Esqueleto", 900, "El becario que esperaba una respuesta de soporte.");
+            Pon(Tipo.Skin, "pirata", "Pirata", 900, "Tranquilo, todas tus licencias están en regla.");
+            Pon(Tipo.Skin, "ninja", "Ninja de los racks", 1000, "Repara el servidor y nadie sabe que has estado allí.");
+            Pon(Tipo.Skin, "reparto", "Reparto urgente", 600, "La pieza llega en diez minutos o la pagas tú.");
+            Pon(Tipo.Skin, "papanoel", "Papá Noel", 800, "Este año todos han pedido más memoria.");
+            Pon(Tipo.Skin, "ochentero", "Ochentero", 1300, "Cuando un mega era muchísimo.");
+            Pon(Tipo.Skin, "monte", "Excursionista", 600, "Buscando cobertura desde 1998.");
+            Pon(Tipo.Skin, "gala", "De gala", 1100, "Para la cena de empresa o para pedir un aumento.");
+            Pon(Tipo.Skin, "buzo", "Buzo", 900, "Se ha dejado el aire acondicionado goteando.");
+            Pon(Tipo.Skin, "robot", "Robot de lata", 1400, "Fabricado antes de que inventaran las actualizaciones.");
+            Pon(Tipo.Skin, "dinosaurio", "Dinosaurio", 1200, "Todavía usa disquetes.");
             // ---- accesorios (la clave es el nombre del objeto en Resources/Cosmeticos/Accesorios) ----
             n = 0;
             Pon(Tipo.Cabeza, "gorra", "Gorra de programador", 250, "Cierra todas las etiquetas que abre.");
@@ -101,12 +117,29 @@ namespace TallerInformatico
             Pon(Tipo.Cara, "pixel", "Gafas pixeladas", 500, "Para cuando reparas a falta de un segundo.");
             Pon(Tipo.Cara, "careta", "Careta de soldar", 600, "Soldadura de precisión. O no.");
             Pon(Tipo.Cara, "visor", "Visor de realidad virtual", 900, "Dentro también hay servidores rotos.");
+            // la foto de una persona no se sube al repositorio ni va en las versiones públicas: sin ella, el artículo no sale
+            if (Resources.Load<Texture2D>("Cosmeticos/Caretas/cara_lisboa")) Pon(Tipo.Cara, "cara_lisboa", "Cara recortada", 0, "Impresa en la fotocopiadora y recortada a tijera.");   // con foto: ver Caretas
             n = 0;
             Pon(Tipo.Espalda, "capa", "Capa de superusuario", 700, "Con todos los permisos.");
             Pon(Tipo.Espalda, "destornillador", "Destornillador gigante", 800, "Para tornillos de responsabilidad.");
             Pon(Tipo.Espalda, "torre", "PC a la espalda", 1200, "Portátil, lo que se dice portátil, es.");
             Pon(Tipo.Espalda, "cohete", "Propulsor de extintores", 1500, "Suelta CO2 cuando corres.");
             Pon(Tipo.Espalda, "alas", "Alas de cable", 2000, "Quince metros de latiguillos bien aprovechados.");
+            Pon(Tipo.Espalda, "bombona", "Equipo de aire", 500, "A juego con el traje de bombero.");
+            Pon(Tipo.Espalda, "soporte", "Soporte vital", 900, "El único soporte que contesta siempre.");
+            Pon(Tipo.Espalda, "olla", "La olla", 400, "Con cuchara y cucharón. A juego con el cocinero.");
+            Pon(Tipo.Espalda, "colmena", "Colmena con alas", 700, "Lleva una abeja de guardia dando vueltas.");
+            Pon(Tipo.Espalda, "ataud", "Ataúd de viaje", 700, "Para los discos duros que no volvieron.");
+            Pon(Tipo.Espalda, "cofre", "Cofre del tesoro", 900, "Lleno de monedas y de tarjetas gráficas.");
+            Pon(Tipo.Espalda, "katanas", "Dos katanas", 1000, "Para cortar cables. Solo los que tocan.");
+            Pon(Tipo.Espalda, "termica", "Mochila de reparto", 500, "Mantiene las piezas calientes. No se sabe para qué.");
+            Pon(Tipo.Espalda, "saco", "Saco de regalos", 700, "Todos envueltos y con el tique dentro.");
+            Pon(Tipo.Espalda, "radiocasete", "Radiocasete", 1000, "Se rebobina con un boli.");
+            Pon(Tipo.Espalda, "montana", "Mochila de monte", 600, "Esterilla, cantimplora y cuerda.");
+            Pon(Tipo.Espalda, "violin", "Contrabajo de bolsillo", 900, "Para tocarlo mientras se hunde el servidor.");
+            Pon(Tipo.Espalda, "botellas", "Equipo de buceo", 700, "Dos botellas, regulador y aletas.");
+            Pon(Tipo.Espalda, "pila", "Pila gigante", 900, "Al ochenta por ciento desde hace veinte años.");
+            Pon(Tipo.Espalda, "puas", "Cresta y cola", 900, "Cuidado al girarte entre los racks.");
             // ---- estelas (mismo orden que Estelas.Crear) ----
             n = 0;
             Pon(Tipo.Estela, "e_bits", "Unos y ceros", 500, "Vas soltando datos por el pasillo.");
@@ -129,6 +162,21 @@ namespace TallerInformatico
             Pon(Tipo.Baile, "b_flamenco", "Taconeo", 800, "Con mucho arte y todavía más tacón.");
             Pon(Tipo.Baile, "b_sardana", "La sardana", 700, "Brazos arriba y puntitas. Mejor si os ponéis todos en corro.");
             Pon(Tipo.Baile, "b_dj", "DJ del rack", 900, "Una mano en el auricular y la otra en el plato.");
+            Pon(Tipo.Baile, "b_zombi", "El zombi", 600, "Así se llega al taller un lunes.");
+            Pon(Tipo.Baile, "b_nadar", "A nadar", 600, "Cuatro brazadas y a bucear con la nariz tapada.");
+            Pon(Tipo.Baile, "b_batidora", "La batidora", 600, "Los brazos dan vueltas uno sobre otro. A máxima potencia.");
+            Pon(Tipo.Baile, "b_guitarra", "Solo de guitarra", 800, "La guitarra es invisible. Los molinetes no.");
+            Pon(Tipo.Baile, "b_egipcio", "El egipcio", 600, "Siempre de perfil, como en las paredes.");
+            Pon(Tipo.Baile, "b_boxeo", "Boxeo de sombra", 700, "Dos directos, un gancho y la impresora ni se ha enterado.");
+            Pon(Tipo.Baile, "b_marioneta", "La marioneta", 800, "Alguien tira de los hilos. Y a veces los suelta.");
+            Pon(Tipo.Baile, "b_bateria", "Batería de aire", 700, "Con platillazo a los dos lados.");
+            Pon(Tipo.Baile, "b_molino", "El molino", 500, "Los brazos como aspas. Deja sitio alrededor.");
+            Pon(Tipo.Baile, "b_comba", "La comba", 600, "A dos pies, a la pata coja y cruzando los brazos.");
+            Pon(Tipo.Baile, "b_vals", "El vals", 700, "Un, dos, tres. La pareja la pones tú.");
+            Pon(Tipo.Baile, "b_country", "En línea", 700, "Los pulgares en el cinturón, tacón y patada.");
+            Pon(Tipo.Baile, "b_wifi", "Buscando wifi", 800, "El móvil en alto hasta que salen las rayitas.");
+            Pon(Tipo.Baile, "b_cristales", "Dar cera", 600, "Primero en un sentido y luego en el otro.");
+            Pon(Tipo.Baile, "b_foco", "Rey de la pista", 900, "Un dedo al techo, un dedo al suelo.");
 
             foreach (Tipo t in System.Enum.GetValues(typeof(Tipo))) porTipo[t] = catalogo.Where(a => a.tipo == t).ToArray();
         }
@@ -142,7 +190,7 @@ namespace TallerInformatico
 
         // ================= comprar =================
         static string Clave(Articulo a) => "Taller.cos." + a.clave;
-        public static bool Tiene(Articulo a) => a != null && PlayerPrefs.GetInt(Clave(a), 0) == 1;
+        public static bool Tiene(Articulo a) => a != null && (a.precio == 0 || PlayerPrefs.GetInt(Clave(a), 0) == 1);   // precio 0: viene de serie
 
         /// <summary>Tres ofertas al día, las mismas para todo el mundo.</summary>
         public const int Rebaja = 30;

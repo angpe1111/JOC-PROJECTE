@@ -54,7 +54,7 @@ namespace TallerInformatico
                 new[] { pizarra.position + new Vector3(0, 0, 1.25f), pizarra.position + new Vector3(0, 0, -1.25f), pizarra.position + new Vector3(1.4f, 0, 0) },
                 new Vector3(0.9f, 0.75f, 0.6f));
             Caja = CrearEstacion<CajaMaterial>("Caja de material",
-                new[] { new Vector3(-6.2f, 0, -5.6f), new Vector3(-4.5f, 0, -2.8f), new Vector3(-2.6f, 0, -6.5f), new Vector3(0f, 0, -6f), new Vector3(-11f, 0, 1.5f), new Vector3(2.5f, 0, -3f) },
+                new[] { new Vector3(-7.4f, 0, -6.6f), new Vector3(-4.5f, 0, -2.8f), new Vector3(-2.6f, 0, -6.5f), new Vector3(0f, 0, -6f), new Vector3(-6.2f, 0, 3.6f), new Vector3(2.5f, 0, -3f) },
                 new Vector3(0.8f, 0.6f, 0.6f));
         }
 

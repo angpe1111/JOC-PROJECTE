@@ -78,7 +78,7 @@ namespace TallerInformatico
             MarcaVip(); VerJefe();
             var gp = GestorPartida.Instancia;
             if (!gp || !gp.Jugando) return;
-            if (!avisadoFinal && gp.duracion > 90f && gp.Restante < 60f)
+            if (!avisadoFinal && !gp.EsContrarreloj && gp.duracion > 90f && gp.Restante < 60f)
             {
                 avisadoFinal = true;
                 gp.AvisoLocal("¡Último minuto!");

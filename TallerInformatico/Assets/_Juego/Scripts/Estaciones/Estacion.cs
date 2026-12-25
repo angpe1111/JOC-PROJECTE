@@ -33,6 +33,7 @@ namespace TallerInformatico
             centroMarco = new Vector3(col.center.x, altoMesa + 0.015f, col.center.z);
             tamMarco = col.size;
             mueble = MuebleMesa.Vestir(this);
+            if (MarcoCenido) CenirMarco();
             // el rótulo con letras de la escena se cambia por un cartel con un dibujo
             var rotulo = transform.Find("Etiqueta");
             if (rotulo && rotulo.GetComponent<TextMesh>()) { rotulo.gameObject.SetActive(false); Destroy(rotulo.gameObject); }
@@ -47,6 +48,24 @@ namespace TallerInformatico
         {
             if (!cartel) cartel = CartelIcono.Crear(transform, new Vector3(0, altoMesa + alto, 0), 0.5f, true);
             cartel.Poner(CartelIcono.Dibujo(icono, Tema.Linea));
+        }
+
+        /// <summary>¿Su mueble es más pequeño que la caja de choque? (teléfono, papelera, patito): el marco se ajusta a lo que se ve.</summary>
+        protected virtual bool MarcoCenido => false;
+
+        void CenirMarco()
+        {
+            float mayor = 0; var b = new Bounds();   // la pieza que más planta ocupa es el mueble; lo que lleva encima no cuenta
+            foreach (var r in GetComponentsInChildren<MeshRenderer>())
+            {
+                if (r.GetComponent<TextMesh>()) continue;
+                var l = Objeto.LimitesLocales(transform, r.gameObject);
+                if (l.size.x * l.size.z > mayor) { mayor = l.size.x * l.size.z; b = l; }
+            }
+            if (mayor <= 0) return;
+            // en un mueble, a ras del tablero; en algo pequeño (el patito), alrededor de donde se apoya
+            centroMarco = new Vector3(b.center.x, b.size.y > 0.5f ? b.max.y + 0.015f : b.min.y + 0.035f, b.center.z);
+            tamMarco = b.size;
         }
 
         /// <summary>La mesa que se ve (su -Z mira al jugador), o null si esta estación tiene otro mueble.</summary>

@@ -6,8 +6,8 @@ namespace TallerInformatico
     public static class Personajes
     {
         /// <summary>Nombre que se ve en el juego.</summary>
-        public static readonly string[] Nombres = { "Raúl", "Albert", "Artem", "Klemen", "Joan Ramon" };
-        public const int Raul = 0, Albert = 1, Lisboa = 2, Klemen = 3, JoanRamon = 4;
+        public static readonly string[] Nombres = { "Raúl", "Albert", "Artem", "Clemente", "Joan Ramon" };
+        public const int Raul = 0, Albert = 1, Lisboa = 2, Clemente = 3, JoanRamon = 4;
         /// <summary>
         /// Las dos pasivas de cada uno (la primera de Raúl es una habilidad y se lanza con su tecla). Se ven al elegirlo.
         /// Valen para todo el equipo mientras alguien juegue con ese personaje; dos iguales no suman.
@@ -20,7 +20,7 @@ namespace TallerInformatico
             new[] { "Trabajo fino: lo reparado no vuelve a fallar en 60 segundos y da un 15 % más de puntos", "Sangre fría: las averías tardan un 10 % más en tirar un equipo" },
             new[] { "Buen ritmo: os movéis un 12 % más rápido", "Pies ligeros: nadie resbala en los charcos" },
         };
-        /// <summary>Nombre de sus archivos (modelo, prefab y retrato). La escena trae los antiguos de Raúl y Albert: ModelosJugador pone estos. Artem es "Lisboa" y Klemen, "Clement".</summary>
+        /// <summary>Nombre de sus archivos (modelo, prefab y retrato). La escena trae los antiguos de Raúl y Albert: ModelosJugador pone estos. Artem es "Lisboa" y Clemente, "Clement".</summary>
         static readonly string[] Archivos = { "Raul", "Albert2", "Lisboa", "Clement", "JoanRamon" };
         public static readonly string[] Descripciones =
         {
@@ -47,10 +47,10 @@ namespace TallerInformatico
         public static float RitmoDiagnostico => EnEquipo(Lisboa) ? 2f : 1f;
         public static float RitmoFuego => EnEquipo(Albert) ? 2f : 1f;
         public static float MargenHackeo => EnEquipo(Raul) ? 2f : 1f;
-        public static float MargenAverias => EnEquipo(Klemen) ? 1.1f : 1f;
+        public static float MargenAverias => EnEquipo(Clemente) ? 1.1f : 1f;
         public static float Ritmo => EnEquipo(JoanRamon) ? 1.12f : 1f;
         public static bool NadieResbala => EnEquipo(JoanRamon);
-        /// <summary>Segundos que aguanta sin averiarse lo que se repara con Klemen en el equipo.</summary>
+        /// <summary>Segundos que aguanta sin averiarse lo que se repara con Clemente en el equipo.</summary>
         public const float SegundosSinFallo = 60f;
 
         /// <summary>Modelo listo para usar de los personajes que no vienen puestos en la escena (Resources/Personajes).</summary>

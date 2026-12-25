@@ -24,6 +24,7 @@ namespace TallerInformatico
     /// Cada jugador mueve a su propio personaje (NetworkTransform) y le pide al anfitrión lo que quiere hacer
     /// (coger, meter una pieza, reparar...). El anfitrión manda unas 15 veces por segundo una "foto" con el estado
     /// de la sala y los demás la copian: equipos, piezas (dónde está cada una), charcos, carritos, misiones...
+    /// De la foto solo viaja lo que ha cambiado desde la anterior (FotoCorta).
     /// Los avisos y los sonidos van aparte, como mensajes sueltos.
     /// </summary>
     public class Red : MonoBehaviour
@@ -31,10 +32,12 @@ namespace TallerInformatico
         public const ushort Puerto = 7777;
         public const int MaxJugadores = 6;
         const string MsgFoto = "Taller.Foto", MsgAviso = "Taller.Aviso", MsgSonido = "Taller.Sonido", MsgRecargar = "Taller.Recargar", MsgAula = "Taller.Aula", MsgLogro = "Taller.Logro", MsgMarca = "Taller.Marca";
+        // la foto corta va aparte: quien la entiende lo dice al entrar, y a las versiones de antes se les sigue mandando la entera
+        const string MsgCorta = "Taller.FotoCorta", MsgEntiendo = "Taller.EntiendoCorta";
         const float CadaFoto = 1f / 15f;
         const byte VersionFoto = 9;   // 9: pasivas nuevas; 8: mejoras y cosméticos de cada jugador; 7: jefe final y piezas nuevas; 6: power-ups; 5: averías para dos y resumen del turno; 4: sucesos (hora punta, VIP, ciberataque); 3: dificultad, racha, novedades, papeles y pizarra
 
-        public enum Accion : byte { Pulsar, SoltarSuelo, DejarCarrito, CambiarSeleccion, Vendedor, Contratar, Habilidad, Beber, Marcar }
+        public enum Accion : byte { Pulsar, SoltarSuelo, DejarCarrito, CambiarSeleccion, Vendedor, Contratar, Habilidad, Beber, Marcar, SaltarPaso }
         enum TipoDinamico : byte { EnSuelo, Carrito, Charco, Cable, Cliente }
 
         public static Red Instancia { get; private set; }
@@ -271,7 +274,10 @@ namespace TallerInformatico
         static void Registrar()
         {
             var cm = NM.CustomMessagingManager;
-            cm.RegisterNamedMessageHandler(MsgFoto, (de, r) => { if (!NM.IsServer) LeerFoto(r); });
+            cortas.Clear(); entrando.Clear(); largoAntes = 0; pedirCortas = 0;
+            cm.RegisterNamedMessageHandler(MsgFoto, (de, r) => { if (!NM.IsServer) { PedirCortas(); LeerFoto(r); } });
+            cm.RegisterNamedMessageHandler(MsgCorta, (de, r) => { if (!NM.IsServer) LeerCorta(r); });
+            cm.RegisterNamedMessageHandler(MsgEntiendo, (de, r) => { if (NM.IsServer) cortas[de] = false; });
             cm.RegisterNamedMessageHandler(MsgAviso, (de, r) => { r.ReadValueSafe(out string t); GestorPartida.Instancia?.AvisoLocal(t); });
             cm.RegisterNamedMessageHandler(MsgSonido, (de, r) =>
             {
@@ -303,19 +309,43 @@ namespace TallerInformatico
 
         static void Aprobar(NetworkManager.ConnectionApprovalRequest pet, NetworkManager.ConnectionApprovalResponse res)
         {
-            int n = NM.ConnectedClientsIds.Count;
+            // los que acaban de pasar por aquí tardan un momento en constar como conectados: también cuentan
+            entrando.RemoveAll(e => Time.frameCount - e.cuando > 5 || NM.ConnectedClientsIds.Contains(e.id));
+            int n = NM.ConnectedClientsIds.Count + entrando.Count;
             bool llena = n >= MaxJugadores;
             bool otraVersion = pet.ClientNetworkId != NetworkManager.ServerClientId && !Huella().SequenceEqual(pet.Payload ?? new byte[0]);
             bool vale = !llena && !otraVersion;
             res.Approved = vale;
             res.CreatePlayerObject = vale;
             res.Reason = llena ? $"{MotivoLlena} (máximo {MaxJugadores})" : otraVersion ? MotivoVersion : null;
-            res.Position = PuntoSalida(n);
+            res.Position = SitioLibre(n);
             res.Rotation = Quaternion.identity;
             res.Pending = false;
+            if (vale && pet.ClientNetworkId != NetworkManager.ServerClientId) entrando.Add((pet.ClientNetworkId, Time.frameCount));
         }
+        static readonly List<(ulong id, int cuando)> entrando = new List<(ulong, int)>();
 
         public static Vector3 PuntoSalida(int i) => new Vector3(-1.2f + 0.8f * (i % MaxJugadores), 0.05f, 0.6f);
+
+        /// <summary>El primer sitio de salida donde no haya nadie, empezando por el que toca (si alguien se fue, puede estar cogido).</summary>
+        static Vector3 SitioLibre(int n)
+        {
+            for (int i = 0; i < MaxJugadores; i++)
+            {
+                var p = PuntoSalida(n + i); bool libre = true;
+                foreach (var j in Jugador.Todos) if (j && (j.transform.position - p).sqrMagnitude < 0.6f * 0.6f) { libre = false; break; }
+                if (libre) return p;
+            }
+            return PuntoSalida(n);
+        }
+
+        /// <summary>Qué lugar ocupa entre los que juegan: el número de la red no sirve, porque crece cada vez que alguien sale y vuelve.</summary>
+        static int Puesto(Jugador yo)
+        {
+            int n = 0;
+            foreach (var j in Jugador.Todos) if (j && j.red && j.red.OwnerClientId < yo.red.OwnerClientId) n++;
+            return n;
+        }
 
         static void AlPararCliente(bool eraAnfitrion)
         {
@@ -334,6 +364,7 @@ namespace TallerInformatico
         static void AlCambiarConexion(NetworkManager nm, ConnectionEventData e)
         {
             if (e.EventType != ConnectionEvent.ClientDisconnected || !nm.IsServer || nm.ShutdownInProgress || e.ClientId == NetworkManager.ServerClientId) return;
+            cortas.Remove(e.ClientId);
             var j = Jugador.Todos.FirstOrDefault(x => x && x.red && x.red.OwnerClientId == e.ClientId);
             string n = j ? j.red.NombreMostrado : $"Jugador {e.ClientId + 1}";
             GestorPartida.Instancia?.Aviso($"{n} ha salido de la partida");
@@ -354,7 +385,7 @@ namespace TallerInformatico
             QuitarJugadorSolo();
             if (EsServidor) foreach (var j in Jugador.Todos.ToList()) j.Vaciar();   // turno nuevo: manos vacías
             var yo = Jugador.Local;
-            if (yo) yo.Teletransportar(PuntoSalida((int)(MiId % MaxJugadores)));
+            if (yo) yo.Teletransportar(PuntoSalida(Puesto(yo)));
         }
 
         /// <summary>El anfitrión manda recargar la sala a todos (repetir turno o volver al menú de la partida).</summary>
@@ -524,6 +555,7 @@ namespace TallerInformatico
                     case Accion.Habilidad: j.EjecutarHabilidad(); break;
                     case Accion.Beber: j.EjecutarBeber(); break;
                     case Accion.Marcar: j.EjecutarMarcar(Resolver(objetivo)); break;
+                    case Accion.SaltarPaso: if (Tutorial.Instancia) Tutorial.Instancia.Saltar(j); break;
                     case Accion.Vendedor:
                         var pv = PuestoVendedor.Instancia;
                         if (pv && j.Alcanza(pv, 3.5f)) pv.Encargar(j, objetivo);
@@ -586,7 +618,81 @@ namespace TallerInformatico
             using var w = new FastBufferWriter(8192, Allocator.Temp, 1 << 20);
             try { EscribirFoto(w); }
             catch (Exception ex) { Debug.LogException(ex); return; }
-            NM.CustomMessagingManager.SendNamedMessage(MsgFoto, Clientes(), w, NetworkDelivery.ReliableFragmentedSequenced);
+            MandarFoto(w);
+        }
+
+        /// <summary>Quién entiende la foto corta, y si ya tiene la anterior para montarla.</summary>
+        static readonly Dictionary<ulong, bool> cortas = new Dictionary<ulong, bool>();
+        static readonly List<ulong> deAntes = new List<ulong>(), sinBase = new List<ulong>(), alDia = new List<ulong>();
+        static byte[] fotoAhora = new byte[16384], fotoAntes = new byte[16384], trozos;
+        static int largoAntes;
+
+        /// <summary>A cada uno la que entiende: entera, la primera de las cortas (también entera) o solo lo que ha cambiado.</summary>
+        static void MandarFoto(FastBufferWriter w)
+        {
+            deAntes.Clear(); sinBase.Clear(); alDia.Clear();
+            foreach (var id in NM.ConnectedClientsIds)
+                if (id != NetworkManager.ServerClientId) (!cortas.TryGetValue(id, out bool tiene) ? deAntes : tiene ? alDia : sinBase).Add(id);
+            if (deAntes.Count > 0) NM.CustomMessagingManager.SendNamedMessage(MsgFoto, deAntes, w, NetworkDelivery.ReliableFragmentedSequenced);
+            if (sinBase.Count + alDia.Count == 0) return;
+
+            int largo = w.Length;
+            if (fotoAhora.Length < largo) fotoAhora = new byte[Mathf.NextPowerOfTwo(largo)];
+            using (var r = new FastBufferReader(w, Allocator.Temp)) r.ReadBytesSafe(ref fotoAhora, largo);
+            uint suma = FotoCorta.Suma(fotoAhora, largo);
+            if (sinBase.Count > 0) MandarCorta(sinBase, false, largo, suma, fotoAhora, largo);
+            if (alDia.Count > 0)
+            {
+                int cuantos = FotoCorta.Encoger(fotoAhora, largo, fotoAntes, largoAntes, ref trozos);   // antes de nombrar 'trozos': puede hacerlo crecer
+                MandarCorta(alDia, true, largo, suma, trozos, cuantos);
+            }
+            foreach (var id in sinBase) cortas[id] = true;
+            (fotoAhora, fotoAntes) = (fotoAntes, fotoAhora); largoAntes = largo;
+        }
+
+        static void MandarCorta(List<ulong> quienes, bool cambios, int largo, uint suma, byte[] datos, int cuantos)
+        {
+            using var w = new FastBufferWriter(cuantos + 16, Allocator.Temp);
+            w.WriteValueSafe(cambios); w.WriteValueSafe(largo); w.WriteValueSafe(suma); w.WriteValueSafe(cuantos);
+            w.WriteBytesSafe(datos, cuantos);
+            NM.CustomMessagingManager.SendNamedMessage(MsgCorta, quienes, w, NetworkDelivery.ReliableFragmentedSequenced);
+        }
+
+        static float pedirCortas;
+        /// <summary>Le dice al anfitrión que aquí se entienden las cortas (uno de una versión anterior no hace caso y sigue con las enteras).</summary>
+        static void PedirCortas()
+        {
+            if (Time.unscaledTime < pedirCortas) return;
+            pedirCortas = Time.unscaledTime + 3f;
+            using var w = new FastBufferWriter(4, Allocator.Temp);
+            w.WriteValueSafe((byte)1);
+            NM.CustomMessagingManager.SendNamedMessage(MsgEntiendo, NetworkManager.ServerClientId, w);
+        }
+
+        static void LeerCorta(FastBufferReader r)
+        {
+            r.ReadValueSafe(out bool cambios); r.ReadValueSafe(out int largo); r.ReadValueSafe(out uint suma); r.ReadValueSafe(out int cuantos);
+            if (largo <= 0 || largo > 1 << 20 || cuantos < 0 || cuantos > r.Length - r.Position) return;
+            int hueco = Mathf.NextPowerOfTwo(Mathf.Max(largo, 1024));
+            if (fotoAhora.Length < hueco) fotoAhora = new byte[hueco];
+            bool bien;
+            if (cambios)
+            {
+                if (trozos == null || trozos.Length < cuantos) trozos = new byte[Mathf.NextPowerOfTwo(Mathf.Max(cuantos, 1024))];
+                r.ReadBytesSafe(ref trozos, cuantos);
+                bien = FotoCorta.Estirar(trozos, cuantos, fotoAntes, largoAntes, fotoAhora, largo);
+            }
+            else { bien = cuantos == largo; if (bien) r.ReadBytesSafe(ref fotoAhora, largo); }
+            if (!bien || FotoCorta.Suma(fotoAhora, largo) != suma)
+            {
+                // no cuadra con la anterior: se pide una entera y se empieza de nuevo
+                if (largoAntes > 0) { Anotar("foto corta que no cuadra: pido una entera"); pedirCortas = 0; }
+                largoAntes = 0; PedirCortas();
+                return;
+            }
+            (fotoAhora, fotoAntes) = (fotoAntes, fotoAhora); largoAntes = largo;
+            using var foto = new FastBufferReader(fotoAntes, Allocator.Temp, largo);
+            LeerFoto(foto);
         }
 
         static void Bloque(FastBufferWriter w, Action<FastBufferWriter> escribir)

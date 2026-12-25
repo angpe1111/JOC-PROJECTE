@@ -1,999 +1,667 @@
-10.73;1.24;0.56;10.75;1.25;0.57;Máquina GrabarUSB/Móvil/Pantalla/Cube
--14.04;0.87;-1.45;-13.16;0.90;-1.43;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Guía
-0.60;0.00;-1.69;1.60;0.98;-0.70;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Prop_MesaPiezas
-9.30;0.91;0.68;9.46;1.47;0.84;Ancla/Extintor/ModeloExtintor/Extintor.001
-10.69;1.24;0.56;10.71;1.25;0.57;Máquina GrabarUSB/Móvil/Pantalla/Cube
--10.96;0.52;-7.92;-10.53;0.82;-7.58;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--0.44;0.74;6.51;-0.40;0.77;6.59;Laboratorio/Raton/Modelo Prop_Raton/Prop_Raton
--8.29;1.00;9.29;-8.19;1.01;9.39;Máquina GrabarUSB/Móvil/Disco/Cylinder
--10.39;1.27;9.61;-10.36;1.28;9.62;Máquina Clonar/Móvil/Pantalla/Cube
--11.60;0.52;-7.95;-11.16;0.82;-7.59;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--8.77;1.24;9.58;-8.75;1.25;9.59;Máquina GrabarUSB/Móvil/Pantalla/Cube
-9.37;1.48;0.73;9.39;1.50;0.85;Ancla/Extintor/ModeloExtintor/Extintor_Palanca.001
-6.55;0.00;6.85;7.45;2.06;7.75;Servidor SRV-A2/Modelo Eq_Rack0/Eq_Rack0/Cuerpo
-8.21;1.36;-0.57;8.59;1.74;-0.19;PERSONAL/Cuerpo/Sphere
-11.95;1.25;-0.06;12.85;1.85;-0.04;Sala de servidores/Póster del aula/Papel
-9.08;0.74;-3.18;9.52;0.77;-3.02;Muebles de la oficina/Teclado/Modelo Prop_Teclado/Prop_Teclado
-10.12;0.96;0.59;10.18;1.06;0.65;EstacionProceso/Máquina GrabarUSB/Fijo/Cylinder
--10.78;0.96;9.06;-10.74;0.98;9.07;EstacionProceso/Máquina Clonar/Móvil/Cube
-10.25;0.95;1.08;10.30;0.97;1.09;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
--8.93;1.14;-1.47;-8.89;1.15;-1.47;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_Interior
-8.38;0.96;1.08;8.42;0.98;1.09;EstacionProceso/Máquina Clonar/Móvil/Cube
--3.90;0.38;-2.63;-3.61;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
-11.88;0.99;0.89;11.91;0.99;0.91;Móvil/Apoyo/Marca/Cube
--10.39;0.52;-5.91;-9.96;0.82;-5.58;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-8.41;0.00;-0.50;8.62;0.17;-0.18;PERSONAL/Cuerpo/Cadera/Sphere
-0.56;0.00;-2.64;0.64;0.90;-2.56;Mapa nuevo/Muelle de carga/Valla/Poste
-10.55;1.24;0.56;10.57;1.25;0.57;Máquina GrabarUSB/Móvil/Pantalla/Cube
--7.80;0.14;-7.69;-7.39;0.44;-7.37;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--10.37;1.00;9.15;-9.99;1.01;9.51;EstacionProceso/Máquina Clonar/Fijo/Cube
--10.42;0.94;-5.92;-9.98;1.21;-5.58;Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
-12.84;2.00;-9.65;13.18;2.02;-9.31;Servidor SRV-C5/Modelo Eq_Rack2/Eq_Rack2/Giro_Z7
--0.73;1.27;-6.38;-0.48;1.40;-6.13;Encargado del almacén/Cuerpo/Cylinder
-2.47;0.94;9.45;2.91;1.21;9.79;Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
-14.36;1.07;-4.30;14.37;1.07;-4.30;Fuente de agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua/Fuente_Agua_Burbuja_2.001
-8.60;0.00;-3.35;10.00;0.74;-2.65;Muebles de la oficina/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
--11.41;0.88;-1.55;-11.21;1.10;-1.33;Dispensador/Modelo Prop_MesaPiezas/Hueco/Fuente(Clone)
--8.80;1.24;9.58;-8.78;1.25;9.59;Máquina GrabarUSB/Móvil/Pantalla/Cube
-8.46;1.02;-0.23;8.57;1.10;-0.21;PERSONAL/Cuerpo/Cube
--8.63;1.24;9.58;-8.61;1.25;9.59;Máquina GrabarUSB/Móvil/Pantalla/Cube
-7.80;0.00;0.27;8.80;0.93;1.23;Sala de servidores/EstacionProceso/Modelo Prop_MesaTaller/Prop_MesaTaller
--12.16;0.52;-7.92;-11.74;0.82;-7.58;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--10.65;1.23;9.61;-10.15;1.44;9.72;Máquina Clonar/Móvil/Pantalla/Cube
-8.39;0.00;-9.16;8.51;0.80;-9.04;Lavabo/Lavamanos/Pie
--5.05;0.74;-4.09;-4.85;0.81;-3.91;Telefono/Modelo Prop_Telefono/Prop_Telefono/Telefono.001
-8.28;1.27;-0.51;8.53;1.40;-0.26;PERSONAL/Cuerpo/Cylinder
-3.31;1.07;2.78;3.31;1.07;2.78;Aula/Muebles_Salas/Fuente_Agua.001/Fuente_Agua_Burbuja_2.001
--9.95;0.88;-1.43;-9.61;1.21;-1.13;Dispensador/Modelo Prop_MesaPiezas/Hueco/Ventilador(Clone)
-8.22;0.75;-9.40;8.68;0.89;-8.80;Lavabo/Lavamanos/Pila
--7.04;0.91;9.07;-6.16;0.96;9.73;EstacionProceso/Máquina Crimpar/Fijo/Cube
-2.44;0.10;9.48;2.87;0.40;9.83;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--13.65;0.00;0.12;-12.75;1.00;0.59;Muebles del taller/Armario bajo/Modelo Prop_ArmarioBajo/Prop_ArmarioBajo
-8.39;0.00;-7.96;8.51;0.80;-7.84;Lavabo/Lavamanos/Pie
--8.88;1.23;9.58;-8.46;1.40;9.66;Máquina GrabarUSB/Móvil/Pantalla/Cube
-10.55;0.00;6.85;11.45;2.06;7.75;Servidor SRV-A6/Modelo Eq_Rack1/Eq_Rack1/Cuerpo
-11.41;1.33;0.77;11.46;1.36;0.78;EstacionProceso/Máquina Crimpar/Móvil/Cube
--12.14;0.94;-7.94;-11.73;1.24;-7.62;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--3.61;0.78;-2.63;-3.33;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
-2.02;0.20;-3.41;2.22;0.28;-3.27;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Buje.005
-10.24;1.00;0.76;10.34;1.01;0.86;Máquina GrabarUSB/Móvil/Disco/Cylinder
-8.59;1.07;0.59;8.71;1.17;0.60;Máquina Clonar/Móvil/Aspas/Cube
-11.41;1.22;0.68;11.46;1.36;0.73;Máquina Crimpar/Móvil/Prensa/Cylinder
-6.55;0.00;4.05;7.45;2.06;4.95;Servidor SRV-B2/Modelo Eq_Rack1/Eq_Rack1/Cuerpo
--12.72;0.92;-1.38;-12.52;1.03;-1.31;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
--10.90;1.11;-1.49;-10.86;1.11;-1.43;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
--10.11;1.07;9.55;-9.99;1.17;9.56;Máquina Clonar/Móvil/Aspas/Cube
--13.87;0.92;-1.61;-13.85;0.96;-1.58;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
-5.59;0.13;4.06;6.41;2.02;4.95;Servidor SRV-B1/Modelo Eq_Rack0/Eq_Rack0/Estado
--10.99;1.18;-7.96;-10.54;1.24;-7.60;Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
-1.53;0.59;-4.83;1.58;1.31;-4.77;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Rejilla de carga
--10.58;0.96;9.06;-10.54;0.98;9.07;EstacionProceso/Máquina Clonar/Móvil/Cube
--9.55;0.00;-5.03;-9.05;0.30;-4.57;Cajas sin colocar/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--13.83;0.92;-1.42;-13.81;0.96;-1.39;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
--4.88;0.75;9.05;-4.70;1.15;9.45;Ordenador de la pizarra/Cube
-11.20;0.90;-6.30;12.00;1.15;-5.70;Banco de montaje/Servidor por montar/Modelo Prop_CajaServidor/Prop_CajaServidor
-10.72;0.95;1.08;10.77;0.97;1.09;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
--7.26;0.90;6.21;-6.84;1.30;6.40;Banco de reparación/Torre abierta/Modelo Prop_TorrePC/Prop_TorrePC
-11.20;1.57;0.61;11.26;1.64;0.68;Máquina Crimpar/Móvil/Palanca/Sphere
-14.39;1.07;-4.34;14.40;1.07;-4.34;Fuente de agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua/Fuente_Agua_Burbuja_0.001
--10.32;0.96;9.06;-10.28;0.98;9.07;EstacionProceso/Máquina Clonar/Móvil/Cube
-9.19;1.06;-1.32;9.41;1.48;-0.88;Mapa nuevo/Taller de reparación/Torre en reparación
--0.97;0.60;-6.33;-0.81;0.77;-6.17;Encargado del almacén/Cuerpo/Hombro/Sphere
-3.28;1.07;2.82;3.28;1.07;2.82;Aula/Muebles_Salas/Fuente_Agua.001/Fuente_Agua_Burbuja_0.001
-11.88;0.99;0.60;11.91;0.99;0.62;Móvil/Apoyo/Marca/Cube
-0.71;1.28;-4.83;1.58;1.32;-4.47;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Rejilla de carga arriba
--0.58;0.09;-6.35;-0.39;0.57;-6.15;Encargado del almacén/Cuerpo/Cadera/Capsule
--5.49;0.00;8.85;-4.59;0.74;9.45;Ordenador de la pizarra/Cube
-10.49;1.20;0.46;10.95;1.41;0.57;Máquina GrabarUSB/Móvil/Pantalla/Cube
-0.72;1.07;9.54;0.72;1.07;9.55;Fuente de agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua/Fuente_Agua_Burbuja_1.001
--10.94;0.52;-3.92;-10.51;0.79;-3.59;Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
-4.83;1.12;-9.78;4.86;1.14;-9.75;Lavabo/Patito de goma/Ojo
--10.58;0.00;6.05;-9.18;0.74;6.75;Muebles del taller/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
-13.93;0.00;4.30;14.90;1.55;5.20;Equipo SW-2/Modelo Eq_Red/Eq_Red/Cuerpo
-8.59;0.13;6.86;9.41;2.02;7.75;Servidor SRV-A4/Modelo Eq_Rack2/Eq_Rack2/Estado
-10.47;0.74;-2.89;10.98;1.28;-2.71;Muebles de la oficina/Monitor/Modelo Prop_Monitor/Prop_Monitor
-2.00;0.00;-6.00;3.20;0.14;-5.20;Palé con cajas/Palé/Modelo Prop_Pale/Prop_Pale
-5.66;1.17;6.85;5.96;1.47;6.87;Servidor SRV-A1/Modelo Eq_Rack2/Eq_Rack2/Giro_Y4
-14.44;1.07;-4.27;14.45;1.07;-4.27;Fuente de agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua/Fuente_Agua_Burbuja_1.001
-8.72;0.90;-9.38;8.74;1.20;-8.83;Lavabo/Lavamanos/Espejo
--1.16;0.86;2.98;-0.44;1.31;3.03;Decoración/Puesto de control/Monitor
-10.66;0.47;4.05;10.96;0.77;4.07;Servidor SRV-B6/Modelo Eq_Rack2/Eq_Rack2/Giro_Y2
-10.11;1.05;0.61;10.16;1.07;0.83;Máquina GrabarUSB/Móvil/Brazo/Cube
-8.95;0.00;-9.80;9.85;2.06;-8.90;Servidor SRV-C1/Modelo Eq_Rack1/Eq_Rack1/Cuerpo
--6.71;0.99;9.38;-6.68;0.99;9.42;Móvil/Apoyo/Marca/Cube
--9.00;0.00;8.92;-8.00;0.93;9.88;Sala de servidores/EstacionProceso/Modelo Prop_MesaTaller/Prop_MesaTaller
--0.03;0.77;2.98;0.03;0.87;3.13;Decoración/Puesto de control/Pie
-5.55;0.00;6.84;6.45;2.06;7.75;Servidor SRV-A1/Modelo Eq_Rack2/Eq_Rack2/Cuerpo
--6.41;1.22;9.43;-6.36;1.36;9.47;Máquina Crimpar/Móvil/Prensa/Cylinder
-2.80;0.14;-5.58;3.20;0.44;-5.28;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-1.14;0.20;-3.09;1.35;0.28;-2.95;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Buje.007
--10.39;0.96;9.06;-10.35;0.98;9.07;EstacionProceso/Máquina Clonar/Móvil/Cube
-7.89;1.07;0.59;8.01;1.17;0.60;Máquina Clonar/Móvil/Aspas/Cube
--1.25;0.00;3.12;1.25;0.74;3.18;Decoración/Puesto de control/Faldón
-11.14;2.02;-9.25;11.43;2.02;-9.05;Sala de servidores/Servidor SRV-C3/Modelo Eq_Rack0/Placa
-2.23;0.00;-4.76;2.87;0.25;-3.94;Cajas de servidor/Caja de servidor/Modelo Prop_CajaServidor/Prop_CajaServidor
--6.33;0.94;9.06;-6.27;0.96;9.07;EstacionProceso/Máquina Crimpar/Móvil/Cube
-14.00;0.88;6.83;14.37;2.22;7.72;Equipo CLIMA-2/Modelo Eq_Clima/Eq_Clima/Nivel_0
-7.65;0.15;-1.37;12.85;0.85;-1.35;Mapa nuevo/Taller de reparación/Frontal
--2.46;0.78;-2.63;-2.18;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
-1.23;0.98;-3.07;1.31;2.23;-2.99;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Poste.002
--14.04;0.87;-1.26;-13.16;0.90;-1.24;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Guía
--1.89;0.78;-2.63;-1.60;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
--1.30;0.71;2.25;1.30;0.77;3.25;Decoración/Puesto de control/Tablero
--8.41;0.97;9.17;-8.08;0.99;9.50;EstacionProceso/Máquina GrabarUSB/Fijo/Cylinder
--1.64;0.00;-2.64;-1.56;0.90;-2.56;Mapa nuevo/Muelle de carga/Valla/Poste
-9.73;0.17;4.06;10.32;1.87;4.07;Servidor SRV-B5/Modelo Eq_Rack1/Eq_Rack1/Act_B
-12.28;0.00;0.30;13.13;1.85;0.73;Sala de servidores/Cuadro eléctrico/Modelo Cuadro_Electrico
-10.17;0.95;1.08;10.23;0.97;1.09;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
--1.43;0.00;5.26;-1.01;0.40;5.45;Laboratorio/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
-8.28;1.64;-0.24;8.36;1.65;-0.22;PERSONAL/Cuerpo/Cube
-0.47;0.88;2.97;1.13;1.28;2.98;Decoración/Puesto de control/Pantalla
-14.01;0.14;3.52;14.02;0.86;3.56;Equipo SAI-1/Modelo Eq_SAI/Eq_SAI/Act_A
-0.01;0.00;6.36;0.43;0.40;6.55;Laboratorio/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
-10.33;0.95;1.08;10.38;0.97;1.09;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
--10.97;0.10;-7.94;-10.56;0.40;-7.63;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-7.86;0.92;1.08;8.74;0.93;1.09;EstacionProceso/Máquina Clonar/Fijo/Cube
-4.93;1.12;-9.81;4.96;1.14;-9.78;Lavabo/Patito de goma/Ojo
--3.33;0.78;-2.63;-3.04;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
--11.61;1.60;-3.97;-11.14;1.66;-3.59;Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
--10.92;0.94;-5.94;-10.51;1.24;-5.63;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-10.59;1.24;0.56;10.61;1.25;0.57;Máquina GrabarUSB/Móvil/Pantalla/Cube
-11.28;0.96;0.68;11.32;1.34;0.72;EstacionProceso/Máquina Crimpar/Fijo/Cylinder
-10.39;0.47;-8.92;10.69;0.77;-8.90;Servidor SRV-C2/Modelo Eq_Rack2/Eq_Rack2/Giro_Y2
--12.16;1.18;-3.94;-11.72;1.24;-3.59;Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
-10.13;0.97;0.65;10.46;0.99;0.98;EstacionProceso/Máquina GrabarUSB/Fijo/Cylinder
-14.12;1.32;5.53;14.38;1.32;5.84;Sala de servidores/Equipo SW-1/Modelo Eq_Red/Placa
--9.60;0.74;6.26;-9.56;0.77;6.34;Muebles del taller/Raton/Modelo Prop_Raton/Prop_Raton
--9.15;1.14;-1.47;-9.11;1.14;-1.46;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_Oro
-8.59;0.13;4.06;9.41;2.02;4.95;Servidor SRV-B4/Modelo Eq_Rack0/Eq_Rack0/Estado
--10.97;1.36;-7.93;-10.54;1.63;-7.59;Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
-8.08;1.27;0.53;8.11;1.28;0.54;Máquina Clonar/Móvil/Pantalla/Cube
--10.44;0.87;-1.26;-9.56;0.90;-1.24;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Guía
-14.27;1.48;-7.07;14.29;1.50;-6.95;Ancla/Extintor/ModeloExtintor/Extintor_Palanca.001
-10.48;0.97;0.43;10.96;1.19;0.67;EstacionProceso/Máquina GrabarUSB/Fijo/Cube
--0.98;0.74;5.46;-0.47;1.28;5.64;Laboratorio/Monitor/Modelo Prop_Monitor/Prop_Monitor
-0.85;0.10;-4.50;0.97;2.30;-4.36;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Mástil.001
--5.71;0.00;-9.64;-5.09;0.97;-8.96;Sala de servidores/Papelera/Modelo Prop_Reciclaje/Prop_Reciclaje
--12.28;0.92;-1.38;-12.08;1.03;-1.31;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
--10.18;0.00;5.36;-9.58;1.12;6.00;Muebles del taller/Silla/Modelo Prop_SillaOficina/Prop_SillaOficina
--6.53;1.19;9.40;-6.23;1.24;9.50;Máquina Crimpar/Móvil/Prensa/Cube
-2.12;0.00;5.60;2.88;0.93;7.20;Laboratorio/Banco de trabajo/Modelo Prop_MesaLarga/Prop_MesaLarga
-11.93;0.17;-8.92;12.52;1.87;-8.91;Servidor SRV-C4/Modelo Eq_Rack1/Eq_Rack1/Act_B
-10.64;0.95;1.08;10.69;0.97;1.09;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
-1.00;2.26;-4.15;1.77;2.29;-3.83;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Lama techo.002
-8.57;0.96;1.08;8.61;0.98;1.09;EstacionProceso/Máquina Clonar/Móvil/Cube
--8.26;1.00;9.32;-8.22;1.01;9.36;Máquina GrabarUSB/Móvil/Disco/Cylinder
-9.02;2.00;4.46;9.36;2.02;4.80;Servidor SRV-B4/Modelo Eq_Rack0/Eq_Rack0/Giro_Z1
--8.51;0.92;-1.60;-8.43;1.13;-1.46;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_Goma
-7.59;0.13;4.06;8.41;2.02;4.95;Servidor SRV-B3/Modelo Eq_Rack2/Eq_Rack2/Estado
-8.39;1.01;0.72;8.66;1.04;0.92;EstacionProceso/Máquina Clonar/Fijo/Cube
--14.88;0.00;3.80;-13.92;0.93;4.80;Sala de servidores/Estacion/Modelo Prop_MesaTaller/Prop_MesaTaller
-9.95;1.06;-0.91;10.46;1.60;-0.73;Taller de reparación/Monitor/Modelo Prop_Monitor/Prop_Monitor
-1.46;0.38;-2.63;1.75;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
--3.16;0.00;6.16;-2.74;0.40;6.35;Banco de electrónica/Torre/Modelo Prop_TorrePC/Prop_TorrePC
--6.84;0.94;9.06;-6.78;0.96;9.07;EstacionProceso/Máquina Crimpar/Móvil/Cube
--8.56;1.24;9.58;-8.54;1.25;9.59;Máquina GrabarUSB/Móvil/Pantalla/Cube
-8.30;1.58;-0.22;8.34;1.63;-0.20;PERSONAL/Cuerpo/Cube
-1.90;0.94;9.48;2.32;1.24;9.80;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-14.60;0.84;-4.36;14.61;0.85;-4.34;Fuente de agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua/Fuente_Agua_Chorro.001
--8.73;0.92;-1.60;-8.65;1.13;-1.46;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_Goma
--8.49;1.14;-1.47;-8.45;1.14;-1.46;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_Oro
-4.81;1.02;-9.83;5.02;1.18;-9.62;Lavabo/Patito de goma/Cabeza
--3.04;0.38;-2.63;-2.75;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
--9.99;1.00;9.15;-9.98;1.03;9.51;EstacionProceso/Máquina Clonar/Fijo/Cube
-13.86;0.17;-8.92;14.00;1.88;-8.92;Servidor SRV-C6/Modelo Eq_Rack0/Eq_Rack0/Act_B
-0.60;0.78;-2.63;0.89;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
-7.87;1.17;0.63;8.29;1.19;0.67;Máquina Clonar/Móvil/Lector/Cube
-6.87;2.02;7.00;7.16;2.02;7.20;Sala de servidores/Servidor SRV-A2/Modelo Eq_Rack0/Placa
-10.15;0.17;6.87;10.29;1.88;6.87;Servidor SRV-A5/Modelo Eq_Rack0/Eq_Rack0/Act_B
--8.25;1.00;9.40;-8.23;1.00;9.48;Móvil/Disco/Reflejo/Cube
--11.34;1.11;-1.49;-11.30;1.11;-1.43;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
-7.99;0.96;1.08;8.03;0.98;1.09;EstacionProceso/Máquina Clonar/Móvil/Cube
--7.02;0.90;4.64;-6.58;0.93;4.80;Banco de reparación/Teclado/Modelo Prop_Teclado/Prop_Teclado
--13.45;0.90;-1.61;-13.31;0.97;-1.57;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
--10.94;0.76;-3.93;-10.51;0.82;-3.59;Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
--11.60;0.94;-5.94;-11.19;1.24;-5.62;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--10.82;1.00;9.15;-10.81;1.03;9.51;EstacionProceso/Máquina Clonar/Fijo/Cube
-8.49;1.27;0.53;8.52;1.28;0.54;Máquina Clonar/Móvil/Pantalla/Cube
-11.41;0.94;1.08;11.47;0.96;1.09;EstacionProceso/Máquina Crimpar/Móvil/Cube
-8.66;1.17;6.85;8.96;1.47;6.87;Servidor SRV-A4/Modelo Eq_Rack2/Eq_Rack2/Giro_Y4
--11.10;0.00;-8.05;-9.89;2.00;-7.55;Estantería/Módulo/Modelo Prop_EstanteriaAlmacen/Prop_EstanteriaAlmacen
-11.28;1.19;0.65;11.58;1.24;0.75;Máquina Crimpar/Móvil/Prensa/Cube
-2.79;0.14;-5.94;3.21;0.44;-5.60;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--13.35;0.92;-1.61;-13.33;0.96;-1.58;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
--6.41;1.33;9.37;-6.36;1.36;9.38;EstacionProceso/Máquina Crimpar/Móvil/Cube
-14.01;0.15;8.13;14.08;2.21;9.67;Equipo CLIMA-1/Modelo Eq_Clima/Eq_Clima/Estado
--11.10;1.11;-1.45;-11.06;1.11;-1.39;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
-10.37;2.00;-9.65;10.71;2.02;-9.31;Servidor SRV-C2/Modelo Eq_Rack2/Eq_Rack2/Giro_Z6
-0.47;0.74;6.16;0.98;1.28;6.34;Laboratorio/Monitor/Modelo Prop_Monitor/Prop_Monitor
-1.65;0.98;-4.48;1.73;2.23;-4.40;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Poste.001
-2.78;0.89;-1.43;3.24;1.47;-0.97;Cafetera/Modelo Prop_MesaTaller/Modelo Prop_Cafetera/Prop_Cafetera
--14.88;0.00;2.60;-13.92;0.93;3.60;Sala de servidores/Estacion/Modelo Prop_MesaTaller/Prop_MesaTaller
--0.54;1.02;-6.10;-0.43;1.10;-6.08;Encargado del almacén/Cuerpo/Cube
--7.40;0.14;-7.68;-7.00;0.44;-7.38;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--13.83;0.92;-1.61;-13.81;0.96;-1.58;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
-10.05;0.00;0.27;11.05;0.93;1.23;Sala de servidores/EstacionProceso/Modelo Prop_MesaTaller/Prop_MesaTaller
-5.99;0.19;6.86;6.29;1.88;6.87;Servidor SRV-A1/Modelo Eq_Rack2/Eq_Rack2/Act_B
-13.98;0.00;2.40;14.90;1.56;3.30;Equipo SAI-2/Modelo Eq_SAI/Eq_SAI/Cuerpo
--8.93;1.14;-1.47;-8.89;1.14;-1.46;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_Oro
-9.15;0.17;4.07;9.29;1.88;4.07;Servidor SRV-B4/Modelo Eq_Rack0/Eq_Rack0/Act_B
-11.04;0.47;4.05;11.34;0.77;4.07;Servidor SRV-B6/Modelo Eq_Rack2/Eq_Rack2/Giro_Y3
-6.59;0.13;4.06;7.41;2.02;4.95;Servidor SRV-B2/Modelo Eq_Rack1/Eq_Rack1/Estado
-9.04;0.47;6.85;9.34;0.77;6.87;Servidor SRV-A4/Modelo Eq_Rack2/Eq_Rack2/Giro_Y3
+2.27;1.07;-6.61;2.73;1.53;-6.45; nuevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Respaldo
+0.02;0.00;6.10;1.42;0.74;6.80;Mapa nuevo/Laboratorio/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
+3.03;0.00;2.62;3.42;1.44;2.94;Suelo/Aula/Muebles_Salas/Fuente_Agua.001
+2.97;0.28;-7.35;3.03;0.32;-6.95;evo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Peldaño.001
+2.04;1.28;-7.87;2.96;1.32;-7.83;e carga/Carretilla elevadora/Modelo Carretilla/Rejilla de carga arriba
+-3.33;1.61;-10.36;-3.32;1.66;-10.04;de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Logo tapa.001
+-14.85;0.00;-8.20;-14.35;2.00;-6.99;Estantería/Módulo/Modelo Prop_EstanteriaAlmacen/Prop_EstanteriaAlmacen
+-12.33;0.52;-4.55;-12.01;0.82;-4.15;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
 2.33;0.38;-2.63;2.61;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
-9.37;1.17;0.65;9.50;1.44;0.73;Ancla/Extintor/ModeloExtintor/Extintor_Manguera_Malla.001
-11.32;0.96;0.61;11.54;1.01;0.85;EstacionProceso/Máquina Crimpar/Fijo/Cube
-2.29;0.91;5.90;2.51;1.05;6.20;Mapa nuevo/Laboratorio/Banco de trabajo/Multímetro
-2.27;0.14;-7.51;2.59;0.44;-7.09;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-10.87;1.24;0.56;10.89;1.25;0.57;Máquina GrabarUSB/Móvil/Pantalla/Cube
-8.31;0.96;1.08;8.35;0.98;1.09;EstacionProceso/Máquina Clonar/Móvil/Cube
-10.66;1.01;0.68;10.78;1.05;0.68;EstacionProceso/Máquina GrabarUSB/Fijo/Cube
--7.13;0.90;-5.77;-6.77;1.20;-5.33;Mesa de embalaje/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--8.94;0.87;-1.62;-8.88;1.15;-1.46;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_Metal
-1.25;0.99;-3.88;1.79;1.11;-3.36;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Asiento
-10.01;0.13;-8.92;10.31;0.43;-8.90;Servidor SRV-C2/Modelo Eq_Rack2/Eq_Rack2/Giro_Y1
-14.00;1.21;2.75;14.67;1.53;2.86;Equipo SAI-2/Modelo Eq_SAI/Eq_SAI/Nivel_2
-2.50;0.91;5.53;2.70;1.01;5.78;Mapa nuevo/Laboratorio/Banco de trabajo/Soldador
--10.97;0.34;-5.98;-10.51;0.40;-5.61;Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
-10.64;2.00;7.26;10.98;2.02;7.60;Servidor SRV-A6/Modelo Eq_Rack1/Eq_Rack1/Giro_Z0
-12.75;0.00;-9.80;13.65;2.06;-8.89;Servidor SRV-C5/Modelo Eq_Rack2/Eq_Rack2/Cuerpo
--8.18;0.95;9.06;-8.12;0.97;9.07;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
--10.41;0.52;-3.91;-10.00;0.82;-3.59;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--12.02;0.00;6.05;-10.62;0.74;6.75;Muebles del taller/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
-13.22;2.00;-9.65;13.56;2.02;-9.31;Servidor SRV-C5/Modelo Eq_Rack2/Eq_Rack2/Giro_Z6
--8.84;1.24;9.58;-8.82;1.25;9.59;Máquina GrabarUSB/Móvil/Pantalla/Cube
--7.80;0.00;-8.10;-6.60;0.14;-7.30;Palé con cajas/Palé/Modelo Prop_Pale/Prop_Pale
--6.38;0.90;6.16;-5.92;1.20;6.54;Banco de reparación/Caja de piezas/Modelo Prop_CajaCarton/Prop_CajaCarton
--10.85;1.22;9.56;-9.95;1.23;9.74;EstacionProceso/Máquina Clonar/Fijo/Cube
-8.58;1.04;0.58;8.72;1.19;0.59;EstacionProceso/Máquina Clonar/Fijo/Cylinder
--3.34;0.00;7.56;-2.87;0.83;8.02;Laboratorio/Planta/Modelo Prop_Planta/Prop_Planta
--6.86;0.99;9.54;-6.83;0.99;9.56;Móvil/Apoyo/Marca/Cube
--12.90;0.00;-1.80;-11.90;0.98;-0.81;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Prop_MesaPiezas
-0.78;0.22;-4.58;2.10;0.98;-3.11;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Chasis
-9.94;0.13;-9.80;10.76;2.02;-8.91;Servidor SRV-C2/Modelo Eq_Rack2/Eq_Rack2/Estado
-10.28;1.00;0.67;10.30;1.00;0.75;Móvil/Disco/Reflejo/Cube
--12.79;0.88;-1.43;-12.45;1.10;-1.29;Dispensador/Modelo Prop_MesaPiezas/Hueco/SSD(Clone)
--11.19;0.88;-1.55;-10.99;1.10;-1.33;Dispensador/Modelo Prop_MesaPiezas/Hueco/Fuente(Clone)
--7.56;0.88;-1.62;-7.20;1.00;-1.26;Modelo Prop_MesaPiezas/Hueco/Bobina(Clone)/default
--5.14;1.00;-4.05;-4.76;1.06;-3.96;Sala de servidores/Telefono/Cube
-12.09;0.90;-3.16;12.51;1.17;-2.84;Muebles de la oficina/Archivador/Modelo Prop_CajaArchivo/Prop_CajaArchivo
-11.02;2.00;4.46;11.36;2.02;4.80;Servidor SRV-B6/Modelo Eq_Rack2/Eq_Rack2/Giro_Z7
--8.90;1.20;9.58;-8.44;1.41;9.69;Máquina GrabarUSB/Móvil/Pantalla/Cube
-0.65;0.58;-4.43;1.10;0.62;-3.77;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Guardabarros.001
--7.38;0.00;-6.00;-6.62;0.93;-4.40;Muebles del almacén/Mesa de embalaje/Modelo Prop_MesaLarga/Prop_MesaLarga
--11.60;0.94;-7.94;-11.14;1.21;-7.57;Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
--8.10;1.03;9.31;-8.05;1.06;9.36;Máquina GrabarUSB/Móvil/Brazo/Cube
--0.72;1.64;-6.11;-0.64;1.65;-6.09;Encargado del almacén/Cuerpo/Cube
--11.59;1.10;-1.50;-11.47;1.11;-1.38;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
-13.80;0.00;-7.55;14.79;0.98;-6.55;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Prop_MesaPiezas
--13.39;0.92;-1.42;-13.37;0.96;-1.39;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
-14.12;1.52;3.63;14.38;1.52;3.94;Sala de servidores/Equipo SAI-1/Modelo Eq_SAI/Placa
--8.72;1.07;9.47;-8.62;1.09;9.48;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
-8.45;1.27;0.53;8.47;1.28;0.54;Máquina Clonar/Móvil/Pantalla/Cube
-10.02;0.00;-3.35;11.42;0.74;-2.65;Muebles de la oficina/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
-0.91;0.10;-4.54;0.98;2.20;-4.47;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Riel interior.001
-6.04;0.13;6.85;6.34;0.43;6.87;Servidor SRV-A1/Modelo Eq_Rack2/Eq_Rack2/Giro_Y1
-13.98;0.00;8.11;14.89;2.23;9.69;Equipo CLIMA-1/Modelo Eq_Clima/Eq_Clima/Cuerpo
--5.13;0.90;-4.13;-4.78;1.00;-3.88;Sala de servidores/Telefono/Cube
-8.55;0.89;-9.12;8.59;1.07;-9.08;Lavabo/Lavamanos/Grifo
-1.75;0.38;-2.63;2.04;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
--13.35;0.92;-1.42;-13.33;0.96;-1.39;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
-8.04;0.13;4.05;8.34;0.43;4.07;Servidor SRV-B3/Modelo Eq_Rack2/Eq_Rack2/Giro_Y1
-10.87;0.95;1.08;10.93;0.97;1.09;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
-5.73;0.00;-9.90;5.78;1.20;-8.40;Lavabo/Mampara
-4.77;0.83;-9.82;5.13;1.03;-9.44;Lavabo/Patito de goma/Cuerpo
-2.61;0.14;-7.51;2.93;0.44;-7.09;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--10.82;1.04;9.56;-10.68;1.19;9.57;EstacionProceso/Máquina Clonar/Fijo/Cylinder
-7.91;1.03;0.66;8.25;1.05;0.98;Máquina Clonar/Móvil/Apoyo/Cube
--11.56;1.11;-1.49;-11.52;1.11;-1.43;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
--8.88;0.95;9.06;-8.82;0.97;9.07;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
-1.99;0.14;-5.94;2.41;0.44;-5.60;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-2.04;0.38;-2.63;2.33;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
--10.39;1.17;9.48;-9.97;1.19;9.52;Máquina Clonar/Móvil/Lector/Cube
--11.15;1.10;-1.50;-11.03;1.11;-1.38;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
-0.71;0.59;-4.53;0.76;1.31;-4.47;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Rejilla de carga.004
--6.50;0.94;9.06;-6.44;0.96;9.07;EstacionProceso/Máquina Crimpar/Móvil/Cube
-5.64;2.00;7.26;5.98;2.02;7.60;Servidor SRV-A1/Modelo Eq_Rack2/Eq_Rack2/Giro_Z6
-7.59;0.13;6.86;8.41;2.02;7.75;Servidor SRV-A3/Modelo Eq_Rack1/Eq_Rack1/Estado
-5.10;0.84;-9.66;5.16;0.88;-9.60;Lavabo/Váter/Pulsador
--8.49;1.14;-1.47;-8.45;1.15;-1.47;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_Interior
-10.87;2.02;7.00;11.16;2.02;7.20;Sala de servidores/Servidor SRV-A6/Modelo Eq_Rack1/Placa
-11.37;1.01;0.67;11.49;1.03;0.79;EstacionProceso/Máquina Crimpar/Fijo/Cube
-8.99;0.13;-9.80;9.81;2.02;-8.91;Servidor SRV-C1/Modelo Eq_Rack1/Eq_Rack1/Estado
-10.81;0.97;0.68;10.83;0.99;1.02;EstacionProceso/Máquina GrabarUSB/Fijo/Cube
-1.62;2.04;-4.54;1.72;2.12;-4.45;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Foco
--8.78;0.97;9.13;-8.76;0.99;9.47;EstacionProceso/Máquina GrabarUSB/Fijo/Cube
--8.72;0.95;9.06;-8.67;0.97;9.07;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
--10.14;0.74;6.51;-9.63;1.28;6.69;Muebles del taller/Monitor/Modelo Prop_Monitor/Prop_Monitor
-14.01;0.13;3.39;14.90;1.52;4.21;Equipo SAI-1/Modelo Eq_SAI/Eq_SAI/Estado
--8.41;0.95;9.06;-8.36;0.97;9.07;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
--1.10;0.00;-5.88;-0.10;0.93;-4.92;Sala de servidores/PuestoVendedor/Modelo Prop_MesaTaller/Prop_MesaTaller
-10.61;0.97;0.68;10.63;0.99;1.02;EstacionProceso/Máquina GrabarUSB/Fijo/Cube
--13.79;0.92;-1.61;-13.77;0.96;-1.58;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
--0.94;0.74;5.17;-0.50;0.77;5.33;Laboratorio/Teclado/Modelo Prop_Teclado/Prop_Teclado
-7.86;0.91;0.42;8.74;1.00;1.08;EstacionProceso/Máquina Clonar/Fijo/Cube
-8.04;0.47;4.05;8.34;0.77;4.07;Servidor SRV-B3/Modelo Eq_Rack2/Eq_Rack2/Giro_Y3
-13.98;0.00;3.35;14.90;1.56;4.25;Equipo SAI-1/Modelo Eq_SAI/Eq_SAI/Cuerpo
--10.90;1.11;-1.45;-10.84;1.11;-1.43;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
--13.58;0.87;-1.43;-13.18;0.99;-1.35;Dispensador/Modelo Prop_MesaPiezas/Hueco/RAM(Clone)
-0.91;2.22;-4.41;2.05;2.28;-3.06;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Hueco techo
--6.67;0.94;9.06;-6.61;0.96;9.07;EstacionProceso/Máquina Crimpar/Móvil/Cube
-6.04;1.17;6.85;6.34;1.47;6.87;Servidor SRV-A1/Modelo Eq_Rack2/Eq_Rack2/Giro_Y5
-13.79;2.00;-9.65;14.13;2.02;-9.31;Servidor SRV-C6/Modelo Eq_Rack0/Eq_Rack0/Giro_Z1
-7.02;2.00;7.26;7.36;2.02;7.60;Servidor SRV-A2/Modelo Eq_Rack0/Eq_Rack0/Giro_Z1
--8.92;1.19;9.47;-8.42;1.20;9.73;EstacionProceso/Máquina GrabarUSB/Fijo/Cube
--12.84;0.87;-1.64;-11.96;0.90;-1.62;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Guía
--10.76;1.01;9.23;-10.49;1.04;9.43;EstacionProceso/Máquina Clonar/Fijo/Cube
--10.39;0.88;-1.43;-10.05;1.21;-1.13;Dispensador/Modelo Prop_MesaPiezas/Hueco/Ventilador(Clone)
-14.86;0.02;-3.26;14.98;2.07;-1.94;Recursos Rumanos/Modelo Rrhh_Puerta/Rrhh_Puerta/Hoja
--10.43;1.18;-5.93;-9.98;1.24;-5.57;Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
--10.84;0.92;9.06;-9.96;0.93;9.07;EstacionProceso/Máquina Clonar/Fijo/Cube
--10.41;1.36;-7.94;-9.99;1.66;-7.61;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-10.50;0.74;-3.18;10.94;0.77;-3.02;Muebles de la oficina/Teclado/Modelo Prop_Teclado/Prop_Teclado
-14.00;0.88;8.26;14.37;2.22;9.12;Equipo CLIMA-1/Modelo Eq_Clima/Eq_Clima/Nivel_4
--3.33;0.38;-2.63;-3.04;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
-10.64;2.00;4.46;10.98;2.02;4.80;Servidor SRV-B6/Modelo Eq_Rack2/Eq_Rack2/Giro_Z6
-7.99;0.19;4.06;8.29;1.88;4.07;Servidor SRV-B3/Modelo Eq_Rack2/Eq_Rack2/Act_B
-8.46;1.07;-0.21;8.57;1.09;-0.20;PERSONAL/Cuerpo/Cube
-2.42;0.00;-1.70;3.38;0.93;-0.70;Sala de servidores/Cafetera/Modelo Prop_MesaTaller/Prop_MesaTaller
-1.32;0.88;-1.20;1.47;1.02;-0.92;Dispensador/Modelo Prop_MesaPiezas/Hueco/Bebida(Clone)
--6.49;0.96;9.30;-6.27;1.01;9.54;EstacionProceso/Máquina Crimpar/Fijo/Cube
--8.57;0.95;9.06;-8.51;0.97;9.07;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
--11.63;0.88;-1.55;-11.43;1.10;-1.33;Dispensador/Modelo Prop_MesaPiezas/Hueco/Fuente(Clone)
--10.94;1.36;-3.94;-10.51;1.66;-3.60;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-8.55;0.00;4.05;9.45;2.06;4.95;Servidor SRV-B4/Modelo Eq_Rack0/Eq_Rack0/Cuerpo
--9.95;0.88;-1.62;-9.61;1.21;-1.32;Dispensador/Modelo Prop_MesaPiezas/Hueco/Ventilador(Clone)
--10.00;1.01;9.48;-9.97;1.16;9.52;Máquina Clonar/Móvil/Lector/Cube
-0.59;0.00;9.36;0.91;1.45;9.75;Laboratorio/Fuente de agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua
-4.83;1.08;-9.87;4.93;1.11;-9.77;Lavabo/Patito de goma/Pico
--13.41;0.90;0.19;-12.99;1.17;0.51;Muebles del taller/Archivador/Modelo Prop_CajaArchivo/Prop_CajaArchivo
-1.71;0.00;-2.64;1.79;0.90;-2.56;Mapa nuevo/Muelle de carga/Valla/Poste
-10.06;0.23;-8.92;10.36;1.85;-8.91;Servidor SRV-C2/Modelo Eq_Rack2/Eq_Rack2/Act_A
--12.15;1.36;-5.93;-11.75;1.66;-5.62;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-0.60;0.38;-2.63;0.89;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
--0.71;1.58;-6.09;-0.66;1.63;-6.07;Encargado del almacén/Cuerpo/Cube
--10.19;0.96;9.06;-10.15;0.98;9.07;EstacionProceso/Máquina Clonar/Móvil/Cube
--6.42;0.94;9.06;-6.36;0.96;9.07;EstacionProceso/Máquina Crimpar/Móvil/Cube
--9.15;1.14;-1.47;-9.11;1.15;-1.47;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_Interior
-13.70;0.00;-9.80;14.60;2.06;-8.90;Servidor SRV-C6/Modelo Eq_Rack0/Eq_Rack0/Cuerpo
--8.33;0.95;9.06;-8.28;0.97;9.07;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
--8.72;0.87;-1.62;-8.66;1.15;-1.46;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_Metal
--13.58;0.87;-1.62;-13.18;0.99;-1.54;Dispensador/Modelo Prop_MesaPiezas/Hueco/RAM(Clone)
-10.39;1.17;-8.92;10.69;1.47;-8.90;Servidor SRV-C2/Modelo Eq_Rack2/Eq_Rack2/Giro_Y4
--10.13;0.96;9.06;-10.09;0.98;9.07;EstacionProceso/Máquina Clonar/Móvil/Cube
-11.75;1.06;-0.91;12.26;1.60;-0.73;Taller de reparación/Monitor/Modelo Prop_Monitor/Prop_Monitor
--6.26;0.90;4.51;-5.94;1.21;4.69;Banco de reparación/Placa/Modelo Prop_ESP32/Prop_ESP32
-1.09;2.26;-3.89;1.86;2.29;-3.57;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Lama techo.001
--0.44;0.70;-6.33;-0.24;1.22;-6.17;Encargado del almacén/Cuerpo/Hombro/Capsule
--11.32;1.11;-1.45;-11.28;1.11;-1.39;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
-9.99;2.00;-9.65;10.33;2.02;-9.31;Servidor SRV-C2/Modelo Eq_Rack2/Eq_Rack2/Giro_Z7
--8.10;0.00;-1.80;-7.10;0.98;-0.81;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Prop_MesaPiezas
--7.01;0.14;-7.70;-6.59;0.44;-7.36;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-9.55;0.00;4.05;10.45;2.06;4.95;Servidor SRV-B5/Modelo Eq_Rack1/Eq_Rack1/Cuerpo
-12.86;0.13;-8.92;13.16;0.43;-8.90;Servidor SRV-C5/Modelo Eq_Rack2/Eq_Rack2/Giro_Y1
-8.05;1.23;0.43;8.55;1.44;0.54;Máquina Clonar/Móvil/Pantalla/Cube
-1.75;0.78;-2.63;2.04;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
-6.02;2.00;4.46;6.36;2.02;4.80;Servidor SRV-B1/Modelo Eq_Rack0/Eq_Rack0/Giro_Z1
-2.05;0.98;-3.37;2.13;2.23;-3.29;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Poste
-9.42;2.00;-9.65;9.76;2.02;-9.31;Servidor SRV-C1/Modelo Eq_Rack1/Eq_Rack1/Giro_Z0
--10.34;1.27;9.61;-10.32;1.28;9.62;Máquina Clonar/Móvil/Pantalla/Cube
--10.97;0.94;-3.95;-10.53;1.21;-3.60;Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
-7.66;0.13;4.05;7.96;0.43;4.07;Servidor SRV-B3/Modelo Eq_Rack2/Eq_Rack2/Giro_Y0
-8.27;1.00;0.64;8.28;1.03;1.00;EstacionProceso/Máquina Clonar/Fijo/Cube
-14.00;0.88;6.46;14.37;2.22;7.32;Equipo CLIMA-2/Modelo Eq_Clima/Eq_Clima/Nivel_4
-13.99;2.02;-9.25;14.28;2.02;-9.05;Sala de servidores/Servidor SRV-C6/Modelo Eq_Rack0/Placa
-1.76;0.28;-4.37;1.95;0.32;-3.97;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Peldaño.001
--10.45;0.96;9.06;-10.41;0.98;9.07;EstacionProceso/Máquina Clonar/Móvil/Cube
-8.04;0.70;-0.46;8.24;1.22;-0.30;PERSONAL/Cuerpo/Hombro/Capsule
--1.89;0.38;-2.63;-1.60;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
--11.60;1.36;-3.96;-11.15;1.63;-3.60;Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
--12.62;0.96;-1.35;-12.54;0.99;-1.33;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
-11.80;0.00;-9.80;12.70;2.06;-8.90;Servidor SRV-C4/Modelo Eq_Rack1/Eq_Rack1/Cuerpo
--8.91;0.97;9.48;-8.43;1.19;9.72;EstacionProceso/Máquina GrabarUSB/Fijo/Cube
-10.01;0.00;-3.10;10.43;0.40;-2.91;Muebles de la oficina/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
--10.40;1.36;-3.90;-9.99;1.66;-3.59;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-7.73;0.17;6.86;8.32;1.87;6.87;Servidor SRV-A3/Modelo Eq_Rack1/Eq_Rack1/Act_B
--2.18;0.78;-2.63;-1.89;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
--11.70;0.00;-1.80;-10.70;0.98;-0.81;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Prop_MesaPiezas
-10.06;0.19;-8.92;10.36;1.88;-8.91;Servidor SRV-C2/Modelo Eq_Rack2/Eq_Rack2/Act_B
-9.38;1.46;0.79;9.39;1.48;0.80;Ancla/Extintor/ModeloExtintor/Extintor_Pasador.001
--1.57;0.00;9.35;-0.23;1.77;9.85;Laboratorio/Pizarra/Modelo Prop_Pizarra/Prop_Pizarra
--3.05;0.00;8.85;-2.15;2.06;9.75;Equipo SRV-ARMARIO/Modelo Eq_Rack0/Eq_Rack0/Cuerpo
--7.17;0.90;-5.01;-6.83;1.20;-4.59;Mesa de embalaje/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--6.44;1.01;9.36;-6.32;1.03;9.48;EstacionProceso/Máquina Crimpar/Fijo/Cube
-2.14;0.00;1.18;2.66;0.96;2.02;Carrito/Modelo Prop_Carrito/Prop_Carrito
-14.02;0.21;4.46;14.50;1.36;5.05;Equipo SW-2/Modelo Eq_Red/Eq_Red/Act_B
--11.10;0.00;-6.05;-9.89;2.00;-5.55;Estantería/Módulo/Modelo Prop_EstanteriaAlmacen/Prop_EstanteriaAlmacen
-11.15;0.00;0.27;12.15;0.93;1.23;Sala de servidores/EstacionProceso/Modelo Prop_MesaTaller/Prop_MesaTaller
-0.47;0.74;5.46;0.98;1.28;5.64;Laboratorio/Monitor/Modelo Prop_Monitor/Prop_Monitor
-8.44;0.96;1.08;8.48;0.98;1.09;EstacionProceso/Máquina Clonar/Móvil/Cube
-0.68;0.00;-4.40;1.08;0.58;-3.80;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Neumático.006
-14.00;1.21;2.94;14.67;1.53;3.06;Equipo SAI-2/Modelo Eq_SAI/Eq_SAI/Nivel_0
-8.55;1.50;-0.42;8.62;1.60;-0.35;PERSONAL/Cuerpo/Sphere
--1.42;0.00;6.10;-0.02;0.74;6.80;Laboratorio/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
-10.90;1.24;0.56;10.92;1.25;0.57;Máquina GrabarUSB/Móvil/Pantalla/Cube
-11.92;0.94;1.08;11.98;0.96;1.09;EstacionProceso/Máquina Crimpar/Móvil/Cube
-11.75;0.94;1.08;11.81;0.96;1.09;EstacionProceso/Máquina Crimpar/Móvil/Cube
--10.26;0.96;9.06;-10.22;0.98;9.07;EstacionProceso/Máquina Clonar/Móvil/Cube
-14.00;1.21;3.80;14.67;1.53;3.91;Equipo SAI-1/Modelo Eq_SAI/Eq_SAI/Nivel_1
-12.96;0.00;-3.34;13.42;0.83;-2.88;Muebles de la oficina/Planta/Modelo Prop_Planta/Prop_Planta
-0.42;0.00;4.31;1.02;1.12;4.95;Laboratorio/Silla/Modelo Prop_SillaOficina/Prop_SillaOficina
-5.89;2.02;7.00;6.14;2.02;7.20;Sala de servidores/Servidor SRV-A1/Modelo Eq_Rack2/Placa
--7.40;0.00;4.22;-5.80;0.93;4.98;Muebles del taller/Banco de reparación/Modelo Prop_MesaLarga/Prop_MesaLarga
-8.55;0.00;6.84;9.45;2.06;7.75;Servidor SRV-A4/Modelo Eq_Rack2/Eq_Rack2/Cuerpo
-14.58;0.85;-4.36;14.62;0.87;-4.34;Fuente de agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua/Fuente_Agua_Grifo.001
--10.88;1.11;-1.45;-10.84;1.11;-1.39;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
--11.12;1.11;-1.45;-11.06;1.11;-1.43;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
-12.79;0.13;-9.80;13.61;2.02;-8.91;Servidor SRV-C5/Modelo Eq_Rack2/Eq_Rack2/Estado
--13.43;0.92;-1.61;-13.41;0.96;-1.58;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
-0.89;0.78;-2.63;1.18;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
-13.99;1.08;7.12;14.01;1.76;7.79;Equipo CLIMA-2/Modelo Eq_Clima/Eq_Clima/Giro_Y0
--0.54;1.07;-6.08;-0.43;1.09;-6.07;Encargado del almacén/Cuerpo/Cube
-10.52;1.24;0.56;10.54;1.25;0.57;Máquina GrabarUSB/Móvil/Pantalla/Cube
-8.59;0.00;-3.10;9.01;0.40;-2.91;Muebles de la oficina/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
--1.60;0.00;-1.69;-0.60;0.98;-0.70;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Prop_MesaPiezas
-6.02;2.00;7.26;6.36;2.02;7.60;Servidor SRV-A1/Modelo Eq_Rack2/Eq_Rack2/Giro_Z7
--12.84;0.87;-1.26;-11.96;0.90;-1.24;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Guía
-0.82;0.28;-4.02;1.01;0.32;-3.63;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Peldaño
--3.05;0.91;4.93;-2.75;1.21;5.38;Mapa nuevo/Laboratorio/Banco de electrónica/Osciloscopio
--8.58;0.97;9.13;-8.56;0.99;9.47;EstacionProceso/Máquina GrabarUSB/Fijo/Cube
-10.62;1.24;0.56;10.64;1.25;0.57;Máquina GrabarUSB/Móvil/Pantalla/Cube
-11.66;0.94;1.08;11.72;0.96;1.09;EstacionProceso/Máquina Crimpar/Móvil/Cube
-8.03;0.60;-0.46;8.19;0.77;-0.30;PERSONAL/Cuerpo/Hombro/Sphere
--10.84;0.91;9.07;-9.96;1.00;9.73;EstacionProceso/Máquina Clonar/Fijo/Cube
-10.89;1.07;-1.03;11.31;1.33;-1.01;Mapa nuevo/Taller de reparación/Pantalla portátil
-7.87;1.01;0.63;7.90;1.16;0.67;Máquina Clonar/Móvil/Lector/Cube
--13.45;0.90;-1.42;-13.31;0.97;-1.38;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
--7.02;0.96;9.22;-6.66;0.98;9.58;EstacionProceso/Máquina Crimpar/Fijo/Cylinder
--12.13;0.52;-3.95;-11.73;0.82;-3.65;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--3.24;0.00;2.29;-2.56;0.97;2.91;Sala de servidores/Papelera/Modelo Prop_Reciclaje/Prop_Reciclaje
-8.42;1.04;0.76;8.62;1.05;0.89;EstacionProceso/Máquina Clonar/Fijo/Cube
-2.61;0.78;-2.63;2.90;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
--10.62;1.27;9.61;-10.59;1.28;9.62;Máquina Clonar/Móvil/Pantalla/Cube
--14.04;0.87;-1.07;-13.16;0.90;-1.05;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Guía
-8.36;1.27;0.53;8.38;1.28;0.54;Máquina Clonar/Móvil/Pantalla/Cube
-14.12;1.32;0.78;14.38;1.32;1.09;Sala de servidores/Equipo SW-4/Modelo Eq_Red/Placa
-14.00;1.21;3.52;14.67;1.53;3.61;Equipo SAI-1/Modelo Eq_SAI/Eq_SAI/Nivel_4
-1.00;0.74;6.51;1.04;0.77;6.59;Laboratorio/Raton/Modelo Prop_Raton/Prop_Raton
--8.87;1.24;9.58;-8.85;1.25;9.59;Máquina GrabarUSB/Móvil/Pantalla/Cube
--10.98;1.60;-7.93;-10.54;1.66;-7.58;Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
-14.01;0.90;6.46;14.01;0.92;6.66;Equipo CLIMA-2/Modelo Eq_Clima/Eq_Clima/Act_B
--9.24;0.87;-1.26;-8.36;0.90;-1.24;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Guía
-6.77;0.17;6.86;7.29;1.88;6.87;Servidor SRV-A2/Modelo Eq_Rack0/Eq_Rack0/Act_A
--10.98;1.18;-3.95;-10.52;1.24;-3.59;Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
-3.74;0.55;3.50;3.75;0.57;3.51;Aula/Muebles_Salas/Extintor.001/Extintor_Pasador.001
--11.12;1.11;-1.49;-11.08;1.11;-1.43;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
--11.63;0.52;-5.91;-11.20;0.82;-5.57;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-5.25;0.89;-5.41;5.88;1.25;-4.79;Impresora/Modelo Prop_MesaTaller/Modelo Prop_Impresora/Prop_Impresora
-2.20;0.00;-7.50;3.00;0.14;-6.30;Palé con cajas/Palé/Modelo Prop_Pale/Prop_Pale
-5.59;0.13;6.86;6.41;2.02;7.75;Servidor SRV-A1/Modelo Eq_Rack2/Eq_Rack2/Estado
-7.93;1.05;0.59;7.97;1.18;0.60;Máquina Clonar/Móvil/Aspas/Cube
--3.85;2.69;-9.96;-0.95;2.95;-9.64;Mapa nuevo/Muelle de carga/Caja de la persiana
--10.41;0.34;-7.92;-9.97;0.40;-7.57;Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
-11.89;2.00;-9.65;12.23;2.02;-9.31;Servidor SRV-C4/Modelo Eq_Rack1/Eq_Rack1/Giro_Z1
-8.17;1.27;0.53;8.20;1.28;0.54;Máquina Clonar/Móvil/Pantalla/Cube
-14.12;1.32;4.58;14.38;1.32;4.89;Sala de servidores/Equipo SW-2/Modelo Eq_Red/Placa
-10.55;0.00;4.04;11.45;2.06;4.95;Servidor SRV-B6/Modelo Eq_Rack2/Eq_Rack2/Cuerpo
--7.56;0.88;-1.24;-7.20;1.00;-0.88;Modelo Prop_MesaPiezas/Hueco/Bobina(Clone)/default
-9.02;2.00;7.26;9.36;2.02;7.60;Servidor SRV-A4/Modelo Eq_Rack2/Eq_Rack2/Giro_Z7
-10.73;0.17;6.86;11.32;1.87;6.87;Servidor SRV-A6/Modelo Eq_Rack1/Eq_Rack1/Act_B
-8.56;0.70;-0.46;8.76;1.22;-0.30;PERSONAL/Cuerpo/Hombro/Capsule
--6.22;1.30;9.41;-6.17;1.38;9.49;Máquina Crimpar/Móvil/Palanca/Cylinder
-8.64;2.00;4.46;8.98;2.02;4.80;Servidor SRV-B4/Modelo Eq_Rack0/Eq_Rack0/Giro_Z0
-2.79;0.45;-5.93;3.21;0.75;-5.61;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--9.14;0.94;-1.60;-9.12;0.95;-1.59;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_LED
-14.01;0.13;4.34;14.90;1.32;5.16;Equipo SW-2/Modelo Eq_Red/Eq_Red/Estado
-7.85;1.22;0.41;8.75;1.23;0.59;EstacionProceso/Máquina Clonar/Fijo/Cube
-8.12;0.96;1.08;8.16;0.98;1.09;EstacionProceso/Máquina Clonar/Móvil/Cube
-1.37;1.08;-3.55;1.82;1.52;-3.28;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Respaldo
--2.89;0.90;5.80;-2.81;1.21;6.10;Banco de electrónica/Placa ESP32/Modelo Prop_ESP32/Prop_ESP32
-11.74;0.99;0.74;11.76;0.99;0.77;Móvil/Apoyo/Marca/Cube
--11.54;0.74;6.22;-11.10;0.77;6.38;Muebles del taller/Teclado/Modelo Prop_Teclado/Prop_Teclado
--10.70;1.05;9.32;-10.55;1.05;9.34;EstacionProceso/Máquina Clonar/Móvil/Cube
--13.79;0.92;-1.42;-13.77;0.96;-1.39;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
--6.20;1.34;9.44;-6.17;1.60;9.52;Máquina Crimpar/Móvil/Palanca/Cylinder
--10.71;0.96;9.06;-10.67;0.98;9.07;EstacionProceso/Máquina Clonar/Móvil/Cube
--10.99;0.94;-7.96;-10.55;1.21;-7.61;Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
--10.84;1.00;9.57;-9.96;1.22;9.73;EstacionProceso/Máquina Clonar/Fijo/Cube
--8.92;0.94;-1.60;-8.90;0.95;-1.59;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_LED
-1.83;0.00;-9.63;2.38;0.90;-9.08;Mapa nuevo/Muelle de carga/Bidón
-10.33;1.00;0.83;10.42;1.00;0.89;Móvil/Disco/Reflejo/Cube
--3.23;0.00;4.80;-2.47;0.93;6.40;Laboratorio/Banco de electrónica/Modelo Prop_MesaLarga/Prop_MesaLarga
-14.42;2.19;8.30;14.86;2.21;8.74;Equipo CLIMA-1/Modelo Eq_Clima/Eq_Clima/Giro_Z3
-1.46;0.78;-2.63;1.75;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
-10.11;0.91;0.42;10.99;0.97;1.08;EstacionProceso/Máquina GrabarUSB/Fijo/Cube
-8.46;1.58;-0.22;8.50;1.63;-0.20;PERSONAL/Cuerpo/Cube
-14.00;0.88;6.55;14.37;2.22;7.42;Equipo CLIMA-2/Modelo Eq_Clima/Eq_Clima/Nivel_3
-1.36;0.10;-4.71;1.43;2.20;-4.63;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Riel interior
-11.32;0.94;1.08;11.38;0.96;1.09;EstacionProceso/Máquina Crimpar/Móvil/Cube
-0.79;2.04;-4.24;0.90;2.12;-4.15;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Foco.001
--9.30;0.00;-1.80;-8.30;0.98;-0.81;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Prop_MesaPiezas
--6.21;1.57;9.47;-6.15;1.64;9.54;Máquina Crimpar/Móvil/Palanca/Sphere
-7.92;0.96;1.08;7.96;0.98;1.09;EstacionProceso/Máquina Clonar/Móvil/Cube
-13.99;1.08;8.92;14.01;1.76;9.59;Equipo CLIMA-1/Modelo Eq_Clima/Eq_Clima/Giro_Y0
--0.23;0.77;2.51;0.23;0.79;2.69;Decoración/Puesto de control/Teclado
--10.44;0.87;-1.07;-9.56;0.90;-1.05;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Guía
--10.53;1.27;9.61;-10.50;1.28;9.62;Máquina Clonar/Móvil/Pantalla/Cube
--7.04;0.92;9.06;-6.16;0.93;9.07;EstacionProceso/Máquina Crimpar/Fijo/Cube
-8.58;1.08;0.59;8.72;1.15;0.60;Máquina Clonar/Móvil/Aspas/Cube
--6.86;0.99;9.24;-6.83;0.99;9.26;Móvil/Apoyo/Marca/Cube
-1.33;0.04;-4.81;1.45;0.60;-4.73;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Talón horquilla
-0.71;0.17;-4.82;1.58;0.59;-4.47;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Tablero portahorquillas
--3.90;0.78;-2.63;-3.61;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
-9.27;2.02;-9.25;9.50;2.02;-9.05;Sala de servidores/Servidor SRV-C1/Modelo Eq_Rack1/Placa
-13.74;0.13;-9.80;14.56;2.02;-8.91;Servidor SRV-C6/Modelo Eq_Rack0/Eq_Rack0/Estado
-11.54;0.96;0.68;11.58;1.34;0.72;EstacionProceso/Máquina Crimpar/Fijo/Cylinder
-1.27;0.94;-4.25;1.42;1.40;-3.97;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Columna
-1.00;0.74;5.21;1.04;0.77;5.29;Laboratorio/Raton/Modelo Prop_Raton/Prop_Raton
--10.39;0.88;-1.62;-10.05;1.21;-1.32;Dispensador/Modelo Prop_MesaPiezas/Hueco/Ventilador(Clone)
--12.72;0.92;-1.57;-12.52;1.03;-1.50;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
-6.64;2.00;4.46;6.98;2.02;4.80;Servidor SRV-B2/Modelo Eq_Rack1/Eq_Rack1/Giro_Z0
-9.64;2.00;7.26;9.98;2.02;7.60;Servidor SRV-A5/Modelo Eq_Rack0/Eq_Rack0/Giro_Z0
--0.82;0.00;-6.37;-0.61;0.17;-6.05;Encargado del almacén/Cuerpo/Cadera/Sphere
-0.79;0.84;9.70;0.81;0.85;9.71;Fuente de agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua/Fuente_Agua_Chorro.001
--9.51;0.00;0.06;-8.89;0.97;0.74;Sala de servidores/Papelera/Modelo Prop_Reciclaje/Prop_Reciclaje
--10.59;0.00;6.31;-10.17;0.40;6.50;Muebles del taller/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
-1.99;0.45;-5.60;2.41;0.75;-5.26;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--10.97;0.88;-1.55;-10.77;1.10;-1.33;Dispensador/Modelo Prop_MesaPiezas/Hueco/Fuente(Clone)
--2.75;0.78;-2.63;-2.46;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
-14.42;2.19;7.26;14.86;2.21;7.70;Equipo CLIMA-2/Modelo Eq_Clima/Eq_Clima/Giro_Z2
-9.59;0.13;4.06;10.41;2.02;4.95;Servidor SRV-B5/Modelo Eq_Rack1/Eq_Rack1/Estado
--12.84;0.87;-1.07;-11.96;0.90;-1.05;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Guía
-0.73;0.24;-4.18;0.97;0.34;-4.00;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Buje.006
-8.64;2.00;7.26;8.98;2.02;7.60;Servidor SRV-A4/Modelo Eq_Rack2/Eq_Rack2/Giro_Z6
--12.31;0.00;-4.05;-11.10;2.00;-3.55;Estantería/Módulo/Modelo Prop_EstanteriaAlmacen/Prop_EstanteriaAlmacen
-8.15;1.06;-0.91;8.66;1.60;-0.73;Taller de reparación/Monitor/Modelo Prop_Monitor/Prop_Monitor
-9.55;0.00;6.85;10.45;2.06;7.75;Servidor SRV-A5/Modelo Eq_Rack0/Eq_Rack0/Cuerpo
--10.44;1.27;9.61;-10.41;1.28;9.62;Máquina Clonar/Móvil/Pantalla/Cube
-7.88;1.00;0.64;7.89;1.03;1.00;EstacionProceso/Máquina Clonar/Fijo/Cube
--13.42;1.14;0.18;-12.98;1.20;0.52;Archivador/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
-9.04;0.13;6.85;9.34;0.43;6.87;Servidor SRV-A4/Modelo Eq_Rack2/Eq_Rack2/Giro_Y1
--14.02;0.87;-1.43;-13.62;0.99;-1.35;Dispensador/Modelo Prop_MesaPiezas/Hueco/RAM(Clone)
-5.99;0.23;6.86;6.29;1.85;6.87;Servidor SRV-A1/Modelo Eq_Rack2/Eq_Rack2/Act_A
--11.58;0.74;6.51;-11.07;1.28;6.69;Muebles del taller/Monitor/Modelo Prop_Monitor/Prop_Monitor
-5.66;0.13;6.85;5.96;0.43;6.87;Servidor SRV-A1/Modelo Eq_Rack2/Eq_Rack2/Giro_Y0
--12.16;0.10;-7.95;-11.73;0.40;-7.60;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--8.00;0.88;-1.24;-7.64;1.00;-0.88;Modelo Prop_MesaPiezas/Hueco/Bobina(Clone)/default
--0.82;1.50;-6.29;-0.75;1.60;-6.22;Encargado del almacén/Cuerpo/Sphere
-10.01;1.17;-8.92;10.31;1.47;-8.90;Servidor SRV-C2/Modelo Eq_Rack2/Eq_Rack2/Giro_Y5
--11.56;1.11;-1.45;-11.50;1.11;-1.43;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
-0.82;2.22;-4.50;2.14;2.27;-2.97;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Techo marco
--8.37;1.00;9.26;-8.28;1.00;9.32;Móvil/Disco/Reflejo/Cube
-10.59;0.13;6.86;11.41;2.02;7.75;Servidor SRV-A6/Modelo Eq_Rack1/Eq_Rack1/Estado
--8.11;1.05;9.32;-8.06;1.07;9.54;Máquina GrabarUSB/Móvil/Brazo/Cube
-2.28;0.14;-7.10;2.58;0.44;-6.70;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--8.00;0.88;-1.62;-7.64;1.00;-1.26;Modelo Prop_MesaPiezas/Hueco/Bobina(Clone)/default
-7.88;1.04;0.58;8.02;1.19;0.59;EstacionProceso/Máquina Clonar/Fijo/Cylinder
--8.71;1.14;-1.47;-8.67;1.15;-1.47;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_Interior
-7.66;0.47;4.05;7.96;0.77;4.07;Servidor SRV-B3/Modelo Eq_Rack2/Eq_Rack2/Giro_Y2
-1.21;1.29;-4.16;1.55;1.48;-3.85;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Volante
--13.89;0.90;-1.42;-13.75;0.97;-1.38;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
-8.66;0.13;6.85;8.96;0.43;6.87;Servidor SRV-A4/Modelo Eq_Rack2/Eq_Rack2/Giro_Y0
-9.04;2.00;-9.65;9.38;2.02;-9.31;Servidor SRV-C1/Modelo Eq_Rack1/Eq_Rack1/Giro_Z1
-2.44;0.76;9.46;2.91;0.82;9.84;Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
--1.44;0.70;5.88;1.44;1.20;5.92;Mapa nuevo/Laboratorio/Mampara
--10.40;0.34;-3.94;-9.96;0.40;-3.60;Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
--7.40;0.14;-8.02;-7.00;0.44;-7.72;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--10.07;1.05;9.55;-10.03;1.18;9.56;Máquina Clonar/Móvil/Aspas/Cube
-14.00;1.21;2.66;14.67;1.53;2.76;Equipo SAI-2/Modelo Eq_SAI/Eq_SAI/Nivel_3
-10.87;2.02;4.20;11.16;2.02;4.40;Sala de servidores/Servidor SRV-B6/Modelo Eq_Rack2/Placa
-2.86;0.00;-2.64;2.94;0.90;-2.56;Mapa nuevo/Muelle de carga/Valla/Poste
-12.27;2.00;-9.65;12.61;2.02;-9.31;Servidor SRV-C4/Modelo Eq_Rack1/Eq_Rack1/Giro_Z0
-7.64;2.00;7.26;7.98;2.02;7.60;Servidor SRV-A3/Modelo Eq_Rack1/Eq_Rack1/Giro_Z0
-11.73;0.98;0.58;12.06;0.99;0.92;Máquina Crimpar/Móvil/Apoyo/Cylinder
--10.50;0.00;-1.80;-9.50;0.98;-0.81;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Prop_MesaPiezas
-13.93;0.00;5.25;14.90;1.55;6.15;Equipo SW-1/Modelo Eq_Red/Eq_Red/Cuerpo
--12.03;0.00;6.31;-11.61;0.40;6.50;Muebles del taller/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
--10.43;1.00;9.15;-10.42;1.03;9.51;EstacionProceso/Máquina Clonar/Fijo/Cube
--12.19;1.36;-7.94;-11.76;1.63;-7.61;Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
-0.01;0.00;5.26;0.43;0.40;5.45;Laboratorio/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
-10.89;1.06;-1.30;11.31;1.08;-1.00;Mapa nuevo/Taller de reparación/Portátil
--1.07;0.00;-9.91;-0.99;2.96;-9.79;Mapa nuevo/Muelle de carga/Guía de la persiana
-10.66;1.17;4.05;10.96;1.47;4.07;Servidor SRV-B6/Modelo Eq_Rack2/Eq_Rack2/Giro_Y4
--8.73;1.01;9.47;-8.61;1.05;9.47;EstacionProceso/Máquina GrabarUSB/Fijo/Cube
-1.33;0.59;-4.75;1.38;1.31;-4.70;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Rejilla de carga.001
--10.35;1.03;9.17;-10.01;1.05;9.49;Máquina Clonar/Móvil/Apoyo/Cube
-1.74;0.00;9.35;2.96;2.00;9.85;Estantería/Módulo/Modelo Prop_EstanteriaAlmacen/Prop_EstanteriaAlmacen
-1.19;2.26;-3.64;1.96;2.29;-3.32;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Lama techo
-10.83;1.24;0.56;10.85;1.25;0.57;Máquina GrabarUSB/Móvil/Pantalla/Cube
--0.96;0.70;-6.33;-0.76;1.22;-6.17;Encargado del almacén/Cuerpo/Hombro/Capsule
--7.81;0.14;-8.04;-7.39;0.44;-7.70;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--9.24;0.87;-1.64;-8.36;0.90;-1.62;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Guía
-8.64;0.96;1.08;8.68;0.98;1.09;EstacionProceso/Máquina Clonar/Móvil/Cube
-9.00;0.00;-4.04;9.60;1.12;-3.40;Muebles de la oficina/Silla/Modelo Prop_SillaOficina/Prop_SillaOficina
--0.98;0.74;6.16;-0.47;1.28;6.34;Laboratorio/Monitor/Modelo Prop_Monitor/Prop_Monitor
--8.94;0.91;9.07;-8.06;0.97;9.73;EstacionProceso/Máquina GrabarUSB/Fijo/Cube
--10.44;0.87;-1.64;-9.56;0.90;-1.62;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Guía
--2.46;0.38;-2.63;-2.18;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
--14.74;0.00;8.08;-14.27;0.83;8.52;Muebles del taller/Planta/Modelo Prop_Planta/Prop_Planta
-10.02;2.00;4.46;10.36;2.02;4.80;Servidor SRV-B5/Modelo Eq_Rack1/Eq_Rack1/Giro_Z1
-8.31;1.27;0.53;8.34;1.28;0.54;Máquina Clonar/Móvil/Pantalla/Cube
-2.71;0.00;8.18;3.17;0.83;8.64;Laboratorio/Planta/Modelo Prop_Planta/Prop_Planta
-2.25;0.25;-4.75;2.85;0.50;-3.95;Cajas de servidor/Caja de servidor/Modelo Prop_CajaServidor/Prop_CajaServidor
-7.87;2.02;7.00;8.16;2.02;7.20;Sala de servidores/Servidor SRV-A3/Modelo Eq_Rack1/Placa
-7.55;0.00;4.04;8.45;2.06;4.95;Servidor SRV-B3/Modelo Eq_Rack2/Eq_Rack2/Cuerpo
-13.98;0.00;6.31;14.89;2.23;7.89;Equipo CLIMA-2/Modelo Eq_Clima/Eq_Clima/Cuerpo
--9.17;0.92;-1.60;-9.09;1.13;-1.46;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_Goma
--12.18;0.96;-1.35;-12.10;0.99;-1.33;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
--10.48;1.27;9.61;-10.46;1.28;9.62;Máquina Clonar/Móvil/Pantalla/Cube
--11.37;1.10;-1.50;-11.25;1.11;-1.38;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
--2.83;0.17;8.86;-2.31;1.88;8.87;Equipo SRV-ARMARIO/Modelo Eq_Rack0/Eq_Rack0/Act_A
-4.75;0.00;-9.53;5.15;0.40;-8.98;Lavabo/Váter/Taza
--8.49;1.24;9.58;-8.47;1.25;9.59;Máquina GrabarUSB/Móvil/Pantalla/Cube
-14.42;2.19;9.06;14.86;2.21;9.50;Equipo CLIMA-1/Modelo Eq_Clima/Eq_Clima/Giro_Z2
--12.28;0.92;-1.57;-12.08;1.03;-1.50;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
--10.63;1.26;9.61;-10.17;1.43;9.69;Máquina Clonar/Móvil/Pantalla/Cube
--11.54;1.11;-1.45;-11.50;1.11;-1.39;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
-0.44;0.86;2.98;1.16;1.31;3.03;Decoración/Puesto de control/Monitor
-7.99;0.23;4.06;8.29;1.85;4.07;Servidor SRV-B3/Modelo Eq_Rack2/Eq_Rack2/Act_A
-13.24;0.47;-8.92;13.54;0.77;-8.90;Servidor SRV-C5/Modelo Eq_Rack2/Eq_Rack2/Giro_Y2
-10.94;2.00;-9.65;11.28;2.02;-9.31;Servidor SRV-C3/Modelo Eq_Rack0/Eq_Rack0/Giro_Z1
-2.18;0.00;-8.89;2.52;0.30;-8.61;Muelle de carga/Bobina/Modelo Prop_Bobina/Prop_Bobina
-14.87;2.42;-3.10;14.87;2.78;-2.10;Recursos Rumanos/Modelo Rrhh_Puerta/Placa
-8.86;2.02;7.00;9.17;2.02;7.20;Sala de servidores/Servidor SRV-A4/Modelo Eq_Rack2/Placa
--10.57;1.27;9.61;-10.55;1.28;9.62;Máquina Clonar/Móvil/Pantalla/Cube
-8.90;0.00;0.26;9.90;0.98;1.25;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Prop_MesaPiezas
--2.96;2.00;9.26;-2.62;2.02;9.60;Equipo SRV-ARMARIO/Modelo Eq_Rack0/Eq_Rack0/Giro_Z0
--10.81;1.00;9.15;-10.43;1.01;9.51;EstacionProceso/Máquina Clonar/Fijo/Cube
-14.12;1.32;1.73;14.38;1.32;2.04;Sala de servidores/Equipo SW-3/Modelo Eq_Red/Placa
--6.53;0.96;9.43;-6.49;1.34;9.47;EstacionProceso/Máquina Crimpar/Fijo/Cylinder
--2.75;0.96;5.01;-2.74;1.16;5.29;Mapa nuevo/Laboratorio/Banco de electrónica/Pantalla
-2.60;0.14;-6.71;2.94;0.44;-6.29;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--12.18;0.96;-1.54;-12.10;0.99;-1.52;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
-8.02;2.00;4.46;8.36;2.02;4.80;Servidor SRV-B3/Modelo Eq_Rack2/Eq_Rack2/Giro_Z7
--12.84;0.87;-1.45;-11.96;0.90;-1.43;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Guía
-1.50;0.00;-4.70;1.91;0.58;-4.10;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Neumático.004
--10.77;1.05;9.55;-10.73;1.18;9.56;Máquina Clonar/Móvil/Aspas/Cube
-12.86;1.17;-8.92;13.16;1.47;-8.90;Servidor SRV-C5/Modelo Eq_Rack2/Eq_Rack2/Giro_Y5
--9.57;0.54;-5.06;-9.03;0.60;-4.54;Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
-14.01;0.13;2.44;14.90;1.52;3.26;Equipo SAI-2/Modelo Eq_SAI/Eq_SAI/Estado
-2.04;0.78;-2.63;2.33;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
-2.25;0.92;6.87;2.75;0.98;6.93;Mapa nuevo/Laboratorio/Banco de trabajo/Dron
-2.48;0.00;-8.58;3.03;0.90;-8.03;Mapa nuevo/Muelle de carga/Bidón
--1.42;0.00;5.00;-0.02;0.74;5.70;Laboratorio/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
--5.05;0.80;-4.09;-4.85;0.84;-4.04;Modelo Prop_Telefono/Prop_Telefono/Telefono.001/Telefono_Auricular.001
-11.39;1.14;0.68;11.47;1.19;0.76;Máquina Crimpar/Móvil/Prensa/Cube
-13.24;1.17;-8.92;13.54;1.47;-8.90;Servidor SRV-C5/Modelo Eq_Rack2/Eq_Rack2/Giro_Y4
-10.64;0.99;0.67;10.81;1.06;0.68;EstacionProceso/Máquina GrabarUSB/Fijo/Cube
-14.01;0.13;5.29;14.90;1.32;6.11;Equipo SW-1/Modelo Eq_Red/Eq_Red/Estado
-1.10;0.00;-3.28;1.43;0.48;-2.78;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Neumático.007
-0.85;0.31;-4.70;1.53;0.39;-4.37;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Travesaño bajo
-10.14;0.99;0.66;10.44;1.00;0.96;Máquina GrabarUSB/Móvil/Disco/Cylinder
--10.12;1.04;9.56;-9.98;1.19;9.57;EstacionProceso/Máquina Clonar/Fijo/Cylinder
-10.27;1.00;0.79;10.31;1.01;0.83;Máquina GrabarUSB/Móvil/Disco/Cylinder
--8.48;0.94;-1.60;-8.46;0.95;-1.59;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_LED
-10.67;1.07;0.67;10.77;1.09;0.68;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
--2.18;0.38;-2.63;-1.89;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
-7.64;2.00;4.46;7.98;2.02;4.80;Servidor SRV-B3/Modelo Eq_Rack2/Eq_Rack2/Giro_Z6
-8.71;1.00;0.64;8.72;1.03;1.00;EstacionProceso/Máquina Clonar/Fijo/Cube
--8.25;0.95;9.06;-8.20;0.97;9.07;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
 2.61;0.38;-2.63;2.90;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
--8.51;0.90;-1.61;-8.43;1.08;-1.49;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_Cuerpo
--0.39;0.60;-6.33;-0.23;0.77;-6.17;Encargado del almacén/Cuerpo/Hombro/Sphere
--8.94;0.92;9.06;-8.06;0.93;9.07;EstacionProceso/Máquina GrabarUSB/Fijo/Cube
-7.55;0.00;6.85;8.45;2.06;7.75;Servidor SRV-A3/Modelo Eq_Rack1/Eq_Rack1/Cuerpo
--8.71;1.14;-1.47;-8.67;1.14;-1.46;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_Oro
-2.39;0.14;-5.93;2.80;0.44;-5.61;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-10.80;0.95;1.08;10.85;0.97;1.09;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
-5.64;2.00;4.46;5.98;2.02;4.80;Servidor SRV-B1/Modelo Eq_Rack0/Eq_Rack0/Giro_Z0
--8.76;0.99;9.47;-8.59;1.06;9.48;EstacionProceso/Máquina GrabarUSB/Fijo/Cube
-8.80;1.93;-0.16;11.70;2.48;-0.12;Mapa nuevo/Taller de reparación/Cartel/Tablero
-10.66;0.13;4.05;10.96;0.43;4.07;Servidor SRV-B6/Modelo Eq_Rack2/Eq_Rack2/Giro_Y0
--3.61;0.38;-2.63;-3.33;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
-13.93;0.00;1.45;14.90;1.55;2.35;Equipo SW-3/Modelo Eq_Red/Eq_Red/Cuerpo
-11.32;2.00;-9.65;11.66;2.02;-9.31;Servidor SRV-C3/Modelo Eq_Rack0/Eq_Rack0/Giro_Z0
-8.22;1.27;0.53;8.24;1.28;0.54;Máquina Clonar/Móvil/Pantalla/Cube
--0.55;1.58;-6.09;-0.50;1.63;-6.07;Encargado del almacén/Cuerpo/Cube
--8.13;0.96;9.50;-8.07;1.06;9.56;EstacionProceso/Máquina GrabarUSB/Fijo/Cylinder
--8.70;0.94;-1.60;-8.68;0.95;-1.59;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_LED
-14.12;1.52;2.68;14.38;1.52;2.99;Sala de servidores/Equipo SAI-2/Modelo Eq_SAI/Placa
-14.00;1.21;2.85;14.67;1.53;2.96;Equipo SAI-2/Modelo Eq_SAI/Eq_SAI/Nivel_1
-10.99;0.23;4.06;11.29;1.85;4.07;Servidor SRV-B6/Modelo Eq_Rack2/Eq_Rack2/Act_A
-12.03;0.99;0.74;12.05;0.99;0.77;Móvil/Apoyo/Marca/Cube
--0.45;1.50;-6.29;-0.38;1.60;-6.22;Encargado del almacén/Cuerpo/Sphere
-2.66;0.99;6.81;2.84;1.00;6.99;Mapa nuevo/Laboratorio/Banco de trabajo/Hélice
-10.47;1.19;0.42;10.97;1.20;0.68;EstacionProceso/Máquina GrabarUSB/Fijo/Cube
-14.00;1.21;3.61;14.67;1.53;3.71;Equipo SAI-1/Modelo Eq_SAI/Eq_SAI/Nivel_3
-1.12;0.59;-4.68;1.17;1.31;-4.62;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Rejilla de carga.002
-8.63;1.05;0.59;8.67;1.18;0.60;Máquina Clonar/Móvil/Aspas/Cube
--8.66;1.24;9.58;-8.64;1.25;9.59;Máquina GrabarUSB/Móvil/Pantalla/Cube
-11.58;0.94;1.08;11.64;0.96;1.09;EstacionProceso/Máquina Crimpar/Móvil/Cube
--11.60;1.18;-7.95;-11.13;1.24;-7.56;Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
--8.39;0.99;9.19;-8.09;1.00;9.49;Máquina GrabarUSB/Móvil/Disco/Cylinder
-11.21;0.92;1.08;12.09;0.93;1.09;EstacionProceso/Máquina Crimpar/Fijo/Cube
-10.85;0.00;-9.80;11.75;2.06;-8.90;Servidor SRV-C3/Modelo Eq_Rack0/Eq_Rack0/Cuerpo
--12.14;1.36;-3.94;-11.72;1.66;-3.62;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--11.59;1.36;-5.96;-11.16;1.63;-5.62;Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
--2.75;0.38;-2.63;-2.46;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
-10.16;1.00;0.83;10.25;1.00;0.89;Móvil/Disco/Reflejo/Cube
--12.31;0.00;-8.05;-11.10;2.00;-7.55;Estantería/Módulo/Modelo Prop_EstanteriaAlmacen/Prop_EstanteriaAlmacen
-8.18;0.96;1.08;8.22;0.98;1.09;EstacionProceso/Máquina Clonar/Móvil/Cube
--2.79;0.00;-2.64;-2.71;0.90;-2.56;Mapa nuevo/Muelle de carga/Valla/Poste
-1.48;0.58;-4.73;1.93;0.62;-4.07;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Guardabarros
--12.62;0.96;-1.54;-12.54;0.99;-1.52;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
-14.01;0.13;1.49;14.90;1.32;2.31;Equipo SW-3/Modelo Eq_Red/Eq_Red/Estado
-8.33;1.00;0.64;8.71;1.01;1.00;EstacionProceso/Máquina Clonar/Fijo/Cube
-14.00;1.21;2.57;14.67;1.53;2.66;Equipo SAI-2/Modelo Eq_SAI/Eq_SAI/Nivel_4
--12.31;0.00;-6.05;-11.10;2.00;-5.55;Estantería/Módulo/Modelo Prop_EstanteriaAlmacen/Prop_EstanteriaAlmacen
-0.50;0.74;6.47;0.94;0.77;6.63;Laboratorio/Teclado/Modelo Prop_Teclado/Prop_Teclado
--3.94;0.00;-2.64;-3.86;0.90;-2.56;Mapa nuevo/Muelle de carga/Valla/Poste
-9.58;0.74;-3.14;9.62;0.77;-3.06;Muebles de la oficina/Raton/Modelo Prop_Raton/Prop_Raton
--14.10;0.00;-1.80;-13.10;0.98;-0.81;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Prop_MesaPiezas
--0.56;1.64;-6.11;-0.48;1.65;-6.09;Encargado del almacén/Cuerpo/Cube
--10.82;1.08;9.55;-10.68;1.15;9.56;Máquina Clonar/Móvil/Aspas/Cube
-2.46;1.18;9.44;2.91;1.24;9.80;Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
-9.59;0.13;6.86;10.41;2.02;7.75;Servidor SRV-A5/Modelo Eq_Rack0/Eq_Rack0/Estado
-5.55;0.00;4.05;6.45;2.06;4.95;Servidor SRV-B1/Modelo Eq_Rack0/Eq_Rack0/Cuerpo
-6.59;0.13;6.86;7.41;2.02;7.75;Servidor SRV-A2/Modelo Eq_Rack0/Eq_Rack0/Estado
-10.11;0.92;1.08;10.99;0.93;1.09;EstacionProceso/Máquina GrabarUSB/Fijo/Cube
--0.85;0.15;-6.45;-0.35;1.35;-6.05;Encargado del almacén/Cuerpo/Capsule
-0.70;0.12;-4.29;1.02;0.46;-3.90;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Llanta.006
-0.79;1.07;9.49;0.79;1.07;9.50;Fuente de agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua/Fuente_Agua_Burbuja_0.001
-9.90;0.00;-9.80;10.80;2.06;-8.89;Servidor SRV-C2/Modelo Eq_Rack2/Eq_Rack2/Cuerpo
-14.28;1.46;-7.01;14.29;1.48;-7.00;Ancla/Extintor/ModeloExtintor/Extintor_Pasador.001
-2.39;0.14;-5.60;2.81;0.44;-5.26;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--12.19;1.18;-5.93;-11.72;1.24;-5.55;Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
-4.28;0.84;-8.77;4.42;0.96;-8.63;Lavabo/Rollo de papel
-1.90;1.36;9.48;2.33;1.66;9.82;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-14.02;0.21;5.41;14.50;1.36;6.00;Equipo SW-1/Modelo Eq_Red/Eq_Red/Act_B
--8.64;0.95;9.06;-8.59;0.97;9.07;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
--10.98;0.10;-3.95;-10.56;0.40;-3.62;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-14.00;0.88;8.63;14.37;2.22;9.52;Equipo CLIMA-1/Modelo Eq_Clima/Eq_Clima/Nivel_0
--1.02;0.00;4.31;-0.42;1.12;4.95;Laboratorio/Silla/Modelo Prop_SillaOficina/Prop_SillaOficina
-14.01;0.90;8.26;14.01;0.92;8.46;Equipo CLIMA-1/Modelo Eq_Clima/Eq_Clima/Act_B
--6.84;0.00;-6.13;-5.56;0.56;-5.07;Caja de material/Modelo Prop_Caja/Prop_Caja
-3.73;0.57;3.44;3.75;0.59;3.56;Aula/Muebles_Salas/Extintor.001/Extintor_Palanca.001
-8.02;2.00;7.26;8.36;2.02;7.60;Servidor SRV-A3/Modelo Eq_Rack1/Eq_Rack1/Giro_Z1
--12.35;0.88;-1.43;-12.01;1.10;-1.29;Dispensador/Modelo Prop_MesaPiezas/Hueco/SSD(Clone)
-8.66;0.47;6.85;8.96;0.77;6.87;Servidor SRV-A4/Modelo Eq_Rack2/Eq_Rack2/Giro_Y2
--5.20;0.00;-4.25;-4.70;0.75;-3.75;Telefono/Modelo Prop_Telefono/Prop_Telefono/Mesa_Telefono.001
--8.73;0.90;-1.61;-8.65;1.08;-1.49;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_Cuerpo
-11.83;0.94;1.08;11.89;0.96;1.09;EstacionProceso/Máquina Crimpar/Móvil/Cube
-6.87;2.02;4.20;7.16;2.02;4.40;Sala de servidores/Servidor SRV-B2/Modelo Eq_Rack1/Placa
--0.50;0.00;-1.68;0.50;0.93;-0.72;Sala de servidores/Estacion/Modelo Prop_MesaTaller/Prop_MesaTaller
-8.86;2.02;4.20;9.17;2.02;4.40;Sala de servidores/Servidor SRV-B4/Modelo Eq_Rack0/Placa
-2.45;0.52;9.47;2.90;0.79;9.83;Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
-0.89;0.38;-2.63;1.18;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
-1.18;0.38;-2.63;1.46;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
--0.44;0.74;5.21;-0.40;0.77;5.29;Laboratorio/Raton/Modelo Prop_Raton/Prop_Raton
-1.56;0.12;-4.60;1.88;0.46;-4.21;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Llanta.004
-13.04;2.02;-9.25;13.33;2.02;-9.05;Sala de servidores/Servidor SRV-C5/Modelo Eq_Rack2/Placa
--10.96;0.10;-5.97;-10.52;0.37;-5.62;Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
--3.04;0.78;-2.63;-2.75;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
-8.18;0.00;-0.50;8.39;0.17;-0.18;PERSONAL/Cuerpo/Cadera/Sphere
-6.73;0.17;4.06;7.32;1.87;4.07;Servidor SRV-B2/Modelo Eq_Rack1/Eq_Rack1/Act_B
--10.39;1.01;9.48;-10.36;1.16;9.52;Máquina Clonar/Móvil/Lector/Cube
-7.87;2.02;4.20;8.16;2.02;4.40;Sala de servidores/Servidor SRV-B3/Modelo Eq_Rack2/Placa
-8.15;0.15;-0.58;8.65;1.35;-0.18;PERSONAL/Cuerpo/Capsule
--4.90;0.74;-4.12;-4.85;0.81;-4.08;Telefono/Modelo Prop_Telefono/Prop_Telefono/Telefono_Cable_Malla.001
-3.06;0.84;2.82;3.10;0.87;2.84;Aula/Muebles_Salas/Fuente_Agua.001/Fuente_Agua_Grifo.001
-10.56;0.95;1.08;10.62;0.97;1.09;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
--8.95;0.90;-1.61;-8.87;1.08;-1.49;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_Cuerpo
--10.30;1.27;9.61;-10.27;1.28;9.62;Máquina Clonar/Móvil/Pantalla/Cube
-8.40;1.27;0.53;8.43;1.28;0.54;Máquina Clonar/Móvil/Pantalla/Cube
--0.83;0.77;2.98;-0.77;0.87;3.13;Decoración/Puesto de control/Pie
-13.98;0.00;-4.06;17.85;2.97;-1.14;Recursos Rumanos/Modelo Rrhh_Puerta/Rrhh_Puerta/Cuerpo
-4.70;0.38;-9.73;5.20;0.83;-9.53;Lavabo/Váter/Cisterna
-7.55;1.00;-1.40;12.95;1.06;-0.60;Mapa nuevo/Taller de reparación/Encimera
-12.09;2.02;-9.25;12.38;2.02;-9.05;Sala de servidores/Servidor SRV-C4/Modelo Eq_Rack1/Placa
--8.59;1.24;9.58;-8.57;1.25;9.59;Máquina GrabarUSB/Móvil/Pantalla/Cube
-14.20;0.91;-7.12;14.36;1.47;-6.96;Ancla/Extintor/ModeloExtintor/Extintor.001
-14.01;0.15;6.33;14.08;2.21;7.87;Equipo CLIMA-2/Modelo Eq_Clima/Eq_Clima/Estado
-9.64;2.00;4.46;9.98;2.02;4.80;Servidor SRV-B5/Modelo Eq_Rack1/Eq_Rack1/Giro_Z0
--14.04;0.87;-1.64;-13.16;0.90;-1.62;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Guía
--0.79;1.36;-6.44;-0.41;1.74;-6.06;Encargado del almacén/Cuerpo/Sphere
-8.44;1.64;-0.24;8.52;1.65;-0.22;PERSONAL/Cuerpo/Cube
-1.12;0.10;-3.19;1.38;0.38;-2.86;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Llanta.007
--10.40;0.52;-7.92;-9.97;0.82;-7.58;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--13.39;0.92;-1.61;-13.37;0.96;-1.58;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
--5.41;0.84;9.28;-4.91;1.16;9.32;Ordenador de la pizarra/Cube
-7.89;1.00;0.64;8.27;1.01;1.00;EstacionProceso/Máquina Clonar/Fijo/Cube
-14.17;2.00;-9.65;14.51;2.02;-9.31;Servidor SRV-C6/Modelo Eq_Rack0/Eq_Rack0/Giro_Z0
-1.89;0.52;9.49;2.32;0.79;9.82;Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
--14.65;0.00;0.09;-13.75;2.55;0.71;Muebles del taller/Armario/Modelo Prop_ArmarioAlto/Prop_ArmarioAlto
-2.22;0.50;-4.77;2.88;0.75;-3.93;Cajas de servidor/Caja de servidor/Modelo Prop_CajaServidor/Prop_CajaServidor
--0.59;0.00;-6.37;-0.38;0.17;-6.05;Encargado del almacén/Cuerpo/Cadera/Sphere
-1.61;0.24;-4.50;1.85;0.34;-4.32;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Buje.004
--9.16;0.87;-1.62;-9.10;1.15;-1.46;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_Metal
--9.56;0.30;-5.05;-9.04;0.57;-4.55;Cajas sin colocar/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
-14.02;0.21;0.66;14.50;1.36;1.25;Equipo SW-4/Modelo Eq_Red/Eq_Red/Act_A
-10.76;1.24;0.56;10.78;1.25;0.57;Máquina GrabarUSB/Móvil/Pantalla/Cube
--8.50;0.87;-1.62;-8.44;1.15;-1.46;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_Metal
-5.66;0.47;6.85;5.96;0.77;6.87;Servidor SRV-A1/Modelo Eq_Rack2/Eq_Rack2/Giro_Y2
--8.79;0.99;9.16;-8.55;1.00;9.32;Máquina GrabarUSB/Móvil/Apoyo/Cube
-0.83;0.04;-4.62;0.94;0.60;-4.54;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Talón horquilla.001
-8.55;0.89;-7.92;8.59;1.07;-7.88;Lavabo/Lavamanos/Grifo
--10.93;1.10;-1.50;-10.81;1.11;-1.38;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
--7.00;0.14;-8.02;-6.60;0.44;-7.72;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-0.42;0.00;6.85;1.02;1.12;7.49;Laboratorio/Silla/Modelo Prop_SillaOficina/Prop_SillaOficina
-14.00;1.21;3.70;14.67;1.53;3.81;Equipo SAI-1/Modelo Eq_SAI/Eq_SAI/Nivel_2
-14.42;2.19;6.50;14.86;2.21;6.94;Equipo CLIMA-2/Modelo Eq_Clima/Eq_Clima/Giro_Z3
-7.88;1.08;0.59;8.02;1.15;0.60;Máquina Clonar/Móvil/Aspas/Cube
-8.25;0.96;1.08;8.29;0.98;1.09;EstacionProceso/Máquina Clonar/Móvil/Cube
-10.41;0.95;1.08;10.46;0.97;1.09;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
-2.16;0.99;6.81;2.34;1.00;6.99;Mapa nuevo/Laboratorio/Banco de trabajo/Hélice
--7.01;0.98;9.24;-6.68;0.99;9.57;Máquina Crimpar/Móvil/Apoyo/Cylinder
-0.02;0.00;5.00;1.42;0.74;5.70;Laboratorio/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
--8.20;1.00;9.26;-8.11;1.00;9.32;Móvil/Disco/Reflejo/Cube
-1.88;0.76;9.48;2.32;0.82;9.83;Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
--8.70;1.24;9.58;-8.68;1.25;9.59;Máquina GrabarUSB/Móvil/Pantalla/Cube
--10.38;1.00;9.15;-10.37;1.03;9.51;EstacionProceso/Máquina Clonar/Fijo/Cube
--11.04;0.74;6.26;-11.00;0.77;6.34;Muebles del taller/Raton/Modelo Prop_Raton/Prop_Raton
--10.39;0.94;-3.96;-9.97;1.24;-3.64;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-7.60;0.00;-1.35;12.90;1.00;-0.65;Mapa nuevo/Taller de reparación/Mostrador
-11.04;0.13;4.05;11.34;0.43;4.07;Servidor SRV-B6/Modelo Eq_Rack2/Eq_Rack2/Giro_Y1
-2.39;0.45;-5.94;2.81;0.75;-5.60;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--1.02;0.88;-1.16;-0.74;1.11;-0.96;Dispensador/Modelo Prop_MesaPiezas/Hueco/Patata(Clone)
-10.02;2.00;7.26;10.36;2.02;7.60;Servidor SRV-A5/Modelo Eq_Rack0/Eq_Rack0/Giro_Z1
-14.01;0.90;6.49;14.01;0.92;6.69;Equipo CLIMA-2/Modelo Eq_Clima/Eq_Clima/Act_A
-0.64;0.26;-5.36;1.39;0.71;-4.64;Mapa nuevo/Muelle de carga/Carretilla elevadora/Caja
-14.00;0.88;6.74;14.37;2.22;7.62;Equipo CLIMA-2/Modelo Eq_Clima/Eq_Clima/Nivel_1
-8.51;0.96;1.08;8.55;0.98;1.09;EstacionProceso/Máquina Clonar/Móvil/Cube
--10.81;1.07;9.55;-10.69;1.17;9.56;Máquina Clonar/Móvil/Aspas/Cube
--8.49;0.95;9.06;-8.43;0.97;9.07;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
-10.01;0.47;-8.92;10.31;0.77;-8.90;Servidor SRV-C2/Modelo Eq_Rack2/Eq_Rack2/Giro_Y3
--12.18;0.10;-3.94;-11.77;0.40;-3.61;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-14.27;1.17;-7.15;14.40;1.44;-7.07;Ancla/Extintor/ModeloExtintor/Extintor_Manguera_Malla.001
-14.00;0.88;8.44;14.37;2.22;9.32;Equipo CLIMA-1/Modelo Eq_Clima/Eq_Clima/Nivel_2
-12.64;1.12;0.60;12.76;1.38;0.80;Sala de servidores/Cuadro eléctrico/Cube
-14.00;0.88;6.64;14.37;2.22;7.52;Equipo CLIMA-2/Modelo Eq_Clima/Eq_Clima/Nivel_2
-10.42;0.00;-4.04;11.02;1.12;-3.40;Muebles de la oficina/Silla/Modelo Prop_SillaOficina/Prop_SillaOficina
-6.64;2.00;7.26;6.98;2.02;7.60;Servidor SRV-A2/Modelo Eq_Rack0/Eq_Rack0/Giro_Z0
--13.89;0.90;-1.61;-13.75;0.97;-1.57;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
-8.61;0.60;-0.46;8.77;0.77;-0.30;PERSONAL/Cuerpo/Hombro/Sphere
--11.62;0.00;5.36;-11.02;1.12;6.00;Muebles del taller/Silla/Modelo Prop_SillaOficina/Prop_SillaOficina
--7.40;0.00;5.92;-5.80;0.93;6.68;Muebles del taller/Banco de reparación/Modelo Prop_MesaLarga/Prop_MesaLarga
--10.36;0.94;-7.90;-9.96;1.24;-7.59;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--12.79;0.88;-1.62;-12.45;1.10;-1.48;Dispensador/Modelo Prop_MesaPiezas/Hueco/SSD(Clone)
-5.77;0.17;4.06;6.29;1.88;4.07;Servidor SRV-B1/Modelo Eq_Rack0/Eq_Rack0/Act_A
-6.73;0.17;4.06;7.32;1.87;4.07;Servidor SRV-B2/Modelo Eq_Rack1/Eq_Rack1/Act_A
-14.00;0.88;8.35;14.37;2.22;9.22;Equipo CLIMA-1/Modelo Eq_Clima/Eq_Clima/Nivel_3
--7.00;0.99;9.38;-6.97;0.99;9.42;Móvil/Apoyo/Marca/Cube
--11.60;1.60;-5.96;-11.16;1.66;-5.62;Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
-12.08;1.14;-3.17;12.52;1.20;-2.83;Archivador/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
-1.93;0.00;-8.78;2.27;0.30;-8.42;Muelle de carga/Bobina/Modelo Prop_Bobina/Prop_Bobina
-5.89;2.02;4.20;6.14;2.02;4.40;Sala de servidores/Servidor SRV-B1/Modelo Eq_Rack0/Placa
--0.33;0.88;2.97;0.33;1.28;2.98;Decoración/Puesto de control/Pantalla
-4.74;0.39;-9.45;5.16;0.45;-8.95;Lavabo/Váter/Tapa
-1.98;0.10;-3.50;2.24;0.38;-3.17;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Llanta.005
-13.24;0.13;-8.92;13.54;0.43;-8.90;Servidor SRV-C5/Modelo Eq_Rack2/Eq_Rack2/Giro_Y0
-8.26;1.27;0.53;8.29;1.28;0.54;Máquina Clonar/Móvil/Pantalla/Cube
-3.06;0.84;2.82;3.08;0.84;2.84;Aula/Muebles_Salas/Fuente_Agua.001/Fuente_Agua_Chorro.001
-10.19;2.02;-9.25;10.48;2.02;-9.05;Sala de servidores/Servidor SRV-C2/Modelo Eq_Rack2/Placa
-14.00;1.21;3.89;14.67;1.53;4.01;Equipo SAI-1/Modelo Eq_SAI/Eq_SAI/Nivel_0
-10.51;1.23;0.49;10.93;1.40;0.57;Máquina GrabarUSB/Móvil/Pantalla/Cube
-10.89;0.13;-9.80;11.71;2.02;-8.91;Servidor SRV-C3/Modelo Eq_Rack0/Eq_Rack0/Estado
-1.93;0.00;-3.58;2.26;0.48;-3.08;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Neumático.005
-8.07;1.26;0.46;8.53;1.43;0.54;Máquina Clonar/Móvil/Pantalla/Cube
--7.10;0.00;8.92;-6.10;0.93;9.88;Sala de servidores/EstacionProceso/Modelo Prop_MesaTaller/Prop_MesaTaller
-0.75;1.07;9.46;0.75;1.07;9.47;Fuente de agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua/Fuente_Agua_Burbuja_2.001
-8.99;0.23;6.86;9.29;1.85;6.87;Servidor SRV-A4/Modelo Eq_Rack2/Eq_Rack2/Act_A
--10.10;0.74;6.22;-9.66;0.77;6.38;Muebles del taller/Teclado/Modelo Prop_Teclado/Prop_Teclado
-13.93;0.00;0.50;14.90;1.55;1.40;Equipo SW-4/Modelo Eq_Red/Eq_Red/Cuerpo
-2.41;0.99;7.06;2.59;1.00;7.24;Mapa nuevo/Laboratorio/Banco de trabajo/Hélice
-14.26;0.00;-4.46;14.65;1.45;-4.14;Muebles de la oficina/Fuente de agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua
--3.81;0.00;-9.91;-3.73;2.96;-9.79;Mapa nuevo/Muelle de carga/Guía de la persiana
-11.85;0.00;-3.24;12.75;1.00;-2.77;Muebles de la oficina/Armario bajo/Modelo Prop_ArmarioBajo/Prop_ArmarioBajo
-12.14;0.90;-6.10;12.56;1.30;-5.91;Banco de montaje/Torre/Modelo Prop_TorrePC/Prop_TorrePC
-9.87;2.02;7.00;10.16;2.02;7.20;Sala de servidores/Servidor SRV-A5/Modelo Eq_Rack0/Placa
--8.80;0.95;9.06;-8.75;0.97;9.07;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
--10.72;1.04;9.27;-10.52;1.05;9.40;EstacionProceso/Máquina Clonar/Fijo/Cube
-0.82;0.98;-4.18;0.90;2.23;-4.10;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Poste.003
-9.87;2.02;4.20;10.16;2.02;4.40;Sala de servidores/Servidor SRV-B5/Modelo Eq_Rack1/Placa
--0.81;0.09;-6.35;-0.62;0.57;-6.15;Encargado del almacén/Cuerpo/Cadera/Capsule
-2.61;0.14;-7.11;2.93;0.44;-6.69;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-1.16;0.20;-4.54;1.25;1.80;-4.45;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Cilindro hidráulico
-0.46;0.14;-5.53;1.58;0.26;-4.47;Mapa nuevo/Muelle de carga/Carretilla elevadora/Palé
-1.18;0.78;-2.63;1.46;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
-0.79;0.85;9.67;0.81;0.87;9.72;Fuente de agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua/Fuente_Agua_Grifo.001
--3.01;0.13;8.86;-2.19;2.02;9.75;Equipo SRV-ARMARIO/Modelo Eq_Rack0/Eq_Rack0/Estado
--9.17;0.90;-1.61;-9.09;1.08;-1.49;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_Cuerpo
--11.10;0.00;-4.05;-9.89;2.00;-3.55;Estantería/Módulo/Modelo Prop_EstanteriaAlmacen/Prop_EstanteriaAlmacen
-8.45;1.05;0.81;8.60;1.05;0.83;EstacionProceso/Máquina Clonar/Móvil/Cube
-8.42;0.09;-0.48;8.61;0.57;-0.28;PERSONAL/Cuerpo/Cadera/Capsule
-8.19;0.09;-0.48;8.38;0.57;-0.28;PERSONAL/Cuerpo/Cadera/Capsule
--2.66;0.00;1.18;-2.14;0.96;2.02;Carrito/Modelo Prop_Carrito/Prop_Carrito
-2.33;0.78;-2.63;2.61;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
--12.18;0.94;-5.93;-11.73;1.21;-5.56;Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
-7.15;0.17;6.87;7.29;1.88;6.87;Servidor SRV-A2/Modelo Eq_Rack0/Eq_Rack0/Act_B
-8.13;1.27;0.53;8.15;1.28;0.54;Máquina Clonar/Móvil/Pantalla/Cube
-11.02;2.00;7.26;11.36;2.02;7.60;Servidor SRV-A6/Modelo Eq_Rack1/Eq_Rack1/Giro_Z1
-11.21;0.91;0.42;12.09;0.96;1.08;EstacionProceso/Máquina Crimpar/Fijo/Cube
--10.94;1.36;-5.90;-10.54;1.66;-5.59;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--6.27;0.96;9.43;-6.23;1.34;9.47;EstacionProceso/Máquina Crimpar/Fijo/Cylinder
-10.66;1.24;0.56;10.68;1.25;0.57;Máquina GrabarUSB/Móvil/Pantalla/Cube
-11.00;0.00;-6.38;12.60;0.93;-5.62;Muebles de la oficina/Banco de montaje/Modelo Prop_MesaLarga/Prop_MesaLarga
--13.87;0.92;-1.42;-13.85;0.96;-1.39;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
-9.05;0.74;-2.89;9.56;1.28;-2.71;Muebles de la oficina/Monitor/Modelo Prop_Monitor/Prop_Monitor
-14.01;0.14;2.57;14.02;0.86;2.61;Equipo SAI-2/Modelo Eq_SAI/Eq_SAI/Act_A
-9.04;1.17;6.85;9.34;1.47;6.87;Servidor SRV-A4/Modelo Eq_Rack2/Eq_Rack2/Giro_Y5
-1.57;2.27;-3.33;1.74;2.39;-3.16;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Rotativo
-11.49;0.94;1.08;11.55;0.96;1.09;EstacionProceso/Máquina Crimpar/Móvil/Cube
-1.41;0.10;-4.70;1.53;2.30;-4.57;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Mástil
--0.94;0.74;6.47;-0.50;0.77;6.63;Laboratorio/Teclado/Modelo Prop_Teclado/Prop_Teclado
--10.12;1.08;9.55;-9.98;1.15;9.56;Máquina Clonar/Móvil/Aspas/Cube
+0.39;0.89;-1.61;1.81;1.01;-1.43;Sala de servidores/Telefono/Etiqueta
 8.22;0.75;-8.20;8.68;0.89;-7.60;Lavabo/Lavamanos/Pila
--10.90;0.00;8.92;-9.90;0.93;9.88;Sala de servidores/EstacionProceso/Modelo Prop_MesaTaller/Prop_MesaTaller
-11.00;0.74;-3.14;11.04;0.77;-3.06;Muebles de la oficina/Raton/Modelo Prop_Raton/Prop_Raton
-5.12;0.00;-5.60;6.08;0.93;-4.60;Sala de servidores/Impresora/Modelo Prop_MesaTaller/Prop_MesaTaller
-3.23;1.07;2.75;3.23;1.07;2.75;Aula/Muebles_Salas/Fuente_Agua.001/Fuente_Agua_Burbuja_1.001
-10.48;0.95;1.08;10.54;0.97;1.09;EstacionProceso/Máquina GrabarUSB/Móvil/Cube
-6.04;0.47;6.85;6.34;0.77;6.87;Servidor SRV-A1/Modelo Eq_Rack2/Eq_Rack2/Giro_Y3
-5.29;0.00;-1.74;5.91;0.97;-1.06;Sala de servidores/Papelera/Modelo Prop_Reciclaje/Prop_Reciclaje
--2.58;2.00;9.26;-2.24;2.02;9.60;Equipo SRV-ARMARIO/Modelo Eq_Rack0/Eq_Rack0/Giro_Z1
-2.27;0.14;-6.71;2.59;0.44;-6.30;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-8.72;0.90;-8.18;8.74;1.20;-7.63;Lavabo/Lavamanos/Espejo
-12.91;0.19;-8.92;13.21;1.88;-8.91;Servidor SRV-C5/Modelo Eq_Rack2/Eq_Rack2/Act_B
-9.08;0.17;-8.92;9.67;1.87;-8.91;Servidor SRV-C1/Modelo Eq_Rack1/Eq_Rack1/Act_B
-7.86;1.00;0.42;8.74;1.22;0.58;EstacionProceso/Máquina Clonar/Fijo/Cube
--6.59;0.94;9.06;-6.53;0.96;9.07;EstacionProceso/Máquina Crimpar/Móvil/Cube
-11.71;0.96;0.57;12.07;0.98;0.93;EstacionProceso/Máquina Crimpar/Fijo/Cylinder
-7.66;1.17;4.05;7.96;1.47;4.07;Servidor SRV-B3/Modelo Eq_Rack2/Eq_Rack2/Giro_Y4
--14.02;0.87;-1.62;-13.62;0.99;-1.54;Dispensador/Modelo Prop_MesaPiezas/Hueco/RAM(Clone)
-13.99;1.08;6.41;14.01;1.76;7.08;Equipo CLIMA-2/Modelo Eq_Clima/Eq_Clima/Giro_Y1
--10.52;0.96;9.06;-10.48;0.98;9.07;EstacionProceso/Máquina Clonar/Móvil/Cube
-0.02;0.00;6.10;1.42;0.74;6.80;Laboratorio/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
-14.01;0.90;8.29;14.01;0.92;8.49;Equipo CLIMA-1/Modelo Eq_Clima/Eq_Clima/Act_A
--1.43;0.00;6.36;-1.01;0.40;6.55;Laboratorio/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
--1.13;0.88;2.97;-0.47;1.28;2.98;Decoración/Puesto de control/Pantalla
-6.72;0.00;-4.60;7.68;0.93;-3.60;Sala de servidores/Estacion/Modelo Prop_MesaTaller/Prop_MesaTaller
-10.80;1.24;0.56;10.82;1.25;0.57;Máquina GrabarUSB/Móvil/Pantalla/Cube
--10.21;1.27;9.61;-10.18;1.28;9.62;Máquina Clonar/Móvil/Pantalla/Cube
--12.35;0.88;-1.62;-12.01;1.10;-1.48;Dispensador/Modelo Prop_MesaPiezas/Hueco/SSD(Clone)
-0.50;0.74;5.17;0.94;0.77;5.33;Laboratorio/Teclado/Modelo Prop_Teclado/Prop_Teclado
-8.26;1.01;0.63;8.29;1.16;0.67;Máquina Clonar/Móvil/Lector/Cube
-2.48;0.00;-9.28;3.03;0.90;-8.73;Mapa nuevo/Muelle de carga/Bidón
--10.25;1.27;9.61;-10.23;1.28;9.62;Máquina Clonar/Móvil/Pantalla/Cube
-0.77;0.77;2.98;0.83;0.87;3.13;Decoración/Puesto de control/Pie
--13.43;0.92;-1.42;-13.41;0.96;-1.39;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
--7.06;0.90;4.36;-6.55;1.44;4.54;Banco de reparación/Monitor/Modelo Prop_Monitor/Prop_Monitor
-1.03;0.88;-1.20;1.17;1.02;-0.92;Dispensador/Modelo Prop_MesaPiezas/Hueco/Bebida(Clone)
--6.55;1.31;9.38;-6.21;1.38;9.52;EstacionProceso/Máquina Crimpar/Fijo/Cube
-7.02;2.00;4.46;7.36;2.02;4.80;Servidor SRV-B2/Modelo Eq_Rack1/Eq_Rack1/Giro_Z1
-2.47;0.92;6.65;2.53;0.98;7.15;Mapa nuevo/Laboratorio/Banco de trabajo/Dron
--6.42;1.14;9.39;-6.34;1.19;9.47;Máquina Crimpar/Móvil/Prensa/Cube
-2.00;0.14;-5.58;2.40;0.44;-5.28;Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-0.85;2.23;-4.70;1.53;2.31;-4.37;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Travesaño
--10.65;0.96;9.06;-10.61;0.98;9.07;EstacionProceso/Máquina Clonar/Móvil/Cube
-0.91;0.59;-4.60;0.96;1.31;-4.55;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Rejilla de carga.003
-14.01;0.13;0.54;14.90;1.32;1.36;Equipo SW-4/Modelo Eq_Red/Eq_Red/Estado
-14.00;0.88;8.54;14.37;2.22;9.42;Equipo CLIMA-1/Modelo Eq_Clima/Eq_Clima/Nivel_1
--8.52;1.24;9.58;-8.50;1.25;9.59;Máquina GrabarUSB/Móvil/Pantalla/Cube
-10.10;1.03;0.79;10.15;1.06;0.84;Máquina GrabarUSB/Móvil/Brazo/Cube
-14.02;0.21;4.46;14.50;1.36;5.05;Equipo SW-2/Modelo Eq_Red/Eq_Red/Act_A
-11.22;1.30;0.66;11.27;1.38;0.74;Máquina Crimpar/Móvil/Palanca/Cylinder
-11.01;0.17;-8.92;11.53;1.88;-8.91;Servidor SRV-C3/Modelo Eq_Rack0/Eq_Rack0/Act_A
-11.84;0.13;-9.80;12.66;2.02;-8.91;Servidor SRV-C4/Modelo Eq_Rack1/Eq_Rack1/Estado
-10.39;0.13;-8.92;10.69;0.43;-8.90;Servidor SRV-C2/Modelo Eq_Rack2/Eq_Rack2/Giro_Y0
-8.04;1.17;4.05;8.34;1.47;4.07;Servidor SRV-B3/Modelo Eq_Rack2/Eq_Rack2/Giro_Y5
-14.02;0.21;1.61;14.50;1.36;2.20;Equipo SW-3/Modelo Eq_Red/Eq_Red/Act_B
--9.48;0.00;-7.05;-9.02;0.30;-6.55;Cajas sin colocar/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
-1.08;0.99;-4.19;1.19;1.17;-4.11;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Palancas
--10.40;0.10;-3.94;-9.96;0.37;-3.60;Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
--11.34;1.11;-1.45;-11.28;1.11;-1.43;Dispensador/Modelo Prop_MesaPiezas/Hueco/Pegatina
--10.40;0.10;-7.91;-9.97;0.37;-7.58;Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
--12.41;0.00;0.23;-11.97;0.83;0.70;Muebles del taller/Planta/Modelo Prop_Planta/Prop_Planta
-11.22;1.34;0.63;11.25;1.60;0.71;Máquina Crimpar/Móvil/Palanca/Cylinder
--12.19;1.60;-7.94;-11.76;1.66;-7.60;Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
-13.99;1.08;8.21;14.01;1.76;8.88;Equipo CLIMA-1/Modelo Eq_Clima/Eq_Clima/Giro_Y1
-10.60;0.99;0.83;10.84;1.00;0.99;Máquina GrabarUSB/Móvil/Apoyo/Cube
--8.95;0.92;-1.60;-8.87;1.13;-1.46;Modelo Prop_MesaPiezas/Hueco/USB(Clone)/USB_Goma
--6.93;0.94;9.06;-6.87;0.96;9.07;EstacionProceso/Máquina Crimpar/Móvil/Cube
-2.41;0.99;6.56;2.59;1.00;6.74;Mapa nuevo/Laboratorio/Banco de trabajo/Hélice
+-7.50;0.00;9.15;-6.10;0.74;9.85;/Muebles del taller/Puesto/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
+-3.04;-0.02;8.83;-2.16;2.01;9.74;Sala de servidores/Equipo SRV-ARMARIO/Modelo Rack_Armario
+-8.61;0.90;7.06;-8.10;1.44;7.24;el taller/Banco de reparación/Monitor/Modelo Prop_Monitor/Prop_Monitor
+2.85;0.12;-7.59;3.07;0.46;-7.25;uevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Llanta.004
+-1.54;0.28;-9.56;-1.34;0.40;-9.44;o/Muelle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Buje
+-0.98;0.74;6.16;-0.47;1.28;6.34;Mapa nuevo/Laboratorio/Monitor/Modelo Prop_Monitor/Prop_Monitor
+11.81;0.15;2.69;12.59;1.70;3.38;Sala de servidores/Servidor SRV-C6/Bandejas/Modelo Rack_Servidores
+2.78;0.00;-9.83;3.33;0.90;-9.28;Mapa nuevo/Muelle de carga/Bidón
+-9.45;0.90;-2.85;-8.55;0.91;-1.95;Sala de servidores/Dispensador/Tapete
+-9.50;0.00;-9.84;-8.50;0.90;-8.84;Mapa nuevo/Muebles del almacén/Mesa de embalaje/Modelo Mesa_Trabajo
+10.01;0.00;-3.10;10.43;0.40;-2.91;a nuevo/Muebles de la oficina/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
+-12.34;0.52;-5.75;-12.00;0.82;-5.32;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+2.91;0.98;-7.50;2.98;2.23;-7.43;nuevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Poste.001
+11.30;0.00;-6.51;12.30;0.90;-5.51;Mapa nuevo/Muebles de la oficina/Banco de montaje/Modelo Mesa_Trabajo
+-9.05;0.00;6.49;-8.05;0.90;7.49;Mapa nuevo/Muebles del taller/Banco de reparación/Modelo Mesa_Trabajo
+4.21;0.00;-4.75;4.84;2.55;-3.85;Suelo/Aula/Muebles_Aula_4_11/Armario_Alto_Aula.002
+14.00;0.00;4.22;14.88;1.50;5.08;Sala de servidores/Equipo SAI-2/Modelo SAI
+-3.32;2.02;-11.47;-1.48;2.08;-8.95;e carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Techo de carga
+9.05;0.74;-2.89;9.56;1.28;-2.71;a nuevo/Muebles de la oficina/Monitor/Modelo Prop_Monitor/Prop_Monitor
+-7.81;0.14;-9.35;-7.39;0.44;-9.01;del almacén/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+12.15;0.00;-9.84;13.15;0.90;-8.84;Sala de servidores/Cafetera/Modelo Mesa_Trabajo
+-14.81;1.36;-8.08;-14.47;1.63;-7.64;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+-14.82;0.52;-1.71;-14.49;0.82;-1.30;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-7.01;0.14;-9.35;-6.59;0.44;-9.01;del almacén/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+11.81;0.15;8.89;12.59;1.70;9.58;Sala de servidores/Servidor SRV-A6/Bandejas/Modelo Rack_Servidores
+-3.16;0.00;6.16;-2.74;0.40;6.35;aboratorio/Banco de electrónica/Torre/Modelo Prop_TorrePC/Prop_TorrePC
+-3.33;1.15;-11.90;-3.32;1.18;-9.00; carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Franja fina.001
+-1.41;0.00;-1.54;-0.79;0.97;-0.86;Sala de servidores/Papelera/Modelo Prop_Reciclaje/Prop_Reciclaje
+8.60;0.00;-3.35;10.00;0.74;-2.65;uevo/Muebles de la oficina/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
+-3.34;-0.04;-12.37;-3.30;0.80;-11.53;arga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Paso de rueda.003
+2.24;0.10;-7.81;2.29;2.20;-7.75;elle de carga/Carretilla elevadora/Modelo Carretilla/Riel interior.001
+-10.71;0.74;9.61;-10.20;1.28;9.79;evo/Muebles del taller/Puesto/Monitor/Modelo Prop_Monitor/Prop_Monitor
+0.47;0.74;5.46;0.98;1.28;5.64;Mapa nuevo/Laboratorio/Monitor/Modelo Prop_Monitor/Prop_Monitor
+2.18;0.00;-9.88;2.73;0.90;-9.33;Mapa nuevo/Muelle de carga/Bidón
+1.99;0.00;5.90;2.99;0.90;6.90;Mapa nuevo/Laboratorio/Banco de trabajo/Modelo Mesa_Trabajo
+-14.78;1.60;-5.70;-14.44;1.66;-5.26;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+1.75;0.38;-2.63;2.04;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
+-14.85;0.00;-6.41;-14.35;2.00;-5.20;Estantería/Módulo/Modelo Prop_EstanteriaAlmacen/Prop_EstanteriaAlmacen
+-3.44;0.00;-9.84;-3.22;0.68;-9.16;de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Neumático.002
+-14.80;1.60;-9.29;-14.46;1.66;-8.86;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+-14.79;0.98;1.19;-14.01;1.10;1.37;Sala de servidores/Papelera/Etiqueta
+11.85;0.00;-3.24;12.75;1.00;-2.77;es de la oficina/Armario bajo/Modelo Prop_ArmarioBajo/Prop_ArmarioBajo
+-12.45;0.00;-6.41;-11.95;2.00;-5.20;Estantería/Módulo/Modelo Prop_EstanteriaAlmacen/Prop_EstanteriaAlmacen
+5.68;1.19;-5.30;5.93;1.21;-4.90;Sala de servidores/Impresora/Bandeja
+-1.48;1.49;-12.04;-1.38;1.52;-12.01;carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Brazo retrovisor
+1.93;0.58;-7.73;2.19;0.62;-7.11;uelle de carga/Carretilla elevadora/Modelo Carretilla/Guardabarros.001
+-0.40;0.14;-9.14;0.00;0.44;-8.82;le de carga/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+8.81;0.15;5.79;9.59;1.70;6.48;Sala de servidores/Servidor SRV-B3/Bandejas/Modelo Rack_Servidores
+-11.41;0.14;-9.68;-10.99;0.44;-9.36;del almacén/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-3.46;0.28;-12.01;-3.26;0.40;-11.89;elle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Buje.003
+14.39;1.07;-4.34;14.40;1.07;-4.34; agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua/Fuente_Agua_Burbuja_0.001
+-13.41;0.00;-9.67;-12.99;0.30;-9.33;pa nuevo/Cajas sin colocar/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+14.87;0.76;-6.60;14.95;0.88;-4.60;Suelo/Aula/Muebles_Aula_4_11/Canaleta_Enchufes.003
+-0.94;0.74;6.47;-0.50;0.77;6.63;Mapa nuevo/Laboratorio/Teclado/Modelo Prop_Teclado/Prop_Teclado
+-3.75;0.00;-9.97;-1.05;2.96;-9.93;Mapa nuevo/Muelle de carga/Furgoneta del proveedor/Persiana/Lamas
+-14.84;0.74;4.65;-14.66;1.28;5.16;evo/Muebles del taller/Puesto/Monitor/Modelo Prop_Monitor/Prop_Monitor
+-12.35;0.94;-5.79;-12.03;1.21;-5.36;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+-6.52;0.74;9.36;-6.48;0.77;9.44;apa nuevo/Muebles del taller/Puesto/Raton/Modelo Prop_Raton/Prop_Raton
+-1.44;0.70;5.88;1.44;1.20;5.92;Mapa nuevo/Laboratorio/Mampara
+10.25;0.00;-8.05;10.35;0.72;-7.95;Mapa nuevo/Sala de descanso/Mesa redonda/Pie
+2.70;0.59;-7.87;2.74;1.31;-7.83;e de carga/Carretilla elevadora/Modelo Carretilla/Rejilla de carga.001
+-3.44;0.00;-12.29;-3.22;0.68;-11.61;de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Neumático.003
+11.00;0.74;-3.14;11.04;0.77;-3.06;Mapa nuevo/Muebles de la oficina/Raton/Modelo Prop_Raton/Prop_Raton
+-6.90;0.89;-2.81;-6.30;1.01;-2.63;Sala de servidores/Dispensador/Etiqueta
+0.98;0.74;-1.30;1.02;0.81;-1.25;s/Telefono/Modelo Prop_Telefono/Prop_Telefono/Telefono_Cable_Malla.001
+-3.85;2.69;-9.96;-0.95;2.95;-9.64;Mapa nuevo/Muelle de carga/Caja de la persiana
+2.04;0.17;-7.87;2.96;0.59;-7.82;e carga/Carretilla elevadora/Modelo Carretilla/Tablero portahorquillas
+-9.21;0.90;6.91;-8.89;1.21;7.09;bles del taller/Banco de reparación/Placa/Modelo Prop_ESP32/Prop_ESP32
+-9.20;0.00;9.15;-7.80;0.74;9.85;/Muebles del taller/Puesto/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
+9.76;-0.02;5.73;10.64;2.01;6.64;Sala de servidores/Servidor SRV-B4/Modelo Rack_Armario
+2.10;2.26;-7.17;2.90;2.29;-7.12;/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Lama techo.002
+14.18;0.00;-6.51;14.82;0.83;-5.89;Mapa nuevo/Sala de descanso/Planta/Modelo Prop_Planta/Prop_Planta
+-12.31;0.10;-4.55;-11.99;0.40;-4.13;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-8.81;0.90;-9.52;-8.39;1.20;-9.18;l almacén/Mesa de embalaje/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+4.75;0.00;-9.53;5.15;0.40;-8.98;Lavabo/Váter/Taza
+-14.85;0.00;9.24;-13.95;2.55;9.86;vo/Muebles del taller/Armario/Modelo Prop_ArmarioAlto/Prop_ArmarioAlto
+-14.80;0.34;-1.70;-14.46;0.40;-1.26;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+-11.64;0.54;-7.20;-11.16;0.60;-6.80;ar/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+-12.34;0.94;-6.33;-12.03;1.24;-5.93;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-1.54;0.28;-12.01;-1.34;0.40;-11.89;elle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Buje.001
+-0.45;0.90;-1.65;0.45;0.91;-0.75;Sala de servidores/Estacion/Tapete
+2.87;0.10;-6.42;3.05;0.38;-6.14;uevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Llanta.005
+-3.33;0.32;-8.94;-1.47;0.48;-8.84;ga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Parachoques trasero
+-14.83;0.34;-7.51;-14.48;0.40;-7.07;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+2.27;0.99;-6.96;2.73;1.11;-6.54;a nuevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Asiento
+-11.51;0.89;-0.06;-10.49;1.01;0.12;Sala de servidores/EstacionProceso/Etiqueta
+11.95;1.25;-0.06;12.85;1.85;-0.04;Sala de servidores/Póster del aula/Papel
+-3.32;0.50;-8.98;-3.20;2.08;-8.94;arga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Marco trasero.001
+-3.33;0.94;-11.90;-3.32;1.10;-9.00;le de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Franja.001
+2.86;0.00;-2.64;2.94;0.90;-2.56;Mapa nuevo/Muelle de carga/Valla/Poste
+-0.41;0.45;-9.15;0.01;0.75;-8.81;le de carga/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-9.44;0.89;-3.81;-8.56;1.01;-3.63;Sala de servidores/Dispensador/Etiqueta
+-3.32;0.36;-12.55;-1.48;2.08;-11.47;Muelle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Cabina
+-14.78;0.10;-8.07;-14.46;0.40;-7.66;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+2.47;0.94;-7.42;2.53;1.40;-7.12;a nuevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Columna
+-11.63;0.00;-7.20;-11.17;0.30;-6.80;pa nuevo/Cajas sin colocar/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+9.31;0.00;-8.99;10.19;1.12;-8.11;descanso/Mesa redonda/Silla/Modelo Prop_SillaOficina/Prop_SillaOficina
+9.81;0.15;5.79;10.59;1.70;6.48;Sala de servidores/Servidor SRV-B4/Bandejas/Modelo Rack_Servidores
+8.39;0.00;-7.96;8.51;0.80;-7.84;Lavabo/Lavamanos/Pie
 -0.36;0.86;2.98;0.36;1.31;3.03;Decoración/Puesto de control/Monitor
-1.17;0.18;-3.46;2.26;1.06;-2.71;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Contrapeso
--10.06;0.96;9.06;-10.02;0.98;9.07;EstacionProceso/Máquina Clonar/Móvil/Cube
-8.32;1.00;0.64;8.33;1.03;1.00;EstacionProceso/Máquina Clonar/Fijo/Cube
-10.59;0.13;4.06;11.41;2.02;4.95;Servidor SRV-B6/Modelo Eq_Rack2/Eq_Rack2/Estado
--1.02;0.00;6.85;-0.42;1.12;7.49;Laboratorio/Silla/Modelo Prop_SillaOficina/Prop_SillaOficina
--6.76;0.94;9.06;-6.70;0.96;9.07;EstacionProceso/Máquina Crimpar/Móvil/Cube
-8.05;0.96;1.08;8.09;0.98;1.09;EstacionProceso/Máquina Clonar/Móvil/Cube
-12.86;0.47;-8.92;13.16;0.77;-8.90;Servidor SRV-C5/Modelo Eq_Rack2/Eq_Rack2/Giro_Y3
-8.18;1.50;-0.42;8.25;1.60;-0.35;PERSONAL/Cuerpo/Sphere
-11.04;1.17;4.05;11.34;1.47;4.07;Servidor SRV-B6/Modelo Eq_Rack2/Eq_Rack2/Giro_Y5
--8.73;1.24;9.58;-8.71;1.25;9.59;Máquina GrabarUSB/Móvil/Pantalla/Cube
-11.26;1.31;0.63;11.60;1.38;0.77;EstacionProceso/Máquina Crimpar/Fijo/Cube
--10.37;0.10;-5.90;-9.96;0.40;-5.59;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--12.15;0.94;-3.93;-11.72;1.21;-3.60;Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
--10.39;1.36;-5.93;-9.98;1.66;-5.62;Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
--10.44;0.87;-1.45;-9.56;0.90;-1.43;Sala de servidores/Dispensador/Modelo Prop_MesaPiezas/Guía
+-8.29;0.00;-3.87;-7.31;0.90;-2.93;Sala de servidores/Dispensador/Modelo Estanteria
+-1.55;0.52;-11.43;-1.54;2.06;-8.97;carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Lateral interior
+4.86;0.00;-4.10;5.86;0.90;-3.10;Sala de servidores/Estacion/Modelo Mesa_Trabajo
+2.10;2.22;-7.45;2.90;2.28;-6.30;evo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Hueco techo
+9.58;1.06;-1.35;10.92;1.18;-1.15;Mapa nuevo/Taller de reparación/Etiqueta
+1.46;0.78;-2.63;1.75;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
+-14.83;1.18;-4.53;-14.47;1.24;-4.08;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+0.50;0.74;6.47;0.94;0.77;6.63;Mapa nuevo/Laboratorio/Teclado/Modelo Prop_Teclado/Prop_Teclado
+2.44;0.76;9.46;2.91;0.82;9.84;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+-1.48;0.94;-11.90;-1.47;1.10;-9.00;Muelle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Franja
+10.89;1.07;-1.03;11.31;1.33;-1.01;Mapa nuevo/Taller de reparación/Pantalla portátil
+-2.80;0.72;-12.57;-2.00;0.94;-12.53;uelle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Rejilla
+-14.77;0.94;-5.02;-14.46;1.24;-4.61;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-3.32;0.37;-11.47;-1.48;0.51;-8.95;de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Piso de carga
+2.41;0.99;7.06;2.59;1.00;7.24;Mapa nuevo/Laboratorio/Banco de trabajo/Hélice
+-11.64;0.30;-7.19;-11.16;0.57;-6.80; nuevo/Cajas sin colocar/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+-0.83;0.77;2.98;-0.77;0.87;3.13;Decoración/Puesto de control/Pie
+-12.36;0.94;-4.57;-12.00;1.24;-4.13;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-3.32;1.45;-12.07;-3.31;1.98;-11.55;e carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Ventanilla.001
+-14.77;0.94;-1.69;-14.43;1.24;-1.27;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+1.95;0.10;-6.42;2.13;0.38;-6.14;uevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Llanta.007
+0.60;0.38;-2.63;0.89;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
+-3.12;0.83;-9.48;-2.68;1.13;-9.12;oneta del proveedor/Cuerpo/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-3.46;0.28;-9.56;-3.26;0.40;-9.44;elle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Buje.002
+4.28;0.84;-8.77;4.42;0.96;-8.63;Lavabo/Rollo de papel
+10.81;0.15;2.69;11.59;1.70;3.38;Sala de servidores/Servidor SRV-C5/Bandejas/Modelo Rack_Servidores
+-1.48;1.45;-12.07;-1.46;1.98;-11.55;le de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Ventanilla
+-14.79;0.10;-3.48;-14.46;0.40;-3.07;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-11.16;0.00;9.41;-10.74;0.40;9.60;evo/Muebles del taller/Puesto/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
+13.95;0.00;6.11;14.89;1.30;6.99;Sala de servidores/Equipo SW-2/Modelo Switch_Armario
+5.73;0.00;-9.90;5.78;1.20;-8.40;Lavabo/Mampara
+-3.81;0.00;-9.91;-3.73;2.96;-9.79;Mapa nuevo/Muelle de carga/Guía de la persiana
+-3.45;0.14;-12.15;-3.25;0.54;-11.75;le de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Llanta.003
+2.18;0.04;-7.90;2.29;0.60;-7.85;le de carga/Carretilla elevadora/Modelo Carretilla/Talón horquilla.001
+-1.43;0.00;6.36;-1.01;0.40;6.55;Mapa nuevo/Laboratorio/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
+-10.24;0.00;4.20;-8.44;0.77;5.00;Suelo/Aula/Muebles_Salas/Mesa_Puesto_Control.002
+-2.61;0.52;-9.46;-2.19;0.82;-9.14;oneta del proveedor/Cuerpo/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-11.50;0.00;-0.14;-10.50;0.90;0.86;Sala de servidores/EstacionProceso/Modelo Mesa_Trabajo
+-12.36;0.94;-5.13;-12.02;1.24;-4.71;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-9.21;0.00;9.41;-8.79;0.40;9.60;evo/Muebles del taller/Puesto/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
+-2.61;0.83;-9.46;-2.19;1.13;-9.14;oneta del proveedor/Cuerpo/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+0.42;0.00;4.31;1.02;1.12;4.95;apa nuevo/Laboratorio/Silla/Modelo Prop_SillaOficina/Prop_SillaOficina
+1.18;0.38;-2.63;1.46;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
+-7.80;0.00;-9.75;-6.60;0.14;-8.95;evo/Muebles del almacén/Palé con cajas/Palé/Modelo Prop_Pale/Prop_Pale
+-0.44;0.74;5.21;-0.40;0.77;5.29;Mapa nuevo/Laboratorio/Raton/Modelo Prop_Raton/Prop_Raton
+-14.84;1.18;-8.71;-14.45;1.24;-8.23;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+-0.40;0.00;-9.55;0.80;0.14;-8.75;a nuevo/Muelle de carga/Palé con cajas/Palé/Modelo Prop_Pale/Prop_Pale
+0.42;0.00;6.85;1.02;1.12;7.49;apa nuevo/Laboratorio/Silla/Modelo Prop_SillaOficina/Prop_SillaOficina
+-0.98;0.74;5.46;-0.47;1.28;5.64;Mapa nuevo/Laboratorio/Monitor/Modelo Prop_Monitor/Prop_Monitor
+5.21;0.98;-1.81;5.99;1.10;-1.63;Sala de servidores/Papelera/Etiqueta
+8.76;-0.02;8.83;9.64;2.01;9.74;Sala de servidores/Servidor SRV-A3/Modelo Rack_Armario
+2.45;0.52;9.47;2.90;0.79;9.83;o/Laboratorio/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+0.79;1.07;9.49;0.79;1.07;9.50; agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua/Fuente_Agua_Burbuja_0.001
+0.44;0.86;2.98;1.16;1.31;3.03;Decoración/Puesto de control/Monitor
+8.80;1.93;-0.16;11.70;2.48;-0.12;Mapa nuevo/Taller de reparación/Cartel/Tablero
+8.55;0.89;-7.92;8.59;1.07;-7.88;Lavabo/Lavamanos/Grifo
+2.20;0.26;-8.50;2.80;0.71;-7.95;Mapa nuevo/Muelle de carga/Carretilla elevadora/Caja
+-14.84;0.74;2.85;-14.66;1.28;3.36;evo/Muebles del taller/Puesto/Monitor/Modelo Prop_Monitor/Prop_Monitor
+2.16;0.10;-7.78;2.25;2.30;-7.66;uevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Mástil.001
+-10.17;0.74;9.36;-10.13;0.77;9.44;apa nuevo/Muebles del taller/Puesto/Raton/Modelo Prop_Raton/Prop_Raton
+-8.65;0.90;-0.10;-7.75;0.91;0.80;Sala de servidores/EstacionProceso/Tapete
+-0.01;0.14;-9.15;0.41;0.44;-8.81;le de carga/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-8.25;0.90;-2.85;-7.35;0.91;-1.95;Sala de servidores/Dispensador/Tapete
+-10.82;0.00;8.41;-10.14;1.11;9.13;Suelo/Aula/Muebles_Salas/Silla_Oficina.005
+-13.66;0.90;9.39;-13.24;1.17;9.71;Muebles del taller/Archivador/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+13.85;0.90;-7.50;14.75;0.91;-6.60;Sala de servidores/Dispensador/Tapete
+3.67;0.00;3.39;3.82;0.56;3.55;Suelo/Aula/Muebles_Salas/Extintor.001
+14.00;0.00;5.17;14.88;1.50;6.03;Sala de servidores/Equipo SAI-1/Modelo SAI
+-12.38;1.36;-9.33;-12.02;1.63;-8.88;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+5.30;0.92;-5.35;5.90;1.28;-4.85;Sala de servidores/Impresora/Carcasa
+10.72;0.89;-9.76;12.28;1.01;-9.58;Sala de servidores/Dispensador/Etiqueta
+7.65;0.15;-1.37;12.85;0.85;-1.35;Mapa nuevo/Taller de reparación/Frontal
+6.76;-0.02;2.63;7.64;2.01;3.54;Sala de servidores/Servidor SRV-C1/Modelo Rack_Armario
+10.76;-0.02;5.73;11.64;2.01;6.64;Sala de servidores/Servidor SRV-B5/Modelo Rack_Armario
+12.45;0.89;-9.76;12.85;1.01;-9.58;Sala de servidores/Cafetera/Etiqueta
+9.08;0.74;-3.18;9.52;0.77;-3.02;a nuevo/Muebles de la oficina/Teclado/Modelo Prop_Teclado/Prop_Teclado
+14.26;0.00;-4.46;14.65;1.45;-4.14;es de la oficina/Fuente de agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua
+2.61;0.50;-5.87;3.29;0.75;-5.03;e servidor/Caja de servidor/Modelo Prop_CajaServidor/Prop_CajaServidor
+-9.34;0.00;2.62;-8.74;1.11;3.27;Suelo/Aula/Muebles_Salas/Silla_Oficina.014
+7.81;0.15;8.89;8.59;1.70;9.58;Sala de servidores/Servidor SRV-A2/Bandejas/Modelo Rack_Servidores
+-12.36;0.52;-8.11;-12.04;0.82;-7.70;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-3.20;1.46;-12.16;-1.60;2.03;-11.74;le de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Parabrisas
+4.44;0.89;7.79;5.46;1.01;7.97;Sala de servidores/EstacionProceso/Etiqueta
+-14.85;1.18;-6.29;-14.47;1.24;-5.82;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+-3.45;0.14;-9.70;-3.25;0.54;-9.30;le de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Llanta.002
+9.07;0.89;0.34;9.73;1.01;0.52;Sala de servidores/Dispensador/Etiqueta
+-12.26;0.74;9.61;-11.75;1.28;9.79;evo/Muebles del taller/Puesto/Monitor/Modelo Prop_Monitor/Prop_Monitor
+2.04;0.38;-2.63;2.33;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
+2.44;0.10;9.48;2.87;0.40;9.83;evo/Laboratorio/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+3.06;0.84;2.82;3.10;0.87;2.84;Suelo/Aula/Muebles_Salas/Fuente_Agua.001/Fuente_Agua_Grifo.001
+2.50;0.91;5.53;2.70;1.01;5.78;Mapa nuevo/Laboratorio/Banco de trabajo/Soldador
+-2.11;0.83;-9.46;-1.69;1.13;-9.14;oneta del proveedor/Cuerpo/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+0.40;0.14;-9.14;0.80;0.44;-8.82;le de carga/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-14.81;0.76;-2.24;-14.47;0.82;-1.81;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+7.55;1.00;-1.40;12.95;1.06;-0.60;Mapa nuevo/Taller de reparación/Encimera
+-12.71;0.00;9.41;-12.29;0.40;9.60;evo/Muebles del taller/Puesto/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
+-1.16;0.86;2.98;-0.44;1.31;3.03;Decoración/Puesto de control/Monitor
+-14.31;0.00;8.41;-13.63;1.11;9.13;Suelo/Aula/Muebles_Salas/Silla_Oficina.003
+7.81;0.15;5.79;8.59;1.70;6.48;Sala de servidores/Servidor SRV-B2/Bandejas/Modelo Rack_Servidores
+-14.81;0.10;-4.47;-14.50;0.40;-4.06;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+14.04;0.00;8.12;14.84;2.28;9.68;Sala de servidores/Equipo CLIMA-1/Modelo Clima_CRAC
+5.11;0.00;-5.60;6.11;0.90;-4.60;Sala de servidores/Impresora/Modelo Mesa_Trabajo
+-5.07;0.00;9.08;-4.43;0.83;9.72;Mapa nuevo/Muebles del taller/Planta/Modelo Prop_Planta/Prop_Planta
+-14.81;1.36;-5.04;-14.50;1.66;-4.64;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-14.65;0.00;5.89;-14.46;0.40;6.31;evo/Muebles del taller/Puesto/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
+2.33;0.78;-2.63;2.61;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
+2.78;0.00;-9.22;3.33;0.90;-8.68;Mapa nuevo/Muelle de carga/Bidón
+5.15;0.90;-5.55;6.05;0.91;-4.65;Sala de servidores/Impresora/Tapete
+1.00;0.74;5.21;1.04;0.77;5.29;Mapa nuevo/Laboratorio/Raton/Modelo Prop_Raton/Prop_Raton
+14.58;0.85;-4.36;14.62;0.87;-4.34;e de agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua/Fuente_Agua_Grifo.001
+-2.99;0.15;8.89;-2.21;1.70;9.58;Sala de servidores/Equipo SRV-ARMARIO/Bandejas/Modelo Rack_Servidores
+-8.76;0.74;9.61;-8.25;1.28;9.79;evo/Muebles del taller/Puesto/Monitor/Modelo Prop_Monitor/Prop_Monitor
+10.42;0.00;-4.04;11.02;1.12;-3.40;Muebles de la oficina/Silla/Modelo Prop_SillaOficina/Prop_SillaOficina
+-14.84;0.74;6.35;-14.66;1.28;6.86;evo/Muebles del taller/Puesto/Monitor/Modelo Prop_Monitor/Prop_Monitor
+-2.10;0.52;-9.46;-1.70;0.82;-9.14;oneta del proveedor/Cuerpo/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-1.48;1.42;-10.35;-1.47;1.68;-10.05;lle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Logo caja
+9.81;0.15;2.69;10.59;1.70;3.38;Sala de servidores/Servidor SRV-C4/Bandejas/Modelo Rack_Servidores
+-7.81;0.14;-9.69;-7.39;0.44;-9.35;del almacén/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+1.89;0.52;9.49;2.32;0.79;9.82;o/Laboratorio/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+-14.85;0.00;-3.61;-14.35;2.00;-2.40;Estantería/Módulo/Modelo Prop_EstanteriaAlmacen/Prop_EstanteriaAlmacen
+13.95;0.00;7.06;14.89;1.30;7.94;Sala de servidores/Equipo SW-1/Modelo Switch_Armario
+2.05;0.14;-8.62;2.95;0.26;-7.82;Mapa nuevo/Muelle de carga/Carretilla elevadora/Palé
+-1.48;1.31;-11.67;-1.46;1.34;-11.53;uelle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Manilla
+-1.13;0.88;2.97;-0.47;1.28;2.98;Decoración/Puesto de control/Pantalla
+12.20;0.90;-9.80;13.10;0.91;-8.90;Sala de servidores/Cafetera/Tapete
+8.59;0.00;-3.10;9.01;0.40;-2.91;a nuevo/Muebles de la oficina/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
+-12.34;0.10;-6.34;-12.02;0.40;-5.93;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-5.51;0.00;7.19;-4.58;1.77;8.62;Suelo/Aula/Muebles_Salas/Pizarra.001
+1.94;0.20;-6.32;2.13;0.28;-6.24; nuevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Buje.007
+-1.41;1.46;-12.05;-1.35;1.64;-11.95;le de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Retrovisor
+2.29;0.91;5.90;2.51;1.05;6.20;Mapa nuevo/Laboratorio/Banco de trabajo/Multímetro
+-14.65;0.00;4.19;-14.46;0.40;4.61;evo/Muebles del taller/Puesto/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
+2.27;0.99;-7.41;2.37;1.17;-7.35; nuevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Palancas
+-12.36;1.18;-5.79;-12.03;1.24;-5.36;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+-1.50;-0.04;-9.92;-1.46;0.80;-9.08;de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Paso de rueda
+-14.74;0.00;1.29;-14.06;0.97;1.91;Sala de servidores/Papelera/Modelo Prop_Reciclaje/Prop_Reciclaje
+9.81;0.15;8.89;10.59;1.70;9.58;Sala de servidores/Servidor SRV-A4/Bandejas/Modelo Rack_Servidores
+-12.70;0.00;9.15;-11.30;0.74;9.85;/Muebles del taller/Puesto/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
+14.87;0.76;-8.60;14.95;0.88;-6.60;Suelo/Aula/Muebles_Aula_4_11/Canaleta_Enchufes.004
+0.59;0.00;9.36;0.91;1.45;9.75;uevo/Laboratorio/Fuente de agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua
+-11.01;0.14;-9.69;-10.59;0.44;-9.35;del almacén/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-0.01;0.45;-9.49;0.41;0.75;-9.15;le de carga/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-13.95;0.90;-0.10;-13.05;0.91;0.80;Sala de servidores/Estacion/Tapete
+-14.83;0.52;-7.50;-14.47;0.82;-7.07;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-7.09;0.00;-2.87;-6.11;0.90;-1.93;Sala de servidores/Dispensador/Modelo Estanteria
+-2.89;0.90;5.80;-2.81;1.21;6.10;oratorio/Banco de electrónica/Placa ESP32/Modelo Prop_ESP32/Prop_ESP32
+0.47;0.88;2.97;1.13;1.28;2.98;Decoración/Puesto de control/Pantalla
+-14.79;0.94;-9.25;-14.45;1.24;-8.82;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-4.63;0.75;-5.34;-4.34;1.30;-4.76;Suelo/Aula/Muebles_Salas/Monitor.012
+7.76;-0.02;8.83;8.64;2.01;9.74;Sala de servidores/Servidor SRV-A2/Modelo Rack_Armario
+11.76;-0.02;2.63;12.64;2.01;3.54;Sala de servidores/Servidor SRV-C6/Modelo Rack_Armario
+-14.82;0.10;-7.50;-14.49;0.37;-7.07;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+-14.83;0.52;-4.49;-14.49;0.82;-4.06;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-11.41;0.14;-9.34;-10.99;0.44;-9.02;del almacén/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-13.90;0.00;9.32;-13.00;1.00;9.79;ebles del taller/Armario bajo/Modelo Prop_ArmarioBajo/Prop_ArmarioBajo
+5.29;0.00;-1.74;5.91;0.97;-1.06;Sala de servidores/Papelera/Modelo Prop_Reciclaje/Prop_Reciclaje
+-4.83;0.00;-7.41;-4.23;0.82;-6.80;Suelo/Aula/Muebles_Salas/Planta.001
+0.95;0.00;-9.55;2.15;0.14;-8.75;a nuevo/Muelle de carga/Palé con cajas/Palé/Modelo Prop_Pale/Prop_Pale
+12.09;0.90;-3.16;12.51;1.17;-2.84;bles de la oficina/Archivador/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+6.81;0.15;2.69;7.59;1.70;3.38;Sala de servidores/Servidor SRV-C1/Bandejas/Modelo Rack_Servidores
+2.25;0.92;6.87;2.75;0.98;6.93;Mapa nuevo/Laboratorio/Banco de trabajo/Dron
+-3.46;0.00;-2.38;-2.92;0.82;-1.81;Suelo/Aula/Muebles_Salas/Planta.003
+-7.09;0.00;-3.87;-6.11;0.90;-2.93;Sala de servidores/Dispensador/Modelo Estanteria
+1.55;0.89;-4.71;2.25;1.01;-4.53;Sala de servidores/PuestoVendedor/Etiqueta
+2.33;1.28;-7.32;2.67;1.48;-7.00;a nuevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Volante
+3.55;1.60;3.36;3.56;1.81;3.57;Suelo/Aula/Muebles_Salas/Cartel_Extintor.001
+-1.58;0.97;-12.55;-1.50;1.07;-12.50; de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Intermitente
+11.20;0.90;-6.30;12.00;1.15;-5.70;montaje/Servidor por montar/Modelo Prop_CajaServidor/Prop_CajaServidor
+0.77;0.77;2.98;0.83;0.87;3.13;Decoración/Puesto de control/Pie
+1.90;1.36;9.48;2.33;1.66;9.83;evo/Laboratorio/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+2.89;2.04;-7.55;2.99;2.12;-7.49;Mapa nuevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Foco
+3.23;1.07;2.75;3.23;1.07;2.75;Suelo/Aula/Muebles_Salas/Fuente_Agua.001/Fuente_Agua_Burbuja_1.001
+-14.84;0.94;-6.28;-14.47;1.21;-5.82;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+1.02;0.80;-1.30;1.07;0.84;-1.10;Modelo Prop_Telefono/Prop_Telefono/Telefono.001/Telefono_Auricular.001
+-1.07;0.00;-9.91;-0.99;2.96;-9.79;Mapa nuevo/Muelle de carga/Guía de la persiana
+10.41;0.00;-7.89;11.29;1.12;-7.01;descanso/Mesa redonda/Silla/Modelo Prop_SillaOficina/Prop_SillaOficina
+1.75;0.78;-2.63;2.04;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
+2.10;2.26;-6.63;2.90;2.29;-6.58;uevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Lama techo
+4.38;1.60;5.15;4.39;1.80;5.45;Suelo/Aula/Muebles_Salas/Cartel_Prohibido_Comer.001
+1.39;0.00;-4.80;2.39;0.90;-3.80;Sala de servidores/PuestoVendedor/Modelo Mesa_Trabajo
+-3.38;0.40;-8.94;-3.34;2.00;-8.06;Muelle de carga/Furgoneta del proveedor/Cuerpo/Puertas abiertas/Puerta
+-14.85;0.00;-2.40;-14.35;2.00;-1.19;Estantería/Módulo/Modelo Prop_EstanteriaAlmacen/Prop_EstanteriaAlmacen
+-14.82;0.52;-8.06;-14.48;0.82;-7.63;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+11.99;1.38;-0.07;12.81;1.78;-0.07;Sala de servidores/Póster del aula/Etiqueta
+-11.00;0.14;-9.34;-10.60;0.44;-9.02;del almacén/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+4.81;1.02;-9.83;5.02;1.18;-9.62;Lavabo/Patito de goma/Cabeza
+-9.49;0.00;-2.87;-8.51;0.90;-1.93;Sala de servidores/Dispensador/Modelo Estanteria
+-14.83;0.52;-5.73;-14.48;0.82;-5.30;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-14.80;0.94;-3.46;-14.47;1.21;-3.02;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+-14.83;0.94;-8.70;-14.46;1.21;-8.24;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+-12.34;0.94;-9.35;-12.00;1.24;-8.92;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-10.70;0.00;6.49;-9.70;0.90;7.49;Mapa nuevo/Muebles del taller/Banco de reparación/Modelo Mesa_Trabajo
+2.81;0.58;-7.73;3.07;0.62;-7.11;vo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Guardabarros
+-14.49;0.74;3.38;-14.41;0.77;3.42;apa nuevo/Muebles del taller/Puesto/Raton/Modelo Prop_Raton/Prop_Raton
+-1.42;0.00;5.00;-0.02;0.74;5.70;Mapa nuevo/Laboratorio/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
+-12.38;1.60;-9.33;-12.01;1.66;-8.87;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+1.96;0.00;-6.52;2.16;0.48;-6.04;o/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Neumático.007
+9.85;0.00;-9.90;10.75;1.00;-9.43;Suelo/Aula/Muebles_Aula_4_11/Armario_Bajo_Aula.001
+-1.58;0.00;-12.29;-1.36;0.68;-11.61;de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Neumático.001
+-1.02;0.00;6.85;-0.42;1.12;7.49;apa nuevo/Laboratorio/Silla/Modelo Prop_SillaOficina/Prop_SillaOficina
+-7.40;0.14;-9.68;-7.00;0.44;-9.36;del almacén/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+1.88;0.76;9.48;2.32;0.82;9.83;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+6.76;-0.02;5.73;7.64;2.01;6.64;Sala de servidores/Servidor SRV-B1/Modelo Rack_Armario
+1.74;0.00;9.35;2.96;2.00;9.85;Estantería/Módulo/Modelo Prop_EstanteriaAlmacen/Prop_EstanteriaAlmacen
+-9.45;0.90;-3.85;-8.55;0.91;-2.95;Sala de servidores/Dispensador/Tapete
+-2.85;0.28;-8.89;-1.95;0.33;-8.73;uelle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Escalón
+-7.05;0.90;-3.85;-6.15;0.91;-2.95;Sala de servidores/Dispensador/Tapete
+7.69;0.00;0.41;8.31;0.97;1.09;Sala de servidores/Papelera/Modelo Prop_Reciclaje/Prop_Reciclaje
+-14.81;1.18;-2.28;-14.45;1.24;-1.82;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+-12.45;0.00;-9.41;-11.95;2.00;-8.20;Estantería/Módulo/Modelo Prop_EstanteriaAlmacen/Prop_EstanteriaAlmacen
+13.95;0.00;2.31;14.89;1.30;3.19;Sala de servidores/Equipo SW-4/Modelo Switch_Armario
+-12.22;0.74;9.32;-11.78;0.77;9.48;evo/Muebles del taller/Puesto/Teclado/Modelo Prop_Teclado/Prop_Teclado
+0.94;0.14;-9.15;1.36;0.44;-8.81;le de carga/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+10.50;0.74;-3.18;10.94;0.77;-3.02;a nuevo/Muebles de la oficina/Teclado/Modelo Prop_Teclado/Prop_Teclado
+-9.26;0.00;5.11;-8.62;1.11;5.79;Suelo/Aula/Muebles_Salas/Silla_Oficina.012
+7.81;0.15;2.69;8.59;1.70;3.38;Sala de servidores/Servidor SRV-C2/Bandejas/Modelo Rack_Servidores
+-3.41;0.00;7.48;-2.79;0.83;8.12;Mapa nuevo/Laboratorio/Planta/Modelo Prop_Planta/Prop_Planta
+-12.34;0.10;-9.33;-12.00;0.40;-8.91;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+12.40;0.90;-9.40;12.90;1.40;-9.00;Sala de servidores/Cafetera/Cafetera
+9.58;0.74;-3.14;9.62;0.77;-3.06;Mapa nuevo/Muebles de la oficina/Raton/Modelo Prop_Raton/Prop_Raton
+2.05;0.44;-5.97;2.95;0.66;-5.95;elle de carga/Carretilla elevadora/Modelo Carretilla/Franja de peligro
+2.72;0.10;-7.81;2.77;2.20;-7.75;o/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Riel interior
+-12.45;0.00;-8.20;-11.95;2.00;-6.99;Estantería/Módulo/Modelo Prop_EstanteriaAlmacen/Prop_EstanteriaAlmacen
+7.76;-0.02;2.63;8.64;2.01;3.54;Sala de servidores/Servidor SRV-C2/Modelo Rack_Armario
+4.21;0.00;-3.85;4.84;2.55;-2.95;Suelo/Aula/Muebles_Aula_4_11/Armario_Alto_Aula.001
+2.91;0.98;-6.32;2.98;2.23;-6.25;apa nuevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Poste
+2.86;0.24;-7.47;3.08;0.34;-7.37; nuevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Buje.004
+-2.65;2.08;-11.66;-2.15;2.14;-11.54; de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Luz de techo
+-7.01;0.14;-9.69;-6.59;0.44;-9.35;del almacén/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+3.28;1.07;2.82;3.28;1.07;2.82;Suelo/Aula/Muebles_Salas/Fuente_Agua.001/Fuente_Agua_Burbuja_0.001
+-14.80;0.10;-1.70;-14.46;0.37;-1.26;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+-3.26;0.51;-11.44;-1.54;0.52;-8.96;de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Piso interior
+-14.80;0.10;-9.26;-14.45;0.40;-8.82;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-14.81;1.18;-3.46;-14.46;1.24;-3.02;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+4.46;0.00;7.70;5.46;0.90;8.70;Sala de servidores/EstacionProceso/Modelo Mesa_Trabajo
+0.89;0.38;-2.63;1.18;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
+-8.25;0.89;-3.81;-7.35;1.01;-3.63;Sala de servidores/Dispensador/Etiqueta
+-14.49;0.74;6.88;-14.41;0.77;6.92;apa nuevo/Muebles del taller/Puesto/Raton/Modelo Prop_Raton/Prop_Raton
+13.83;0.00;-7.54;14.77;0.90;-6.56;Sala de servidores/Dispensador/Modelo Estanteria
+-12.31;0.52;-7.53;-11.98;0.79;-7.10;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+5.10;0.84;-9.66;5.16;0.88;-9.60;Lavabo/Váter/Pulsador
+-8.22;0.74;9.36;-8.18;0.77;9.44;apa nuevo/Muebles del taller/Puesto/Raton/Modelo Prop_Raton/Prop_Raton
+-7.40;0.14;-9.34;-7.00;0.44;-9.02;del almacén/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+12.14;0.90;-6.10;12.56;1.30;-5.91; de la oficina/Banco de montaje/Torre/Modelo Prop_TorrePC/Prop_TorrePC
+4.50;0.90;4.55;5.40;0.91;5.45;Sala de servidores/EstacionProceso/Tapete
+12.59;1.95;0.11;12.89;2.21;0.13;Suelo/Aula/Muebles_Salas/Cartel_Riesgo_Electrico.001
+-0.50;0.00;-1.69;0.50;0.90;-0.69;Sala de servidores/Estacion/Modelo Mesa_Trabajo
+-1.48;1.15;-11.90;-1.47;1.18;-9.00;e de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Franja fina
+-4.63;0.75;-6.24;-4.34;1.30;-5.66;Suelo/Aula/Muebles_Salas/Monitor.011
+-14.81;0.52;-8.70;-14.45;0.82;-8.26;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-14.76;0.52;-3.43;-14.44;0.82;-3.03;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-8.65;0.89;-0.06;-7.75;1.01;0.12;Sala de servidores/EstacionProceso/Etiqueta
+-8.70;0.00;-0.14;-7.70;0.90;0.86;Sala de servidores/EstacionProceso/Modelo Mesa_Trabajo
+-14.80;1.36;-2.91;-14.43;1.63;-2.45;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+-1.25;0.00;3.12;1.25;0.74;3.18;Decoración/Puesto de control/Faldón
+4.70;0.38;-9.73;5.20;0.83;-9.53;Lavabo/Váter/Cisterna
+-1.50;-0.04;-12.37;-1.46;0.80;-11.53;arga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Paso de rueda.001
+-3.34;0.37;-12.60;-1.46;0.59;-12.48;/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Parachoques delantero
+0.79;0.85;9.67;0.81;0.87;9.72;e de agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua/Fuente_Agua_Grifo.001
+13.35;0.90;-9.80;14.25;0.91;-8.90;Sala de servidores/Dispensador/Tapete
+-12.33;1.60;-4.54;-11.99;1.66;-4.11;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+9.80;0.71;-8.50;10.80;0.76;-7.50;Mapa nuevo/Sala de descanso/Mesa redonda/Tablero
+11.75;1.06;-0.91;12.26;1.60;-0.73;pa nuevo/Taller de reparación/Monitor/Modelo Prop_Monitor/Prop_Monitor
+3.73;0.57;3.44;3.75;0.59;3.56;Suelo/Aula/Muebles_Salas/Extintor.001/Extintor_Palanca.001
+-14.00;0.00;-0.14;-13.00;0.90;0.86;Sala de servidores/Estacion/Modelo Mesa_Trabajo
+9.95;1.06;-0.91;10.46;1.60;-0.73;pa nuevo/Taller de reparación/Monitor/Modelo Prop_Monitor/Prop_Monitor
+-14.75;0.00;7.74;-14.25;0.83;8.26;Mapa nuevo/Muebles del taller/Planta/Modelo Prop_Planta/Prop_Planta
+2.16;0.99;6.81;2.34;1.00;6.99;Mapa nuevo/Laboratorio/Banco de trabajo/Hélice
+-12.34;0.10;-7.55;-12.03;0.40;-7.14;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-12.32;0.94;-8.76;-12.00;1.24;-8.35;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+8.22;0.75;-9.40;8.68;0.89;-8.80;Lavabo/Lavamanos/Pila
+2.76;0.10;-7.78;2.85;2.30;-7.66;pa nuevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Mástil
+-9.21;0.89;-2.81;-8.79;1.01;-2.63;Sala de servidores/Dispensador/Etiqueta
+2.02;0.22;-7.60;2.98;0.98;-6.38;pa nuevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Chasis
+-14.90;0.00;2.40;-14.20;0.74;3.80;/Muebles del taller/Puesto/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
+0.57;0.00;-8.39;0.93;0.30;-8.01;Mapa nuevo/Muelle de carga/Bobina/Modelo Prop_Bobina/Prop_Bobina
+-3.05;0.91;4.93;-2.75;1.21;5.38;Mapa nuevo/Laboratorio/Banco de electrónica/Osciloscopio
+-14.79;1.36;-9.29;-14.46;1.63;-8.86;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+4.46;0.00;4.50;5.46;0.90;5.50;Sala de servidores/EstacionProceso/Modelo Mesa_Trabajo
+-14.78;0.94;-5.70;-14.45;1.24;-5.29;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+3.47;2.20;1.60;3.47;2.35;2.20;Suelo/Aula/Muebles_Salas/Cartel_Sala_Servidores.001
+-3.11;0.52;-9.46;-2.69;0.82;-9.14;oneta del proveedor/Cuerpo/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+2.04;0.78;-2.63;2.33;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
+-3.26;2.01;-11.43;-1.54;2.02;-8.97;e carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Techo interior
+-12.45;0.00;-5.20;-11.95;2.00;-3.99;Estantería/Módulo/Modelo Prop_EstanteriaAlmacen/Prop_EstanteriaAlmacen
+-12.32;1.36;-4.54;-12.00;1.63;-4.11;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+-12.30;0.00;8.42;-11.64;1.11;9.12;Suelo/Aula/Muebles_Salas/Silla_Oficina.004
+-14.78;1.36;-4.49;-14.46;1.66;-4.08;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-10.12;0.89;-0.06;-9.08;1.01;0.12;Sala de servidores/EstacionProceso/Etiqueta
+4.50;0.89;4.59;5.40;1.01;4.77;Sala de servidores/EstacionProceso/Etiqueta
+8.72;0.90;-9.38;8.74;1.20;-8.83;Lavabo/Lavamanos/Espejo
+7.60;0.00;-1.35;12.90;1.00;-0.65;Mapa nuevo/Taller de reparación/Mostrador
+2.46;0.20;-7.73;2.55;1.80;-7.64;le de carga/Carretilla elevadora/Modelo Carretilla/Cilindro hidráulico
+-3.48;1.60;1.78;-3.47;1.81;1.99;Suelo/Aula/Muebles_Salas/Cartel_Extintor.002
+10.41;0.00;-8.99;11.29;1.12;-8.11;descanso/Mesa redonda/Silla/Modelo Prop_SillaOficina/Prop_SillaOficina
+-3.30;0.76;-8.95;-3.18;1.14;-8.91;le de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Piloto.001
+10.89;1.06;-1.30;11.31;1.08;-1.00;Mapa nuevo/Taller de reparación/Portátil
+3.73;0.26;3.36;3.86;0.53;3.44;Suelo/Aula/Extintor_Manguera_Malla.001
+1.18;0.78;-2.63;1.46;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
+1.34;0.14;-9.15;1.76;0.44;-8.81;le de carga/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+2.03;0.98;-6.32;2.10;2.23;-6.25;nuevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Poste.002
+-7.19;0.00;8.41;-6.50;1.11;9.14;Suelo/Aula/Muebles_Salas/Silla_Oficina.007
+-12.37;0.52;-5.14;-12.03;0.82;-4.72;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+14.44;1.07;-4.27;14.45;1.07;-4.27; agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua/Fuente_Agua_Burbuja_1.001
+-3.30;0.38;-8.94;-1.50;2.03;-8.91;Muelle de carga/Furgoneta del proveedor/Cuerpo/Puertas cerradas/Portón
+2.10;2.26;-6.90;2.90;2.29;-6.85;/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Lama techo.001
+11.76;-0.02;8.83;12.64;2.01;9.74;Sala de servidores/Servidor SRV-A6/Modelo Rack_Armario
+9.76;-0.02;8.83;10.64;2.01;9.74;Sala de servidores/Servidor SRV-A4/Modelo Rack_Armario
+5.17;0.89;-5.51;6.03;1.01;-5.33;Sala de servidores/Impresora/Etiqueta
+-12.37;1.36;-8.79;-12.02;1.66;-8.36;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-3.34;1.31;-11.67;-3.32;1.34;-11.53;e de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Manilla.001
+2.15;2.23;-7.77;2.85;2.31;-7.67;nuevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Travesaño
+-2.75;0.96;5.01;-2.74;1.16;5.29;Mapa nuevo/Laboratorio/Banco de electrónica/Pantalla
+-0.94;0.74;5.17;-0.50;0.77;5.33;Mapa nuevo/Laboratorio/Teclado/Modelo Prop_Teclado/Prop_Teclado
+-14.49;0.74;5.18;-14.41;0.77;5.22;apa nuevo/Muebles del taller/Puesto/Raton/Modelo Prop_Raton/Prop_Raton
+7.61;0.98;0.34;8.39;1.10;0.52;Sala de servidores/Papelera/Etiqueta
+-8.72;0.74;9.32;-8.28;0.77;9.48;evo/Muebles del taller/Puesto/Teclado/Modelo Prop_Teclado/Prop_Teclado
+-14.79;0.34;-5.07;-14.42;0.40;-4.61;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+1.46;0.38;-2.63;1.75;0.47;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
+2.41;0.99;6.56;2.59;1.00;6.74;Mapa nuevo/Laboratorio/Banco de trabajo/Hélice
+2.64;0.00;8.09;3.26;0.83;8.71;Mapa nuevo/Laboratorio/Planta/Modelo Prop_Planta/Prop_Planta
+-14.65;0.00;2.39;-14.46;0.40;2.81;evo/Muebles del taller/Puesto/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
+-14.81;1.36;-1.70;-14.49;1.66;-1.29;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+2.92;0.59;-7.87;2.96;1.31;-7.83;uelle de carga/Carretilla elevadora/Modelo Carretilla/Rejilla de carga
+1.92;0.24;-7.47;2.14;0.34;-7.37; nuevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Buje.006
+-1.96;0.95;-12.57;-1.60;1.09;-12.52;o/Muelle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Faro
+-5.98;0.00;-5.97;-5.22;1.11;-5.24;Suelo/Aula/Muebles_Salas/Silla_Oficina.015
+-14.78;1.36;-5.70;-14.44;1.63;-5.26;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+0.79;0.84;9.70;0.81;0.85;9.71; de agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua/Fuente_Agua_Chorro.001
+-14.81;1.60;-2.91;-14.43;1.66;-2.44;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+-3.33;1.42;-10.35;-3.32;1.68;-10.05;de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Logo caja.001
+14.80;1.10;6.90;14.93;1.75;7.30;Suelo/Aula/Muebles_Salas/Caja_Empalmes_Fibra.001
+-7.05;0.90;-2.85;-6.15;0.91;-1.95;Sala de servidores/Dispensador/Tapete
+10.76;-0.02;2.63;11.64;2.01;3.54;Sala de servidores/Servidor SRV-C5/Modelo Rack_Armario
+-11.41;0.45;-9.68;-10.99;0.75;-9.36;del almacén/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+0.72;1.07;9.54;0.72;1.07;9.55; agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua/Fuente_Agua_Burbuja_1.001
+-12.34;1.36;-5.11;-11.98;1.66;-4.68;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-8.84;0.00;8.44;-8.23;1.11;9.10;Suelo/Aula/Muebles_Salas/Silla_Oficina.006
+-12.37;0.94;-8.13;-12.03;1.24;-7.70;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+10.81;0.15;5.79;11.59;1.70;6.48;Sala de servidores/Servidor SRV-B5/Bandejas/Modelo Rack_Servidores
+-5.79;0.98;-9.71;-5.01;1.10;-9.53;Sala de servidores/Papelera/Etiqueta
+-10.67;0.74;9.32;-10.23;0.77;9.48;evo/Muebles del taller/Puesto/Teclado/Modelo Prop_Teclado/Prop_Teclado
+9.31;0.00;-7.89;10.19;1.12;-7.01;descanso/Mesa redonda/Silla/Modelo Prop_SillaOficina/Prop_SillaOficina
+-3.26;0.52;-11.43;-3.25;2.06;-8.97;a/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Lateral interior.001
+11.76;-0.02;5.73;12.64;2.01;6.64;Sala de servidores/Servidor SRV-B6/Modelo Rack_Armario
+-1.30;0.71;2.25;1.30;0.77;3.25;Decoración/Puesto de control/Tablero
+2.65;0.25;-5.85;3.25;0.50;-5.05;e servidor/Caja de servidor/Modelo Prop_CajaServidor/Prop_CajaServidor
+-14.53;0.74;2.88;-14.37;0.77;3.32;evo/Muebles del taller/Puesto/Teclado/Modelo Prop_Teclado/Prop_Teclado
+4.50;0.90;6.15;5.40;0.91;7.05;Sala de servidores/EstacionProceso/Tapete
+1.74;0.14;-9.14;2.16;0.44;-8.82;le de carga/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-12.32;0.94;-7.55;-12.00;1.24;-7.15;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+2.84;0.00;-6.52;3.04;0.48;-6.04;o/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Neumático.005
+-1.62;0.76;-8.95;-1.50;1.14;-8.91;Muelle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Piloto
+-3.33;1.30;-10.45;-3.32;1.80;-9.95;elle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Logo.001
+0.94;0.14;-9.48;1.36;0.44;-9.16;le de carga/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-14.20;0.00;4.55;-13.43;1.11;5.28;Suelo/Aula/Muebles_Salas/Silla_Oficina.009
+-11.72;0.74;9.36;-11.68;0.77;9.44;apa nuevo/Muebles del taller/Puesto/Raton/Modelo Prop_Raton/Prop_Raton
+2.72;0.04;-7.90;2.83;0.60;-7.85;Muelle de carga/Carretilla elevadora/Modelo Carretilla/Talón horquilla
+-9.97;0.00;5.10;-9.31;1.11;5.80;Suelo/Aula/Muebles_Salas/Silla_Oficina.011
+0.01;0.00;6.36;0.43;0.40;6.55;Mapa nuevo/Laboratorio/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
+-1.54;0.49;-11.47;-1.48;2.09;-8.95;uelle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Lateral
+4.83;1.08;-9.87;4.93;1.11;-9.77;Lavabo/Patito de goma/Pico
+-11.41;0.45;-9.35;-10.99;0.75;-9.01;del almacén/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+0.89;0.78;-2.63;1.18;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
+-3.34;0.00;5.10;-2.34;0.90;6.10;Mapa nuevo/Laboratorio/Banco de electrónica/Modelo Mesa_Trabajo
+8.55;0.89;-9.12;8.59;1.07;-9.08;Lavabo/Lavamanos/Grifo
+-14.81;0.94;-7.46;-14.50;1.24;-7.06;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+8.91;0.00;0.28;9.89;0.90;1.22;Sala de servidores/Dispensador/Modelo Estanteria
+-7.06;0.74;9.61;-6.55;1.28;9.79;evo/Muebles del taller/Puesto/Monitor/Modelo Prop_Monitor/Prop_Monitor
+-3.42;1.49;-12.04;-3.32;1.52;-12.01;a/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Brazo retrovisor.001
+-12.31;0.76;-7.53;-11.98;0.82;-7.10;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+1.35;0.14;-9.47;1.75;0.44;-9.17;le de carga/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+2.43;2.27;-6.42;2.57;2.39;-6.28; nuevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Rotativo
+0.85;0.00;-1.45;1.35;0.75;-0.95;rvidores/Telefono/Modelo Prop_Telefono/Prop_Telefono/Mesa_Telefono.001
+-11.15;0.00;9.15;-9.75;0.74;9.85;/Muebles del taller/Puesto/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
+10.50;0.00;0.26;11.50;0.90;1.26;Sala de servidores/Estacion/Modelo Mesa_Trabajo
+6.81;0.15;5.79;7.59;1.70;6.48;Sala de servidores/Servidor SRV-B1/Bandejas/Modelo Rack_Servidores
+13.30;0.00;-0.80;13.94;1.11;-0.12;Suelo/Aula/Muebles_Aula_4_11/Silla_Oficina.001
+1.01;0.74;-1.30;1.19;0.81;-1.10;de servidores/Telefono/Modelo Prop_Telefono/Prop_Telefono/Telefono.001
+-3.20;0.95;-12.57;-2.84;1.09;-12.52;elle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Faro.001
+1.97;0.28;-7.35;2.03;0.32;-6.95;a nuevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Peldaño
+-14.78;0.10;-2.28;-14.44;0.40;-1.85;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-0.33;0.88;2.97;0.33;1.28;2.98;Decoración/Puesto de control/Pantalla
+-14.81;0.52;-2.24;-14.48;0.79;-1.81;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+-11.40;0.00;-9.75;-10.20;0.14;-8.95;evo/Muebles del almacén/Palé con cajas/Palé/Modelo Prop_Pale/Prop_Pale
+-14.53;0.74;4.68;-14.37;0.77;5.12;evo/Muebles del taller/Puesto/Teclado/Modelo Prop_Teclado/Prop_Teclado
+2.92;0.00;-2.37;3.44;0.82;-1.82;Suelo/Aula/Muebles_Salas/Planta.002
+-14.17;0.00;2.78;-13.45;1.11;3.47;Suelo/Aula/Muebles_Salas/Silla_Oficina.010
+-12.37;0.10;-8.77;-12.01;0.40;-8.33;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-14.90;0.00;4.20;-14.20;0.74;5.60;/Muebles del taller/Puesto/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
+-1.57;0.00;9.35;-0.23;1.77;9.85;Mapa nuevo/Laboratorio/Pizarra/Modelo Prop_Pizarra/Prop_Pizarra
+0.39;0.14;-9.49;0.81;0.44;-9.15;le de carga/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+0.39;0.45;-9.48;0.81;0.75;-9.16;le de carga/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-0.01;0.14;-9.48;0.41;0.44;-9.16;le de carga/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-14.78;1.36;-3.44;-14.45;1.66;-3.02;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+8.95;0.90;0.30;9.85;0.91;1.20;Sala de servidores/Dispensador/Tapete
+10.47;0.74;-2.89;10.98;1.28;-2.71;a nuevo/Muebles de la oficina/Monitor/Modelo Prop_Monitor/Prop_Monitor
+2.00;0.18;-6.40;3.00;1.06;-5.96;uevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Contrapeso
+14.04;0.00;0.57;14.84;2.28;2.13;Sala de servidores/Equipo CLIMA-2/Modelo Clima_CRAC
+1.45;0.90;-4.75;2.35;0.91;-3.85;Sala de servidores/PuestoVendedor/Tapete
+11.01;0.00;-9.82;11.99;0.90;-8.88;Sala de servidores/Dispensador/Modelo Estanteria
+-3.32;0.40;-8.99;-1.48;0.52;-8.93;Muelle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Umbral
+-12.90;0.00;-0.14;-11.90;0.90;0.86;Sala de servidores/Estacion/Modelo Mesa_Trabajo
+2.47;0.92;6.65;2.53;0.98;7.15;Mapa nuevo/Laboratorio/Banco de trabajo/Dron
+1.74;0.14;-9.48;2.16;0.44;-9.16;le de carga/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+2.61;0.78;-2.63;2.90;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
+8.81;0.15;2.69;9.59;1.70;3.38;Sala de servidores/Servidor SRV-C3/Bandejas/Modelo Rack_Servidores
+9.00;0.00;-4.04;9.60;1.12;-3.40;Muebles de la oficina/Silla/Modelo Prop_SillaOficina/Prop_SillaOficina
+-11.01;0.45;-9.69;-10.59;0.75;-9.35;del almacén/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+0.75;1.07;9.46;0.75;1.07;9.47; agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua/Fuente_Agua_Burbuja_2.001
+10.55;0.90;0.30;11.45;0.91;1.20;Sala de servidores/Estacion/Tapete
+-12.85;0.90;-0.10;-11.95;0.91;0.80;Sala de servidores/Estacion/Tapete
+-10.05;0.00;2.61;-9.43;1.11;3.28;Suelo/Aula/Muebles_Salas/Silla_Oficina.013
+-1.49;0.98;-1.61;-0.71;1.10;-1.43;Sala de servidores/Papelera/Etiqueta
+8.76;-0.02;5.73;9.64;2.01;6.64;Sala de servidores/Servidor SRV-B3/Modelo Rack_Armario
+-1.48;1.30;-10.45;-1.47;1.80;-9.95;o/Muelle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Logo
+-9.98;0.90;6.86;-9.52;1.20;7.24;co de reparación/Caja de piezas/Modelo Prop_CajaCarton/Prop_CajaCarton
+-8.57;0.90;6.80;-8.13;0.93;6.96;el taller/Banco de reparación/Teclado/Modelo Prop_Teclado/Prop_Teclado
+-8.25;0.89;-2.81;-7.35;1.01;-2.63;Sala de servidores/Dispensador/Etiqueta
+-13.67;1.14;9.38;-13.23;1.20;9.72;hivador/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+4.74;0.39;-9.45;5.16;0.45;-8.95;Lavabo/Váter/Tapa
+-14.82;0.94;-4.52;-14.48;1.21;-4.08;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+-5.71;0.00;-9.64;-5.09;0.97;-8.96;Sala de servidores/Papelera/Modelo Prop_Reciclaje/Prop_Reciclaje
+11.05;0.90;-9.80;11.95;0.91;-8.90;Sala de servidores/Dispensador/Tapete
+-2.63;0.43;-12.62;-2.17;0.54;-12.61;ga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Matrícula delantera
+2.46;1.18;9.44;2.91;1.24;9.80;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+-3.34;-0.04;-9.92;-3.30;0.80;-9.08;arga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Paso de rueda.002
+2.82;0.00;-7.71;3.06;0.58;-7.13;o/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Neumático.004
+-12.33;1.36;-7.55;-11.99;1.66;-7.12;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+8.93;-0.04;-9.72;9.43;2.06;-8.38;Suelo/Aula/Planta4/shelf/Mesh_Mesh_head_geo.001_lambert2SG.001
+2.01;2.04;-7.55;2.11;2.12;-7.49; nuevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Foco.001
+-11.45;0.90;-0.10;-10.55;0.91;0.80;Sala de servidores/EstacionProceso/Tapete
+-14.79;1.36;-7.52;-14.45;1.66;-7.09;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+8.88;2.07;-0.17;11.62;2.33;-0.17;Mapa nuevo/Taller de reparación/Cartel/Etiqueta
+-14.90;0.00;5.90;-14.20;0.74;7.30;/Muebles del taller/Puesto/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
+8.76;-0.02;2.63;9.64;2.01;3.54;Sala de servidores/Servidor SRV-C3/Modelo Rack_Armario
+-0.41;0.14;-9.49;0.01;0.44;-9.15;le de carga/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+0.50;0.74;5.17;0.94;0.77;5.33;Mapa nuevo/Laboratorio/Teclado/Modelo Prop_Teclado/Prop_Teclado
+-14.53;0.74;6.38;-14.37;0.77;6.82;evo/Muebles del taller/Puesto/Teclado/Modelo Prop_Teclado/Prop_Teclado
+1.93;0.12;-7.59;2.15;0.46;-7.25;uevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Llanta.006
+-14.80;1.18;-8.09;-14.44;1.24;-7.64;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+6.76;-0.02;8.83;7.64;2.01;9.74;Sala de servidores/Servidor SRV-A1/Modelo Rack_Armario
+2.87;0.20;-6.32;3.06;0.28;-6.24; nuevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Buje.005
+12.08;1.14;-3.17;12.52;1.20;-2.83;hivador/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+-14.82;1.60;-8.08;-14.47;1.66;-7.64;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+0.88;0.00;-8.50;1.22;0.30;-8.20;Mapa nuevo/Muelle de carga/Bobina/Modelo Prop_Bobina/Prop_Bobina
+9.76;-0.02;2.63;10.64;2.01;3.54;Sala de servidores/Servidor SRV-C4/Modelo Rack_Armario
+-1.60;0.50;-8.98;-1.48;2.08;-8.94;de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Marco trasero
+10.81;0.15;8.89;11.59;1.70;9.58;Sala de servidores/Servidor SRV-A5/Bandejas/Modelo Rack_Servidores
+2.63;0.00;-5.87;3.27;0.25;-5.03;e servidor/Caja de servidor/Modelo Prop_CajaServidor/Prop_CajaServidor
+-1.55;0.14;-12.15;-1.35;0.54;-11.75;le de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Llanta.001
+-14.85;0.00;-5.20;-14.35;2.00;-3.99;Estantería/Módulo/Modelo Prop_EstanteriaAlmacen/Prop_EstanteriaAlmacen
+-10.05;0.90;-0.10;-9.15;0.91;0.80;Sala de servidores/EstacionProceso/Tapete
+4.43;0.89;6.19;5.47;1.01;6.37;Sala de servidores/EstacionProceso/Etiqueta
+14.60;0.84;-4.36;14.61;0.85;-4.34; de agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua/Fuente_Agua_Chorro.001
+-14.78;0.10;-5.06;-14.43;0.37;-4.62;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+0.60;0.78;-2.63;0.89;0.87;-2.58;Mapa nuevo/Muelle de carga/Valla/Barra
+-9.49;0.00;-3.87;-8.51;0.90;-2.93;Sala de servidores/Dispensador/Modelo Estanteria
+-1.55;0.14;-9.70;-1.35;0.54;-9.30;Muelle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Llanta
+-3.32;0.49;-11.47;-3.26;2.09;-8.95;e de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Lateral.001
+-10.61;0.45;-9.34;-10.19;0.75;-9.02;del almacén/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-14.80;1.36;-2.24;-14.45;1.66;-1.81;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-1.43;0.00;5.26;-1.01;0.40;5.45;Mapa nuevo/Laboratorio/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
+-10.86;0.90;6.91;-10.44;1.30;7.10;ler/Banco de reparación/Torre abierta/Modelo Prop_TorrePC/Prop_TorrePC
+-12.36;1.36;-5.73;-12.04;1.66;-5.32;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-3.45;1.46;-12.05;-3.39;1.64;-11.95;e carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Retrovisor.001
+2.48;0.59;-7.87;2.52;1.31;-7.83;e de carga/Carretilla elevadora/Modelo Carretilla/Rejilla de carga.002
+-10.10;0.00;-0.14;-9.10;0.90;0.86;Sala de servidores/EstacionProceso/Modelo Mesa_Trabajo
+-7.02;0.74;9.32;-6.58;0.77;9.48;evo/Muebles del taller/Puesto/Teclado/Modelo Prop_Teclado/Prop_Teclado
+0.01;0.00;5.26;0.43;0.40;5.45;Mapa nuevo/Laboratorio/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
+13.97;0.89;-7.46;14.63;1.01;-7.28;Sala de servidores/Dispensador/Etiqueta
+-5.00;0.00;-6.40;-4.20;0.77;-4.60;Suelo/Aula/Muebles_Salas/Mesa_Puesto_Control.004
+-8.25;0.90;-3.85;-7.35;0.91;-2.95;Sala de servidores/Dispensador/Tapete
+13.36;0.89;-9.76;14.24;1.01;-9.58;Sala de servidores/Dispensador/Etiqueta
+2.03;0.98;-7.50;2.10;2.23;-7.43;nuevo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Poste.003
+2.66;0.99;6.81;2.84;1.00;6.99;Mapa nuevo/Laboratorio/Banco de trabajo/Hélice
+-11.00;0.45;-9.34;-10.60;0.75;-9.02;del almacén/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-1.48;1.61;-10.36;-1.47;1.66;-10.04;lle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Logo tapa
+-9.07;0.75;3.37;-8.51;1.53;4.03;Suelo/Aula/Muebles_Salas/Television_CRT.001
+-0.44;0.74;6.51;-0.40;0.77;6.59;Mapa nuevo/Laboratorio/Raton/Modelo Prop_Raton/Prop_Raton
+14.36;1.07;-4.30;14.37;1.07;-4.30; agua/Modelo Prop_FuenteAgua/Prop_FuenteAgua/Fuente_Agua_Burbuja_2.001
+12.50;0.90;-9.50;12.60;1.02;-9.40;Sala de servidores/Cafetera/Vaso
+-7.51;0.00;9.41;-7.09;0.40;9.60;evo/Muebles del taller/Puesto/TorrePC/Modelo Prop_TorrePC/Prop_TorrePC
+-3.30;0.97;-12.55;-3.22;1.07;-12.50;carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Intermitente.001
+-1.61;0.24;-10.02;-1.39;0.29;-9.98;Mapa nuevo/Muelle de carga/Furgoneta del proveedor/Persiana/Tirador
+8.70;1.32;-9.21;8.70;1.48;-7.79;Lavabo/Etiqueta
+7.76;-0.02;5.73;8.64;2.01;6.64;Sala de servidores/Servidor SRV-B2/Modelo Rack_Armario
+-12.38;0.76;-9.37;-12.01;0.82;-8.91;ía/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo/Caja_Archivo_Tapa.001
+8.81;0.15;8.89;9.59;1.70;9.58;Sala de servidores/Servidor SRV-A3/Bandejas/Modelo Rack_Servidores
+9.19;1.06;-1.32;9.41;1.48;-0.88;Mapa nuevo/Taller de reparación/Torre en reparación
+2.47;0.94;9.45;2.91;1.21;9.79;o/Laboratorio/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+8.15;1.06;-0.91;8.66;1.60;-0.73;pa nuevo/Taller de reparación/Monitor/Modelo Prop_Monitor/Prop_Monitor
+-8.29;0.00;-2.87;-7.31;0.90;-1.93;Sala de servidores/Dispensador/Modelo Estanteria
+-12.35;0.10;-5.80;-12.00;0.40;-5.36;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+1.00;0.74;6.51;1.04;0.77;6.59;Mapa nuevo/Laboratorio/Raton/Modelo Prop_Raton/Prop_Raton
+-12.30;0.10;-5.14;-11.98;0.40;-4.72;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+12.94;0.00;-3.35;13.46;0.83;-2.85;Mapa nuevo/Muebles de la oficina/Planta/Modelo Prop_Planta/Prop_Planta
+-14.14;0.00;6.36;-13.48;1.11;6.97;Suelo/Aula/Muebles_Salas/Silla_Oficina.008
+2.26;0.59;-7.87;2.30;1.31;-7.83;e de carga/Carretilla elevadora/Modelo Carretilla/Rejilla de carga.003
+-0.03;0.77;2.98;0.03;0.87;3.13;Decoración/Puesto de control/Pie
+3.06;0.84;2.82;3.08;0.84;2.84;Suelo/Aula/Muebles_Salas/Fuente_Agua.001/Fuente_Agua_Chorro.001
+-3.32;1.96;-8.98;-1.48;2.08;-8.94;e carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Marco superior
+0.47;0.74;6.16;0.98;1.28;6.34;Mapa nuevo/Laboratorio/Monitor/Modelo Prop_Monitor/Prop_Monitor
+8.72;0.90;-8.18;8.74;1.20;-7.63;Lavabo/Lavamanos/Espejo
+3.31;1.07;2.78;3.31;1.07;2.78;Suelo/Aula/Muebles_Salas/Fuente_Agua.001/Fuente_Agua_Burbuja_2.001
+-10.61;0.14;-9.35;-10.19;0.44;-9.01;del almacén/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-0.23;0.77;2.51;0.23;0.79;2.69;Decoración/Puesto de control/Teclado
+12.28;0.00;0.30;13.13;1.85;0.73;Sala de servidores/Cuadro eléctrico/Modelo Cuadro_Electrico
+4.77;0.83;-9.82;5.13;1.03;-9.44;Lavabo/Patito de goma/Cuerpo
+11.81;0.15;5.79;12.59;1.70;6.48;Sala de servidores/Servidor SRV-B6/Bandejas/Modelo Rack_Servidores
+-9.57;0.90;-9.59;-9.13;1.20;-9.21;l almacén/Mesa de embalaje/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+4.50;0.90;7.75;5.40;0.91;8.65;Sala de servidores/EstacionProceso/Tapete
+2.03;2.22;-7.52;2.98;2.27;-6.22;evo/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Techo marco
+-14.80;0.94;-2.27;-14.45;1.21;-1.83;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+0.02;0.00;5.00;1.42;0.74;5.70;Mapa nuevo/Laboratorio/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
+-14.85;0.00;-9.41;-14.35;2.00;-8.20;Estantería/Módulo/Modelo Prop_EstanteriaAlmacen/Prop_EstanteriaAlmacen
+-14.78;1.36;-6.25;-14.47;1.66;-5.85;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+3.74;0.55;3.50;3.75;0.57;3.51;Suelo/Aula/Muebles_Salas/Extintor.001/Extintor_Pasador.001
+6.81;0.15;8.89;7.59;1.70;9.58;Sala de servidores/Servidor SRV-A1/Bandejas/Modelo Rack_Servidores
+13.31;0.00;-9.82;14.29;0.90;-8.88;Sala de servidores/Dispensador/Modelo Estanteria
+-1.58;0.00;-9.84;-1.36;0.68;-9.16;lle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Neumático
+13.95;0.00;3.26;14.89;1.30;4.14;Sala de servidores/Equipo SW-3/Modelo Switch_Armario
+8.39;0.00;-9.16;8.51;0.80;-9.04;Lavabo/Lavamanos/Pie
+10.76;-0.02;8.83;11.64;2.01;9.74;Sala de servidores/Servidor SRV-A5/Modelo Rack_Armario
+-1.46;0.40;-8.94;-1.42;2.00;-8.06;Muelle de carga/Furgoneta del proveedor/Cuerpo/Puertas abiertas/Puerta
+0.56;0.00;-2.64;0.64;0.90;-2.56;Mapa nuevo/Muelle de carga/Valla/Poste
+-10.24;0.00;3.40;-8.44;0.77;4.20;Suelo/Aula/Muebles_Salas/Mesa_Puesto_Control.003
+4.22;0.00;-5.40;5.03;2.00;-4.80;Suelo/Aula/Muebles_Aula_4_11/Rack_Red_Aula.001
+-1.42;0.00;6.10;-0.02;0.74;6.80;Mapa nuevo/Laboratorio/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
+1.94;0.00;-7.71;2.18;0.58;-7.13;o/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Neumático.006
+-3.27;0.50;-11.45;-1.53;2.08;-11.41;uelle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Mampara
+-3.20;0.23;-12.45;-1.61;0.37;-9.05;/Muelle de carga/Furgoneta del proveedor/Cuerpo/Modelo Furgoneta/Bajos
+1.90;0.94;9.47;2.32;1.24;9.81;evo/Laboratorio/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+4.90;0.90;-4.05;5.80;0.91;-3.15;Sala de servidores/Estacion/Tapete
+14.41;-0.04;-9.71;14.91;2.06;-8.37;Suelo/Aula/Planta4/shelf_2/Mesh_Mesh_head_geo.001_lambert2SG.002
+4.93;1.12;-9.81;4.96;1.14;-9.78;Lavabo/Patito de goma/Ojo
+10.02;0.00;-3.35;11.42;0.74;-2.65;uevo/Muebles de la oficina/Mesa/Modelo Prop_Escritorio/Prop_Escritorio
+-7.29;0.89;-3.81;-5.91;1.01;-3.63;Sala de servidores/Dispensador/Etiqueta
+-1.02;0.00;4.31;-0.42;1.12;4.95;apa nuevo/Laboratorio/Silla/Modelo Prop_SillaOficina/Prop_SillaOficina
+-10.61;0.14;-9.68;-10.19;0.44;-9.36;del almacén/Palé con cajas/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+1.71;0.00;-2.64;1.79;0.90;-2.56;Mapa nuevo/Muelle de carga/Valla/Poste
+4.83;1.12;-9.78;4.86;1.14;-9.75;Lavabo/Patito de goma/Ojo
+-14.79;0.94;-8.09;-14.44;1.21;-7.64;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+-14.82;0.52;-9.27;-14.48;0.82;-8.84;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaCarton/Prop_CajaCarton
+-12.37;0.52;-9.36;-12.02;0.79;-8.92;Mapa nuevo/Estantería/Caja/Modelo Prop_CajaArchivo/Prop_CajaArchivo
+4.46;0.00;6.10;5.46;0.90;7.10;Sala de servidores/EstacionProceso/Modelo Mesa_Trabajo
+2.04;0.59;-7.87;2.08;1.31;-7.83;e de carga/Carretilla elevadora/Modelo Carretilla/Rejilla de carga.004
+2.15;0.31;-7.77;2.85;0.39;-7.67;/Muelle de carga/Carretilla elevadora/Modelo Carretilla/Travesaño bajo
+-0.33;-0.01;0.51;0.34;0.62;0.85;Poxe/Poxe (modelo)/Poxe_Pantalon
+-0.24;0.82;0.04;0.36;1.69;0.99;Poxe/Poxe (modelo)/Poxe_Pelo
+-0.44;0.40;0.55;0.45;0.80;0.83;Poxe/Poxe (modelo)/Poxe_Guantes
+-0.45;0.36;0.33;0.46;1.63;0.99;Poxe/Poxe (modelo)/Poxe_Piel
+-0.44;0.56;0.41;0.44;1.32;0.93;Poxe/Poxe (modelo)/Poxe_Sudadera
+-0.37;-0.15;0.50;0.38;0.25;0.94;Poxe/Poxe (modelo)/Poxe_Zapatos
+-0.15;0.92;0.38;0.16;1.17;0.91;Poxe/Poxe (modelo)/Poxe_Panuelo

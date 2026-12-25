@@ -277,6 +277,7 @@ def destornillador():
     c.mete(*torno([(.044, .353), (.022, .362), (.0165, .372), (.0165, L - .10), (.0195, L - .085), (.0195, L - .040), (.0095, L - .004), (.0070, L), (.001, L)], a, e, 20), ACERO)
     for k in range(2): R = np.stack([x * math.cos(k * PI / 2) + z * math.sin(k * PI / 2), e, -x * math.sin(k * PI / 2) + z * math.cos(k * PI / 2)], 1); c.mete(*caja(a + e * (L - .032), (.040, .060, .006), .002, R), ACERO)
 LISTA = [gorra, casco, navidad, corona, cascos, pato, helice, chistera, orejas, carton, sol, pixel, visor, bigote, careta, capa, torre, cohete, alas, destornillador]
+import os; exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mochilas_tienda.py"), encoding="utf-8").read(), "mochilas_tienda.py", "exec")); LISTA += MOCHILAS      # las que van a juego con los trajes
 # ------------------------------------------------------------------ a malla de Blender, con sombra de rincones
 def montar(c, rayos=20):
     me = bpy.data.meshes.new(c.n); me.from_pydata([Vector(p) for p in c.v], [], c.f); at = me.attributes.new("mat", "INT", "FACE"); vu = me.attributes.new("vuelo", "FLOAT", "POINT"); vu.data.foreach_set("value", c.w); T = {}; idx = [T.setdefault(m, len(T)) for m, _ in c.m]; at.data.foreach_set("value", idx); me.polygons.foreach_set("use_smooth", [l for _, l in c.m]); T = list(T)

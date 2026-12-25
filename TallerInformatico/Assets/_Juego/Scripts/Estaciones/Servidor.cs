@@ -110,9 +110,6 @@ namespace TallerInformatico
 
         protected override void Awake()
         {
-            // la fila C daba la espalda a la sala: se gira hacia el pasillo B y se arrima a la pared, para que quepa quien la repara
-            if (nombreServidor.StartsWith("SRV-C"))
-                transform.SetPositionAndRotation(new Vector3(transform.position.x, transform.position.y, -9.35f), Quaternion.Euler(0, 180f, 0));
             altoMesa = altura;
             ancla = new GameObject("Ranura").transform;
             ancla.SetParent(transform, false);
@@ -137,20 +134,6 @@ namespace TallerInformatico
             }
         }
 
-        /// <summary>La fila C ocupa ahora el sitio de tres estanterías vacías del aula: se quitan.</summary>
-        void Start()
-        {
-            if (!nombreServidor.StartsWith("SRV-C")) return;
-            Physics.SyncTransforms();
-            foreach (var c in Physics.OverlapBox(transform.position + new Vector3(0, 1f, 0.6f), new Vector3(0.42f, 0.9f, 0.95f)))
-            {
-                if (!c.name.StartsWith("Colisión ") || !(c.name.Contains("lambert2SG") || c.name.Contains("Armario_Bajo"))) continue;
-                var mueble = GameObject.Find(c.name.Substring("Colisión ".Length));
-                if (mueble) mueble.SetActive(false);
-                c.gameObject.SetActive(false);
-            }
-        }
-
         /// <summary>Lo usa el creador de escenas al montar la sala.</summary>
         public Servidor Configurar(string nombre, TipoDispositivo t, float alto)
         {
@@ -159,7 +142,7 @@ namespace TallerInformatico
         }
 
         // ------------------------------------------------------------------ averías
-        /// <summary>Hasta cuándo no se puede volver a averiar solo (lo ha reparado Klemen).</summary>
+        /// <summary>Hasta cuándo no se puede volver a averiar solo (lo ha reparado Clemente).</summary>
         public float SinFalloHasta { get; private set; }
         public bool Protegido => Time.time < SinFalloHasta;
 
@@ -399,7 +382,7 @@ namespace TallerInformatico
             if (Doble && !aDistancia) pts = pts * 3 / 2;
             if (racha > 1) pts += Mathf.RoundToInt(pts * 0.25f * (racha - 1));
             pts *= GestorSucesos.FactorPuntos;   // hora punta: el doble
-            if (j && !directo && Personajes.EnEquipo(Personajes.Klemen)) { pts = Mathf.CeilToInt(pts * 1.15f); SinFalloHasta = Time.time + Personajes.SegundosSinFallo; }   // trabajo fino
+            if (j && !directo && Personajes.EnEquipo(Personajes.Clemente)) { pts = Mathf.CeilToInt(pts * 1.15f); SinFalloHasta = Time.time + Personajes.SegundosSinFallo; }   // trabajo fino
             pts = gp ? gp.Sumar(pts) : pts;
             TextoFlotante.Crear(transform.position + Vector3.up * (altura + 0.6f), racha > 1 ? $"+{pts}  x{racha}" : "+" + pts, Tema.Ok);
             if (deGolpe) { }   // ya lo dice el cartel del reinicio
@@ -488,6 +471,7 @@ namespace TallerInformatico
                         Restante = 0;
                         Estado = EstadoServidor.Caido;
                         if (tipo != TipoDispositivo.Portatil) GestorPartida.Instancia?.CortarRacha();
+                        GestorPartida.Instancia?.PerderTiempo(this);
                         GestorPartida.Instancia?.Aviso($"[aviso] {Corto}");
                         GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Alarma, transform.position);
                     }

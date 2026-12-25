@@ -43,7 +43,13 @@ namespace TallerInformatico
             foreach (var (titulo, cuenta, minimo) in Lista)   // a quien le queda uno en el que no es el primero, también
                 foreach (var x in todos)
                     if (!dados.ContainsKey(x) && !dados.ContainsValue(titulo) && cuenta(x) >= minimo) { dados[x] = titulo; break; }
-            foreach (var x in todos) if (!dados.ContainsKey(x)) dados[x] = Consuelo[UnityEngine.Mathf.Abs(x.IdPartida) % Consuelo.Length];
+            foreach (var x in todos)
+                if (!dados.ContainsKey(x))
+                {
+                    int i = UnityEngine.Mathf.Abs(x.IdPartida) % Consuelo.Length;
+                    for (int n = 1; n < Consuelo.Length && dados.ContainsValue(Consuelo[i]); n++) i = (i + 1) % Consuelo.Length;
+                    dados[x] = Consuelo[i];
+                }
         }
     }
 }

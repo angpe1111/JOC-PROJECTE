@@ -52,7 +52,7 @@ namespace TallerInformatico
         };
         static readonly int idRadio = Shader.PropertyToID("_RadioRecorte");
 
-        void Start() => RelievePared.Poner(null);
+        void Start() => Mapas.DelTaller(RelievePared.Poner(null));
 
         void LateUpdate()
         {

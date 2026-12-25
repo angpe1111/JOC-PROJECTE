@@ -17,9 +17,9 @@ namespace TallerInformatico.Editor
     /// ¡Ojo! Rehace Taller.unity y la carpeta Datos: los cambios hechos a mano en ellas se pierden.
     /// </summary>
     [InitializeOnLoad]
-    public static class CreadorEscena
+    public static partial class CreadorEscena
     {
-        const int VERSION = 51;   // 38 de Nailespector (muebles del aula) + compras: almacén limitado, encargado y furgoneta (cajas guardadas)
+        const int VERSION = 53;   // 38 de Nailespector (muebles del aula) + compras: almacén limitado, encargado y furgoneta (cajas guardadas)
         const string Raiz = "Assets/_Juego";
         const string Datos = Raiz + "/Datos";
         const string Mats = Raiz + "/Materiales";
@@ -229,17 +229,19 @@ namespace TallerInformatico.Editor
             if (zonasDeColor)
                 Caja(suelo, new Vector3(0, -0.05f, 0), new Vector3(AnchoX * 2, 0.1f, FondoZ * 2), new Color(0.22f, 0.24f, 0.29f), "Suelo técnico");
             // (mapa como la imagen de referencia: un rótulo grande por sala; las zonas solo marcan el borde)
-            Zona(suelo, "", new Rect(-14.8f, -4.7f, 7.9f, 4.3f), new Color(0.2f, 0.3f, 0.45f));
-            Zona(suelo, "", new Rect(-14.8f, 8.0f, 9.0f, 1.9f), new Color(0.35f, 0.28f, 0.45f));
-            Zona(suelo, "", new Rect(-7.4f, 4.1f, 2.4f, 2.4f), new Color(0.4f, 0.25f, 0.2f));
+            Zona(suelo, "", new Rect(-9.8f, -4.05f, 4.0f, 2.35f), new Color(0.2f, 0.3f, 0.45f));
+            Zona(suelo, "", new Rect(-14.8f, -0.1f, 7.7f, 1.35f), new Color(0.35f, 0.28f, 0.45f));
+            Zona(suelo, "", new Rect(-11.2f, 6.3f, 3.7f, 1.4f), new Color(0.4f, 0.25f, 0.2f));
             Zona(suelo, "RED", new Rect(13.4f, 0.2f, 1.5f, 9.6f), new Color(0.2f, 0.4f, 0.3f));
-            Rotulo(suelo, "TALLER, SOPORTE\nY ALMACÉN", new Vector3(-10.4f, 0.02f, 1.7f));
+            Rotulo(suelo, "TALLER", new Vector3(-10.4f, 0.02f, 2.0f));
+            Rotulo(suelo, "ALMACÉN", new Vector3(-7.8f, 0.02f, -5.2f));
             Rotulo(suelo, "LABORATORIO", new Vector3(-0.2f, 0.02f, 3.95f));
-            Rotulo(suelo, "PASILLO A", new Vector3(8.5f, 0.02f, 5.9f));
-            Rotulo(suelo, "PASILLO B", new Vector3(11.7f, 0.02f, -7.05f));
-            Rotulo(suelo, "MUELLE DE CARGA", new Vector3(0.4f, 0.02f, -6.2f));
+            Rotulo(suelo, "PASILLO A", new Vector3(9.7f, 0.02f, 7.75f));
+            Rotulo(suelo, "PASILLO B", new Vector3(9.7f, 0.02f, 4.65f));
+            Rotulo(suelo, "MUELLE DE CARGA", new Vector3(0.1f, 0.02f, -5.9f));
             Rotulo(suelo, "ENTRADA CLIENTES", new Vector3(12.0f, 0.02f, -4.25f));
             Rotulo(suelo, "ASEO", new Vector3(6.7f, 0.02f, -7.2f));
+            Rotulo(suelo, "DESCANSO", new Vector3(11.8f, 0.02f, -6.95f));
             // límites exteriores (el aula trae sus paredes; estas son por si acaso)
             Pared(new Vector3(0, 1.5f, FondoZ + 0.2f), new Vector3(AnchoX * 2 + 1, 3, 0.4f));
             Pared(new Vector3(0, 1.5f, -FondoZ - 0.2f), new Vector3(AnchoX * 2 + 1, 3, 0.4f));
@@ -253,10 +255,10 @@ namespace TallerInformatico.Editor
             Color colMesa = new Color(0.33f, 0.35f, 0.41f);
             Vector3 haciaN = Vector3.forward, haciaS = Vector3.back, haciaE = Vector3.right, haciaO = Vector3.left;
 
-            // ---- sala noreste: tres pasillos de 8 racks ----
-            // 18 servidores en dos salas: A y B arriba a la derecha, C abajo a la derecha.
+            // ---- sala noreste: los 18 servidores juntos, en tres filas de 6 ----
+            // A pegada a la pared del fondo; B y C con un pasillo de 2,2 m delante de cada una. Las tres dan al sur.
             // (había una fila D en z -5.5, de pared a pared: tapaba el paso a la fila C y se quitó)
-            var filas = new[] { ("A", 6.0f, 7.3f, 1.0f), ("B", 6.0f, 4.5f, 1.0f), ("C", 9.4f, -8.6f, 0.95f) };   // C: abajo a la derecha (arriba, la cola de clientes)
+            var filas = new[] { ("A", 7.2f, 9.3f, 1.0f), ("B", 7.2f, 6.2f, 1.0f), ("C", 7.2f, 3.1f, 1.0f) };
             foreach (var (letra, x0, z, paso) in filas)
                 for (int i = 0; i < 6; i++)
                     Rack(sala, new Vector3(x0 + i * paso, 0, z), $"SRV-{letra}{i + 1}", false, null, null);
@@ -264,41 +266,44 @@ namespace TallerInformatico.Editor
 
             // ---- pared este de la sala de servidores: clima, red y SAI (se usan desde el oeste) ----
             Clima(sala, new Vector3(14.45f, 0, 8.9f), "CLIMA-1", 90);
-            Clima(sala, new Vector3(14.45f, 0, 7.1f), "CLIMA-2", 90);
-            Switch(sala, new Vector3(14.45f, 0, 5.7f), "SW-1");
-            Switch(sala, new Vector3(14.45f, 0, 4.75f), "SW-2");
-            SAI(sala, new Vector3(14.45f, 0, 3.8f), "SAI-1");
-            SAI(sala, new Vector3(14.45f, 0, 2.85f), "SAI-2");
-            Switch(sala, new Vector3(14.45f, 0, 1.9f), "SW-3");
-            Switch(sala, new Vector3(14.45f, 0, 0.95f), "SW-4");
+            Switch(sala, new Vector3(14.45f, 0, 7.5f), "SW-1");
+            Switch(sala, new Vector3(14.45f, 0, 6.55f), "SW-2");
+            SAI(sala, new Vector3(14.45f, 0, 5.6f), "SAI-1");
+            SAI(sala, new Vector3(14.45f, 0, 4.65f), "SAI-2");
+            Switch(sala, new Vector3(14.45f, 0, 3.7f), "SW-3");
+            Switch(sala, new Vector3(14.45f, 0, 2.75f), "SW-4");
+            Clima(sala, new Vector3(14.45f, 0, 1.35f), "CLIMA-2", 90);
 
-            // ---- pasillo central: una mesa para dejar cosas y, a los lados, la bebida energética y la patata ----
+            // ---- pasillo central: una mesa para dejar cosas, el teléfono del jefe y una papelera (a mano desde todas las salas) ----
             Mesa<Estacion>(sala, new Vector3(0, 0, -1.2f), colMesa, "", haciaN);
-            Disp(sala, new Vector3(1.1f, 0, -1.2f), bebida, haciaN, 2, 6);
-            Disp(sala, new Vector3(-1.1f, 0, -1.2f), patata, haciaN, 1, 4);
+            Mesa<Telefono>(sala, new Vector3(1.1f, 0, -1.2f), new Color(0.55f, 0.35f, 0.25f), "Teléfono del jefe", haciaN);
+            Mesa<Papelera>(sala, new Vector3(-1.1f, 0, -1.2f), new Color(0.2f, 0.5f, 0.25f), "Reciclaje", haciaN);
+            // ---- sala de descanso (abajo a la derecha, donde estaba la fila C): bebida energética y patata; el café, más abajo ----
+            Disp(sala, new Vector3(11.5f, 0, -9.35f), bebida, haciaN, 2, 6);
+            Disp(sala, new Vector3(13.8f, 0, -9.35f), patata, haciaN, 1, 4);
 
             // ---- sala suroeste: almacén (dos filas de cajas) y muelle ----
-            // los 6 objetos que se pueden coger, en una fila
+            // los 6 objetos que se pueden coger, en una isla de 3 + 3 entre el muelle y el taller
             var almacen = new ObjetoDef[] { ram, ssd, fuente, vent, usb, bobina };
-            for (int i = 0; i < almacen.Length; i++) Disp(sala, new Vector3(-13.6f + i * 1.2f, 0, -1.3f), almacen[i], haciaS);
+            for (int i = 0; i < almacen.Length; i++) Disp(sala, new Vector3(-9.0f + i % 3 * 1.2f, 0, i < 3 ? -2.4f : -3.4f), almacen[i], i < 3 ? haciaN : haciaS);
             ExtintoresDePared(suelo, sala, extintor);   // el extintor que cuelga de la pared junto a la sala de servidores
             // con uno solo para tantos servidores el fuego (que salta al vecino cada 18 s) se descontrolaba: uno más en cada sala
             Disp(sala, new Vector3(9.4f, 0, 0.75f), extintor, haciaN);    // sala de arriba (filas A y B), pared sur
-            Disp(sala, new Vector3(14.3f, 0, -7.05f), extintor, haciaO);  // sala de abajo (filas C y D), al fondo del pasillo B (en 13.6,-3.4 quedaba en la cola de clientes del mapa nuevo)
-            Mesa<Telefono>(sala, new Vector3(-4.95f, 0, -4.0f), new Color(0.55f, 0.35f, 0.25f), "Teléfono del jefe", haciaO);
+            Disp(sala, new Vector3(14.3f, 0, -7.05f), extintor, haciaO);  // sala de descanso
 
-            // ---- estaciones: una de cada en el taller y la otra dentro de la sala de servidores (pared sur), para no
+            // ---- estaciones: una de cada en el taller (junto al pasillo) y la otra dentro de la sala de servidores (pared oeste), para no
             //      cruzar el mapa entero cada vez que hay que clonar, grabar o crimpar ----
-            Proceso(sala, new Vector3(8.3f, 0, 0.75f), "Clonar SO", TipoEstacion.Clonar, pClonar, false, new Color(0.55f, 0.3f, 0.85f), haciaN);
-            Proceso(sala, new Vector3(-10.4f, 0, 9.4f), "Clonar SO", TipoEstacion.Clonar, pClonar, false, new Color(0.55f, 0.3f, 0.85f));
-            Proceso(sala, new Vector3(10.55f, 0, 0.75f), "Grabar USB", TipoEstacion.GrabarUSB, pGrabar, false, new Color(0.85f, 0.3f, 0.35f), haciaN);
-            Proceso(sala, new Vector3(-8.5f, 0, 9.4f), "Grabar USB", TipoEstacion.GrabarUSB, pGrabar, false, new Color(0.85f, 0.3f, 0.35f));
-            Proceso(sala, new Vector3(11.65f, 0, 0.75f), "Crimpadora", TipoEstacion.Crimpar, pCrimpar, true, new Color(0.25f, 0.55f, 0.9f), haciaN);
-            Proceso(sala, new Vector3(-6.6f, 0, 9.4f), "Crimpadora", TipoEstacion.Crimpar, pCrimpar, true, new Color(0.25f, 0.55f, 0.9f));
-            foreach (var z in new[] { 4.3f, 3.1f }) Mesa<Estacion>(sala, new Vector3(-14.4f, 0, z), colMesa, "", haciaE);
+            Proceso(sala, new Vector3(4.95f, 0, 5.0f), "Clonar SO", TipoEstacion.Clonar, pClonar, false, new Color(0.55f, 0.3f, 0.85f), haciaE);
+            Proceso(sala, new Vector3(-8.2f, 0, 0.35f), "Clonar SO", TipoEstacion.Clonar, pClonar, false, new Color(0.55f, 0.3f, 0.85f), haciaN);
+            Proceso(sala, new Vector3(4.95f, 0, 6.6f), "Grabar USB", TipoEstacion.GrabarUSB, pGrabar, false, new Color(0.85f, 0.3f, 0.35f), haciaE);
+            Proceso(sala, new Vector3(-9.6f, 0, 0.35f), "Grabar USB", TipoEstacion.GrabarUSB, pGrabar, false, new Color(0.85f, 0.3f, 0.35f), haciaN);
+            Proceso(sala, new Vector3(4.95f, 0, 8.2f), "Crimpadora", TipoEstacion.Crimpar, pCrimpar, true, new Color(0.25f, 0.55f, 0.9f), haciaE);
+            Proceso(sala, new Vector3(-11.0f, 0, 0.35f), "Crimpadora", TipoEstacion.Crimpar, pCrimpar, true, new Color(0.25f, 0.55f, 0.9f), haciaN);
+            foreach (var x in new[] { -12.4f, -13.5f }) Mesa<Estacion>(sala, new Vector3(x, 0, 0.35f), colMesa, "", haciaN);   // para dejar piezas, a continuación
+            Mesa<Estacion>(sala, new Vector3(11.0f, 0, 0.75f), colMesa, "", haciaN);   // y otra en la sala de servidores
 
             // ---- sala sureste, junto al paso: piezas de uso frecuente cerca de los servidores ----
-            Mesa<Estacion>(sala, new Vector3(7.2f, 0, -4.1f), colMesa, "", haciaE);
+            Mesa<Estacion>(sala, new Vector3(5.35f, 0, -3.6f), colMesa, "", haciaE);
 
             // ---- aula (sala sureste): ordenador del profe, impresora y póster ----
             Servidor pcProfe = null;   // ya no hay PC del profe que arreglar (ni usuarios en el mostrador)
@@ -318,8 +323,8 @@ namespace TallerInformatico.Editor
             var profe = new GameObject("Profesor").AddComponent<Npc>();
             profe.nombreVisible = "PROFE"; profe.colorCuerpo = new Color(0.3f, 0.45f, 0.35f); profe.velocidad = 0.7f; profe.pausa = 3f;
             profe.ruta = Puntos(9.5f, -0.38f, 12.2f, -0.38f);   // detrás del mostrador
-            // ---- pasillo central: máquina de café ----
-            var cafe = Mesa<Cafetera>(sala, new Vector3(2.9f, 0, -1.2f), new Color(0.35f, 0.2f, 0.12f), "Café", haciaO);
+            // ---- sala de descanso: máquina de café ----
+            var cafe = Mesa<Cafetera>(sala, new Vector3(12.65f, 0, -9.35f), new Color(0.35f, 0.2f, 0.12f), "Café", haciaN);
             Caja(cafe.transform, new Vector3(0, 1.15f, 0.15f), new Vector3(0.5f, 0.5f, 0.4f), new Color(0.15f, 0.12f, 0.1f), "Cafetera");
             Caja(cafe.transform, new Vector3(-0.1f, 0.96f, -0.1f), new Vector3(0.1f, 0.12f, 0.1f), Color.white, "Vaso");
             // ---- secreto: servidor escondido al fondo del pasillo norte ----
@@ -332,17 +337,17 @@ namespace TallerInformatico.Editor
 
             // ---- vendedor del muelle de carga: con E se le piden piezas y las trae en la furgoneta ----
             // cajas de 4 piezas de cada cosa que hay en el almacén (la furgoneta la monta MapaNuevo)
-            var puesto = Mesa<PuestoVendedor>(sala, new Vector3(-0.6f, 0, -5.4f), new Color(0.55f, 0.3f, 0.2f), "Pedidos", haciaN);
+            var puesto = Mesa<PuestoVendedor>(sala, new Vector3(1.9f, 0, -4.3f), new Color(0.55f, 0.3f, 0.2f), "Pedidos", haciaO);
             puesto.catalogo = cajasPedido;
             puesto.precios = new List<int> { 8, 10, 8, 6, 6, 6, 15, 25 };   // RAM, SSD, fuente, ventilador, USB, bobina, bebida, patata
             var encargado = new GameObject("Encargado del almacén").AddComponent<Npc>();
             encargado.nombreVisible = "ENCARGADO"; encargado.colorCuerpo = new Color(0.55f, 0.3f, 0.2f);
-            encargado.transform.SetPositionAndRotation(new Vector3(-0.6f, 0, -6.25f), Quaternion.identity);
+            encargado.transform.SetPositionAndRotation(new Vector3(2.9f, 0, -4.3f), Quaternion.Euler(0, 270, 0));
 
             // ---- reciclaje ----
-            Mesa<Papelera>(sala, new Vector3(-9.2f, 0, 0.4f), new Color(0.2f, 0.5f, 0.25f), "Reciclaje", haciaN);
+            Mesa<Papelera>(sala, new Vector3(-14.4f, 0, 1.6f), new Color(0.2f, 0.5f, 0.25f), "Reciclaje", haciaE);
             Mesa<Papelera>(sala, new Vector3(-5.4f, 0, -9.3f), new Color(0.2f, 0.5f, 0.25f), "Reciclaje", haciaN);
-            Mesa<Papelera>(sala, new Vector3(-2.9f, 0, 2.6f), new Color(0.2f, 0.5f, 0.25f), "Reciclaje", haciaE);
+            Mesa<Papelera>(sala, new Vector3(8.0f, 0, 0.75f), new Color(0.2f, 0.5f, 0.25f), "Reciclaje", haciaN);   // en la sala de servidores
             Mesa<Papelera>(sala, new Vector3(5.6f, 0, -1.4f), new Color(0.2f, 0.5f, 0.25f), "Reciclaje", haciaN);   // en el aula, nada más pasar el hueco
 
             // ---- cuadro eléctrico (pared sur de la sala de servidores) ----
@@ -365,12 +370,12 @@ namespace TallerInformatico.Editor
 
             // ---- personajes ----
             var jefe = new GameObject("Jefe").AddComponent<Jefe>();
-            jefe.ruta = Puntos(0, 0.6f, 4.8f, 0.6f, 4.8f, 5.9f, 12.6f, 5.9f, 12.6f, 2.6f, 4.8f, 2.6f, 4.8f, 0.6f,
-                7.0f, 0f, 7.0f, -1.9f, 12.8f, -1.9f, 12.8f, -4.9f, 6.3f, -4.9f, 6.3f, -1.9f, 7.0f, 0f, 4.8f, 0.6f,
-                -5.5f, 0.6f, -5.5f, -2.6f, -13.5f, -2.6f, -5.5f, -2.6f, -5.5f, 0.6f);
+            jefe.ruta = Puntos(0, 0.6f, 6.1f, 0.6f, 6.1f, 7.75f, 13.3f, 7.75f, 13.3f, 4.65f, 6.1f, 4.65f, 6.1f, 0.6f,
+                6.9f, 0f, 6.9f, -1.9f, 12.8f, -1.9f, 12.8f, -4.8f, 6.9f, -4.8f, 6.9f, 0f, 4.8f, 0.6f,
+                -5.3f, 0.6f, -5.3f, -1.3f, -10.6f, -1.3f, -10.6f, -4.4f, -10.6f, -1.3f, -5.3f, -1.3f, -5.3f, 0.6f);
             var becario = new GameObject("Becario").AddComponent<Becario>();
-            becario.ruta = Puntos(0, 0.6f, -5.5f, 0.6f, -5.5f, 2.0f, -12.5f, 2.0f, -12.5f, 7.0f, -7.0f, 7.0f, -7.0f, 2.0f, -5.5f, 2.0f, -5.5f, 0.6f, 4.8f, 0.6f,
-                6.4f, -1.4f, 6.4f, -4.85f, 7.8f, -4.85f, 7.8f, -6.9f, 5.0f, -8.7f, 7.8f, -6.9f, 7.8f, -4.85f, 6.4f, -4.85f, 6.4f, -1.4f, 4.8f, 0.6f);   // el váter: el aseo de la esquina
+            becario.ruta = Puntos(0, 0.6f, -5.5f, 0.6f, -5.5f, 2.0f, -12.5f, 2.0f, -12.5f, 5.9f, -7.0f, 5.9f, -7.0f, 2.0f, -5.5f, 2.0f, -5.5f, 0.6f, 4.8f, 0.6f,
+                6.9f, -1.4f, 6.9f, -4.85f, 7.8f, -4.85f, 7.8f, -6.9f, 5.0f, -8.3f, 7.8f, -6.9f, 7.8f, -4.85f, 6.9f, -4.85f, 6.9f, -1.4f, 4.8f, 0.6f);   // el váter: el aseo de la esquina
             becario.zonaVater = new Rect(4.25f, -9.95f, 1.6f, 1.9f);
             becario.desenchufado = desenchufado;
             becario.piezasQueDeja = new List<ObjetoDef> { ram, fuente, vent, bobina };
@@ -408,8 +413,8 @@ namespace TallerInformatico.Editor
             ge.lucesEmergencia = techo.emergencia; ge.panelesTecho = techo.paneles;
             var gev = gestores.AddComponent<GestorEventos>();
             gev.fregona = fregona; gev.cortocircuito = corto;
-            gev.puntosFuga = Puntos(8.5f, 5.9f, 11.0f, 5.9f, 9.0f, 2.6f, 9.0f, -1.9f, 9.0f, -4.9f, 0, 0.6f, -10f, -2.6f);
-            gev.puntosCable = Puntos(2.0f, 0.6f, 4.8f, 3.2f, 13.3f, 5.6f, -6.5f, -2.6f, -10f, 2.0f, 9.5f, 5.9f, -2.0f, -0.2f, 10f, -4.9f);
+            gev.puntosFuga = Puntos(8.5f, 7.75f, 11.0f, 7.75f, 9.0f, 4.65f, 9.0f, -1.9f, 9.0f, -4.9f, 0, 0.6f, -8f, -1.3f);
+            gev.puntosCable = Puntos(2.0f, 0.6f, 6.0f, 3.2f, 13.3f, 5.6f, -5.3f, -2.6f, -10f, 2.0f, 9.5f, 4.65f, -2.0f, -0.2f, 10f, -4.9f);
             gev.puntosCarrito = Puntos(-2.4f, 1.6f, 2.4f, 1.6f);
             var gt = gestores.AddComponent<GestorTickets>();
             gt.portatil = mostr; gt.averiasTicket = tickets;
@@ -418,10 +423,18 @@ namespace TallerInformatico.Editor
             gau.pcProfe = pcProfe; gau.averiasProfe = tickets; gau.impresora = impresora;
             gau.servidorArmario = srvArmario; gau.becario = becario;
             gau.tramosObras = new List<Rect> { new Rect(-7.5f, -0.35f, 4.3f, 0.3f), new Rect(-3.7f, -0.2f, 0.3f, 2.4f) };
-            var son = gestores.AddComponent<GestorSonido>();
-            son.puntosZumbido = new List<Vector3> { new Vector3(7, 1, 7.3f), new Vector3(10, 1, 7.3f), new Vector3(7, 1, 4.5f), new Vector3(10, 1, 4.5f), new Vector3(10.5f, 1, -8.6f), new Vector3(12.5f, 1, -8.6f) };
+            // ---- el circuito del contrarreloj: en la misma escena y apagado hasta que se elige ----
+            var mapas = gestores.AddComponent<Mapas>();
+            foreach (var raiz in escena.GetRootGameObjects())
+                if (raiz != gestores && raiz != jugadorSolo && raiz.name != "Luz" && raiz.name != "Sonda de reflejos") mapas.taller.Add(raiz);
+            mapas.circuito = Circuito(new[] { ram, ssd, fuente, vent, usb, bobina }, extintor, pClonar, pGrabar, pCrimpar);
+            mapas.zumbidoCircuito = new List<Vector3> { new Vector3(-5.5f, 1, 7.2f), new Vector3(5.5f, 1, 7.2f), new Vector3(-6.6f, 1, -3.3f), new Vector3(6.6f, 1, -3.3f) };
 
-            Optimizar("Decoración", "Detalles de las salas", "Mapa nuevo");
+            var son = gestores.AddComponent<GestorSonido>();
+            son.puntosZumbido = new List<Vector3> { new Vector3(8, 1, 9.3f), new Vector3(11.5f, 1, 9.3f), new Vector3(8, 1, 6.2f), new Vector3(11.5f, 1, 6.2f), new Vector3(8, 1, 3.1f), new Vector3(11.5f, 1, 3.1f) };
+
+            Optimizar("Decoración", "Detalles de las salas", "Mapa nuevo", "Circuito");
+            mapas.circuito.SetActive(false);
             EditorSceneManager.SaveScene(escena, EscenaRuta);
             var lista = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             if (!lista.Exists(s => s.path == EscenaRuta)) lista.Insert(0, new EditorBuildSettingsScene(EscenaRuta, true));
@@ -1158,7 +1171,8 @@ namespace TallerInformatico.Editor
                   aula = new Color(0.95f, 0.97f, 1f), pasillo = new Color(1f, 0.74f, 0.48f), lavabo = new Color(0.82f, 1f, 0.9f);
             Poner("Servidores arriba", new Vector3(8.5f, 2.7f, 5.9f), servidores, 1.5f, 7.5f);
             Poner("Servidores arriba 2", new Vector3(9f, 2.6f, 2.4f), servidores, 1.0f, 6.5f);
-            Poner("Servidores abajo", new Vector3(9.4f, 2.7f, -4.9f), servidores, 1.5f, 8f);
+            Poner("Oficina", new Vector3(9.4f, 2.7f, -4.0f), aula, 1.1f, 7f);
+            Poner("Descanso", new Vector3(12.0f, 2.5f, -8.0f), pasillo, 1.4f, 6f);
             Poner("Taller", new Vector3(-10f, 2.8f, 7.6f), taller, 1.4f, 8f);
             Poner("Soporte", new Vector3(-6f, 2.6f, 3.4f), taller, 1.0f, 6f);
             Poner("Almacén", new Vector3(-11f, 2.8f, -2.6f), almacen, 1.2f, 8f);
@@ -1372,6 +1386,7 @@ namespace TallerInformatico.Editor
             foreach (var r in aula.GetComponentsInChildren<Renderer>(true))
             {
                 var n = r.gameObject.name;
+                if (n.StartsWith("Silla") && r.bounds.center.x > 5f && r.bounds.center.x < 6.6f && r.bounds.center.z > 7.8f) { r.gameObject.SetActive(false); continue; }   // una suelta en el paso de los servidores
                 if (n.StartsWith("Silla_Aula") && !JuntoAMesa(r.bounds.center, 1.2f)) { r.gameObject.SetActive(false); sillas++; }
             }
             Debug.Log($"[Taller] Aula despejada: quedan {quedan.Count} mesas, fuera {mesas.Count - quedan.Count} mesas y {sillas} sillas.");
@@ -1440,7 +1455,8 @@ namespace TallerInformatico.Editor
             Plano("taller", new Rect(-15f, -0.2f, 10.8f, 10.2f), "T_Suelo_Ceramica", new Color(1.0f, 0.98f, 0.95f), 1.2f, 0.3f);
             Plano("almacén", new Rect(-15f, -10f, 10.8f, 9.8f), "T_Suelo_Pulido", new Color(1.0f, 0.98f, 0.94f), 3f, 0.35f);
             Plano("servidores", new Rect(4.3f, 0.15f, 10.7f, 9.85f), "T_Suelo_Tecnico", Color.white, 1.2f, 0.3f);
-            Plano("servidores abajo", new Rect(4.2f, -10f, 10.8f, 10.2f), "T_Suelo_Tecnico", Color.white, 1.2f, 0.3f);
+            Plano("oficina", new Rect(4.2f, -10f, 10.8f, 10.2f), "T_Suelo_Ceramica", new Color(0.80f, 0.88f, 0.97f), 1.2f, 0.3f);
+            Plano("descanso", new Rect(8.95f, -9.95f, 6.0f, 3.75f), "T_Suelo_Ceramica", new Color(1.0f, 0.93f, 0.84f), 1.2f, 0.3f, 0.006f);
             Plano("muelle", new Rect(-4.2f, -10f, 8.4f, 7.7f), "T_Suelo_Pulido", new Color(0.9f, 0.9f, 0.9f), 3f, 0.25f);
             Plano("laboratorio", new Rect(-4.2f, 3.0f, 8.5f, 7.0f), "T_Suelo_Vinilo", Color.white, 1.2f, 0.35f);
             Plano("aseo", new Rect(4.25f, -9.95f, 4.5f, 3.8f), "T_Suelo_Baldosa", new Color(0.86f, 0.95f, 0.95f), 0.6f, 0.3f, 0.007f);
@@ -1453,8 +1469,8 @@ namespace TallerInformatico.Editor
             Plano("plaza furgoneta este", new Rect(-1.15f, -9.3f, 0.1f, 3.9f), null, linea, 1f, 0.2f, 0.008f);
             Plano("plaza furgoneta fondo", new Rect(-3.75f, -5.5f, 2.7f, 0.1f), null, linea, 1f, 0.2f, 0.008f);
             // almacén: pasillo de paso marcado entre las estanterías y la puerta
-            Plano("almacén línea norte", new Rect(-12.8f, -2.05f, 8.4f, 0.08f), null, linea, 1f, 0.2f, 0.008f);
-            Plano("almacén línea sur", new Rect(-12.8f, -2.85f, 8.4f, 0.08f), null, linea, 1f, 0.2f, 0.008f);
+            Plano("almacén línea norte", new Rect(-11.2f, -0.85f, 6.8f, 0.08f), null, linea, 1f, 0.2f, 0.008f);
+            Plano("almacén línea sur", new Rect(-11.2f, -1.8f, 6.8f, 0.08f), null, linea, 1f, 0.2f, 0.008f);
         }
 
         /// <summary>Detalles pequeños que ayudan a leer cada sala sin llenarla: marcas en el suelo de los servidores y felpudos en los pasos.</summary>
@@ -1462,8 +1478,8 @@ namespace TallerInformatico.Editor
         {
             Color amarillo = new Color(0.95f, 0.78f, 0.15f), negro = new Color(0.1f, 0.1f, 0.12f);
             // servidores: línea amarilla de seguridad delante y detrás de cada fila de racks (pasillo frío / caliente)
-            // (filas de 6: A y B arriba a la derecha, C abajo)
-            foreach (var (cx, z, largo) in new[] { (8.5f, 7.3f, 6.4f), (8.5f, 4.5f, 6.4f), (11.78f, -8.6f, 6.1f) })
+            // (filas de 6: A, B y C en la misma sala)
+            foreach (var (cx, z, largo) in new[] { (9.7f, 9.3f, 6.4f), (9.7f, 6.2f, 6.4f), (9.7f, 3.1f, 6.4f) })
                 foreach (var lado in new[] { -0.62f, 0.62f })
                     Caja(d, new Vector3(cx, 0.008f, z + lado), new Vector3(largo, 0.006f, 0.07f), amarillo, "Línea de seguridad");
             // franja de peligro junto a los cuadros eléctricos y SAI de la pared este
@@ -1787,7 +1803,7 @@ namespace TallerInformatico.Editor
             Colision(Hijo(mu, "Tope de la persiana", new Vector3(-2.4f, 0, -10.1f)), new Vector3(2.8f, 2.4f, 0.15f), new Vector3(0, 1.2f, 0));   // nadie sale a la calle
             Forma(mu, PrimitiveType.Cube, new Vector3(-2.4f, -0.03f, -18.5f), new Vector3(6f, 0.05f, 17f), new Color(0.2f, 0.21f, 0.23f), "Asfalto");
             // carretilla elevadora con un palé en las horquillas
-            var fk = Hijo(mu, "Carretilla elevadora", new Vector3(1.4f, 0, -3.95f), 200);
+            var fk = Hijo(mu, "Carretilla elevadora", new Vector3(2.5f, 0, -7.1f), 180);
             Colision(fk, new Vector3(1.1f, 2.2f, 2.4f), new Vector3(0, 1.1f, 0.15f));
             fk.gameObject.AddComponent<Ocultable>();
             if (!Modelo("Carretilla", fk, Vector3.zero, 180))   // Arte/scripts/vehiculos.py (girado como la furgoneta)
@@ -1811,34 +1827,33 @@ namespace TallerInformatico.Editor
             Forma(fk, PrimitiveType.Cube, new Vector3(0, 0.2f, 1.12f), new Vector3(0.9f, 0.12f, 0.8f), pale, "Palé");
             Forma(fk, PrimitiveType.Cube, new Vector3(0, 0.48f, 1.12f), new Vector3(0.6f, 0.45f, 0.55f), Carton(), "Caja");
             // palés, cajas y bidones junto a la pared este del muelle
-            Pale(mu, new Vector3(2.6f, 0, -5.6f), 0, 2);
-            Pale(mu, new Vector3(2.6f, 0, -6.9f), 90, 1);
-            foreach (var (bx, bz, c) in new[] { (2.75f, -8.3f, new Color(0.2f, 0.4f, 0.7f)), (2.75f, -9.0f, new Color(0.2f, 0.4f, 0.7f)), (2.1f, -9.35f, new Color(0.55f, 0.4f, 0.25f)) })
+            Pale(mu, new Vector3(0.2f, 0, -9.15f), 0, 2);
+            Pale(mu, new Vector3(1.55f, 0, -9.15f), 0, 1);
+            foreach (var (bx, bz, c) in new[] { (3.05f, -9.55f, new Color(0.2f, 0.4f, 0.7f)), (2.45f, -9.6f, new Color(0.2f, 0.4f, 0.7f)), (3.05f, -8.95f, new Color(0.55f, 0.4f, 0.25f)) })
                 Forma(mu, PrimitiveType.Cylinder, new Vector3(bx, 0.45f, bz), new Vector3(0.55f, 0.45f, 0.55f), c, "Bidón", true);
             // material recién llegado: cajas de servidor apiladas y bobinas de cable
             if (Hay("Prop_CajaServidor"))
             {
-                var pilaSrv = Hijo(mu, "Cajas de servidor", new Vector3(2.55f, 0, -4.35f), 90);
+                var pilaSrv = Hijo(mu, "Cajas de servidor", new Vector3(2.95f, 0, -5.45f), 90);
                 Colision(pilaSrv, new Vector3(0.8f, 0.75f, 0.61f), new Vector3(0, 0.375f, 0));
                 for (int kc = 0; kc < 3; kc++)
                     Mueble(pilaSrv, "Prop_CajaServidor", new Vector3(0, kc * 0.25f, 0), r.Next(-5, 6), null, "Caja de servidor");
             }
-            foreach (var (bx, bz) in new[] { (2.1f, -8.6f), (2.35f, -8.75f) })
+            foreach (var (bx, bz) in new[] { (0.75f, -8.2f), (1.05f, -8.35f) })
                 Mueble(mu, "Prop_Bobina", new Vector3(bx, 0, bz), r.Next(360), null, "Bobina");
-            // zona de carga pintada en el suelo y vallas entre el pasillo y el muelle (paso en medio)
+            // zona de carga pintada en el suelo y una valla a la derecha (por la izquierda queda abierto hacia el almacén)
             Franjas(mu, new Vector3(-0.5f, 0, -7.3f), new Vector3(1.9f, 0, -7.3f), 0.12f);
             Franjas(mu, new Vector3(-0.5f, 0, -9.7f), new Vector3(1.9f, 0, -9.7f), 0.12f);
             Franjas(mu, new Vector3(-0.5f, 0, -9.7f), new Vector3(-0.5f, 0, -7.3f), 0.12f);
             Franjas(mu, new Vector3(1.9f, 0, -9.7f), new Vector3(1.9f, 0, -7.3f), 0.12f);
             Franjas(mu, new Vector3(-3.55f, 0, -9.75f), new Vector3(-1.25f, 0, -9.75f), 0.18f);   // detrás de la furgoneta
-            Barrera(mu, -3.9f, -1.6f, -2.6f);
             Barrera(mu, 0.6f, 2.9f, -2.6f);
 
-            // ================= almacén: estanterías de cajas al fondo =================
-            foreach (var z in new[] { -3.8f, -5.8f, -7.8f })
-                Estanteria(d, new Vector3(-11.1f, 0, z), 0, 3.0f, 1.8f, 4, true);
+            // ================= almacén: estanterías a lo largo (de norte a sur), así no tapan la vista desde arriba =================
+            foreach (var z in new[] { -2.4f, -5.2f, -8.2f }) Estanteria(d, new Vector3(-14.6f, 0, z), 270, 2.4f, 1.8f, 4, true);
+            foreach (var z in new[] { -5.2f, -8.2f }) Estanteria(d, new Vector3(-12.2f, 0, z), 90, 2.4f, 1.8f, 4, true);
             // cajas en el suelo, pendientes de colocar
-            foreach (var (cx, cz, alto) in new[] { (-9.3f, -4.8f, 2), (-9.25f, -6.8f, 1) })
+            foreach (var (cx, cz, alto) in new[] { (-11.4f, -7.0f, 2), (-13.2f, -9.5f, 1) })
             {
                 if (!Hay("Prop_CajaCarton")) break;
                 var pila = Hijo(d, "Cajas sin colocar", new Vector3(cx, 0, cz), r.Next(360));
@@ -1865,7 +1880,7 @@ namespace TallerInformatico.Editor
             Object.DestroyImmediate(tMostr.GetComponent<MirarCamara>());
             tMostr.transform.rotation = Quaternion.Euler(58, 0, 0);
             // ---- más muebles donde quedaba vacío (taller, oficina de personal y almacén). Sin tapar los caminos de los
-            //      ayudantes (líneas z 3 y 7,6 y x -8,5 y -12,5 en el taller; z -4,6 y -7,4 y x 10 en la sala de abajo) ----
+            //      ayudantes (ver «nodos», más abajo) ----
             Transform Banco(Transform padre, Vector3 p, float rotY, string nombre)
             {
                 var b = Hijo(padre, nombre, p, rotY);
@@ -1890,22 +1905,30 @@ namespace TallerInformatico.Editor
                 Monitor(padre, p + new Vector3(0, 0.74f, -0.2f * f), giro);
                 Silla(padre, p + new Vector3(0, 0, 0.72f * f), giro);
             }
-            // taller: dos puestos de diagnóstico, dos bancos de reparación, armarios en la pared sur y una planta
+            // puesto pegado a una pared, girado (rotY 0: el que se sienta queda al sur; 270: al este). Las sillas ya las trae el aula.
+            void PuestoPared(Transform padre, Vector3 p, float rotY)
+            {
+                var g = Hijo(padre, "Puesto", p, rotY);
+                if (!Mueble(g, "Prop_Escritorio", Vector3.zero, 0, new Vector3(1.4f, 0.74f, 0.7f), "Mesa")) Bloque(g, new Vector3(0, 0.74f, 0), new Vector3(1.3f, 0.05f, 0.7f), maderaClara, "Mesa");
+                Mueble(g, "Prop_Teclado", new Vector3(0, 0.74f, -0.1f), 0); Mueble(g, "Prop_Raton", new Vector3(0.3f, 0.74f, -0.1f), 0); Mueble(g, "Prop_TorrePC", new Vector3(-0.5f, 0, 0), 90);
+                Monitor(g, new Vector3(0, 0.74f, 0.2f), 0);
+            }
+            // taller: puestos de diagnóstico contra las paredes norte y oeste, los bancos de reparación en una isla y los armarios al lado de la pizarra
             var mt = Hijo(d, "Muebles del taller", Vector3.zero);
-            Puesto(mt, new Vector3(-11.32f, 0, 6.4f), 0);
-            Puesto(mt, new Vector3(-9.88f, 0, 6.4f), 0);
-            var bt1 = Banco(mt, new Vector3(-6.6f, 0, 6.3f), 0, "Banco de reparación");
+            foreach (var x in new[] { -12.0f, -10.45f, -8.5f, -6.8f }) PuestoPared(mt, new Vector3(x, 0, 9.5f), 0);
+            foreach (var z in new[] { 6.6f, 4.9f, 3.1f }) PuestoPared(mt, new Vector3(-14.55f, 0, z), 270);
+            var bt1 = Banco(mt, new Vector3(-10.2f, 0, 7.0f), 0, "Banco de reparación");
             Mueble(bt1, "Prop_TorrePC", new Vector3(-0.45f, 0.9f, 0), 90, null, "Torre abierta");
             Mueble(bt1, "Prop_CajaCarton", new Vector3(0.45f, 0.9f, 0.05f), 12, null, "Caja de piezas");
-            var bt2 = Banco(mt, new Vector3(-6.6f, 0, 4.6f), 180, "Banco de reparación");
+            var bt2 = Banco(mt, new Vector3(-8.55f, 0, 7.0f), 0, "Banco de reparación");
             Monitor(bt2, new Vector3(0.2f, 0.9f, 0.15f), 0);
             Mueble(bt2, "Prop_Teclado", new Vector3(0.2f, 0.9f, -0.12f), 0);
             Mueble(bt2, "Prop_ESP32", new Vector3(-0.5f, 0.9f, 0), 20, null, "Placa");
-            Mueble(mt, "Prop_ArmarioAlto", new Vector3(-14.2f, 0, 0.4f), 180, new Vector3(0.8f, 1.9f, 0.45f), "Armario");
-            Mueble(mt, "Prop_ArmarioBajo", new Vector3(-13.2f, 0, 0.35f), 180, new Vector3(0.8f, 0.9f, 0.45f), "Armario bajo");
-            Mueble(mt, "Prop_CajaArchivo", new Vector3(-13.2f, 0.9f, 0.35f), 180, null, "Archivador");
-            Planta(mt, new Vector3(-14.5f, 0, 8.3f));
-            Planta(mt, new Vector3(-12.2f, 0, 0.45f));
+            Mueble(mt, "Prop_ArmarioAlto", new Vector3(-14.4f, 0, 9.55f), 0, new Vector3(0.8f, 1.9f, 0.45f), "Armario");
+            Mueble(mt, "Prop_ArmarioBajo", new Vector3(-13.45f, 0, 9.55f), 0, new Vector3(0.8f, 0.9f, 0.45f), "Armario bajo");
+            Mueble(mt, "Prop_CajaArchivo", new Vector3(-13.45f, 0.9f, 9.55f), 0, null, "Archivador");
+            Planta(mt, new Vector3(-14.5f, 0, 8.0f));
+            Planta(mt, new Vector3(-4.75f, 0, 9.4f));
             // oficina de personal: dos mesas de trabajo, armario bajo, fuente de agua y un banco con un servidor por montar
             var mo = Hijo(d, "Muebles de la oficina", Vector3.zero);
             Puesto(mo, new Vector3(9.3f, 0, -3.0f), 0);
@@ -1917,12 +1940,22 @@ namespace TallerInformatico.Editor
             var bo = Banco(mo, new Vector3(11.8f, 0, -6.0f), 0, "Banco de montaje");
             Mueble(bo, "Prop_CajaServidor", new Vector3(-0.2f, 0.9f, 0), 0, null, "Servidor por montar");
             Mueble(bo, "Prop_TorrePC", new Vector3(0.55f, 0.9f, 0), 90, null, "Torre");
-            // almacén: mesa de embalaje y un palé
+            // sala de descanso: una mesa redonda con cuatro sillas y una planta (el café y la bebida están en la pared del fondo)
+            var des = Hijo(d, "Sala de descanso", Vector3.zero);
+            var mr = Hijo(des, "Mesa redonda", new Vector3(10.3f, 0, -8.0f));
+            Forma(mr, PrimitiveType.Cylinder, new Vector3(0, 0.73f, 0), new Vector3(1.0f, 0.025f, 1.0f), maderaClara, "Tablero");
+            Forma(mr, PrimitiveType.Cylinder, new Vector3(0, 0.36f, 0), new Vector3(0.1f, 0.36f, 0.1f), gris, "Pie");
+            Forma(mr, PrimitiveType.Cylinder, new Vector3(0, 0.02f, 0), new Vector3(0.55f, 0.02f, 0.55f), gris, "Base");
+            Colision(mr, new Vector3(0.9f, 0.75f, 0.9f), new Vector3(0, 0.375f, 0));
+            foreach (var g in new[] { 45, 135, 225, 315 }) Silla(mr, Quaternion.Euler(0, g, 0) * new Vector3(0, 0, 0.78f), g);
+            Planta(des, new Vector3(14.5f, 0, -6.2f));
+            // almacén: mesa de embalaje y palés
             var ma = Hijo(d, "Muebles del almacén", Vector3.zero);
-            var emb = Banco(ma, new Vector3(-7.0f, 0, -5.2f), 90, "Mesa de embalaje");
+            var emb = Banco(ma, new Vector3(-9.0f, 0, -9.35f), 180, "Mesa de embalaje");
             Mueble(emb, "Prop_CajaCarton", new Vector3(-0.4f, 0.9f, 0), 5, null, "Caja");
             Mueble(emb, "Prop_CajaCarton", new Vector3(0.35f, 0.9f, 0.05f), -10, null, "Caja");
-            Pale(ma, new Vector3(-7.2f, 0, -7.7f), 0, 1);
+            Pale(ma, new Vector3(-7.2f, 0, -9.35f), 0, 1);
+            Pale(ma, new Vector3(-10.8f, 0, -9.35f), 0, 2);
 
             // la oficina de personal (antes, mostrador de reparaciones con cola de clientes): con E se contrata ayuda
             var ofi = Hijo(rec, "Oficina de personal", new Vector3(10.25f, 0, -1.0f));
@@ -1933,15 +1966,16 @@ namespace TallerInformatico.Editor
             pc.entrada = new Vector3(14.4f, 0, -2.6f);   // la puerta de la calle (pared este)
             // caminos del mapa para los ayudantes: los pasos entre salas (x, z)
             var nodos = Puntos(
-                0f, 0f,  0f, 4.5f,  -0.5f, -1.9f,  -0.5f, -3.4f,  -1.9f, -4.6f,                       // 0 pasillo, 1 laboratorio, 2-4 muelle
-                3.8f, 0f,  5.8f, 1.6f,  5.0f, 5.9f,  5.0f, 8.7f,  12.6f, 2.6f,  12.6f, 5.9f,  12.6f, 8.7f,   // 5 paso este, 6-11 servidores arriba
-                5.8f, -1.6f,  6.2f, -4.6f,  10.0f, -4.6f,  13.0f, -4.6f,  10.0f, -7.4f,  13.6f, -7.4f,    // 12-17 sala de abajo (fila C)
-                -3.8f, 0f,  -5.6f, 1.0f,  -5.6f, -1.0f,  -8.5f, -2.4f,  -12.8f, -2.4f,                  // 18 paso oeste, 19 taller, 20-22 almacén
-                -8.5f, 3.0f,  -12.5f, 3.0f,  -8.5f, 7.6f,  -12.5f, 7.6f);                              // 23-26 taller
+                0f, 0f,  0f, 4.3f,  -2.1f, -2.6f,  -0.5f, -3.4f,  -1.9f, -4.6f,                       // 0 pasillo, 1 laboratorio, 2-4 muelle
+                3.8f, 0f,  6.1f, 1.6f,  6.1f, 4.65f,  6.1f, 7.75f,  13.3f, 1.7f,  13.3f, 4.65f,  13.3f, 7.75f,   // 5 paso este, 6-11 servidores
+                6.9f, -1.7f,  6.9f, -4.6f,  9.7f, -4.6f,  13.4f, -4.6f,  9.7f, -6.8f,  13.4f, -7.9f,     // 12-15 oficina, 16-17 descanso
+                -3.8f, 0f,  -5.4f, 1.0f,  -5.4f, -1.3f,  -10.6f, -1.3f,  -10.6f, -4.4f,                 // 18 paso oeste, 19 taller, 20-22 almacén
+                -7.0f, 2.2f,  -12.5f, 2.2f,  -7.0f, 5.9f,  -12.5f, 5.9f,                                // 23-26 taller
+                -5.6f, -4.2f,  6.7f, 0f,  2.0f, 1.6f,  2.0f, 3.9f);                                                // 27 entre la isla de piezas y el muelle, 28 paso a la oficina, 29-30 rodeando el puesto de control
             var enlaces = new List<Vector2Int>();
-            foreach (var (ea, eb) in new[] { (0, 1), (0, 2), (2, 3), (3, 4), (0, 5), (5, 6), (5, 12), (6, 12), (6, 7), (7, 8), (6, 9), (9, 10), (10, 11), (7, 10), (8, 11),
-                                             (12, 13), (13, 14), (14, 15), (14, 16), (15, 17), (16, 17), (0, 18), (18, 19), (18, 20), (19, 20), (20, 21), (21, 22),
-                                             (19, 23), (23, 24), (23, 25), (24, 26), (25, 26) })
+            foreach (var (ea, eb) in new[] { (0, 5), (3, 4), (2, 3), (5, 6), (5, 28), (6, 28), (28, 12), (0, 29), (29, 30), (30, 1), (6, 7), (7, 8), (6, 9), (9, 10), (10, 11), (7, 10), (8, 11),
+                                             (12, 13), (13, 14), (14, 15), (14, 16), (15, 17), (16, 17), (0, 18), (18, 19), (18, 20), (18, 2), (19, 20), (20, 21), (21, 22),
+                                             (22, 27), (20, 27), (27, 3), (19, 23), (23, 24), (23, 25), (24, 26), (25, 26) })
                 enlaces.Add(new Vector2Int(ea, eb));
             Ayudante Contrato(string nombre, Ayudante.Oficio oficio, string puesto, string desc, int precio, Vector3 casa)
             {

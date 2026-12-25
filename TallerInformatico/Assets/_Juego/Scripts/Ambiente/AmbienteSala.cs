@@ -122,7 +122,7 @@ namespace TallerInformatico
             var gp = GestorPartida.Instancia; var ge = GestorEnergia.Instancia;
             if (!gp || !ge || !gp.NivelActual || nivel == gp.NivelActual && Time.time < proximo) return;
             nivel = gp.NivelActual; proximo = Time.time + 1f;   // cambia tan despacio que con una vez por segundo sobra
-            var (a, b) = gp.niveles.IndexOf(nivel) switch { 0 => (Amanecer, Manana), 1 => (Manana, Mediodia), 2 => (Noche, Madrugada), _ => (Tarde, Ocaso) };
+            var (a, b) = gp.EsTutorial ? (Manana, Manana) : gp.EsContrarreloj ? (Tarde, Noche) : gp.niveles.IndexOf(nivel) switch { 0 => (Amanecer, Manana), 1 => (Manana, Mediodia), 2 => (Noche, Madrugada), _ => (Tarde, Ocaso) };
             float k = Mathf.Clamp01(gp.ProgresoPartida);
             ge.Tintar(Color.Lerp(a.luz, b.luz, k), Color.Lerp(a.ambiente, b.ambiente, k));
             RenderSettings.fogColor = Color.Lerp(a.niebla, b.niebla, k);

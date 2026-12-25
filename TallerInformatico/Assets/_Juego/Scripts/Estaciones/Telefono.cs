@@ -10,17 +10,23 @@ namespace TallerInformatico
 
         float progreso;
         Transform auricular;
+        Vector3 reposo;
 
         public bool Sonando => GestorMisiones.Instancia && GestorMisiones.Instancia.HayActiva(TipoMision.AtenderLlamada);
 
         protected override void Awake()
         {
             base.Awake();
+            // el auricular del modelo; las cajas negras son solo para un mapa que no lo tenga
+            foreach (var t in GetComponentsInChildren<Transform>()) if (t.name.StartsWith("Telefono_Auricular")) auricular = t;
+            if (auricular) { reposo = transform.InverseTransformPoint(auricular.position); return; }
             Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(0, altoMesa + 0.05f, 0), new Vector3(0.35f, 0.1f, 0.25f), new Color(0.12f, 0.12f, 0.14f));
             auricular = Paleta.Forma(PrimitiveType.Cube, transform, new Vector3(0, altoMesa + 0.13f, 0), new Vector3(0.38f, 0.06f, 0.09f), new Color(0.15f, 0.15f, 0.18f)).transform;
+            reposo = auricular.localPosition;
         }
 
         protected override string IconoCartel => "telefono";
+        protected override bool MarcoCenido => true;
         public override void Pulsar(Jugador j) { }
         public override bool Acepta(ObjetoDef def) => false;
 
@@ -46,8 +52,8 @@ namespace TallerInformatico
             cartel.SoloCerca = !suena;
             cartel.Escala = suena ? 1.2f + 0.12f * Mathf.Sin(Time.time * 12f) : 1f;
             cartel.Poner(CartelIcono.Dibujo("telefono", progreso > 0 ? Tema.Info : suena ? Tema.Acento : Tema.Linea, progreso > 0 ? progreso : 1f, suena ? Tema.Acento : Tema.Tinta));
-            float vibra = suena ? Mathf.Sin(Time.time * 40f) * 0.02f : 0f;
-            auricular.localPosition = new Vector3(vibra, altoMesa + 0.13f + Mathf.Abs(vibra), 0);
+            float vibra = suena ? Mathf.Sin(Time.time * 40f) * 0.012f : 0f;
+            auricular.position = transform.TransformPoint(reposo + new Vector3(vibra, Mathf.Abs(vibra), 0));
             if (!suena) progreso = 0;
         }
     }

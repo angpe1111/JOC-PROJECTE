@@ -12,10 +12,13 @@ namespace TallerInformatico
     {
         /// <summary>Nombre que se ve en la ruleta.</summary>
         public static readonly string[] Nombres = { "Pantallazo azul", "Reiniciar", "El pollo", "El gusano", "Robot", "Giro", "Saludar", "Celebrar", "El 67", "El caballito", "El rebote",
-                                                    "Paso lunar", "El cosaco", "La onda", "El tornillo", "Taconeo", "La sardana", "DJ del rack" };
+                                                    "Paso lunar", "El cosaco", "La onda", "El tornillo", "Taconeo", "La sardana", "DJ del rack",
+                                                    "El zombi", "A nadar", "La batidora", "Solo de guitarra", "El egipcio", "Boxeo de sombra", "La marioneta", "Batería de aire",
+                                                    "El molino", "La comba", "El vals", "En línea", "Buscando wifi", "Dar cera", "Rey de la pista" };
         /// <summary>Clip de animación de cada baile (los tienen todos los personajes; los de la tienda, en su [personaje]_tienda.fbx).</summary>
         public static readonly string[] Clips = { "Baile_Pantallazo", "Baile_Reiniciar", "Baile_Pollo", "Baile_Gusano", "Baile_Robot", "Baile_Giro", "Saludar", "Celebrar", "Baile_67", "Baile_Caballito", "Baile_Rebote",
-                                                  "Baile_Lunar", "Baile_Cosaco", "Baile_Onda", "Baile_Tornillo", "Baile_Flamenco", "Baile_Sardana", "Baile_DJ" };
+                                                  "Baile_Lunar", "Baile_Cosaco", "Baile_Onda", "Baile_Tornillo", "Baile_Flamenco", "Baile_Sardana", "Baile_DJ",
+                                                    "Baile_Zombi", "Baile_Nadar", "Baile_Batidora", "Baile_Guitarra", "Baile_Egipcio", "Baile_Boxeo", "Baile_Marioneta", "Baile_Bateria", "Baile_Molino", "Baile_Comba", "Baile_Vals", "Baile_Country", "Baile_Wifi", "Baile_Cristales", "Baile_Foco" };
         /// <summary>Los que tiene todo el mundo desde el principio.</summary>
         public const int Gratis = 11;
         public static int Cantidad => Nombres.Length;

@@ -110,7 +110,7 @@ namespace TallerInformatico
         /// <summary>Fin del turno con alguna estrella: el personaje lo celebra.</summary>
         public bool Celebrando
         {
-            get { var gp = GestorPartida.Instancia; return gp && gp.Fase == GestorPartida.Estado.Fin && !gp.SalaCaida && (gp.EstrellasFinales > 0 || !gp.NivelActual); }
+            get { var gp = GestorPartida.Instancia; return gp && gp.Fase == GestorPartida.Estado.Fin && !gp.SalaCaida && (gp.EstrellasFinales > 0 || !gp.NivelActual || gp.EsTutorial || gp.EsContrarreloj); }
         }
         /// <summary>La cámara se ha puesto delante para verte celebrar.</summary>
         public bool VistaDeCelebracion { get; private set; }

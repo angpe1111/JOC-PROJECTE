@@ -21,6 +21,7 @@ namespace TallerInformatico
         const int F = 44100;
         readonly Dictionary<Sonido, AudioClip> clips = new Dictionary<Sonido, AudioClip>();
         AudioSource musica, prisa, sonidoUI;
+        float nivelPrisa;
         readonly Dictionary<Sonido, float> ultimo = new Dictionary<Sonido, float>();
 
         void Awake()
@@ -84,12 +85,27 @@ namespace TallerInformatico
             prisa.loop = true;
             prisa.volume = 0;
             prisa.spatialBlend = 0;
+            gameObject.AddComponent<MusicaBailes>();
         }
 
         void Start()
         {
-            var zumbido = Clip("zumbido", 2f, t => (Onda(t, 60) * 0.5f + Onda(t, 120) * 0.25f + (Random.value - 0.5f) * 0.15f) * 0.5f);
-            foreach (var p in puntosZumbido)
+            zumbido = Clip("zumbido", 2f, t => (Onda(t, 60) * 0.5f + Onda(t, 120) * 0.25f + (Random.value - 0.5f) * 0.15f) * 0.5f);
+            Zumbar();
+            double ya = AudioSettings.dspTime + 0.1;
+            musica.PlayScheduled(ya);
+            prisa.PlayScheduled(ya);   // a la vez y con el mismo tempo: van siempre juntas
+        }
+
+        AudioClip zumbido;
+        readonly List<GameObject> zumbidos = new List<GameObject>();
+        /// <summary>El zumbido de los racks, donde estén en el mapa que está puesto.</summary>
+        public void Zumbar()
+        {
+            if (!zumbido) return;   // aún no ha empezado: lo hará Start
+            foreach (var z in zumbidos) if (z) Destroy(z);
+            zumbidos.Clear();
+            foreach (var p in Mapas.EnCircuito ? Mapas.Instancia.zumbidoCircuito : puntosZumbido)
             {
                 var go = new GameObject("Zumbido racks");
                 go.transform.SetParent(transform, false);
@@ -98,10 +114,8 @@ namespace TallerInformatico
                 s.clip = zumbido; s.loop = true; s.volume = 0.25f; s.spatialBlend = 1; s.minDistance = 1.5f; s.maxDistance = 9f;
                 s.rolloffMode = AudioRolloffMode.Linear;
                 s.Play();
+                zumbidos.Add(go);
             }
-            double ya = AudioSettings.dspTime + 0.1;
-            musica.PlayScheduled(ya);
-            prisa.PlayScheduled(ya);   // a la vez y con el mismo tempo: van siempre juntas
         }
 
         /// <summary>Las dos músicas vuelven a empezar en ese instante (AudioSettings.dspTime): la del menú entra justo al acabar la intro.</summary>
@@ -121,11 +135,13 @@ namespace TallerInformatico
             var gp = GestorPartida.Instancia;
             if (!gp) return;
             // la música se acelera en el último minuto y se apaga en los menús
-            float final_ = gp.Jugando || gp.EnPausa && gp.Restante > 0 ? Mathf.Clamp01((60f - gp.Restante) / 60f) : 0;   // 0 cuando queda un minuto, 1 al acabar
-            bool ultimo60 = gp.Jugando && gp.Restante < 60f;
+            float aprieta = gp.EsContrarreloj ? 30f : 60f;   // en el contrarreloj casi siempre queda menos de un minuto
+            float final_ = gp.Jugando || gp.EnPausa && gp.Restante > 0 ? Mathf.Clamp01((aprieta - gp.Restante) / aprieta) : 0;   // 0 cuando queda un minuto, 1 al acabar
+            bool ultimo60 = gp.Jugando && gp.Restante < aprieta;
             musica.pitch = prisa.pitch = ultimo60 ? Mathf.Lerp(1.08f, 1.36f, final_) : 1f;
-            musica.volume = Opciones.VolumenMusica * 0.36f * (gp.Jugando ? 1f : 0.6f);
-            prisa.volume = Mathf.MoveTowards(prisa.volume, ultimo60 ? Opciones.VolumenMusica * Mathf.Lerp(0.14f, 0.42f, final_) : 0, Time.unscaledDeltaTime * 0.3f);
+            musica.volume = Opciones.VolumenMusica * 0.36f * (gp.Jugando ? 1f : 0.6f) * MusicaBailes.Fondo;
+            nivelPrisa = Mathf.MoveTowards(nivelPrisa, ultimo60 ? Opciones.VolumenMusica * Mathf.Lerp(0.14f, 0.42f, final_) : 0, Time.unscaledDeltaTime * 0.3f);
+            prisa.volume = nivelPrisa * MusicaBailes.Fondo;
             volumenEfectos = Opciones.VolumenEfectos * 0.75f;
             musica.ignoreListenerPause = prisa.ignoreListenerPause = gp.Fase == GestorPartida.Estado.Pausa;
         }

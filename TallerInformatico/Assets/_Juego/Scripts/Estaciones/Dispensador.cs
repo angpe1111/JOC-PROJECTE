@@ -15,6 +15,8 @@ namespace TallerInformatico
         public int existencias = 4;
         [Tooltip("Lo que cabe en el hueco")]
         public int maximo = 8;
+        [Tooltip("No se acaba nunca, aunque se vea lleno como los demás (circuito)")]
+        public bool sinFin;
 
         /// <summary>Los extintores son herramienta, no pieza: no se gastan (ni los de pared ni los de estante).</summary>
         public bool Ilimitado => esDecoradoPared || (objeto && objeto.nombre != null && objeto.nombre.ToLowerInvariant().Contains("extintor"));
@@ -166,15 +168,15 @@ namespace TallerInformatico
             }
             if (!j.ConCarrito && lleva && lleva.Def == objeto)   // devolverla
             {
-                if (!Ilimitado && existencias >= maximo) { gp?.Aviso($"[p:{objeto.nombre}] {existencias}/{maximo}"); return; }
-                if (!Ilimitado) existencias++;
+                if (!Ilimitado && !sinFin && existencias >= maximo) { gp?.Aviso($"[p:{objeto.nombre}] {existencias}/{maximo}"); return; }
+                if (!Ilimitado && !sinFin) existencias++;
                 Destroy(j.Soltar().gameObject);
                 return;
             }
             if (!Ilimitado && existencias <= 0) { gp?.Aviso($"[p:{objeto.nombre}] 0 [flecha] [tienda]"); return; }
             if (j.PuedeCoger)
             {
-                if (!Ilimitado) existencias--;
+                if (!Ilimitado && !sinFin) existencias--;
                 j.Coger(Objeto.Crear(objeto, ancla.position));
             }
             else gp?.Aviso(j.ConCarrito ? "[carro] [cruz]" : "[mano] [cruz]");

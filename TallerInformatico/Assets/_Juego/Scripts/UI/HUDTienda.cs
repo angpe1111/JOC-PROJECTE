@@ -143,14 +143,41 @@ namespace TallerInformatico
             bool bailes = tipo == Cosmeticos.Tipo.Baile;
             var lista = Cosmeticos.De(tipo);
             int serie = bailes ? Bailes.Gratis : 1, n = serie + lista.Length, filas = Mathf.CeilToInt(n / (float)col);   // delante, los bailes de serie o la ficha de «Nada»
+            // si no caben con un tamaño que se vea bien, van por páginas
+            int caben = Mathf.Max(1, Mathf.FloorToInt((z.height - 52 + sep) / (200 + sep))), pag = 0;
+            if (filas > caben) { pag = PasarPagina(new Rect(z.x, z.yMax - 40, z.width, 40), z, tipo, n, caben * col); filas = caben; z.height -= 52; }
             float cw = (z.width - (col - 1) * sep) / col, ch = Mathf.Min(248, (z.height - (filas - 1) * sep) / filas);
-            for (int i = 0; i < n; i++)
+            for (int k = 0; k < filas * col && pag * filas * col + k < n; k++)
             {
+                int i = pag * filas * col + k;
                 var a = i < serie ? null : lista[i - serie];
                 int num = bailes ? i + 1 : i;
                 if (bailes && !Bailes.Existe(num)) continue;
-                Ficha(new Rect(z.x + i % col * (cw + sep), z.y + i / col * (ch + sep), cw, ch), tipo, num, a);
+                Ficha(new Rect(z.x + k % col * (cw + sep), z.y + k / col * (ch + sep), cw, ch), tipo, num, a);
             }
+        }
+
+        readonly Dictionary<Cosmeticos.Tipo, int> paginasFichas = new Dictionary<Cosmeticos.Tipo, int>();
+        /// <summary>Flechas y puntos para pasar de página (también con la rueda del ratón encima de «zona»). Devuelve la página que toca.</summary>
+        int PasarPagina(Rect barra, Rect zona, Cosmeticos.Tipo tipo, int total, int porPagina)
+        {
+            int hay = Mathf.CeilToInt(total / (float)porPagina);
+            paginasFichas.TryGetValue(tipo, out int p); p = Mathf.Clamp(p, 0, hay - 1);
+            float cx = barra.center.x, an = hay * 22; int nueva = p;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var b = new Rect(cx + s * (an / 2 + 48) - 32, barra.y, 64, 40);
+                GUI.enabled = p + s >= 0 && p + s < hay;
+                if (Boton(b, "", botonPeq)) nueva = p + s;
+                if (s < 0) Tema.Girar(180, b.center);
+                Tema.Icono(new Rect(b.center.x - 12, b.center.y - 12, 24, 24), "flecha", GUI.enabled ? Tema.Acento : Tema.Apagado);
+                if (s < 0) Tema.Girar(-180, b.center);
+                GUI.enabled = true;
+            }
+            for (int k = 0; k < hay; k++) Tema.Caja(new Rect(cx - an / 2 + k * 22 + 5, barra.center.y - 6, 12, 12), k == p ? Tema.Acento : Tema.Hex(0x1C3D4A), 6);
+            var e = Event.current;
+            if (e.type == EventType.ScrollWheel && zona.Contains(e.mousePosition)) { nueva = Mathf.Clamp(p + (e.delta.y > 0 ? 1 : -1), 0, hay - 1); e.Use(); }
+            return paginasFichas[tipo] = nueva;
         }
 
         void Ficha(Rect r, Cosmeticos.Tipo tipo, int num, Cosmeticos.Articulo a)

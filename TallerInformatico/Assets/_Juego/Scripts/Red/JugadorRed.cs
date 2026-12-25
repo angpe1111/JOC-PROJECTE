@@ -133,10 +133,31 @@ namespace TallerInformatico
             return c;
         }
 
-        /// <summary>El dueño cambia de color (lo ven todos).</summary>
+        /// <summary>
+        /// Al entrar todavía no se ve a todos (o entran varios a la vez), y se puede acabar con el color de otro: al principio
+        /// se vuelve a mirar unas cuantas veces, y cede el que ha entrado más tarde. Cada cambio empieza la cuenta de nuevo,
+        /// porque el color nuevo puede haberlo cogido otro mientras tanto.
+        /// </summary>
+        void RevisarColor()
+        {
+            revisiones--; revisarEn = Time.unscaledTime + 0.3f;
+            foreach (var j in Jugador.Todos)
+                if (j && j.red && j.red != this && j.red.IsSpawned && j.red.OwnerClientId < OwnerClientId && j.red.color.Value == color.Value) { PonerColor(ElegirColor()); revisiones = Revisiones; return; }
+        }
+        const int Revisiones = 16;
+        int revisiones = Revisiones;
+        float revisarEn;
+
+        /// <summary>El dueño elige color (lo ven todos): se respeta aunque ya lo lleve otro.</summary>
         public void CambiarColor(int i)
         {
             if (!IsOwner) return;
+            revisiones = 0;
+            PonerColor(i);
+        }
+
+        void PonerColor(int i)
+        {
             color.Value = (byte)Mathf.Clamp(i, 0, ColorJugador.Colores.Length - 1);
             GetComponent<ColorJugador>()?.Poner(color.Value);
         }
@@ -167,6 +188,7 @@ namespace TallerInformatico
                 if (Mathf.Abs(statMetros.Value - jugador.StatMetros) > 1f) statMetros.Value = jugador.StatMetros;
                 // lo que se compra en la sala cuenta desde ese momento
                 if (Time.frameCount % 30 == 0) { int m = Progreso.MejorasJuntas; if (m != mejoras.Value) mejoras.Value = m; }
+                if (revisiones > 0 && Time.unscaledTime > revisarEn) RevisarColor();
             }
             else
             {

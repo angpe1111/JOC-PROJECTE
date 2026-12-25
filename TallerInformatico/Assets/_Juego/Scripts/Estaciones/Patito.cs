@@ -17,6 +17,7 @@ namespace TallerInformatico
         public int Usos { get; private set; }
 
         public override bool Acepta(ObjetoDef def) => false;
+        protected override bool MarcoCenido => true;
 
         public override void Pulsar(Jugador j)
         {

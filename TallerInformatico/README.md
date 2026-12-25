@@ -29,9 +29,18 @@ Antes de abrir Unity, ejecuta `git lfs pull` desde la raíz para descargar los m
 - **Opciones** (se guardan): volumen general, música y efectos, sensibilidad del ratón, invertir eje
   vertical, campo de visión, pantalla completa y calidad gráfica.
 
-## Multijugador (red local)
+## Modos
 
-Hasta 4 jugadores en la misma red (wifi o cable), sin internet ni servicios de pago
+- **Turnos**: los cuatro de siempre, cada uno se abre con una estrella del anterior.
+- **Tutorial**: opcional, sin reloj.
+- **Contrarreloj**: en su propio mapa, el circuito (`Editor/CreadorCircuito.cs`). Reparar suma segundos y cada caída los quita;
+  medallas por el tiempo aguantado y un récord por dificultad (`Scripts/Juego/Contrarreloj.cs`). Los dos mapas van en la misma
+  escena y `Scripts/Juego/Mapas.cs` enciende el que toca.
+
+## Multijugador
+
+Hasta 6 jugadores, por internet (con un código de sala) o en la misma red. Lo de internet está más abajo; en red
+local (wifi o cable) no hace falta internet ni servicios de pago
 (Netcode for GameObjects 3.2.1 + Unity Transport, puerto UDP 7777).
 
 1. Uno entra en **Multijugador → Red local → Crear partida local**. Le sale su IP (p. ej. `192.168.1.35`).
@@ -46,7 +55,8 @@ Hasta 4 jugadores en la misma red (wifi o cable), sin internet ni servicios de p
 
 Cómo funciona por dentro: el anfitrión simula toda la partida; cada jugador mueve a su personaje y le
 pide al anfitrión las acciones (coger, meter piezas, reparar...). El anfitrión manda unas 15 veces por
-segundo una "foto" del estado de la sala (`Scripts/Red/Red.cs`). En red, la pausa no para el juego.
+segundo una "foto" del estado de la sala (`Scripts/Red/Red.cs`), de la que solo viaja lo que ha cambiado desde la
+anterior (`Scripts/Red/FotoCorta.cs`). En red, la pausa no para el juego.
 
 **Taller → Compilar para Windows** deja el juego en `Build/` (no se sube a GitHub) y
 **Taller → Prueba de red** prueba una partida real: el editor hace de anfitrión y el juego compilado
@@ -119,7 +129,7 @@ Unity tiene que estar en primer plano mientras se ejecuta.
 
 ## Novedades y pruebas de la versión 0.6
 
-- Para jugar por internet, abre **Multijugador → Online**, crea una sala y comparte el código de seis caracteres con hasta tres amigos. El anfitrión elige el turno. Todos deben usar la misma versión.
+- Para jugar por internet, abre **Multijugador → Online**, crea una sala y comparte el código de seis caracteres con hasta cinco amigos. El anfitrión elige el turno. Todos deben usar la misma versión.
 - El modo online usa autenticación anónima y Unity Relay mediante DTLS. La configuración apunta al proyecto de Unity Cloud de la build. Coordina con el equipo cualquier cambio de vinculación. No se necesitan credenciales de administrador para jugar.
 - Para jugar por LAN, elige **Multijugador → Red local**. Para dos jugadores en un PC, activa la pantalla partida en **Opciones**.
 

@@ -21,10 +21,15 @@ namespace TallerInformatico
         public bool Grande { get; private set; }
 
         // salas: nombre y centro (x, z)
-        static readonly (string nombre, Vector2 pos)[] Salas =
+        static (string nombre, Vector2 pos)[] Salas => Mapas.EnCircuito ? SalasCircuito : SalasTaller;
+        static readonly (string nombre, Vector2 pos)[] SalasCircuito =
+        {
+            ("BOX A", new Vector2(-5.5f, 5.6f)), ("BOX B", new Vector2(5.5f, 5.6f)), ("BOX C", new Vector2(-6.6f, -5.2f)), ("BOX D", new Vector2(6.6f, -5.2f)), ("SALIDA", new Vector2(0f, 0.5f)),
+        };
+        static readonly (string nombre, Vector2 pos)[] SalasTaller =
         {
             ("SERVIDORES", new Vector2(8.5f, 5.9f)), ("TALLER", new Vector2(-9.5f, 6.8f)), ("ALMACÉN", new Vector2(-10f, -3.2f)),
-            ("SERVIDORES", new Vector2(11.7f, -7.1f)), ("PASILLO", new Vector2(0f, 0.6f)), ("MUELLE", new Vector2(0f, -6f)),
+            ("DESCANSO", new Vector2(11.7f, -7.1f)), ("PASILLO", new Vector2(0f, 0.6f)), ("MUELLE", new Vector2(0f, -6f)),
             ("LABORATORIO", new Vector2(0f, 6.6f)), ("PERSONAL", new Vector2(10.3f, -2.6f)), ("ASEO", new Vector2(6.5f, -8f)),
         };
 
@@ -37,7 +42,18 @@ namespace TallerInformatico
         void Awake() { Instancia = this; }
         void OnDestroy() { if (Instancia == this) Instancia = null; if (foto) Destroy(foto); }
 
-        void Start() { GenerarPlano(); }
+        void Start() { Rehacer(); }
+
+        static readonly Rect MundoCircuito = new Rect(-12f, -8f, 24f, 16f);
+        Rect mundoTaller;
+        /// <summary>El plano del mapa que está puesto.</summary>
+        public void Rehacer()
+        {
+            if (mundoTaller.width <= 0) mundoTaller = mundo;
+            mundo = Mapas.EnCircuito ? MundoCircuito : mundoTaller;
+            if (foto) Destroy(foto);
+            GenerarPlano();
+        }
 
         void Update()
         {
@@ -69,7 +85,7 @@ namespace TallerInformatico
             // se veían vacíos). Fuera: límites, suelo, lo que se mueve y las estaciones, que van después con su color.
             foreach (var b in FindObjectsByType<BoxCollider>())
             {
-                if (!b.enabled || b.isTrigger || b.name == "Pared" || b.name == "Suelo") continue;
+                if (!b.enabled || b.isTrigger || b.name == "Pared" || b.name == "Suelo" || b.name == "Muro") continue;
                 var bb = b.bounds;
                 if (bb.max.y < .45f || bb.min.y > 1.2f || bb.center.z < mundo.yMin || bb.center.z > mundo.yMax) continue;
                 if (b.GetComponentInParent<Estacion>() || b.GetComponentInParent<Npc>() || b.GetComponentInParent<Jugador>()) continue;
@@ -81,6 +97,7 @@ namespace TallerInformatico
                 Bloque(b.bounds, e is Servidor ? new Color32(51,140,159,255) :
                     new Color32(84,112,120,255));
             }
+            foreach (var b in FindObjectsByType<BoxCollider>()) if (b.name == "Muro") Bloque(b.bounds, new Color32(226,219,200,255));   // las paredes del circuito
             // Consultar solo la malla de colisión, sin techo, recortes ni luces del escenario.
             foreach (var muro in FindObjectsByType<MeshCollider>())
             {

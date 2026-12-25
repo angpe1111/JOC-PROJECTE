@@ -1,4 +1,4 @@
-# Personajes del juego (Raúl, Albert, Artem, Klemen y Joan Ramon)
+# Personajes del juego (Raúl, Albert, Artem, Clemente y Joan Ramon)
 
 Estos scripts hacen los cinco muñecos: esculpen cabeza, ropa, pelo, manos y zapatos, pintan la textura, ponen el
 esqueleto y hornean las 24 animaciones. El estilo es el del primer Raúl (`Personajes/Poxe/Poxe.blend`), que sigue
@@ -12,7 +12,7 @@ cámbialo en Blender y exporta el FBX encima de `TallerInformatico/Assets/_Juego
 Hace falta Blender 5.3, Python con `numpy`, `opencv-python` y `Pillow`, e ImageMagick (para las vistas).
 Si Blender no está en su carpeta normal, pon su ruta en la variable `BLENDER`.
 
-1. Pon en `fotos/` los dibujos del equipo (están en el Drive): `cl_ia.jpg` (Klemen) y `al_ia.jpg` (Albert).
+1. Pon en `fotos/` los dibujos del equipo (están en el Drive): `cl_ia.jpg` (Clemente) y `al_ia.jpg` (Albert).
 2. `python limpia.py && python linea.py && python tiras.py` prepara esos dibujos en `o/`;
    `python estampa.py && python dibujos_raul.py` dibuja los estampados y el pañuelo.
 3. `bash todo.sh Raul Clement Albert JoanRamon Lisboa` construye, pinta y saca vistas en `o/<Nombre>.jpg`.
@@ -20,7 +20,7 @@ Si Blender no está en su carpeta normal, pon su ruta en la variable `BLENDER`.
 4. `bash anima.sh Raul Clement Albert JoanRamon Lisboa` pone esqueleto y animaciones y deja el FBX en `o/r/<Nombre>/`.
 5. `bash a_unity.sh Raul Clement Albert2 JoanRamon Lisboa` lleva el FBX, la textura y el retrato al juego.
 
-En los archivos, Artem se llama `Lisboa`; Klemen, `Clement`, y Albert, `Albert2`.
+En los archivos, Artem se llama `Lisboa`; Clemente, `Clement`, y Albert, `Albert2`.
 
 ## Dónde se toca cada cosa
 

@@ -115,5 +115,19 @@ namespace TallerInformatico
             PlayerPrefs.Save();
             return record;
         }
+
+        // ---- contrarreloj: el récord es el tiempo aguantado, uno por dificultad ----
+        public static int RecordContrarreloj(Dificultad.Nivel d) => PlayerPrefs.GetInt("Taller.contrarreloj." + (int)d, 0);
+        public static int MedallasContrarreloj(Dificultad.Nivel d) => PlayerPrefs.GetInt("Taller.contrarreloj.medallas." + (int)d, 0);
+        public static bool GuardarContrarreloj(Dificultad.Nivel d, float segundos, int puntos, int medallas)
+        {
+            Dinero += puntos;
+            int s = Mathf.FloorToInt(segundos);
+            bool record = s > RecordContrarreloj(d);
+            if (record) PlayerPrefs.SetInt("Taller.contrarreloj." + (int)d, s);
+            if (medallas > MedallasContrarreloj(d)) PlayerPrefs.SetInt("Taller.contrarreloj.medallas." + (int)d, medallas);
+            PlayerPrefs.Save();
+            return record;
+        }
     }
 }

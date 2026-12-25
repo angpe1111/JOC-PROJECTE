@@ -75,7 +75,6 @@ namespace TallerInformatico
         IEnumerator Start()
         {
             inicio = Time.realtimeSinceStartup;
-            Tutorial.Desactivado = true;
             Application.runInBackground = true;
             yield return null;
             gp = GestorPartida.Instancia; ga = GestorAverias.Instancia; gm = GestorMisiones.Instancia;

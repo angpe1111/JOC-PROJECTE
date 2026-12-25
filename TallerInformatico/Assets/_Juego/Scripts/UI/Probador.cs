@@ -36,6 +36,14 @@ namespace TallerInformatico
             yo.Activar(true);
             return yo.rt;
         }
+        /// <summary>El baile que está enseñando ahora, para ponerle su música (falso si no se está viendo o no baila).</summary>
+        public static bool Bailando(out int n, out Animator a)
+        {
+            n = 0; a = null;
+            if (!yo || !yo.anim || Time.unscaledTime > yo.pedidoHasta) return false;
+            n = yo.anim.GetInteger("Baile"); a = yo.anim;
+            return n > 0;
+        }
         /// <summary>Gira el maniquí (arrastrando con el ratón).</summary>
         public static void Girar(float grados) { if (yo) yo.arrastre += grados; }
         /// <summary>Al comprar, lo celebra un momento.</summary>

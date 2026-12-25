@@ -70,7 +70,14 @@ namespace TallerInformatico
             var original = almacen ? almacen.transform.Find(pieza) : null;
             Transform sitio = null;
             foreach (var t in modelo.GetComponentsInChildren<Transform>(true)) if (t.name == ancla) { sitio = t; break; }
-            if (!original || !sitio) return;
+            if (!sitio) return;
+            if (!original)
+            {   // no viene en el modelo de accesorios: es una careta con foto
+                var careta = Caretas.Crear(pieza, sitio);
+                if (!careta) return;
+                careta.layer = modelo.layer; careta.AddComponent<PiezaViva>(); piezas.Add(careta);
+                return;
+            }
             if (!material) material = new Material(Shader.Find("Taller/Accesorio")) { name = "Accesorios de la tienda" };
             var copia = Instantiate(original.gameObject, sitio, false);
             copia.name = pieza;
@@ -85,11 +92,11 @@ namespace TallerInformatico
             material.Contains("Camiseta") || material.Contains("Mangas") || material.Contains("Sudadera") ? Camisa : material.Contains("Pantalon") ? Pantalon : material.Contains("Zapatos") ? Zapatos
             : material.Contains("Pelo") ? Pelo : material.Contains("Piel") ? Piel : material.Contains("Ojos") ? Ojos : Otros;
 
-        /// <summary>De esta en adelante cubren el cuerpo entero (glitch, cromo, holograma y oro).</summary>
-        const int PrimeraEntera = 10;
+        /// <summary>De esta a esta cubren el cuerpo entero (glitch, cromo, holograma y oro); las demás, solo la ropa.</summary>
+        const int PrimeraEntera = 10, UltimaEntera = 13, Skins = 28;
         static Shader deColor, deSkin;
 
-        /// <summary>Cambia los materiales de color de un modelo por los de la skin (0 = los normales). sinGafas: esconde las suyas a Klemen, que ya lleva otras.</summary>
+        /// <summary>Cambia los materiales de color de un modelo por los de la skin (0 = los normales). sinGafas: esconde las suyas a Clemente, que ya lleva otras.</summary>
         static void PonerSkin(GameObject modelo, int skin, bool sinGafas)
         {
             if (!deColor) { deColor = Shader.Find("Taller/ColorJugador"); deSkin = Shader.Find("Taller/SkinJugador"); }
@@ -99,11 +106,11 @@ namespace TallerInformatico
                 {
                     if (!m || m.shader != deColor && m.shader != deSkin) continue;
                     int zona = Zona(m.name);
-                    bool corta = sinGafas && m.name.StartsWith("Clement") && zona == Otros, lleva = skin >= PrimeraEntera || skin > 0 && zona <= Zapatos;
+                    bool corta = sinGafas && m.name.StartsWith("Clement") && zona == Otros, lleva = skin >= PrimeraEntera && skin <= UltimaEntera || skin > 0 && skin <= Skins && zona <= Zapatos;
                     if (!corta && !lleva) { m.shader = deColor; continue; }
                     m.shader = deSkin;
                     m.SetFloat("_Skin", lleva ? skin : 0); m.SetFloat("_Zona", zona); m.SetFloat("_Corte", corta ? 1.487f : 99f);
-                    for (int k = 0; k <= 13; k++) if (k == (lleva ? skin : 0)) m.EnableKeyword("_S" + k); else m.DisableKeyword("_S" + k);   // cada skin es una variante del shader
+                    for (int k = 0; k <= Skins; k++) if (k == (lleva ? skin : 0)) m.EnableKeyword("_S" + k); else m.DisableKeyword("_S" + k);   // cada skin es una variante del shader
                 }
         }
         /// <summary>¿Es un material de skin? (los lleva la copia del 2.º jugador del mismo PC)</summary>

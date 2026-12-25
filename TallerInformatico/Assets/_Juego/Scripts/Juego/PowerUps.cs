@@ -117,7 +117,7 @@ namespace TallerInformatico
             }
             Rumbos(dt);
             if (pausado || (siguiente -= dt * Progreso.RitmoPoderes) > 0) return;
-            if (gp.Restante < 15f || Jugador.Todos.Count == 0) return;
+            if (gp.Restante < 15f && !gp.EsContrarreloj || Jugador.Todos.Count == 0) return;
             if (Caidos.Count >= MaxCaidos || Time.time - ultimoCaido < Separacion) return;
             // le cae en las narices a alguien que vaya andando o corriendo; si en un rato no se mueve nadie, cerca de cualquiera
             int n = Jugador.Todos.Count, primero = Random.Range(0, n);

@@ -102,7 +102,7 @@ namespace TallerInformatico
     /// <summary>El virus: una bola con púas y cara de malo que flota, tiembla al perder vida y lanza rayos a los equipos que tiene hackeados.</summary>
     public class VirusGigante : MonoBehaviour
     {
-        static readonly Vector3 Sitio = new Vector3(9.6f, 2.35f, 5.4f);
+        static readonly Vector3 Sitio = new Vector3(9.7f, 2.35f, 4.65f);
         Transform cuerpo, puas, boca; readonly Transform[] ojos = new Transform[2], cejas = new Transform[2];
         readonly List<LineRenderer> rayos = new List<LineRenderer>();
         Light luz; Material matRayo;

@@ -218,11 +218,14 @@ namespace TallerInformatico
 
             int actual = bailes ? (casillaRuleta < Bailes.Ruleta.Count ? Bailes.Ruleta[casillaRuleta] : 0) : muestra.En(tipo), mira = senalado >= 0 ? senalado : actual;
             const int col = 5; const float sep = 10, pie = 84; int filas = Mathf.CeilToInt(orden.Count / (float)col);
-            float y0 = z.y + 62, l = Mathf.Min((z.width - (col - 1) * sep) / col, (z.yMax - pie - y0 - (filas - 1) * sep) / filas);
-            for (int i = 0; i < orden.Count; i++)
+            float y0 = z.y + 62, abajo = z.yMax - pie; int pag = 0; const int caben = 4;
+            if (filas > caben) { pag = PasarPagina(new Rect(z.x, abajo - 42, z.width, 40), z, tipo, orden.Count, caben * col); filas = caben; abajo -= 52; }
+            float l = Mathf.Min((z.width - (col - 1) * sep) / col, (abajo - y0 - (filas - 1) * sep) / filas);
+            for (int k = 0; k < filas * col && pag * filas * col + k < orden.Count; k++)
             {
+                int i = pag * filas * col + k;
                 var (num, a) = orden[i];
-                var r = new Rect(z.x + i % col * (l + sep), y0 + i / col * (l + sep), l, l);
+                var r = new Rect(z.x + k % col * (l + sep), y0 + k / col * (l + sep), l, l);
                 bool tiene = a == null || Cosmeticos.Tiene(a);
                 Estampa(r, tipo, num, a);
                 if (!tiene) { Tema.Caja(new Rect(r.x + 4, r.y + 4, l - 8, l - 8), new Color(0.03f, 0.09f, 0.12f, 0.6f), 4); Tema.Icono(new Rect(r.center.x - 15, r.center.y - 24, 30, 30), "candado", Tema.Tinta); }

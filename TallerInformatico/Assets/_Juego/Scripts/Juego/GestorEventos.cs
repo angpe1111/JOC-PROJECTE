@@ -25,7 +25,7 @@ namespace TallerInformatico
 
         void Start()
         {
-            if (Red.Simula) foreach (var p in puntosCarrito) Carrito.Crear(p, Quaternion.identity, null);
+            if (Red.Simula && !Mapas.EnCircuito) foreach (var p in puntosCarrito) Carrito.Crear(p, Quaternion.identity, null);
             tFuga = intervaloFuga > 0 ? intervaloFuga : float.MaxValue;
             tCable = intervaloCables > 0 ? intervaloCables * 0.5f : float.MaxValue;
         }

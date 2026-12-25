@@ -69,12 +69,15 @@ namespace TallerInformatico
             get
             {
                 // el nivel está pensado para 3 técnicos: con menos, llegan más despacio
-                float porJugadores = Jugadores switch { 1 => 0.4f, 2 => 0.7f, 3 => 1f, 4 => 1.15f, 5 => 1.3f, _ => 1.45f };
+                float porJugadores = AveriasCon(Jugadores);
                 float porDificultad = Actual switch { Nivel.Facil => 0.75f, Nivel.Dificil => 1.3f, _ => 1f };
                 float porErrores = Errores == 0 ? 0.65f : Errores == 2 ? 1.5f : 1f;
                 return porJugadores * porDificultad * porErrores;
             }
         }
+
+        /// <summary>Cuántas averías llegan con n jugadores, comparado con tres.</summary>
+        public static float AveriasCon(int n) => n switch { <= 1 => 0.4f, 2 => 0.7f, 3 => 1f, 4 => 1.15f, 5 => 1.3f, _ => 1.45f };
 
         /// <summary>Averías a la vez de más (o de menos) sobre las del nivel.</summary>
         public static int ExtraSimultaneas => (Jugadores - 3) + (Actual == Nivel.Dificil ? 1 : Actual == Nivel.Facil ? -1 : 0) + (Errores - 1) * 2;

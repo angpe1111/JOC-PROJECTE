@@ -56,9 +56,12 @@ namespace TallerInformatico
 
         void Start()
         {
-            Equipos = FindObjectsByType<Servidor>().OrderBy(s => s.nombreServidor).ToList();
+            BuscarEquipos();
             siguiente = primeraAveria;
         }
+
+        /// <summary>Los equipos del mapa que está puesto.</summary>
+        public void BuscarEquipos() => Equipos = FindObjectsByType<Servidor>().OrderBy(s => s.nombreServidor).ToList();
 
         public void Configurar(NivelDef n)
         {
@@ -93,7 +96,7 @@ namespace TallerInformatico
         void Update()
         {
             var gp = GestorPartida.Instancia;
-            if (!gp || !gp.Jugando || !Red.Simula) return;
+            if (!gp || !gp.Jugando || !Red.Simula || gp.EsTutorial) return;   // en el tutorial ni se cae la sala ni se extiende el fuego
 
             int peso = 0;   // (bucles sin LINQ: esto corre en cada fotograma y creaba basura)
             for (int i = 0; i < Equipos.Count; i++)
@@ -127,6 +130,7 @@ namespace TallerInformatico
 
             if (pausado || PowerUps.Congelado) return;
             siguiente -= Time.deltaTime * MultiplicadorCalor * RitmoJugadores * GestorSucesos.FactorRitmo;
+            if (gp.EsContrarreloj && CuantosRotos < 2) siguiente = Mathf.Min(siguiente, 0.8f);   // con el reloj en marcha siempre tiene que haber qué arreglar
             if (siguiente <= 0)
             {
                 Romper();
@@ -234,6 +238,7 @@ namespace TallerInformatico
         {
             Reparados++;
             if (a) { PorTipo.TryGetValue(a, out int n); PorTipo[a] = n + 1; }
+            GestorPartida.Instancia?.GanarTiempo(s, a, estabaCaido);
             AlReparar?.Invoke(s, a, estabaCaido);
             // sin disipador demasiado rato, el procesador también se ha quemado
             if (estabaCaido && a && a == AveriasNuevas.DisipadorRoto && Red.Simula && !s.DeGolpe && !s.Protegido && s.Averiar(AveriasNuevas.ProcesadorQuemado))

@@ -1,4 +1,4 @@
-"""Los siete bailes que se compran en la tienda del juego. Usa las mismas ayudas que bailes.py (poses por sitios, no por ángulos).
+"""Los bailes que se compran en la tienda del juego. Usa las mismas ayudas que bailes.py (poses por sitios, no por ángulos).
 Se exporta solo el esqueleto con los clips: Modelos/<P>/<P>_tienda.fbx.
 Uso: blender --background <P>_anim.blend --python bailes_tienda.py -- <fbx de salida>"""
 import bpy, sys, os
@@ -99,6 +99,8 @@ def dj(t):
 
 
 TIENDA = {"Baile_Lunar": (lunar, 4.2), "Baile_Cosaco": (cosaco, 3.36), "Baile_Onda": (onda, 4.0), "Baile_Tornillo": (tornillo, 3.52), "Baile_Flamenco": (flamenco, 3.36), "Baile_Sardana": (sardana, 3.68), "Baile_DJ": (dj, 3.76)}
+exec(compile(open(os.path.join(AQUI, "bailes_tienda2.py"), encoding="utf-8").read(), "bailes_tienda2.py", "exec"), g); TIENDA.update(TIENDA2)      # la segunda tanda
+if os.environ.get("SOLO"): TIENDA = {k: v for k, v in TIENDA.items() if k[6:] in os.environ["SOLO"].split(",")}      # para probar unos pocos
 for o in bpy.data.objects:
     if o.type == 'MESH':
         for m_ in o.modifiers: m_.show_viewport = False

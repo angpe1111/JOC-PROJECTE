@@ -15,6 +15,12 @@ namespace TallerInformatico
             get => PlayerPrefs.GetFloat("Taller.op.musica", 0.5f);
             set => PlayerPrefs.SetFloat("Taller.op.musica", Mathf.Clamp01(value));
         }
+        /// <summary>La de los bailes va aparte: se puede quitar la de fondo y seguir bailando con música.</summary>
+        public static float VolumenBailes
+        {
+            get => PlayerPrefs.GetFloat("Taller.op.bailes", 0.7f);
+            set => PlayerPrefs.SetFloat("Taller.op.bailes", Mathf.Clamp01(value));
+        }
         public static float VolumenEfectos
         {
             get => PlayerPrefs.GetFloat("Taller.op.efectos", 0.8f);
@@ -109,7 +115,7 @@ namespace TallerInformatico
             set => PlayerPrefs.SetInt("Taller.op.verfps", value ? 1 : 0);
         }
 
-        /// <summary>Límite de fotogramas por segundo (0 = sin límite).</summary>
+        /// <summary>Límite de fotogramas por segundo (0 = automático: los hercios de la pantalla).</summary>
         public static int FpsMaximo
         {
             get => PlayerPrefs.GetInt("Taller.op.fps", 0);
@@ -132,9 +138,29 @@ namespace TallerInformatico
         /// <summary>Solo el límite de FPS y la sincronía vertical (sin tocar la resolución).</summary>
         public static void AplicarFps()
         {
-            QualitySettings.vSyncCount = VSync ? 1 : 0;
-            Application.targetFrameRate = VSync || FpsMaximo <= 0 ? -1 : FpsMaximo;
+            // Nunca sin freno: sin VSync ni límite, la CPU y la gráfica se ponían al 100 % hasta en el menú
+            // para sacar fotogramas que la pantalla no puede enseñar.
+            int tope = FpsMaximo > 0 ? FpsMaximo : HzPantalla;
+            bool fondo = false;
+#if !UNITY_EDITOR
+            fondo = !Application.isBatchMode && !Application.isFocused;   // en segundo plano sigue (por la red), pero despacio
+#endif
+            QualitySettings.vSyncCount = VSync && !fondo ? 1 : 0;
+            Application.targetFrameRate = fondo ? Mathf.Min(tope, FpsEnFondo) : VSync ? -1 : tope;
         }
+        const int FpsEnFondo = 30;
+        static int HzPantalla
+        {
+            get { int hz = Mathf.CeilToInt((float)Screen.currentResolution.refreshRateRatio.value - 0.05f); return hz >= 30 && hz <= 500 ? hz : 60; }
+        }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void VigilarFoco()
+        {
+            Application.focusChanged -= AlCambiarFoco;
+            Application.focusChanged += AlCambiarFoco;
+            AplicarFps();   // también durante la intro
+        }
+        static void AlCambiarFoco(bool _) => AplicarFps();
 
         /// <summary>Escala interna de renderizado 3D (0.5 a 1.0). Permite jugar en HD dentro de un monitor 2K sin buguear la ventana.</summary>
         public static float Escala3D { get; private set; } = 1f;

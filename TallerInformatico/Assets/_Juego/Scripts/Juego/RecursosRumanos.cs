@@ -96,9 +96,10 @@ namespace TallerInformatico
         {
             var gp = GestorPartida.Instancia;
             if (!gp) return;
-            bool despedidos = gp.Fase == GestorPartida.Estado.Fin && gp.NivelActual && gp.EstrellasFinales == 0;
+            bool fin = gp.Fase == GestorPartida.Estado.Fin && gp.NivelActual && !gp.EsTutorial && !gp.EsContrarreloj;
+            bool despedidos = fin && gp.EstrellasFinales == 0;
             if (despedidos && t < 0) { t = 0; paso = 0; acabada = false; Sonar(GestorSonido.Sonido.Derrota); }
-            bool ganado = gp.Fase == GestorPartida.Estado.Fin && gp.NivelActual && gp.EstrellasFinales > 0;
+            bool ganado = fin && gp.EstrellasFinales > 0;
             if (ganado && t < 0) EmpezarVictoria();
             if (!despedidos && !ganado && t >= 0) { Restaurar(); t = -1; }
 

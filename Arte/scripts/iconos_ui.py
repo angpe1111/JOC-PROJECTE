@@ -118,6 +118,10 @@ def raton(i): i.marco(28, 8, 100, 120, 35, 9); i.d.pieslice([28 * K, 8 * K, 100 
 def raton2(i): i.marco(28, 8, 100, 120, 35, 9); i.d.pieslice([28 * K, 8 * K, 100 * K, 80 * K], 270, 360, fill=255); i.d.rectangle([68 * K, 44 * K, 100 * K, 56 * K], fill=255); i.linea((64, 14), (64, 56), g=5); i.linea((34, 58), (94, 58), g=5)
 def clon(i): i.marco(10, 10, 84, 84, 10, 10); i.caja(38, 38, 122, 122, 14, 0); i.caja(46, 46, 118, 118, 10)
 
+# ---- cómo se juega y la música de los bailes ----
+def ayuda(i): i.disco(64, 64, 54); i.arco(64, 49, 17, 190, 395, g=11, c=0); i.linea((76, 60), (64, 70), (64, 78), g=11, c=0); i.disco(64, 96, 7.5, 0)
+def nota(i): i.poli((44, 34), (108, 18), (108, 38), (44, 54)); i.linea((48, 36), (48, 98), g=9); i.linea((104, 24), (104, 84), g=9); i.disco(35, 98, 18); i.disco(91, 85, 18)
+
 os.makedirs(SAL, exist_ok=True)
 for n, f in [(k, v) for k, v in list(globals().items()) if callable(v) and getattr(v, "__module__", "") == "__main__" and k not in ("L",)]:
     i = L(); f(i); a = i.im.resize((N, N), Image.LANCZOS)

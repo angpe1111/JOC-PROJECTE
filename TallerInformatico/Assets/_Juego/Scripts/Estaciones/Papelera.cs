@@ -4,6 +4,7 @@ namespace TallerInformatico
     public class Papelera : Estacion
     {
         protected override string IconoCartel => "reciclar";
+        protected override bool MarcoCenido => true;
         float mirar;
 
         /// <summary>Con una pieza rota en la mano, la papelera se señala sola.</summary>

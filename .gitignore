@@ -40,6 +40,14 @@ crashlytics-build.properties
 
 # Fotos de referencia de las personas del equipo: no se suben al repositorio
 Arte/Referencias/
+**/Resources/Cosmeticos/Caretas.meta
+**/Resources/Cosmeticos/Caretas/cara_*
+**/Resources/Cosmeticos/Fotos/cara_*
+
+# Música: lo compilado y los WAV se rehacen con Arte/Musica/hazlo.sh
+Arte/Musica/bin/
+Arte/Musica/obj/
+Arte/Musica/salida/
 
 # Blender: copias de seguridad automáticas
 *.blend1
