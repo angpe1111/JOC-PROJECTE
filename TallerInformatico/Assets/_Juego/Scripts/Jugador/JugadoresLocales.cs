@@ -61,6 +61,14 @@ namespace TallerInformatico
             }
         }
 
-        void OnDestroy() { Segundo = null; Compartida = false; }
+        static bool partida;
+        /// <summary>Por la ciudad cada uno va por su lado: si se jugaba con una sola cámara, se parte la pantalla mientras dura.</summary>
+        public static void Partir(bool si)
+        {
+            if (si == partida || !Segundo || !Jugador.Local || !Jugador.Local.camara || si && !Compartida) return; Camera suya = null; foreach (var c in Segundo.GetComponentsInChildren<Camera>(true)) if (c != Jugador.Local.camara) suya = c; if (!suya) return;
+            partida = si; Compartida = !si; suya.gameObject.SetActive(si); Segundo.camara = si ? suya : Jugador.Local.camara; suya.tag = "Untagged"; suya.rect = new Rect(0.5f, 0, 0.5f, 1); Jugador.Local.camara.rect = si ? new Rect(0, 0, 0.5f, 1) : new Rect(0, 0, 1, 1); if (suya.GetComponent<AudioListener>() is AudioListener o) o.enabled = false;
+        }
+
+        void OnDestroy() { Segundo = null; Compartida = partida = false; }
     }
 }

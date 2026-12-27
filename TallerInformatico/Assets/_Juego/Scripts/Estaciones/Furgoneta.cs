@@ -58,12 +58,19 @@ namespace TallerInformatico
             return true;
         }
 
+        bool cine;
+        /// <summary>En el modo cine: la maniobra entera a pantalla completa, sin pedido y sin partida.</summary>
+        public static bool EnCine => Instancia && Instancia.cine;
+        public float Reloj => t;
+        public void Proyectar() { if (Estado != Fase.Fuera) return; cine = true; carga.Clear(); Estado = Fase.Llegando; t = Mathf.Max(0, Espera - 1.4f); }
+        public void CortarCine() { if (cine) { cine = false; Estado = Fase.Fuera; t = 0; } }
+
         void Update()
         {
             if (Red.Simula)
             {
                 var gp = GestorPartida.Instancia;
-                if (!gp || gp.Jugando)
+                if (!gp || gp.Jugando || cine)
                 {
                     t += Time.deltaTime;
                     switch (Estado)
@@ -72,15 +79,15 @@ namespace TallerInformatico
                             if (t >= Espera + entrada)
                             {
                                 Estado = Fase.Aparcada; t = 0;
-                                gp?.Aviso($"[furgoneta] [flecha] [caja] x{carga.Count}");
+                                if (!cine) gp?.Aviso($"[furgoneta] [flecha] [caja] x{carga.Count}");
                                 GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Pitido, transform.position);
                             }
                             break;
                         case Fase.Aparcada:
-                            if (carga.Count == 0 && t > 1f) { Estado = Fase.Saliendo; t = 0; }
+                            if (carga.Count == 0 && t > 1f && (!cine || t > 3.2f)) { Estado = Fase.Saliendo; t = 0; }
                             break;
                         case Fase.Saliendo:
-                            if (t >= entrada) { Estado = Fase.Fuera; t = 0; }
+                            if (t >= entrada) { Estado = Fase.Fuera; t = 0; cine = false; }
                             break;
                     }
                 }

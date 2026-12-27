@@ -6,13 +6,14 @@ namespace TallerInformatico
     /// <summary>Logros guardados en este ordenador (PlayerPrefs). Al conseguir uno sale un aviso y suena.</summary>
     public static class Logros
     {
-        public enum Id { Patito, BecarioPillado, Cafe, ServidorArmario, Poster, SinCaidas, ExamenAprobado, Evacuacion, Impresora, Profe, TresEstrellas, DosJugadores, HoraPunta, ClienteVip, Ciberataque, RachaMaxima, JefeFinal }
+        public enum Id { Patito, BecarioPillado, Cafe, ServidorArmario, Poster, SinCaidas, ExamenAprobado, Evacuacion, Impresora, Profe, TresEstrellas, DosJugadores, HoraPunta, ClienteVip, Ciberataque, RachaMaxima, JefeFinal, Cabezazo, Cinefilo, Aguante, Repartidor }
 
         public static readonly string[] Nombres =
         {
             "Debugging con patito", "Pillado in fraganti", "Cafeína", "Inventario incompleto", "Lector de letra pequeña",
             "Ni un segundo caído", "Examen aprobado", "Simulacro", "Atasco resuelto", "El profe te debe una", "Turno perfecto", "Trabajo en equipo",
             "Hora punta", "Trato VIP", "Cortafuegos humano", "En racha", "Antivirus con patas",
+            "Fuego amigo", "Sesión continua", "Sin hora de salida", "Leyenda de la ciudad",
         };
         public static readonly string[] Descripciones =
         {
@@ -22,6 +23,7 @@ namespace TallerInformatico
             "Arregla el ordenador del profe a tiempo.", "Consigue 3 estrellas en un turno.", "Juega un turno con dos jugadores en el mismo ordenador.",
             "Repara 3 equipos en una hora punta.", "Arregla el equipo de un cliente VIP antes de que se caiga.", "Repele un ciberataque entero.",
             "Repara un equipo con la racha al máximo.", "Acaba con el virus gigante del último turno.",
+            "Tira al suelo a un compañero de un piezazo en la cabeza.", "Ve todas las cinemáticas seguidas en el cine.", "Aguanta 10 minutos en el turno infinito.", "Saca el carné S en Reparto loco.",
         };
 
         public static int Cantidad => Nombres.Length;

@@ -17,8 +17,10 @@ namespace TallerInformatico
         static readonly int[] precios = { 14, 10, 16 };
 
         /// <summary>¿Tocan ya en este turno? (en el primero no, para no agobiar)</summary>
-        public static bool Activas { get { var gp = GestorPartida.Instancia; return gp && gp.NivelActual && gp.niveles.IndexOf(gp.NivelActual) > 0; } }
-        public static bool Es(AveriaDef a) => a && (a == ProcesadorQuemado || a == DisipadorRoto || a == GraficaFrita);
+        public static bool Activas { get { var gp = GestorPartida.Instancia; return gp && gp.NivelActual && (gp.niveles.IndexOf(gp.NivelActual) > 0 || gp.EsInfinito || gp.EsReto); } }
+        public static bool Es(AveriaDef a) => a && (a == ProcesadorQuemado || a == DisipadorRoto || a == GraficaFrita || conLoQueHay.Contains(a));
+        /// <summary>Averías nuevas que se arreglan con piezas que ya estaban (o con las manos).</summary>
+        static readonly List<AveriaDef> conLoQueHay = new List<AveriaDef>();
 
         /// <summary>Lo que se añade al cartel de "nuevo en este turno" (los datos del turno no se tocan).</summary>
         public static string Novedades(GestorPartida gp)
@@ -63,6 +65,13 @@ namespace TallerInformatico
             ProcesadorQuemado = Averia("Procesador quemado", Procesador, procesadorRoto, 3.5f, 55f, 30, 0.45f);
             DisipadorRoto = Averia("Disipador roto", Disipador, disipadorRoto, 2.5f, 40f, 20, 0.6f);
             GraficaFrita = Averia("Gráfica frita", Grafica, graficaRota, 3f, 55f, 25, 0.5f);
+            // las piezas de estas se ponen en Preparar, cuando ya se conoce el catálogo
+            conLoQueHay.Clear();
+            conLoQueHay.Add(Averia("Actualización a medias", null, null, 3f, 45f, 16, 0.45f));
+            conLoQueHay.Add(Averia("Bucle de red", null, null, 2.5f, 30f, 16, 0.4f)); conLoQueHay[1].dispositivo = TipoDispositivo.Switch;
+            conLoQueHay.Add(Averia("Un ratón en los cables", null, null, 2f, 35f, 22, 0.3f));
+            conLoQueHay.Add(Averia("Copia de seguridad corrupta", null, null, 3f, 60f, 30, 0.25f));
+            conLoQueHay.Add(Averia("Minero de criptomonedas", null, null, 2f, 20f, 70, 0.06f));   // rara, con prisa y muy bien pagada
         }
 
         /// <summary>Lo llama GestorPartida nada más despertar, antes que las estaciones.</summary>
@@ -72,6 +81,12 @@ namespace TallerInformatico
             foreach (var o in new[] { Procesador, Disipador, Grafica, procesadorRoto, disipadorRoto, graficaRota }) if (!gp.catalogoObjetos.Contains(o)) gp.catalogoObjetos.Add(o);
             foreach (var o in cajas) if (!gp.catalogoObjetos.Contains(o)) gp.catalogoObjetos.Add(o);
             foreach (var a in new[] { ProcesadorQuemado, DisipadorRoto, GraficaFrita }) if (!gp.catalogoAverias.Contains(a)) gp.catalogoAverias.Add(a);
+            ObjetoDef Hay(string nombre) => gp.catalogoObjetos.Find(o => o && o.nombre == nombre);
+            conLoQueHay[2].pieza = Hay("Cable RJ45"); conLoQueHay[2].piezaRota = Hay("Cable roto");
+            conLoQueHay[3].pieza = Hay("SSD con SO");
+            var virus = gp.catalogoAverias.Find(a => a && a.nombre == "Virus");
+            if (virus) { conLoQueHay[4].pieza = virus.pieza; conLoQueHay[4].herramienta = true; }
+            foreach (var a in conLoQueHay) if (!gp.catalogoAverias.Contains(a)) gp.catalogoAverias.Add(a);
             var pv = Object.FindAnyObjectByType<PuestoVendedor>();
             if (pv) for (int i = 0; i < cajas.Count; i++) if (!pv.catalogo.Contains(cajas[i])) { pv.catalogo.Add(cajas[i]); pv.precios.Add(precios[i]); }
             Mostradores();
@@ -82,6 +97,7 @@ namespace TallerInformatico
         {
             Crear();
             foreach (var a in new[] { ProcesadorQuemado, DisipadorRoto, GraficaFrita }) if (!averias.Contains(a)) averias.Add(a);
+            foreach (var a in conLoQueHay) if (!averias.Contains(a)) averias.Add(a);
         }
 
         /// <summary>Tres mostradores más, contra la pared oeste del almacén (ahí no había nada): copias del de RAM.</summary>

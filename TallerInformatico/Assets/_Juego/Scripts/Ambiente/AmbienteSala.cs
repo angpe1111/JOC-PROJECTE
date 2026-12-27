@@ -120,6 +120,7 @@ namespace TallerInformatico
         void Update()
         {
             var gp = GestorPartida.Instancia; var ge = GestorEnergia.Instancia;
+            if (Ciudad.Dentro) { nivel = null; return; }   // la hora de la ciudad la pone Ciudad
             if (!gp || !ge || !gp.NivelActual || nivel == gp.NivelActual && Time.time < proximo) return;
             nivel = gp.NivelActual; proximo = Time.time + 1f;   // cambia tan despacio que con una vez por segundo sobra
             var (a, b) = gp.EsTutorial ? (Manana, Manana) : gp.EsContrarreloj ? (Tarde, Noche) : gp.niveles.IndexOf(nivel) switch { 0 => (Amanecer, Manana), 1 => (Manana, Mediodia), 2 => (Noche, Madrugada), _ => (Tarde, Ocaso) };

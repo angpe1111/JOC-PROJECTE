@@ -304,10 +304,10 @@ namespace TallerInformatico
 
         void Camara()
         {
-            bool momento = Estado == Fase.Llegando && t > Espera - 1.6f || Estado == Fase.Aparcada && t < 2.2f && carga.Count > 0;
+            bool momento = cine || Estado == Fase.Llegando && t > Espera - 1.6f || Estado == Fase.Aparcada && t < 2.2f && carga.Count > 0;
             var j = Jugador.Local;
             // de cerca ya se ve; y con dos jugadores en la pantalla no hay sitio
-            if (!momento || !j || JugadoresLocales.Segundo || (j.transform.position - transform.position).sqrMagnitude < 6f * 6f)
+            if (!momento || !cine && (!j || JugadoresLocales.Segundo || (j.transform.position - transform.position).sqrMagnitude < 6f * 6f))
             {
                 Imagen = null;
                 if (imagen && !momento) { imagen.Release(); Destroy(imagen); imagen = null; }
@@ -327,8 +327,12 @@ namespace TallerInformatico
                 camMuelle.fieldOfView = 58; camMuelle.nearClipPlane = 0.1f; camMuelle.farClipPlane = 30f;
                 camMuelle.clearFlags = CameraClearFlags.SolidColor; camMuelle.backgroundColor = new Color(0.05f, 0.06f, 0.1f);
             }
-            if (!imagen) imagen = new RenderTexture(448, 252, 16) { name = "Cámara del muelle" };
-            if (Time.unscaledTime >= siguienteToma)
+            int anchoImg = cine ? 1280 : 448;
+            if (imagen && imagen.width != anchoImg) { imagen.Release(); Destroy(imagen); imagen = null; }
+            if (!imagen) imagen = new RenderTexture(anchoImg, anchoImg * 9 / 16, 16) { name = "Cámara del muelle" };
+            if (cine) MoverCamaraCine();
+            else if (camaraMovida) { camaraMovida = false; camMuelle.transform.localPosition = new Vector3(2.1f, 2.75f, 1.9f); camMuelle.transform.LookAt(transform.TransformPoint(new Vector3(0.1f, 0.75f, -3f))); camMuelle.fieldOfView = 58; }
+            if (cine || Time.unscaledTime >= siguienteToma)
             {
                 siguienteToma = Time.unscaledTime + 1f / 15f;
                 camMuelle.targetTexture = imagen;
@@ -341,6 +345,19 @@ namespace TallerInformatico
                 QualitySettings.shadowDistance = sombra; QualitySettings.pixelLightCount = luces;
             }
             Imagen = imagen;
+        }
+
+        bool camaraMovida;
+        /// <summary>En el cine no es una cámara fija: baja a ras de suelo mientras entra y luego rodea las puertas.</summary>
+        void MoverCamaraCine()
+        {
+            camaraMovida = true;
+            float u = Estado == Fase.Llegando ? Mathf.Clamp01((t - Espera) / entrada) : 1f, v = Estado == Fase.Llegando ? 0 : Estado == Fase.Aparcada ? Mathf.Clamp01(t / 3.2f) : 1f;
+            var a = Vector3.Lerp(new Vector3(-1.1f, 0.5f, 2.8f), new Vector3(-0.8f, 0.9f, 2.9f), Suave(u));
+            var b = Vector3.Lerp(a, new Vector3(1.7f, 1.75f, 2.4f), Suave(v));
+            camMuelle.transform.localPosition = b;
+            camMuelle.transform.LookAt(transform.TransformPoint(Vector3.Lerp(new Vector3(0, 1.1f, -5f), new Vector3(0, 1.1f, -1.6f), Suave(Mathf.Max(u * 0.7f, v)))));
+            camMuelle.fieldOfView = Mathf.Lerp(46, 56, Suave(v));
         }
 
         static float Suave(float x) => x * x * (3f - 2f * x);

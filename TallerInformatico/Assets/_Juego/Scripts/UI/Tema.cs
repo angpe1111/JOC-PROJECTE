@@ -17,9 +17,10 @@ namespace TallerInformatico
         public static readonly Color Apagado = Hex(0xA9BEC4);
         public static readonly Color Acento = Hex(0xF2B134);
         public static readonly Color AcentoOscuro = Hex(0x57431A, 0.96f);
-        public static readonly Color Peligro = Hex(0xF25C45);
+        static readonly Color rojo = Hex(0xF25C45), verde = Hex(0x5AD28F), naranja = Hex(0xE8710A), azul = Hex(0x4C9BFF);
+        public static Color Peligro => Opciones.Daltonico ? naranja : rojo;
         public static readonly Color PeligroOscuro = Hex(0x5A1F1B, 0.95f);
-        public static readonly Color Ok = Hex(0x5AD28F);
+        public static Color Ok => Opciones.Daltonico ? azul : verde;
         public static readonly Color Info = Hex(0x5CC1EE);
         public static readonly Color InfoOscuro = Hex(0x14435E, 0.95f);
         public static readonly Color Crema = Hex(0xEEE7D7);

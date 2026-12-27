@@ -20,6 +20,14 @@ namespace TallerInformatico
         public int bonusContento = 10;
         public int penalizacionEnfadado = 15;
 
+        /// <summary>Lo que dice quien trae el portátil. Nunca es culpa suya.</summary>
+        static readonly string[] Quejas =
+        {
+            "«Yo no he tocado nada»", "«Ya he probado a reiniciar... el monitor»", "«Se ha roto solo»", "«Mi sobrino dice que son cinco minutos»",
+            "«Ayer funcionaba»", "«¿Internet lo tenéis aquí guardado?»", "«La contraseña es la de siempre»", "«He borrado una carpeta que ponía System32»",
+            "«Sale un mensaje. No lo he leído»", "«El ratón no llega: se me acaba la mesa»",
+        };
+
         Cliente cliente;
         bool ticketActivo;
         float t;
@@ -68,7 +76,9 @@ namespace TallerInformatico
             a ??= averiasTicket[Random.Range(0, averiasTicket.Count)];
             if (!portatil.Averiar(a)) return;
             ticketActivo = true;
+            string dice = Quejas[Random.Range(0, Quejas.Length)];
             GestorPartida.Instancia?.Aviso($"Ticket en el mostrador: {a.nombre}");
+            Red.AvisarATodos(dice);
         }
 
         void Cerrar(bool contento)

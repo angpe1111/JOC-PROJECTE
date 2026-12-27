@@ -43,6 +43,15 @@ namespace TallerInformatico
             actual = go.AddComponent<IntroEstudio>();
         }
 
+        /// <summary>Otra vez, desde el modo cine.</summary>
+        public static void Otra()
+        {
+            if (actual) return;
+            var go = new GameObject("Intro 9life Studio");
+            DontDestroyOnLoad(go);
+            actual = go.AddComponent<IntroEstudio>();
+        }
+
         void Awake()
         {
             useGUILayout = false;

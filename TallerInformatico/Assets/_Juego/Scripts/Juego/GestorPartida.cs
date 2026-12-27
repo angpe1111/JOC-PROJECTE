@@ -10,7 +10,7 @@ namespace TallerInformatico
     /// En el fin: R repite el turno, M vuelve al menú.
     /// </summary>
     [DefaultExecutionOrder(-100)]   // antes que las estaciones, para que el material base ya esté puesto
-    public class GestorPartida : MonoBehaviour
+    public partial class GestorPartida : MonoBehaviour
     {
         public static GestorPartida Instancia { get; private set; }
         /// <summary>Turno a empezar directamente al recargar la escena (R = repetir). -1 = menú.</summary>
@@ -75,13 +75,32 @@ namespace TallerInformatico
                 return n;
             }
         }
+        /// <summary>El Prop Hunt se juega en el taller, sin averías: lo lleva <see cref="PropHunt"/>.</summary>
+        public const int IndicePropHunt = 102;
+        static NivelDef nivelPropHunt;
+        public static NivelDef NivelPropHunt
+        {
+            get
+            {
+                if (nivelPropHunt) return nivelPropHunt;
+                var n = nivelPropHunt = ScriptableObject.CreateInstance<NivelDef>();
+                n.hideFlags = HideFlags.HideAndDontSave;
+                n.name = n.nombre = "Prop Hunt";
+                n.duracion = PropHunt.Esconderse + PropHunt.Buscar; n.intervaloMisiones = 0;
+                n.jefe = n.profe = n.impresora = n.examen = n.simulacro = n.pizarra = false;
+                return n;
+            }
+        }
+        public bool EsPropHunt => NivelActual && NivelActual == nivelPropHunt;
+        /// <summary>Los que acaban sin despido ni victoria.</summary>
+        public bool SinCinematica => EsTutorial || EsContrarreloj || EsPropHunt || EsReparto || EsRelajado;
         public bool EsContrarreloj => NivelActual && NivelActual == nivelContrarreloj;
         /// <summary>Segundos jugados. Lo que suma o quita el contrarreloj cambia a la vez lo que queda y la duración, así que la resta siempre es esto.</summary>
         public float Aguantado => Mathf.Max(0f, duracion - Restante);
-        NivelDef NivelPorIndice(int i) => i == IndiceTutorial ? NivelTutorial : i == IndiceContrarreloj ? NivelContrarreloj : i >= 0 && i < niveles.Count ? niveles[i] : null;
-        int IndiceNivel(NivelDef n) => !n ? -1 : n == nivelTutorial ? IndiceTutorial : n == nivelContrarreloj ? IndiceContrarreloj : niveles.IndexOf(n);
+        NivelDef NivelPorIndice(int i) => i == IndiceTutorial ? NivelTutorial : i == IndiceContrarreloj ? NivelContrarreloj : i == IndicePropHunt ? NivelPropHunt : i == IndiceReparto ? NivelReparto : i == IndiceInfinito ? NivelInfinito : i == IndiceReto ? NivelReto(Hoy) : i == IndiceRelajado ? NivelRelajado : i >= 0 && i < niveles.Count ? niveles[i] : null;
+        int IndiceNivel(NivelDef n) => !n ? -1 : n == nivelTutorial ? IndiceTutorial : n == nivelContrarreloj ? IndiceContrarreloj : n == nivelPropHunt ? IndicePropHunt : n == nivelReparto ? IndiceReparto : n == nivelInfinito ? IndiceInfinito : n == nivelReto ? IndiceReto : n == nivelRelajado ? IndiceRelajado : niveles.IndexOf(n);
         public float Restante { get; private set; }
-        public float ProgresoPartida => EsContrarreloj ? Mathf.Clamp01(Aguantado / Contrarreloj.Subida) : duracion > 0 ? 1f - Restante / duracion : 1f;
+        public float ProgresoPartida => EsContrarreloj ? Mathf.Clamp01(Aguantado / Contrarreloj.Subida) : EsInfinito ? Mathf.Clamp01(Aguantado / 540f) : duracion > 0 ? 1f - Restante / duracion : 1f;
         public float CuentaAtrasRestante { get; private set; }
         public int Puntos { get; private set; }
         /// <summary>Salud de la sala, de 0 a 100. A 0 se acaba la partida.</summary>
@@ -123,6 +142,7 @@ namespace TallerInformatico
             // la pizarra de tareas (con su ordenador y la caja del pendrive) se crea aquí, igual en todos los ordenadores
             if (!FindAnyObjectByType<GestorPizarra>()) new GameObject("Gestor pizarra").AddComponent<GestorPizarra>();
             MuebleMesa.VestirBancos();
+            PropHunt.Crear(); Reparto.Crear();
             if (!FindAnyObjectByType<GestorSucesos>()) new GameObject("Gestor sucesos").AddComponent<GestorSucesos>();
             if (!FindAnyObjectByType<RecursosRumanos>()) new GameObject("Recursos Rumanos").AddComponent<RecursosRumanos>();
             if (!FindAnyObjectByType<PowerUps>()) new GameObject("Power-ups").AddComponent<PowerUps>();
@@ -149,18 +169,20 @@ namespace TallerInformatico
             Marcas.Limpiar();
             TiempoNovedades = string.IsNullOrEmpty(n.novedades) ? 0 : 9f;
             duracion = n.duracion; Restante = duracion;
-            Mapas.Instancia?.Poner(EsContrarreloj);   // antes que los gestores: cada mapa tiene sus equipos
-            GestorAverias.Instancia?.Configurar(n);
-            GestorEnergia.Instancia?.Configurar(n.intervaloApagon);
-            if (GestorEnergia.Instancia && n.luz < 0.99f) GestorEnergia.Instancia.AjustarLuz(n.luz);
-            GestorEventos.Instancia?.Configurar(n);
+            Mapas.Instancia?.Poner(EsReparto ? Mapas.Cual.Ciudad : EsContrarreloj ? Mapas.Cual.Circuito : Mapas.Cual.Taller);   // antes que los gestores: cada mapa tiene sus equipos
+            Modificadores.Activos = EsReto ? ReglasDelDia(diaReto) : Modificadores.Sorpresa && i >= 0 && i < niveles.Count ? Modificadores.AlAzar(new System.Random(System.Environment.TickCount), 1) : Modificadores.M.Nada;
+            var conReglas = Modificadores.Aplicar(n);
+            GestorAverias.Instancia?.Configurar(conReglas);
+            GestorEnergia.Instancia?.Configurar(conReglas.intervaloApagon);
+            if (GestorEnergia.Instancia && conReglas.luz < 0.99f) GestorEnergia.Instancia.AjustarLuz(conReglas.luz);
+            GestorEventos.Instancia?.Configurar(conReglas);
             GestorTickets.Instancia?.Configurar(0);   // ya no vienen usuarios con el portátil: el mostrador es la oficina de personal
             if (GestorMisiones.Instancia) GestorMisiones.Instancia.intervalo = n.intervaloMisiones > 0 ? n.intervaloMisiones : 9999f;
             GestorAula.Instancia?.Configurar(n);
             GestorPizarra.Instancia?.Configurar(n);
             GestorSucesos.Instancia?.Configurar(i);
             PowerUps.Instancia?.Configurar();
-            if (EsTutorial)   // nada por su cuenta: las averías las va poniendo Tutorial (al salir se recarga la sala y vuelve todo)
+            if (EsTutorial || EsPropHunt || EsReparto)   // nada por su cuenta: las averías las va poniendo Tutorial (al salir se recarga la sala y vuelve todo)
             {
                 if (GestorAverias.Instancia) GestorAverias.Instancia.pausado = true;
                 if (GestorSucesos.Instancia) GestorSucesos.Instancia.pausado = true;
@@ -172,6 +194,8 @@ namespace TallerInformatico
                 if (GestorSucesos.Instancia) GestorSucesos.Instancia.pausado = true;
                 if (GestorMisiones.Instancia) GestorMisiones.Instancia.pausado = true;
             }
+            if (EsPropHunt) PropHunt.Instancia.Configurar();
+            if (EsReparto) Reparto.Instancia.Configurar();
             foreach (var j in FindObjectsByType<Jefe>(FindObjectsInactive.Include)) j.gameObject.SetActive(n.jefe);
             foreach (var b in FindObjectsByType<Becario>(FindObjectsInactive.Include)) b.gameObject.SetActive(n.becario);
             foreach (var a in FindObjectsByType<Ayudante>(FindObjectsInactive.Include)) a.Despedir();   // los contratados duran un turno
@@ -180,7 +204,7 @@ namespace TallerInformatico
             foreach (var j in Jugador.Todos) if (j && j.gameObject.activeInHierarchy) cuantos++;
             if (cuantos > 4) foreach (var d in FindObjectsByType<Dispensador>()) d.Rellenar(Mathf.RoundToInt(d.existencias * (Dificultad.AveriasCon(cuantos) - 1)));
             Fase = Estado.CuentaAtras;
-            CuentaAtrasRestante = cuentaAtras;
+            CuentaAtrasRestante = EsReparto ? RepartoIntro.Dura + 3.2f : cuentaAtras;   // el reparto empieza con su intro
         }
 
         void Update()
@@ -217,7 +241,8 @@ namespace TallerInformatico
                     if (Restante <= 0) { Restante = 0; Terminar(); }
                     break;
                 case Estado.Fin:
-                    if (Input.GetKeyDown(KeyCode.R)) Repetir();
+                    tEnFin += Time.unscaledDeltaTime;   // en el reparto también con Intro o el botón A del mando, cuando ya se ha visto la nota
+                    if (Input.GetKeyDown(KeyCode.R) || EsReparto && tEnFin > 3.2f && !Red.EsCliente && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.JoystickButton0))) Repetir();
                     if (Input.GetKeyDown(KeyCode.M)) Menu();
                     break;
             }
@@ -247,27 +272,39 @@ namespace TallerInformatico
             if (Fase == Estado.Menu && niveles.Count > 0) ElegirNivel(0);
             Fase = Estado.Jugando;
             CuentaAtrasRestante = 0;
+            if (!EsReto && Modificadores.Activos != Modificadores.M.Nada) Red.AvisarATodos(Modificadores.Texto(Modificadores.Activos));
         }
 
+        float tEnFin;
         void Terminar()
         {
             if (Fase == Estado.Fin) return;
-            Fase = Estado.Fin;
+            Fase = Estado.Fin; tEnFin = 0;
             if (EsContrarreloj)
             {
                 EstrellasFinales = Contrarreloj.MedallasCon(Aguantado);
-                EsRecord = Progreso.GuardarContrarreloj(DificultadPartida, Aguantado, Puntos, EstrellasFinales);
             }
+            else if (EsPropHunt) { EstrellasFinales = 0; PropHunt.Instancia.Cerrar(); }
+            else if (EsReparto) EstrellasFinales = 0;
             else if (NivelActual && !EsTutorial)
             {
                 EstrellasFinales = SalaCaida ? 0 : Puntos >= NivelActual.estrella3 ? 3 : Puntos >= NivelActual.estrella2 ? 2 : Puntos >= NivelActual.estrella1 ? 1 : 0;
-                EsRecord = Progreso.GuardarResultado(NivelActual.nombre, Puntos, EstrellasFinales);
             }
-            if (EstrellasFinales > 0 || !NivelActual || EsTutorial || EsContrarreloj) GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Mision);   // sin estrellas, la cinemática de Recursos Rumanos pone lo suyo
+            EsRecord = GuardarFin();
+            if (EstrellasFinales > 0 || !NivelActual || SinCinematica) GestorSonido.Instancia?.Tocar(GestorSonido.Sonido.Mision);   // sin estrellas, la cinemática de Recursos Rumanos pone lo suyo
         }
 
         /// <summary>Todos han acabado los pasos del tutorial (o el anfitrión lo da por hecho).</summary>
         public void AcabarTutorial() { if (EsTutorial && Red.Simula) Terminar(); }
+
+        /// <summary>La ronda de Prop Hunt se ha decidido antes de tiempo.</summary>
+        public void AcabarPropHunt() { if (EsPropHunt && Red.Simula) Terminar(); }
+        /// <summary>Reparto: segundos de más por recoger, entregar o arreglar.</summary>
+        public void DarTiempo(float s) { if (EsReparto && Jugando && Red.Simula) MoverReloj(s); }
+        /// <summary>Se salta la intro del reparto y se queda en el 3, 2, 1.</summary>
+        public void SaltarIntro() { if (EsReparto && Fase == Estado.CuentaAtras && Red.Simula) CuentaAtrasRestante = Mathf.Min(CuentaAtrasRestante, 3.2f); }
+        /// <summary>Un cazador ha señalado un mueble de verdad.</summary>
+        public void QuitarTiempo(float s) { if (EsPropHunt && Jugando && Red.Simula) MoverReloj(-s); }
 
         // ---- contrarreloj: el reloj sube y baja ----
         void MoverReloj(float s) { s = Mathf.Min(Restante + s, Mathf.Max(Restante, Contrarreloj.Tope)) - Restante; s = Mathf.Max(s, -Restante); Restante += s; duracion += s; }
@@ -326,6 +363,8 @@ namespace TallerInformatico
         public void Repetir()
         {
             if (Red.EsCliente) return;   // lo decide el anfitrión
+            // el reparto no recarga nada: la ciudad ya está puesta y se vuelve al tres, dos, uno
+            if (EsReparto && Fase != Estado.Menu) { Time.timeScale = 1f; AudioListener.pause = false; PausaLocal = false; Restante = 0; EsRecord = false; ElegirNivel(IndiceReparto); CuentaAtrasRestante = 3.2f; return; }
             Empezar(IndiceNivel(NivelActual));
         }
 
@@ -349,7 +388,7 @@ namespace TallerInformatico
         /// (<see cref="Dificultad.FactorPuntos"/>); lo que se pierde, no. Devuelve lo sumado de verdad.</summary>
         public int Sumar(int pts)
         {
-            if (pts > 0) pts = Mathf.Max(1, Mathf.RoundToInt(pts * Dificultad.FactorPuntos * Progreso.FactorPuntos)) * PowerUps.FactorPuntos;
+            if (pts > 0) pts = Mathf.Max(1, Mathf.RoundToInt(pts * Dificultad.FactorPuntos * Progreso.FactorPuntos * Modificadores.FactorPuntos)) * PowerUps.FactorPuntos;
             Puntos = Mathf.Max(0, Puntos + pts);
             return pts;
         }
@@ -361,7 +400,8 @@ namespace TallerInformatico
 
         public void CambiarUptime(float delta)
         {
-            if (!Jugando || EsTutorial || EsContrarreloj) return;
+            if (!Jugando || SinCinematica) return;   // en el tranquilo la sala tampoco se cae
+            if (delta < 0) delta *= Modificadores.FactorCaida;
             Uptime = Mathf.Clamp(Uptime + delta, 0f, 100f);
             if (Uptime <= 0f) { SalaCaida = true; Terminar(); }
         }
@@ -400,7 +440,7 @@ namespace TallerInformatico
             w.WriteValueSafe(Restante); w.WriteValueSafe(CuentaAtrasRestante); w.WriteValueSafe(duracion);
             w.WriteValueSafe(Puntos); w.WriteValueSafe(Uptime); w.WriteValueSafe(SalaCaida); w.WriteValueSafe((byte)EstrellasFinales);
             w.WriteValueSafe((byte)DificultadPartida); w.WriteValueSafe((byte)Racha); w.WriteValueSafe(TiempoNovedades);
-            w.WriteValueSafe((ushort)MejorSeguidas);
+            w.WriteValueSafe((ushort)MejorSeguidas); w.WriteValueSafe((byte)Modificadores.Activos); w.WriteValueSafe(diaReto);
             GestorAverias.Instancia.EscribirResumen(w, Fase == Estado.Fin);
         }
 
@@ -411,24 +451,24 @@ namespace TallerInformatico
             r.ReadValueSafe(out int puntos); r.ReadValueSafe(out float uptime); r.ReadValueSafe(out bool caida); r.ReadValueSafe(out byte estrellas);
             r.ReadValueSafe(out byte dif); r.ReadValueSafe(out byte racha); r.ReadValueSafe(out float novedades);
             r.ReadValueSafe(out ushort seguidas); MejorSeguidas = seguidas;
+            r.ReadValueSafe(out byte reglas); r.ReadValueSafe(out int dia); Modificadores.Activos = (Modificadores.M)reglas;
             GestorAverias.Instancia.LeerResumen(r);
             DificultadPartida = (Dificultad.Nivel)dif; Racha = racha; TiempoNovedades = novedades;
-            var n = NivelPorIndice(nivel);
+            var n = nivel == IndiceReto ? NivelReto(dia) : NivelPorIndice(nivel);
             if (n != NivelActual)
             {
                 NivelActual = n;
-                if (n) Mapas.Instancia?.Poner(EsContrarreloj);
-                if (n && GestorEnergia.Instancia && n.luz < 0.99f) GestorEnergia.Instancia.AjustarLuz(n.luz);
+                if (n) Mapas.Instancia?.Poner(EsReparto ? Mapas.Cual.Ciudad : EsContrarreloj ? Mapas.Cual.Circuito : Mapas.Cual.Taller);
+                if (n && GestorEnergia.Instancia && Modificadores.Luz(n) < 0.99f) GestorEnergia.Instancia.AjustarLuz(Modificadores.Luz(n));
             }
             var nueva = (Estado)fase;
             // se ha acabado un turno que hemos jugado: el dinero, las estrellas y el récord cuentan para todos, no solo para el anfitrión
             bool cobrar = nueva == Estado.Fin && (Fase == Estado.Jugando || Fase == Estado.CuentaAtras || Fase == Estado.Pausa);
-            if (nueva == Estado.Fin && Fase != Estado.Fin && (estrellas > 0 || EsTutorial || EsContrarreloj)) GestorSonido.Instancia?.TocarLocal(GestorSonido.Sonido.Mision);   // sin estrellas suena la cinemática
+            if (nueva == Estado.Fin && Fase != Estado.Fin && (estrellas > 0 || SinCinematica)) GestorSonido.Instancia?.TocarLocal(GestorSonido.Sonido.Mision);   // sin estrellas suena la cinemática
             Fase = nueva;
             if (Fase != Estado.Jugando && Fase != Estado.CuentaAtras) PausaLocal = false;
             Restante = restante; CuentaAtrasRestante = cuenta; Puntos = puntos; Uptime = uptime; SalaCaida = caida; EstrellasFinales = estrellas;
-            if (cobrar && EsContrarreloj) EsRecord = Progreso.GuardarContrarreloj(DificultadPartida, Aguantado, Puntos, EstrellasFinales);
-            else if (cobrar && NivelActual && !EsTutorial) EsRecord = Progreso.GuardarResultado(NivelActual.nombre, Puntos, EstrellasFinales);
+            if (cobrar) EsRecord = GuardarFin();
         }
     }
 }

@@ -48,9 +48,13 @@ namespace TallerInformatico
                                            : escalaBase * Mathf.Clamp(d / 6f, 0.25f, 1.1f);
             bool ver = cenital ? (!soloCerca || HayJugadorCerca()) : d < distanciaVisible;
             if (j && j.VistaDeCelebracion && soloCerca) ver = false;
+            if (PropHunt.Activo && DeEstacion) ver = false;   // el cartel delataría cuál es el mueble de verdad
             if (rs == null || rs.Length == 0 || hijos != transform.childCount) { rs = GetComponentsInChildren<Renderer>(true); hijos = transform.childCount; }   // (el contorno se añade después)
             foreach (var r in rs) if (r && r.enabled != ver) r.enabled = ver;
         }
+
+        bool? deEstacion;
+        bool DeEstacion => deEstacion ??= GetComponentInParent<Estacion>(true);
 
         bool cerca;
         bool HayJugadorCerca()

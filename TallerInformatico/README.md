@@ -36,6 +36,19 @@ Antes de abrir Unity, ejecuta `git lfs pull` desde la raíz para descargar los m
 - **Contrarreloj**: en su propio mapa, el circuito (`Editor/CreadorCircuito.cs`). Reparar suma segundos y cada caída los quita;
   medallas por el tiempo aguantado y un récord por dificultad (`Scripts/Juego/Contrarreloj.cs`). Los dos mapas van en la misma
   escena y `Scripts/Juego/Mapas.cs` enciende el que toca.
+- **Prop Hunt**: en el taller de siempre (`Scripts/Juego/PropHunt.cs`). 30 segundos para esconderse de mueble y 3 minutos de caza;
+  a quien pillan se pasa a cazar y señalar un mueble de verdad quita 5 segundos. Jugando solo se buscan cinco muñecos.
+- **Reparto loco**: la furgoneta del taller por una ciudad entera, contra el reloj (`Scripts/Juego/Reparto.cs`). Se recogen y entregan piezas
+  y se arreglan averías; cada una suma segundos y euros, y los derrapes, los saltos y pasar rozando el tráfico dan propina. De vez en cuando
+  se cae el centro de datos y hay que llevarle el servidor nuevo (`Scripts/Juego/CentroPatasArriba.cs`). Al final, carné de la D a la S.
+  Los trucos llenan el turbo y las letras del **modo loco**: ocho segundos con turbo sin fin y dinero doble (`Scripts/Juego/RepartoTrucos.cs`).
+  Por la calle hay seis potenciadores, un furgón de oro y la competencia, que roba pedidos y se le quitan a golpes (`Scripts/Juego/RepartoCalle.cs`).
+  Entre rondas, el garaje: mejoras, adornos, nivel de repartidor y tres retos siempre en marcha (`Scripts/Juego/RepartoGaraje.cs`).
+  Solo, a pantalla partida o en red, con lo ganado para todos. La ciudad se levanta por código (`Scripts/Ambiente/Ciudad*.cs`) y tiene
+  su material y sus rótulos en `Resources/Shaders`; los rótulos salen de `Arte/Ciudad/hazlo.py` y la música, de `Arte/Musica/TemasF.cs`.
+- **Más modos**: reto del día, turno infinito, turno relajado y una regla sorpresa por turno (`Scripts/Juego/Modificadores.cs`), con
+  las misiones de la semana y el nivel de técnico (`Scripts/Juego/Retos.cs`).
+- **Modo cine**: todas las cinemáticas, desde el menú (`Scripts/Juego/ModoCine.cs`).
 
 ## Multijugador
 
@@ -76,6 +89,8 @@ se une como segundo jugador.
 | Tab | Cambiar la pieza del carrito |
 | V | Primera / tercera persona |
 | Esc o P | Pausa |
+
+En **Reparto loco**: WASD conduce, Mayús derrapa, F es el turbo (y la llave en las averías), E el claxon y V cambia la cámara. En el aire, Mayús con A o D hace trompos. Al acabar, R repite y G abre el garaje.
 
 ## Cómo se juega
 

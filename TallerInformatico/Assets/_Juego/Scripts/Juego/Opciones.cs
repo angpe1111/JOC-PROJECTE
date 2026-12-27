@@ -10,6 +10,29 @@ namespace TallerInformatico
             get => PlayerPrefs.GetFloat("Taller.op.volumen", 0.8f);
             set { PlayerPrefs.SetFloat("Taller.op.volumen", Mathf.Clamp01(value)); AudioListener.volume = Mathf.Clamp01(value); }
         }
+        /// <summary>Con el portátil sin enchufar, 30 fotogramas: dura más y se calienta menos.</summary>
+        public static bool AhorrarBateria { get => PlayerPrefs.GetInt("Taller.op.bateria", 1) == 1; set { PlayerPrefs.SetInt("Taller.op.bateria", value ? 1 : 0); AplicarFps(); } }
+        static bool EnBateria { get; set; }
+        /// <summary>Lo mira RitmoGrafica cada pocos segundos: enchufar o desenchufar cambia el tope.</summary>
+        public static void MirarBateria()
+        {
+            bool b = SystemInfo.batteryStatus == BatteryStatus.Discharging;
+            if (b != EnBateria) { EnBateria = b; if (AhorrarBateria) AplicarFps(); }
+        }
+        /// <summary>Alarmas y pitidos de avería, aparte del resto de efectos.</summary>
+        public static float VolumenAlarmas { get => volAlarmas ??= PlayerPrefs.GetFloat("Taller.op.volalarmas", 1f); set { value = Mathf.Clamp01(value); if (volAlarmas == value) return; volAlarmas = value; PlayerPrefs.SetFloat("Taller.op.volalarmas", value); } }
+        static float? volAlarmas;
+        /// <summary>Escribe en pantalla los sonidos importantes, para quien no los oye.</summary>
+        public static bool Subtitulos { get => PlayerPrefs.GetInt("Taller.op.subtitulos", 0) == 1; set => PlayerPrefs.SetInt("Taller.op.subtitulos", value ? 1 : 0); }
+        /// <summary>Correr con una pulsación (otra para dejar de correr) en vez de mantener la tecla.</summary>
+        public static bool CorrerFijo { get => PlayerPrefs.GetInt("Taller.op.correrfijo", 0) == 1; set => PlayerPrefs.SetInt("Taller.op.correrfijo", value ? 1 : 0); }
+        /// <summary>Verde y rojo cambiados por azul y naranja.</summary>
+        public static bool Daltonico { get => daltonico ??= PlayerPrefs.GetInt("Taller.op.daltonico", 0) == 1; set { daltonico = value; PlayerPrefs.SetInt("Taller.op.daltonico", value ? 1 : 0); } }
+        static bool? daltonico;
+        /// <summary>Tamaño de lo que se ve durante el turno (los menús no cambian).</summary>
+        public static float TamHud { get => PlayerPrefs.GetFloat("Taller.op.tamhud", 1f); set => PlayerPrefs.SetFloat("Taller.op.tamhud", Mathf.Clamp(value, 0.8f, 1.2f)); }
+        /// <summary>Accesibilidad: la cámara no tiembla y no hay fogonazos.</summary>
+        public static bool SinSacudidas { get => PlayerPrefs.GetInt("Taller.op.sinsacudidas", 0) == 1; set => PlayerPrefs.SetInt("Taller.op.sinsacudidas", value ? 1 : 0); }
         public static float VolumenMusica
         {
             get => PlayerPrefs.GetFloat("Taller.op.musica", 0.5f);
@@ -140,13 +163,35 @@ namespace TallerInformatico
         {
             // Nunca sin freno: sin VSync ni límite, la CPU y la gráfica se ponían al 100 % hasta en el menú
             // para sacar fotogramas que la pantalla no puede enseñar.
-            int tope = FpsMaximo > 0 ? FpsMaximo : HzPantalla;
+            int tope = TopeFps;
+            if (CuidarGrafica && TopeAuto > 0) tope = Mathf.Min(tope, TopeAuto);
+            if (AhorrarBateria && EnBateria) tope = Mathf.Min(tope, 30);
             bool fondo = false;
 #if !UNITY_EDITOR
             fondo = !Application.isBatchMode && !Application.isFocused;   // en segundo plano sigue (por la red), pero despacio
 #endif
-            QualitySettings.vSyncCount = VSync && !fondo ? 1 : 0;
-            Application.targetFrameRate = fondo ? Mathf.Min(tope, FpsEnFondo) : VSync ? -1 : tope;
+            bool sincro = VSync && !fondo && (!CuidarGrafica || HzPantalla <= tope + 1);   // con un tope por debajo de la pantalla, manda el tope
+            QualitySettings.vSyncCount = sincro ? 1 : 0;
+            Application.targetFrameRate = fondo ? Mathf.Min(tope, FpsEnFondo) : sincro ? -1 : tope;
+        }
+        /// <summary>El límite pedido, antes de lo que recorte RitmoGrafica (en una integrada, 60 si no se ha elegido otro).</summary>
+        public static int TopeFps => FpsMaximo > 0 ? FpsMaximo : CuidarGrafica && EsGraficaIntegrada ? Mathf.Min(60, HzPantalla) : HzPantalla;
+        /// <summary>Tope de fotogramas que pone RitmoGrafica cuando ni bajando la resolución interna queda margen (0 = ninguno).</summary>
+        public static int TopeAuto { get; private set; }
+        /// <summary>Parte de la resolución interna que decide RitmoGrafica (1 = entera).</summary>
+        public static float EscalaAuto { get; private set; } = 1f;
+        public static void PonerRitmo(float escala, int tope) { EscalaAuto = escala; if (TopeAuto != tope) { TopeAuto = tope; AplicarFps(); } }
+
+        /// <summary>Que la gráfica no se quede clavada al 100 % jugando: baja sola la resolución interna y, si no basta, los fotogramas.</summary>
+        public static bool CuidarGrafica
+        {
+            get => PlayerPrefs.GetInt("Taller.op.cuidar", 1) == 1;
+            set
+            {
+                PlayerPrefs.SetInt("Taller.op.cuidar", value ? 1 : 0);
+                EscalaAuto = 1f; TopeAuto = 0;
+                QualitySettings.SetQualityLevel(Calidad, true); AplicarPreferenciasGraficas();
+            }
         }
         const int FpsEnFondo = 30;
         static int HzPantalla
@@ -163,7 +208,8 @@ namespace TallerInformatico
         static void AlCambiarFoco(bool _) => AplicarFps();
 
         /// <summary>Escala interna de renderizado 3D (0.5 a 1.0). Permite jugar en HD dentro de un monitor 2K sin buguear la ventana.</summary>
-        public static float Escala3D { get; private set; } = 1f;
+        public static float Escala3D => Mathf.Clamp(escalaBase * (CuidarGrafica ? EscalaAuto : 1f), 0.5f, 1f);
+        static float escalaBase = 1f;
 
         public static bool EsGraficaIntegrada =>
             SystemInfo.graphicsDeviceName != null &&
@@ -173,7 +219,7 @@ namespace TallerInformatico
         // Cambiar de perfil en Unity también cambia VSync y MSAA. Restaurar las
         // preferencias después de SetQualityLevel sin renegociar la resolución.
         public static bool PermiteMSAA => QualitySettings.GetQualityLevel() > 0 &&
-            !(EsGraficaIntegrada && Screen.height > 1100);
+            !(EsGraficaIntegrada && (Screen.height > 1100 || CuidarGrafica));
 
         static void AplicarPreferenciasGraficas()
         {
@@ -181,6 +227,15 @@ namespace TallerInformatico
             // cada luz puntual "por píxel" vuelve a dibujar todo lo que toca: en una integrada, solo una; las demás iluminan por vértices
             if (EsGraficaIntegrada) QualitySettings.pixelLightCount = Mathf.Min(QualitySettings.pixelLightCount, 1);
             QualitySettings.antiAliasing = PermiteMSAA ? Suavizado : 0;
+#if !UNITY_EDITOR
+            // las sombras de Ultra (cuatro pasadas a máxima resolución) son demasiado para una integrada. En el editor no: se guardaría en el proyecto
+            if (EsGraficaIntegrada && CuidarGrafica)
+            {
+                QualitySettings.shadowCascades = Mathf.Min(QualitySettings.shadowCascades, 2);
+                QualitySettings.shadowDistance = Mathf.Min(QualitySettings.shadowDistance, 28f);
+                if (QualitySettings.shadowResolution > ShadowResolution.Medium) QualitySettings.shadowResolution = ShadowResolution.Medium;
+            }
+#endif
         }
 
         public static void AplicarPantalla(bool forzar = true)
@@ -196,14 +251,14 @@ namespace TallerInformatico
                 // Si el usuario elige una resolución menor (ej. 1080p o 720p) en un monitor 2K en Sin bordes,
                 // NO cambiamos el tamaño de la ventana (que en Linux/Hyprland rompe el viewport): escalamos el 3D internamente.
                 if (AnchoPantalla > 0 && AltoPantalla > 0 && AltoPantalla < Screen.height)
-                    Escala3D = Mathf.Clamp((float)AltoPantalla / Screen.height, 0.5f, 1f);
+                    escalaBase = Mathf.Clamp((float)AltoPantalla / Screen.height, 0.5f, 1f);
                 else if (AnchoPantalla <= 0 && EsGraficaIntegrada && Screen.height > 1100)
-                    Escala3D = 0.67f;   // ~960p interno muy fluido con interfaz nativa 2K
+                    escalaBase = 0.67f;   // ~960p interno muy fluido con interfaz nativa 2K
                 else
-                    Escala3D = 1f;
+                    escalaBase = 1f;
                 return;
             }
-            Escala3D = 1f;
+            escalaBase = 1f;
             var r = ResolucionActual;
             if (r.x >= 640 && r.y >= 480)
                 Screen.SetResolution(r.x, r.y, modo);

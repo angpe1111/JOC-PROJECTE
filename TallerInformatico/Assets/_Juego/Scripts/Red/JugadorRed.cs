@@ -19,6 +19,8 @@ namespace TallerInformatico
         public readonly NetworkVariable<byte> personaje = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         /// <summary>Baile que está haciendo (0 = ninguno).</summary>
         public readonly NetworkVariable<byte> baile = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        /// <summary>En la sala: «estoy listo».</summary>
+        public readonly NetworkVariable<bool> listo = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         /// <summary>Color del jugador (índice en ColorJugador.Colores), para distinguirlo de los demás.</summary>
         public readonly NetworkVariable<byte> color = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         /// <summary>Mejoras de la tienda de este jugador (Progreso.MejorasJuntas): valen para toda la partida.</summary>
@@ -31,6 +33,7 @@ namespace TallerInformatico
         public readonly NetworkVariable<int> statPiezas = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<int> statFuegos = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<int> statPases = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<int> statPiezazos = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<float> statMetros = new NetworkVariable<float>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         public readonly NetworkVariable<int> trabajandoEn = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
@@ -181,6 +184,7 @@ namespace TallerInformatico
                 if (statPiezas.Value != jugador.StatPiezas) statPiezas.Value = jugador.StatPiezas;
                 if (statFuegos.Value != jugador.StatFuegos) statFuegos.Value = jugador.StatFuegos;
                 if (statPases.Value != jugador.StatPases) statPases.Value = jugador.StatPases;
+                if (statPiezazos.Value != jugador.StatPiezazos) statPiezazos.Value = jugador.StatPiezazos;
             }
             if (IsOwner)
             {
@@ -194,7 +198,7 @@ namespace TallerInformatico
             {
                 jugador.PonerPitch(pitch.Value);
                 // el número de los nombres repetidos puede cambiar cuando entra o sale alguien
-                if (etiqueta && Time.frameCount % 30 == 0) PonerNombre();
+                if (etiqueta && Time.frameCount % 30 == 0) { PonerNombre(); bool f = Reparto.Activo; etiqueta.transform.localPosition = new Vector3(0, f ? 3.75f : 2.0f, 0); etiqueta.characterSize = f ? 0.13f : 0.05f; if (titulo) { titulo.transform.localPosition = new Vector3(0, f ? 3.4f : 1.88f, 0); titulo.characterSize = f ? 0.085f : 0.034f; } }   // con la furgoneta, por encima del techo
             }
         }
 
@@ -219,6 +223,10 @@ namespace TallerInformatico
         /// <summary>Se ha tropezado (lo decide el anfitrión): el dueño se queda quieto un momento.</summary>
         [Rpc(SendTo.Owner)]
         public void AturdirRpc(float segundos) { jugador.Aturdir(segundos); }
+
+        /// <summary>Le han dado en la cabeza con una pieza (lo decide el anfitrión): se cae al suelo en todos los ordenadores.</summary>
+        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
+        public void TumbarRpc(float rumbo, float segundos) { jugador.CaerAlSuelo(rumbo, segundos); }
 
         /// <summary>Café, bebida energética o subidón de Albert (lo decide el anfitrión): el dueño va más rápido.</summary>
         [Rpc(SendTo.Owner)]

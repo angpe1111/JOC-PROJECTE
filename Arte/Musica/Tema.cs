@@ -16,6 +16,8 @@ public sealed class Tema
     /// Retoques sobre la mezcla entera, antes del masterizado (frenazos de cinta, cortes...).
     public Action<Grupo> AlFinal;
     public string Informe = "";
+    /// Pista con entrada: se corta en el pulso «Fin» y la vuelta empieza en «VuelveA». Lo que sobra detrás solo está para que las colas no caigan al principio.
+    public double Fin = 0, VuelveA = 0;
 
     /// fotogramas: los que dura la animación, a 30 por segundo. vueltas: las que caben en la pista.
     public Tema(string clip, int fotogramas, int vueltas, double pulsosPorVuelta, int semilla)
@@ -194,7 +196,12 @@ public sealed class Tema
         for (int v = 0; v < 6; v++) { double f = Meta - Medir.Lufs(mix.L, mix.R); if (v > 0 && Abs(f) < 0.15) break; mix.Sube(Min(f, 6)); baja = Min(baja, Techo(mix, Dsp.Db(-1.2))); if (baja < -7) break; }
         Informe = $"{Clip,-17} {N / (double)Dsp.SR,6:0.00} s {60 * Dsp.SR / Ppb,6:0.0} ppm {Medir.Lufs(mix.L, mix.R),6:0.0} LUFS  pico {Dsp.EnDb(mix.Pico()),5:0.0}  techo {baja,5:0.0}  bandas "
             + string.Join(" ", Medir.Bandas(mix.L, mix.R).Select(b => $"{b,5:0.0}")) + "\n      " + string.Join(" · ", info);
-        return (mix.L, mix.R);
+        if (Fin <= 0) return (mix.L, mix.R);
+        // el último suspiro se funde con lo que suena justo antes de la vuelta: así la costura es la misma muestra
+        int n = (int)Round(Fin * Ppb), v0 = (int)Round(VuelveA * Ppb), fu = VuelveA > 0 ? (int)(0.09 * Dsp.SR) : 0; var L = new float[n]; var R = new float[n]; Array.Copy(mix.L, L, n); Array.Copy(mix.R, R, n);
+        for (int i = 0; i < fu; i++) { double k = (i + 1.0) / fu, a = Cos(k * PI / 2), b = Sin(k * PI / 2); a *= a; b *= b; L[n - fu + i] = (float)(L[n - fu + i] * a + mix.L[v0 - fu + i] * b); R[n - fu + i] = (float)(R[n - fu + i] * a + mix.R[v0 - fu + i] * b); }
+        if (VuelveA <= 0) for (int i = 0; i < Dsp.SR / 2; i++) { float k = i / (Dsp.SR / 2f); L[n - 1 - i] *= k; R[n - 1 - i] *= k; }
+        return (L, R);
     }
     /// Para ver en qué se va el tiempo.
     public static Action<string> Traza;

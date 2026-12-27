@@ -35,7 +35,8 @@ namespace TallerInformatico
             bool probador = EnElProbador(out int baile, out var anim);
             if (AudioListener.pause && !probador && !fuente.ignoreListenerPause) return;   // en pausa se queda donde está
             float nivel = 1, lado = 0, dt = Time.unscaledDeltaTime;
-            if (!probador) { quien = Elegir(ref nivel, ref lado); baile = quien ? quien.Baile : 0; anim = quien ? quien.animator : null; }
+            if (!probador && RecursosRumanos.ConHimno) { quien = null; baile = 0; anim = null; }
+            else if (!probador) { quien = Elegir(ref nivel, ref lado); baile = quien ? quien.Baile : 0; anim = quien ? quien.animator : null; }
             float volumen = Opciones.VolumenBailes * Fuerza;
 
             if (baile != suena)

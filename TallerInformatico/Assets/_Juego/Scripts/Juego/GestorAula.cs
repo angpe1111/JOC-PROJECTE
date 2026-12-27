@@ -265,7 +265,7 @@ namespace TallerInformatico
         bool acabado;
         void AlAcabar(GestorPartida gp)
         {
-            if (acabado || gp.EsTutorial || gp.EsContrarreloj) return;
+            if (acabado || gp.EsTutorial || gp.EsContrarreloj || gp.EsPropHunt || gp.EsReparto) return;
             acabado = true;
             if (!gp.SalaCaida && !algunaCaida && Red.Simula) Red.DifundirLogro(Logros.Id.SinCaidas);   // para todo el equipo: solo el anfitrión sabe si se ha caído algo
             if (gp.EstrellasFinales >= 3) Logros.Conseguir(Logros.Id.TresEstrellas);

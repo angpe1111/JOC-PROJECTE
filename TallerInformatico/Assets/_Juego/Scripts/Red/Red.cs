@@ -27,7 +27,7 @@ namespace TallerInformatico
     /// De la foto solo viaja lo que ha cambiado desde la anterior (FotoCorta).
     /// Los avisos y los sonidos van aparte, como mensajes sueltos.
     /// </summary>
-    public class Red : MonoBehaviour
+    public partial class Red : MonoBehaviour
     {
         public const ushort Puerto = 7777;
         public const int MaxJugadores = 6;
@@ -35,9 +35,9 @@ namespace TallerInformatico
         // la foto corta va aparte: quien la entiende lo dice al entrar, y a las versiones de antes se les sigue mandando la entera
         const string MsgCorta = "Taller.FotoCorta", MsgEntiendo = "Taller.EntiendoCorta";
         const float CadaFoto = 1f / 15f;
-        const byte VersionFoto = 9;   // 9: pasivas nuevas; 8: mejoras y cosméticos de cada jugador; 7: jefe final y piezas nuevas; 6: power-ups; 5: averías para dos y resumen del turno; 4: sucesos (hora punta, VIP, ciberataque); 3: dificultad, racha, novedades, papeles y pizarra
+        const byte VersionFoto = 12;   // 12: potenciadores, camiones y garaje del reparto; 9: pasivas nuevas; 8: mejoras y cosméticos de cada jugador; 7: jefe final y piezas nuevas; 6: power-ups; 5: averías para dos y resumen del turno; 4: sucesos (hora punta, VIP, ciberataque); 3: dificultad, racha, novedades, papeles y pizarra
 
-        public enum Accion : byte { Pulsar, SoltarSuelo, DejarCarrito, CambiarSeleccion, Vendedor, Contratar, Habilidad, Beber, Marcar, SaltarPaso }
+        public enum Accion : byte { Pulsar, SoltarSuelo, DejarCarrito, CambiarSeleccion, Vendedor, Contratar, Habilidad, Beber, Marcar, SaltarPaso, Disfraz, Quieto, Silbar, Cazar, Lanzar, Propina, Llave, Bocina, Estado, Garaje, Capsula, Loco, Golpazo, Embiste }
         enum TipoDinamico : byte { EnSuelo, Carrito, Charco, Cable, Cliente }
 
         public static Red Instancia { get; private set; }
@@ -137,6 +137,7 @@ namespace TallerInformatico
                 NM.NetworkConfig.ConnectionData = Huella();
                 NM.GetComponent<UnityTransport>().SetRelayServerData(datos);
                 CodigoSala = codigo;
+                if (!crear) Recordar(codigo, null);
                 if (!(crear ? NM.StartHost() : NM.StartClient()))
                 {
                     UltimoError = "No se pudo iniciar la conexión online.";
@@ -234,6 +235,7 @@ namespace TallerInformatico
             CodigoSala = null;
             NM.GetComponent<UnityTransport>().SetConnectionData(ip, Puerto);
             if (!NM.StartClient()) { UltimoError = "No se ha podido conectar"; return false; }
+            Recordar(null, ip);
             Registrar();
             QuitarJugadorSolo();
             return true;
@@ -261,7 +263,7 @@ namespace TallerInformatico
         static string Traducir(string motivo)
         {
             if (string.IsNullOrEmpty(motivo)) return "Se ha perdido la conexión con el anfitrión";
-            if (motivo.StartsWith(MotivoLlena) || motivo.StartsWith(MotivoVersion)) return motivo;
+            if (motivo == MotivoEchado || motivo.StartsWith(MotivoLlena) || motivo.StartsWith(MotivoVersion)) return motivo;
             var m = motivo.ToLowerInvariant();
             if (m.Contains("host") && m.Contains("shut")) return "El anfitrión ha cerrado la partida";
             if (m.Contains("failed to connect") || m.Contains("timed out") || m.Contains("timeout") || m.Contains("unable to connect"))
@@ -317,7 +319,7 @@ namespace TallerInformatico
             bool vale = !llena && !otraVersion;
             res.Approved = vale;
             res.CreatePlayerObject = vale;
-            res.Reason = llena ? $"{MotivoLlena} (máximo {MaxJugadores})" : otraVersion ? MotivoVersion : null;
+            res.Reason = llena ? $"{MotivoLlena} (máximo {MaxJugadores})" : otraVersion ? $"{MotivoVersion} (aquí se juega a la {Application.version})" : null;
             res.Position = SitioLibre(n);
             res.Rotation = Quaternion.identity;
             res.Pending = false;
@@ -456,6 +458,13 @@ namespace TallerInformatico
             return false;
         }
 
+        /// <summary>Un aviso para todos, lo haya provocado quien lo haya provocado.</summary>
+        public static void AvisarATodos(string texto)
+        {
+            GestorPartida.Instancia?.AvisoLocal(texto);
+            if (HayOtros) foreach (var id in Clientes()) Instancia.MandarAviso(id, texto);
+        }
+
         void MandarAviso(ulong id, string texto)
         {
             // el mismo aviso repetido cada fotograma (p. ej. "Necesitas la fregona") se manda como mucho dos veces por segundo
@@ -551,10 +560,13 @@ namespace TallerInformatico
                         break;
                     case Accion.SoltarSuelo: j.EjecutarSoltarAlSuelo(); break;
                     case Accion.DejarCarrito: j.EjecutarDejarCarrito(); break;
+                    case Accion.Lanzar: j.EjecutarLanzar(objetivo); break;
                     case Accion.CambiarSeleccion: j.EjecutarCambiarSeleccion(); break;
                     case Accion.Habilidad: j.EjecutarHabilidad(); break;
                     case Accion.Beber: j.EjecutarBeber(); break;
                     case Accion.Marcar: j.EjecutarMarcar(Resolver(objetivo)); break;
+                    case Accion.Disfraz: case Accion.Quieto: case Accion.Silbar: case Accion.Cazar: if (PropHunt.Instancia) PropHunt.Instancia.Ejecutar(j, a, objetivo); break;
+                    case Accion.Propina: case Accion.Llave: case Accion.Bocina: case Accion.Estado: case Accion.Garaje: case Accion.Capsula: case Accion.Loco: case Accion.Golpazo: case Accion.Embiste: if (Reparto.Instancia) Reparto.Instancia.Ejecutar(j, a, objetivo); break;
                     case Accion.SaltarPaso: if (Tutorial.Instancia) Tutorial.Instancia.Saltar(j); break;
                     case Accion.Vendedor:
                         var pv = PuestoVendedor.Instancia;

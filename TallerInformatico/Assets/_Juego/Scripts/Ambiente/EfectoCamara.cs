@@ -3,6 +3,28 @@ using UnityEngine;
 namespace TallerInformatico
 {
     /// <summary>
+    /// Lo que las cinemáticas le piden a la cámara: foco, rayos de luz, golpe, grano y color. Con Activa a falso no cuesta nada.
+    /// El desenfoque necesita la profundidad, así que solo va en calidad alta (donde ya se calcula) y nunca en gráficas integradas.
+    /// </summary>
+    public static class Lente
+    {
+        public static bool Activa;
+        /// <summary>Distancia nítida (m) y cuánto se desenfoca lo demás (0 = nada, 0,03 = mucho).</summary>
+        public static float Enfoque, Apertura;
+        /// <summary>De dónde salen los rayos (punto del mundo), con qué fuerza y de qué color.</summary>
+        public static Vector3 Sol; public static float Rayos; public static Color ColorRayos;
+        public static float Radial, Grano, Exposicion, Saturacion, Vineta;
+        public static Color Sombras, Luces;
+
+        public static void Quitar()
+        {
+            Activa = false; Enfoque = 3; Apertura = Rayos = Radial = Grano = Vineta = 0; Exposicion = Saturacion = 1;
+            ColorRayos = Color.white; Sombras = Luces = Color.clear;
+        }
+        static Lente() => Quitar();
+    }
+
+    /// <summary>
     /// Postproceso propio (Built-in): SSAO (sombras de contacto), brillo suavizado en lo luminoso
     /// (LED, pantallas, fuego), nitidez adaptativa, color cálido-frío, curva de tono ACES y viñeta.
     /// En un apagón todo se enfría; si la sala va mal, la viñeta late en rojo.
@@ -151,12 +173,13 @@ namespace TallerInformatico
             int q = QualitySettings.GetQualityLevel();
             // estado de la sala: apagón y uptime bajo
             var ge = GestorEnergia.Instancia; var gp = GestorPartida.Instancia;
-            apagonSuave = Mathf.MoveTowards(apagonSuave, ge && ge.Apagon ? 1f : 0f, Time.unscaledDeltaTime * 1.5f);
+            bool cine = Lente.Activa;
+            apagonSuave = Mathf.MoveTowards(apagonSuave, ge && ge.Apagon && !cine ? 1f : 0f, Time.unscaledDeltaTime * (cine ? 8f : 1.5f));
             float peligro = gp && gp.Jugando ? Mathf.InverseLerp(45f, 15f, gp.Uptime) : 0f;
             pulso = peligro * (0.12f + 0.1f * Mathf.Sin(Time.unscaledTime * 5f));
 
             mat.SetFloat("_Umbral", umbral);
-            mat.SetFloat("_Suavizar", QualitySettings.antiAliasing > 0 ? (q == 5 ? 0.78f : q == 4 ? 0.38f : 0f) : 0f);
+            mat.SetFloat("_Suavizar", Opciones.Suavizado > 0 ? (q == 5 ? 0.78f : q == 4 ? 0.38f : 0f) : 0f);
             mat.SetFloat("_DetalleAO", q == 5 ? 1f : 0f);
             mat.SetFloat("_Rodilla", Mathf.Max(0.05f, umbral * 0.5f));
             mat.SetFloat("_Intensidad", intensidad * (q == 1 ? 0.45f : q == 2 ? 0.65f : q == 3 ? 0.8f : q == 4 ? 0.92f : 1f) * (1f + apagonSuave * 0.65f));
@@ -164,12 +187,12 @@ namespace TallerInformatico
             mat.SetFloat("_RadioAO", radioAO * (q == 5 ? 1.25f : 1f));
             mat.SetFloat("_Nitidez", q >= 2 ? Mathf.Max(0.12f + (q - 2) * 0.08f, nitidez) : 0f);
             mat.SetFloat("_Aberracion", Mathf.Clamp01(pulso * 1.8f + apagonSuave * 0.25f));
-            mat.SetFloat("_Exposicion", exposicion * Mathf.Lerp(1.19f, 0.84f, apagonSuave));
+            mat.SetFloat("_Exposicion", exposicion * Mathf.Lerp(1.19f, 0.84f, apagonSuave) * (cine ? Lente.Exposicion : 1f));
             mat.SetFloat("_Contraste", contraste);
-            mat.SetFloat("_Saturacion", Mathf.Lerp(saturacion * 1.08f, 0.72f, apagonSuave));
-            mat.SetColor("_Sombras", Color.Lerp(sombras, new Color(-0.08f, 0.0f, 0.18f), apagonSuave));
-            mat.SetColor("_Luces", luces);
-            mat.SetFloat("_Vineta", Mathf.Lerp(vineta * 0.73f, 0.68f, apagonSuave));
+            mat.SetFloat("_Saturacion", Mathf.Lerp(saturacion * 1.08f, 0.72f, apagonSuave) * (cine ? Lente.Saturacion : 1f));
+            mat.SetColor("_Sombras", Color.Lerp(sombras, new Color(-0.08f, 0.0f, 0.18f), apagonSuave) + (cine ? Lente.Sombras : Color.clear));
+            mat.SetColor("_Luces", luces + (cine ? Lente.Luces : Color.clear));
+            mat.SetFloat("_Vineta", Mathf.Lerp(vineta * 0.73f, 0.68f, apagonSuave) + (cine ? Lente.Vineta : 0f));
             mat.SetColor("_ColorVineta", colorVineta);
             mat.SetFloat("_Pulso", pulso);
 
@@ -213,12 +236,43 @@ namespace TallerInformatico
                 mat.SetTexture("_AO", aoBlur);
             }
 
+            // 2 bis) lo de las cinemáticas
+            RenderTexture foco1 = null, foco2 = null;
+            float apertura = cine && usarAO ? Lente.Apertura : 0f, rayos = cine && q > 0 ? Lente.Rayos : 0f;
+            mat.SetFloat("_Apertura", apertura);
+            mat.SetFloat("_Radial", cine ? Lente.Radial : 0f);
+            mat.SetFloat("_Grano", cine ? Lente.Grano : 0f);
+            if (cine)
+            {
+                mat.SetFloat("_Enfoque", Mathf.Max(0.15f, Lente.Enfoque));
+                mat.SetFloat("_Reloj", Mathf.Floor(Time.unscaledTime * 24f) % 97f * 13f);
+                mat.SetVector("_Golpe", new Vector4(0.5f, 0.52f));
+                var sol = cam.WorldToViewportPoint(Lente.Sol);
+                if (sol.z <= 0.05f) rayos = 0;   // detrás de la cámara no hay rayos
+                mat.SetVector("_Sol", new Vector4(sol.x, src.texelSize.y < 0 ? 1 - sol.y : sol.y));
+                mat.SetColor("_SolColor", Lente.ColorRayos);
+            }
+            mat.SetFloat("_Rayos", rayos);
+            if (apertura > 0)
+            {
+                var ff = SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGBHalf) ? RenderTextureFormat.ARGBHalf : src.format;
+                int fw = Mathf.Max(src.width / (altaRes ? 3 : 2), 64), fh = Mathf.Max(src.height / (altaRes ? 3 : 2), 64);
+                foco1 = RenderTexture.GetTemporary(fw, fh, 0, ff); foco2 = RenderTexture.GetTemporary(fw, fh, 0, ff);
+                foco1.filterMode = foco2.filterMode = FilterMode.Bilinear;
+                Graphics.Blit(src, foco1, mat, 6);
+                Graphics.Blit(foco1, foco2, mat, 7);
+                Graphics.Blit(foco2, foco1, mat, 8);
+                mat.SetTexture("_Desenfoque", foco1);
+            }
+
             // 3) Composición final (escala suavemente a la resolución nativa de pantalla si rt3D está activo)
             Graphics.Blit(src, destinoFinal, mat, 5);
 
             for (int i = 0; i < n; i++) { RenderTexture.ReleaseTemporary(cadena[i]); cadena[i] = null; }
             if (aoRaw) RenderTexture.ReleaseTemporary(aoRaw);
             if (aoBlur) RenderTexture.ReleaseTemporary(aoBlur);
+            if (foco1) RenderTexture.ReleaseTemporary(foco1);
+            if (foco2) RenderTexture.ReleaseTemporary(foco2);
         }
     }
 }

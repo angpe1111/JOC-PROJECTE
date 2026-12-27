@@ -96,7 +96,7 @@ namespace TallerInformatico
         void Update()
         {
             var gp = GestorPartida.Instancia;
-            if (!gp || !gp.Jugando || !Red.Simula || gp.EsTutorial) return;   // en el tutorial ni se cae la sala ni se extiende el fuego
+            if (!gp || !gp.Jugando || !Red.Simula || gp.EsTutorial || gp.EsPropHunt || gp.EsReparto) return;   // en el tutorial ni se cae la sala ni se extiende el fuego
 
             int peso = 0;   // (bucles sin LINQ: esto corre en cada fotograma y creaba basura)
             for (int i = 0; i < Equipos.Count; i++)

@@ -157,10 +157,13 @@ namespace TallerInformatico
 
         public static bool Tiene(string s) { foreach (var c in s) if (c >= '؀' && c <= 'ۿ') return true; return false; }
 
+        /// <summary>¿Queda alguna letra por unir? Un texto que ya ha pasado por aquí solo conserva sus tildes y signos, y no hay que darle la vuelta otra vez.</summary>
+        static bool SinUnir(string s) { foreach (var c in s) if (c != 'ـ' && EsLetra(c)) return true; return false; }
+
         /// <summary>Formas unidas y orden visual, línea a línea.</summary>
         public static string Mostrar(string s)
         {
-            if (string.IsNullOrEmpty(s) || !Tiene(s)) return s;
+            if (string.IsNullOrEmpty(s) || !Tiene(s) || !SinUnir(s)) return s;
             var lineas = s.Split('\n');
             for (int i = 0; i < lineas.Length; i++) lineas[i] = Ordenar(Unir(lineas[i]));
             return string.Join("\n", lineas);

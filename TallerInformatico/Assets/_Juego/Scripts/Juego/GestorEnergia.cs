@@ -116,11 +116,12 @@ namespace TallerInformatico
         {
             if (luzPrincipal && !luzGuardada) { luzNormal = luzPrincipal.color; luzGuardada = true; }
             tinteLuz = luz; tinteAmbiente = ambiente;
-            if (luzPrincipal) luzPrincipal.color = luzNormal * tinteLuz;
+            if (luzPrincipal && !Ciudad.Dentro) luzPrincipal.color = luzNormal * tinteLuz;
             Ambientar(Apagon);
         }
         void Ambientar(bool apagon)
         {
+            if (Ciudad.Dentro) return;
             float k = apagon ? 0.25f : 1f;
             RenderSettings.ambientLight = ambienteNormal * tinteAmbiente * k;
             RenderSettings.ambientEquatorColor = ecuadorNormal * tinteAmbiente * k;

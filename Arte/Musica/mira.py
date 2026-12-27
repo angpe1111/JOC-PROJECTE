@@ -3,7 +3,7 @@ import sys, os, glob, wave
 import numpy as np
 from PIL import Image, ImageDraw
 aqui = os.path.dirname(os.path.abspath(__file__)); os.makedirs(os.path.join(aqui, "dibujos"), exist_ok=True)
-FOT = dict(Baile_Pantallazo=(3, 10), Baile_Reiniciar=(3, 9), Baile_Pollo=(4, 8), Baile_Gusano=(8, 2), Baile_Robot=(4, 8), Baile_Giro=(4, 8), Saludar=(8, 4), Celebrar=(4, 8), Baile_67=(8, 4), Baile_Caballito=(4, 8), Baile_Rebote=(8, 4), Baile_Lunar=(4, 8), Baile_Cosaco=(4, 8), Baile_Onda=(4, 8), Baile_Tornillo=(6, 8), Baile_Flamenco=(4, 8), Baile_Sardana=(4, 8), Baile_DJ=(4, 8))
+FOT = dict(Baile_Pantallazo=(3, 10), Baile_Reiniciar=(3, 9), Baile_Pollo=(4, 8), Baile_Gusano=(8, 2), Baile_Robot=(4, 8), Baile_Giro=(4, 8), Saludar=(8, 4), Celebrar=(4, 8), Baile_67=(8, 4), Baile_Caballito=(4, 8), Baile_Rebote=(8, 4), Baile_Lunar=(4, 8), Baile_Cosaco=(4, 8), Baile_Onda=(4, 8), Baile_Tornillo=(6, 8), Baile_Flamenco=(4, 8), Baile_Sardana=(4, 8), Baile_DJ=(4, 8), Paseo=(1, 10.3226), Victoria=(1, 64), Reparto=(1, 232), RepartoFin=(1, 25.17))
 
 def lee(r):
     w = wave.open(r); n = w.getnframes(); b = np.frombuffer(w.readframes(n), np.uint8).reshape(-1, 3).astype(np.int32)

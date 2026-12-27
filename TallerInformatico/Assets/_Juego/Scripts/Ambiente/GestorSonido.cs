@@ -11,7 +11,8 @@ namespace TallerInformatico
     public class GestorSonido : MonoBehaviour
     {
         public static GestorSonido Instancia { get; private set; }
-        public enum Sonido { Coger, Pitido, Averia, Alarma, Reparado, Error, Gota, Telefono, Apagon, Mision, Golpe, Paso, Cuac, Cadena, Impresora, Cafe, Logro, AvCable, AvEnergia, AvCalor, AvVirus, AvRed, AvDesconocida, Marca, Motor, MarchaAtras, Persiana, Portazo, Frenazo, Bocina, PowerCae, PowerUp, PowerFin, Derrota, Clonc, Madera, Chispa }
+        public enum Sonido { Coger, Pitido, Averia, Alarma, Reparado, Error, Gota, Telefono, Apagon, Mision, Golpe, Paso, Cuac, Cadena, Impresora, Cafe, Logro, AvCable, AvEnergia, AvCalor, AvVirus, AvRed, AvDesconocida, Marca, Motor, MarchaAtras, Persiana, Portazo, Frenazo, Bocina, PowerCae, PowerUp, PowerFin, Derrota, Clonc, Madera, Chispa,
+            Zas, Bum, Caminata, Tension, Foto, Trueno, Lluvia, Trombon, Pisada }   // los de las cinemáticas (solo suenan en cada ordenador)
 
         [Range(0, 1)] public float volumenEfectos = 0.6f;
         [Range(0, 1)] public float volumenMusica = 0.18f;
@@ -105,7 +106,7 @@ namespace TallerInformatico
             if (!zumbido) return;   // aún no ha empezado: lo hará Start
             foreach (var z in zumbidos) if (z) Destroy(z);
             zumbidos.Clear();
-            foreach (var p in Mapas.EnCircuito ? Mapas.Instancia.zumbidoCircuito : puntosZumbido)
+            if (!Mapas.EnCiudad) foreach (var p in Mapas.EnCircuito ? Mapas.Instancia.zumbidoCircuito : puntosZumbido)
             {
                 var go = new GameObject("Zumbido racks");
                 go.transform.SetParent(transform, false);
@@ -135,13 +136,13 @@ namespace TallerInformatico
             var gp = GestorPartida.Instancia;
             if (!gp) return;
             // la música se acelera en el último minuto y se apaga en los menús
-            float aprieta = gp.EsContrarreloj ? 30f : 60f;   // en el contrarreloj casi siempre queda menos de un minuto
+            float aprieta = gp.EsContrarreloj ? 30f : gp.EsReparto ? 0.01f : 60f;   // en el contrarreloj casi siempre queda menos de un minuto
             float final_ = gp.Jugando || gp.EnPausa && gp.Restante > 0 ? Mathf.Clamp01((aprieta - gp.Restante) / aprieta) : 0;   // 0 cuando queda un minuto, 1 al acabar
             bool ultimo60 = gp.Jugando && gp.Restante < aprieta;
             musica.pitch = prisa.pitch = ultimo60 ? Mathf.Lerp(1.08f, 1.36f, final_) : 1f;
-            musica.volume = Opciones.VolumenMusica * 0.36f * (gp.Jugando ? 1f : 0.6f) * MusicaBailes.Fondo;
+            musica.volume = Opciones.VolumenMusica * 0.36f * (gp.Jugando ? 1f : 0.6f) * MusicaBailes.Fondo * RecursosRumanos.Musica * MusicaReparto.Fondo;
             nivelPrisa = Mathf.MoveTowards(nivelPrisa, ultimo60 ? Opciones.VolumenMusica * Mathf.Lerp(0.14f, 0.42f, final_) : 0, Time.unscaledDeltaTime * 0.3f);
-            prisa.volume = nivelPrisa * MusicaBailes.Fondo;
+            prisa.volume = nivelPrisa * MusicaBailes.Fondo * MusicaReparto.Fondo;
             volumenEfectos = Opciones.VolumenEfectos * 0.75f;
             musica.ignoreListenerPause = prisa.ignoreListenerPause = gp.Fase == GestorPartida.Estado.Pausa;
         }
@@ -160,12 +161,144 @@ namespace TallerInformatico
 
         public void TocarLocal(Sonido s, Vector3? donde = null)
         {
-            if (!clips.TryGetValue(s, out var c)) return;
+            if (!clips.TryGetValue(s, out var c) && !(c = DeCine(s))) return;
             if (s != Sonido.Paso && ultimo.TryGetValue(s, out var t) && Time.unscaledTime - t < 0.12f) return;
             if (s == Sonido.Paso && donde.HasValue) { AudioSource.PlayClipAtPoint(c, donde.Value, volumenEfectos * 0.35f); return; }
             ultimo[s] = Time.unscaledTime;
-            if (donde.HasValue) AudioSource.PlayClipAtPoint(c, donde.Value, volumenEfectos);
-            else sonidoUI.PlayOneShot(c, volumenEfectos);
+            string dice = Subtitulo(s);
+            if (dice != null) { Subtitulado = dice; SubtituloDonde = donde; SubtituloHasta = Time.unscaledTime + 2.2f; }
+            float v = volumenEfectos * (EsAlarma(s) ? Opciones.VolumenAlarmas : 1f);
+            if (donde.HasValue) AudioSource.PlayClipAtPoint(c, donde.Value, v);
+            else sonidoUI.PlayOneShot(c, v);
+        }
+
+        AudioSource notas; static readonly int[] escalon = { 0, 2, 4, 7, 9 };
+        /// <summary>El mismo sonido subiendo por la escala: cada truco seguido suena más agudo que el anterior.</summary>
+        public void TocarNota(Sonido s, int grado)
+        {
+            if (!clips.TryGetValue(s, out var c)) return; if (!notas) { notas = gameObject.AddComponent<AudioSource>(); notas.playOnAwake = false; notas.spatialBlend = 0; } grado = Mathf.Clamp(grado, 0, 9); notas.pitch = Mathf.Pow(2, (escalon[grado % 5] + 12 * (grado / 5)) / 12f) * 0.72f; notas.PlayOneShot(c, volumenEfectos * 0.8f);
+        }
+
+        // ------------------------------------------------------------------ subtítulos y alarmas
+        public static string Subtitulado { get; private set; }
+        public static Vector3? SubtituloDonde { get; private set; }
+        public static float SubtituloHasta { get; private set; }
+        static bool EsAlarma(Sonido s) => s == Sonido.Alarma || s == Sonido.Averia || s >= Sonido.AvCable && s <= Sonido.AvDesconocida;
+        static string Subtitulo(Sonido s)
+        {
+            switch (s)
+            {
+                case Sonido.Alarma: return "Suena la alarma";
+                case Sonido.Averia: case Sonido.AvDesconocida: return "Pitido de avería";
+                case Sonido.AvCable: return "Un cable se suelta";
+                case Sonido.AvEnergia: return "Chispazo eléctrico";
+                case Sonido.AvCalor: return "Un equipo se recalienta";
+                case Sonido.AvVirus: return "Suena un virus";
+                case Sonido.AvRed: return "La red falla";
+                case Sonido.Telefono: return "Suena el teléfono";
+                case Sonido.Gota: return "Gotea agua";
+                case Sonido.Apagon: return "Se va la luz";
+                case Sonido.Bocina: return "Bocina de la furgoneta";
+                case Sonido.Impresora: return "La impresora se atasca";
+                case Sonido.PowerCae: return "Cae un potenciador";
+                default: return null;
+            }
+        }
+
+        // ------------------------------------------------------------------ los de las cinemáticas
+        /// <summary>Se fabrican la primera vez que hacen falta, para no alargar el arranque del juego.</summary>
+        public AudioClip DeCine(Sonido s)
+        {
+            if (clips.TryGetValue(s, out var c)) return c;
+            if (s < Sonido.Zas) return null;
+            return clips[s] = FabricarDeCine(s);
+        }
+        /// <summary>Al empezar la escena, para que ninguno dé un tirón en mitad de un plano.</summary>
+        public void PrepararCine(params Sonido[] cuales) { foreach (var s in cuales) DeCine(s); }
+
+        static AudioClip FabricarDeCine(Sonido s)
+        {
+            float grave = 0, banda = 0, fase = 0;   // filtro que se puede mover mientras suena
+            float Filtro(float x, float hz, float q, bool bajo)
+            {
+                float f = 2 * Mathf.Sin(Mathf.PI * Mathf.Min(hz, 6800f) / F);
+                grave += f * banda; banda += f * (x - grave - q * banda);
+                return bajo ? grave : banda;
+            }
+            float Ruido() => Random.value * 2 - 1;
+            switch (s)
+            {
+                case Sonido.Zas:   // algo que corta el aire
+                    return Clip("zas", 0.42f, t => { float b = Mathf.Sin(Mathf.PI * Mathf.Pow(t / 0.42f, 0.8f)); b *= b; return Filtro(Ruido(), 320 + 2700 * b, 0.5f, false) * b * 0.8f; });
+                case Sonido.Bum:   // golpe de cine: grave, largo y un poco roto
+                    return Clip("bum", 1.7f, t =>
+                    {
+                        fase += (36 + 74 * Mathf.Exp(-t * 16)) / F;
+                        float g = Mathf.Sin(2 * Mathf.PI * fase) * Mathf.Exp(-t * 2.9f) * 1.5f + Filtro(Ruido(), 180 + 1700 * Mathf.Exp(-t * 14), 0.8f, true) * Mathf.Exp(-t * 6) * 1.1f;
+                        return g / (1 + Mathf.Abs(g)) * 1.25f * Mathf.Clamp01((1.7f - t) * 4);
+                    });
+                case Sonido.Pisada:   // pasos de alguien muy enfadado, al otro lado de la pared
+                    return Clip("pisada", 0.5f, t => { fase += (38 + 34 * Mathf.Exp(-t * 26)) / F; return (Mathf.Sin(2 * Mathf.PI * fase) * 0.95f + Filtro(Ruido(), 260, 0.9f, true) * 0.6f) * Mathf.Exp(-t * 10) * Mathf.Clamp01(t * 260); });
+                case Sonido.Tension:   // platillo al revés: crece y se corta justo en el golpe
+                    return Clip("tension", 0.88f, t =>
+                    {
+                        float k = t / 0.88f, e = k * k * k; fase += (150 + 210 * k * k) / F;
+                        return (Filtro(Ruido(), 2200 + 4300 * k, 0.7f, false) * 0.55f + (Mathf.Sin(2 * Mathf.PI * fase) + Mathf.Sin(2 * Mathf.PI * fase * 1.505f)) * 0.17f) * e * Mathf.Clamp01((0.88f - t) * 120);
+                    });
+                case Sonido.Foto:   // cortinilla de la cámara y flash cargando
+                    return Clip("foto", 0.75f, t =>
+                    {
+                        fase += Mathf.Lerp(2600, 6200, t / 0.75f) / F;
+                        float c1 = Mathf.Exp(-t * 130), c2 = t > 0.075f ? Mathf.Exp(-(t - 0.075f) * 90) : 0;
+                        return Ruido() * (c1 * 0.7f + c2 * 0.55f) + Onda(t, 1900) * (c1 + c2) * 0.2f + Mathf.Sin(2 * Mathf.PI * fase) * 0.035f * Mathf.Clamp01((t - 0.1f) * 8) * Mathf.Clamp01((0.75f - t) * 5);
+                    });
+                case Sonido.Trueno:
+                    return Clip("trueno", 3.0f, t =>
+                    {
+                        float ruge = 0.55f + 0.45f * Mathf.Sin(t * 9.3f + 2 * Mathf.Sin(t * 5.1f));
+                        return (Filtro(Ruido(), 90 + 900 * Mathf.Exp(-t * 4), 0.75f, true) * (0.35f + ruge) * Mathf.Exp(-t * 1.25f) * 2.4f + Ruido() * Mathf.Exp(-t * 26) * 0.55f) * Mathf.Clamp01((3f - t) * 1.5f);
+                    });
+                case Sonido.Trombon:   // el «ua, ua, ua, uaaaa» de quien ha perdido
+                    return Clip("trombon", 2.75f, t =>
+                    {
+                        int n = Mathf.Min(3, (int)(t / 0.38f)); float u = t - n * 0.38f, dura = n < 3 ? 0.35f : 1.55f;
+                        float hz = new[] { 233.1f, 220f, 207.7f, 196f }[n];
+                        if (n == 3) hz *= 1 + 0.028f * Mathf.Sin(u * 34f) * Mathf.Clamp01(u * 1.6f) - 0.05f * Mathf.Clamp01((u - 0.9f) / 0.65f);
+                        fase += hz / F;
+                        float x = (Mathf.Repeat(fase, 1f) * 2 - 1) * 0.65f + Mathf.Sin(2 * Mathf.PI * fase) * 0.35f;
+                        float ua = Mathf.Sin(Mathf.PI * Mathf.Clamp01(u / (n < 3 ? 0.36f : 0.75f)));   // la sordina se abre y se cierra
+                        return Filtro(x, 330 + 1500 * ua, 0.55f, true) * Mathf.Clamp01(u * 45) * Mathf.Clamp01((dura - u) * (n < 3 ? 22 : 3.2f)) * 0.5f;
+                    });
+                case Sonido.Caminata:   // contrabajo, chasquidos y escobillas: un golpe por paso
+                {
+                    float[] bajo = { 55f, 65.41f, 73.42f, 77.78f, 82.41f, 98f, 82.41f, 77.78f, 55f }; float antes = 0;
+                    return Clip("caminata", 4.5f, t =>
+                    {
+                        const float P = 0.775f, Sw = P * 0.66f;
+                        int g = Mathf.Min(4, (int)(t / P)); float c = t - g * P; bool dos = g < 4 && c >= Sw; float n = dos ? c - Sw : c, hz = bajo[g * 2 + (dos ? 1 : 0)];
+                        float cuerda = (Onda(n, hz) + 0.5f * Onda(n, hz * 2) + 0.26f * Onda(n, hz * 3) + 0.12f * Onda(n, hz * 4)) * (1 - Mathf.Exp(-n * 260)) * Mathf.Exp(-n * (g == 4 ? 1.9f : dos ? 7f : 4.4f));
+                        float v = cuerda * 0.42f + Onda(c, 46 + 50 * Mathf.Exp(-c * 34)) * Mathf.Exp(-c * 11) * 0.42f;
+                        float r = Ruido(), agudo = r - antes; antes = r;
+                        if (g < 4) v += agudo * (Mathf.Exp(-c * 30) * 0.045f + (dos ? Mathf.Exp(-n * 42) * 0.07f : 0));
+                        if (g % 2 == 1 || g == 4) v += (agudo * 0.3f * Mathf.Exp(-c * 75) + Onda(c, 1750) * 0.2f * Mathf.Exp(-c * 58)) * (c < 0.25f ? 1 : 0);   // chasquido de dedos
+                        return v * 0.95f * Mathf.Clamp01((4.5f - t) * 3);
+                    });
+                }
+                case Sonido.Lluvia:   // en bucle: el final se funde con el principio
+                {
+                    int n = 3 * F, m = F / 5; var d = new float[n + m]; float gota = 0, tono = 0;
+                    for (int i = 0; i < d.Length; i++)
+                    {
+                        if (Random.value < 0.0011f) { gota = Random.Range(0.08f, 0.32f); tono = Random.Range(900f, 2600f); }
+                        gota *= 0.9975f; fase += tono / F;
+                        d[i] = Filtro(Ruido(), 1500, 1.5f, false) * 0.2f + Ruido() * 0.025f + Mathf.Sin(2 * Mathf.PI * fase) * gota * 0.4f;
+                    }
+                    for (int i = 0; i < m; i++) { float k = i / (float)m; d[i] = d[i] * k + d[n + i] * (1 - k); }
+                    System.Array.Resize(ref d, n);
+                    var c = AudioClip.Create("lluvia", n, 1, F, false); c.SetData(d, 0); return c;
+                }
+            }
+            return null;
         }
 
         public AudioClip Clip(Sonido s) => clips.TryGetValue(s, out var c) ? c : null;

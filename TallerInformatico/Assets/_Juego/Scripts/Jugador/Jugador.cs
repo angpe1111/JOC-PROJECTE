@@ -14,7 +14,7 @@ namespace TallerInformatico
     /// (ver <see cref="Red"/> y <see cref="JugadorRed"/>).
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
-    public class Jugador : MonoBehaviour
+    public partial class Jugador : MonoBehaviour
     {
         /// <summary>El jugador de este ordenador.</summary>
         public static Jugador Local;
@@ -55,6 +55,7 @@ namespace TallerInformatico
         [Tooltip("Lo rápido que gira la dirección al cambiarla (radianes por segundo)")]
         public float giroRapidez = 8f;
         Vector3 movSuave;
+        float velGiroCuerpo;
         public float velocidad = 4.6f;   // a juego con la zancada de la animación de andar
         public float velocidadCorrer = 7.4f;
         public float sensibilidad = 2.2f;
@@ -110,7 +111,7 @@ namespace TallerInformatico
         /// <summary>Fin del turno con alguna estrella: el personaje lo celebra.</summary>
         public bool Celebrando
         {
-            get { var gp = GestorPartida.Instancia; return gp && gp.Fase == GestorPartida.Estado.Fin && !gp.SalaCaida && (gp.EstrellasFinales > 0 || !gp.NivelActual || gp.EsTutorial || gp.EsContrarreloj); }
+            get { var gp = GestorPartida.Instancia; return gp && gp.Fase == GestorPartida.Estado.Fin && !gp.SalaCaida && (gp.EstrellasFinales > 0 || !gp.NivelActual || gp.EsTutorial || gp.EsContrarreloj || gp.EsPropHunt && PropHunt.Instancia.Gana(this) || gp.EsReparto); }
         }
         /// <summary>La cámara se ha puesto delante para verte celebrar.</summary>
         public bool VistaDeCelebracion { get; private set; }
@@ -230,6 +231,7 @@ namespace TallerInformatico
                 m *= Personajes.Ritmo;   // Joan Ramon juega
                 if (ConCarrito) m *= 0.75f;
                 else if (enMano) m *= enMano.Def.velocidadAlLlevar;
+                if (ConCarrito || enMano) m *= Modificadores.RitmoCargado;
                 return m;
             }
         }
@@ -373,6 +375,7 @@ namespace TallerInformatico
         void Update()
         {
             if (red && !red.IsSpawned) return;
+            if (AlVolante()) return;   // repartiendo por la ciudad
             if (!EsPropio) { ActualizarRemoto(); return; }
 
             var gp = GestorPartida.Instancia;
@@ -385,10 +388,12 @@ namespace TallerInformatico
                 Cursor.visible = !jugando;
             }
             if (Aturdido > 0) Aturdido -= Time.deltaTime;
+            MoverCaida();
 
             Vector3 dir = Vector3.zero;
             bool corriendo = false;
-            ActualizarRuleta(jugando);
+            bool propHunt = PropHunt.Activo;   // disfrazado o cazando: ni bailes, ni piezas, ni estaciones
+            ActualizarRuleta(jugando && !propHunt);
             if (jugando && !RuletaAbierta)
             {
                 float s = sensibilidad * Opciones.Sensibilidad;
@@ -396,7 +401,7 @@ namespace TallerInformatico
                 {
                     if (usaRaton) Girar(Input.GetAxis("Mouse X") * s, (Opciones.InvertirY ? 1 : -1) * Input.GetAxis("Mouse Y") * s);
                     // en primera persona, alejar con la rueda vuelve a subir al cielo
-                    if (usaRaton && primeraPersona && Input.mouseScrollDelta.y < 0) { distanciaCenital = 10f; PonerVista(true, false); }
+                    if (usaRaton && primeraPersona && !propHunt && Input.mouseScrollDelta.y < 0) { distanciaCenital = 10f; PonerVista(true, false); }
                 }
                 else
                 {
@@ -405,7 +410,7 @@ namespace TallerInformatico
                     {
                         // la rueda acerca la cámara; acercándola del todo se baja a primera persona
                         float rueda = Input.mouseScrollDelta.y;
-                        if (rueda > 0 && distanciaCenital <= 10.01f && !JugadoresLocales.Compartida) PonerVista(false, true);
+                        if (rueda > 0 && distanciaCenital <= 10.01f && !JugadoresLocales.Compartida && !propHunt) PonerVista(false, true);
                         else distanciaCenital = Mathf.Clamp(distanciaCenital - rueda * 1.5f, 10f, 30f);
                     }
                 }
@@ -418,40 +423,63 @@ namespace TallerInformatico
                     if (Input.GetKey(derecha)) mando2.x += 1;
                     if (Input.GetKey(izquierda)) mando2.x -= 1;
                     dir = DireccionSegunVista(mando2);
-                    corriendo = (Input.GetKey(correr) || MandoMantenido(4)) && !Pesado;
+                    if (Opciones.CorrerFijo) { if (Input.GetKeyDown(correr) || MandoPulsado(4)) correrPuesto = !correrPuesto; } else correrPuesto = Input.GetKey(correr) || MandoMantenido(4);
+                    corriendo = correrPuesto && !Pesado;
                 }
+                if (propHunt)
+                {
+                    var ph = PropHunt.Instancia;
+                    ph.Teclas(this, PulsaAccion, Input.GetKeyDown(soltarSuelo) || MandoPulsado(1), PulsaTrabajo, Input.GetKeyDown(habilidad) || MandoPulsado(3));
+                    if (ph.Parado(this)) { dir = Vector3.zero; corriendo = false; }
+                    if (Input.GetKeyDown(cambiarVista) && !primeraPersona) PonerVista(!vistaCenital, false);   // el cazador, siempre en primera persona
+                }
+                else
+                {
                 if (Input.GetKeyDown(cambiarVista)) SiguienteVista();
                 if (Input.GetKeyDown(soltarSuelo) || MandoPulsado(1)) SoltarAlSuelo();
                 if (Input.GetKeyDown(dejarCarrito) || MandoPulsado(6)) DejarCarrito();
+                if (PulsaLanzar) Lanzar();
                 if (Input.GetKeyDown(cambiarPieza) || MandoPulsado(5)) CambiarSeleccion();
                 if (Input.GetKeyDown(habilidad) || MandoPulsado(3)) UsarHabilidad();
                 if (Input.GetKeyDown(marcar) || (usaRaton && Input.GetMouseButtonDown(2)) || MandoPulsado(9)) MarcarAqui();
+                }
             }
             // movimiento fluido: la dirección gira en curva hacia la pulsada y la velocidad sube y baja poco a poco
             // (con teclado deja de ir solo en 8 direcciones; con mando, la palanca vale en cualquier ángulo e intensidad)
+            dir.y = 0; movSuave.y = 0;
             var objetivo = dir.sqrMagnitude > 1f ? dir.normalized : dir;
             float dt = Time.deltaTime;
+            // al lado contrario (A y D seguidas) no hay curva que valga: se frena y se sale recto hacia el otro lado
+            bool contrario = objetivo.sqrMagnitude > 0.0001f && movSuave.sqrMagnitude > 0.0004f && Vector3.Dot(movSuave.normalized, objetivo.normalized) < -0.5f;
             if (objetivo.sqrMagnitude < 0.0001f)
                 movSuave = Vector3.MoveTowards(movSuave, Vector3.zero, frenada * dt);
             else if (movSuave.sqrMagnitude < 0.0004f)
                 movSuave = Vector3.MoveTowards(movSuave, objetivo, aceleracion * dt);
+            else if (contrario)
+                movSuave = Vector3.MoveTowards(movSuave, objetivo, (frenada + aceleracion) * dt);
             else
             {
                 // girar la dirección actual hacia la nueva (arco) y ajustar la rapidez
-                float giro = giroRapidez * dt * (Vector3.Dot(movSuave.normalized, objetivo.normalized) < -0.7f ? 1.8f : 1f);
-                var d = Vector3.RotateTowards(movSuave.normalized, objetivo.normalized, giro, 0f);
+                var d = Vector3.RotateTowards(movSuave.normalized, objetivo.normalized, giroRapidez * dt, 0f);
                 float m = Mathf.MoveTowards(movSuave.magnitude, objetivo.magnitude, (objetivo.magnitude > movSuave.magnitude ? aceleracion : frenada) * dt);
                 movSuave = d * m;
             }
-            if (vistaCenital && movSuave.sqrMagnitude > 0.01f)
-                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(movSuave), 1f - Mathf.Exp(-16f * dt));
+            // el cuerpo gira siempre de pie y con algo de inercia: dando toques a los lados no va a tirones
+            if (vistaCenital && movSuave.sqrMagnitude > 0.01f && dt > 0)
+            {
+                var mira = contrario ? objetivo : movSuave;
+                float rumbo = Mathf.SmoothDampAngle(transform.eulerAngles.y, Mathf.Atan2(mira.x, mira.z) * Mathf.Rad2Deg, ref velGiroCuerpo, 0.06f, 1440f, dt);
+                transform.rotation = Quaternion.Euler(0, rumbo, 0);
+            }
+            else velGiroCuerpo = 0;
             Mover(movSuave * (corriendo ? velocidadCorrer / velocidad : 1f), dt);
             // moverse, saltar, tropezar o ponerse a hacer algo corta el baile
             if (Baile > 0 && (dir.sqrMagnitude > 0.01f || Aturdido > 0 || !jugando || tAire > 0.15f
                 || (jugando && (PulsaAccion || MantieneTrabajo))))
                 Bailar(0);
 
-            BuscarEstacion();
+            if (!propHunt) BuscarEstacion();
+            else if (Mirando) { Mirando.Resaltar(false); Mirando = null; }
             if (Mirando) Mirando.AnimarMarco();
             if (PideAlAnfitrion)
             {
@@ -462,7 +490,7 @@ namespace TallerInformatico
                 trabajoPedido = null;
             }
             else Trabajando = false;
-            if (jugando && Aturdido <= 0)
+            if (jugando && Aturdido <= 0 && !propHunt)
             {
                 if (PulsaAccion) PulsarAccion();
                 if (PulsaTrabajo && Lleva && Lleva.Def.segundosBebida > 0) Beber();
@@ -540,6 +568,7 @@ namespace TallerInformatico
             posAnterior = transform.position;
             if (dt > 0) velActual = Mathf.Lerp(velActual, d.magnitude / dt, 0.5f);
             if (Aturdido > 0) Aturdido -= dt;
+            MoverCaida();
             if (Red.EsServidor)
             {
                 Trabajando = false;
@@ -592,7 +621,7 @@ namespace TallerInformatico
         /// <summary>En los demás ordenadores: el anfitrión dice que este jugador está aturdido (ha tropezado).</summary>
         public void EspejoAturdido(bool aturdido)
         {
-            if (aturdido && Aturdido <= 0) { Aturdido = 0.8f; AnimarTropiezo(); }
+            if (aturdido && Aturdido <= 0 && !Tumbado && Time.time > aSalvoHasta - SegundosASalvo + 0.4f) { Aturdido = 0.8f; AnimarTropiezo(); }
         }
 
         [Tooltip("Segundos que tarda la cámara en volar de una vista a otra")]
@@ -613,6 +642,7 @@ namespace TallerInformatico
 
         void LateUpdate()
         {
+            if (VolanteTarde()) return;
             if (!camara || !EsPropio) return;
             if (RecursosRumanos.LlevaCamara) { transT = 0; return; }   // la cinemática de despido
             if (JugadoresLocales.Compartida && numeroLocal > 0) return;   // la cámara de los dos la lleva el jugador 1
@@ -683,7 +713,18 @@ namespace TallerInformatico
             }
             // el giro se repone siempre: durante el vuelo entre vistas se escribe encima, y si no se quedaba torcida para siempre
             camara.transform.localRotation = Quaternion.identity;
-            if (primeraPersona) { camara.transform.localPosition = Vector3.zero; return; }
+            if (primeraPersona) { camara.transform.localPosition = Vector3.zero; CamaraCaida(); return; }
+            if (PropHunt.Disfrazado(this))
+            {
+                // de mueble: la cámara va por encima y mira abajo, que una caja en el suelo se tiene que ver
+                var pie = transform.position + Vector3.up * 0.75f;
+                var giro = ojos.rotation * Quaternion.Euler(22f, 0, 0);
+                float lejos = 3.4f;
+                if (Physics.SphereCast(pie, 0.2f, giro * Vector3.back, out var tope, lejos, ~0, QueryTriggerInteraction.Ignore) && !tope.collider.transform.IsChildOf(transform))
+                    lejos = Mathf.Max(0.6f, tope.distance - 0.1f);
+                camara.transform.SetPositionAndRotation(pie - giro * Vector3.forward * lejos, giro);
+                return;
+            }
             // en tercera persona, la cámara se acerca si hay algo detrás (no atraviesa racks ni paredes)
             var deseada = ojos.TransformPoint(offsetTerceraPersona);
             var dir = deseada - ojos.position;
@@ -715,7 +756,7 @@ namespace TallerInformatico
 
         /// <summary>¿Hay que esconder la cabeza del personaje? (primera persona, salvo con otro jugador en la misma pantalla, que la vería faltar)</summary>
         /// Cuenta dónde está la cámara de verdad: al volar entre vistas, la cabeza no desaparece hasta llegar ni tapa la imagen al salir.
-        public bool CabezaOculta => EsPropio && camara && ojos && !JugadoresLocales.Segundo && (camara.transform.position - ojos.position).sqrMagnitude < 0.35f * 0.35f;
+        public bool CabezaOculta => EsPropio && camara && ojos && !JugadoresLocales.Segundo && (Tumbado && primeraPersona || (camara.transform.position - ojos.position).sqrMagnitude < 0.35f * 0.35f);
 
         /// <summary>
         /// Primera persona: pegado a una pared, lo que la cámara no dibuja por estar demasiado cerca (30 cm) era la propia
@@ -863,6 +904,8 @@ namespace TallerInformatico
 
         // ------------------------------------------------------------------ vista
         public void CambiarVista(bool primera) { primeraPersona = primera; vistaCenital = false; AplicarVista(); }
+        /// <summary>Vuelve a la vista desde arriba.</summary>
+        public void PonerCenital() => PonerVista(true, false);
         /// <summary>V: desde arriba → primera persona → tercera persona → desde arriba.</summary>
         public void SiguienteVista()
         {

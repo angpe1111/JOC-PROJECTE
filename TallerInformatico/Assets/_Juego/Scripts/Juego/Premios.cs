@@ -12,6 +12,7 @@ namespace TallerInformatico
             ("Buen compañero", j => j.PasesTotal, 1),
             ("Rey del tropiezo", j => j.TropiezosTotal, 1),
             ("Mozo de almacén", j => j.PiezasTotal, 1),
+            ("Puntería de oficina", j => j.PiezazosTotal, 1),
             ("Maratoniano", j => j.MetrosTotal, 50),
         };
         static readonly string[] Consuelo = { "Relaciones públicas", "Supervisor de sillas", "Apoyo moral", "Experto en pausas", "Becario honorífico", "Calienta el banquillo" };

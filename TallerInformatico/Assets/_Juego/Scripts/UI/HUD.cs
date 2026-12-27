@@ -155,12 +155,16 @@ namespace TallerInformatico
             // Escalado adaptable a cualquier resolución (720p, 1080p, 2K 2560x1440, 4K, ultrawide o ventana estrecha)
             float esc = Mathf.Max(0.35f, Mathf.Min(Screen.height / 1080f, Screen.width / 1600f));
             GUI.matrix = Matrix4x4.Scale(new Vector3(esc, esc, 1));
+            var jugandoGp = GestorPartida.Instancia;
+            if (jugandoGp && jugandoGp.Jugando && !jugandoGp.EnPausa && !JugadoresLocales.Segundo) { esc *= Opciones.TamHud; GUI.matrix = Matrix4x4.Scale(new Vector3(esc, esc, 1)); }
             float W = Screen.width / esc, H = Screen.height / esc;
             ContadorFps(W, H);
 
+            if (gp && gp.Fase == GestorPartida.Estado.Menu && Proyeccion(W, H)) return;
             if (gp && gp.Fase == GestorPartida.Estado.Menu) { if (Red.Activa) Sala(gp, W, H); else Menu(gp, W, H); return; }
             if (gp && gp.EnPausa) { MenuPausa(gp, W, H); return; }
             if (RecursosRumanos.EnCurso) { RecursosRumanos.Instancia.Dibujar(W, H); return; }
+            if (Reparto.Activo) { opcionesEnPausa = false; pagina = Pagina.Inicio; cambiandoJugador = -1; PantallaReparto(gp, W, H); LogroNuevo(W, H); return; }
             // la pausa se puede cerrar con Esc desde cualquier página: la próxima vez se abre por el principio
             if (opcionesEnPausa) { opcionesEnPausa = false; Opciones.Guardar(); }
             pagina = Pagina.Inicio; cambiandoJugador = -1;
@@ -205,7 +209,9 @@ namespace TallerInformatico
             if (gp)
             {
                 float rx = W - 340;
-                if (gp.EsContrarreloj) PanelContrarreloj(gp, rx); else if (!gp.EsTutorial) EstadoTurno(gp, ga, rx); else if (gp.Jugando) PanelTutorial(gp, W);
+                if (PropHunt.Activo) VendaPropHunt(W, H);
+                if (gp.EsPropHunt) { if (PropHunt.Activo) PanelPropHunt(gp, rx); }
+                else if (gp.EsContrarreloj) PanelContrarreloj(gp, rx); else if (!gp.EsTutorial) EstadoTurno(gp, ga, rx); else if (gp.Jugando) PanelTutorial(gp, W);
 
                 // ---- misiones (si el turno usa la pizarra, solo se ven cerca de ella) ----
                 var gpz = GestorPizarra.Instancia;
@@ -246,9 +252,13 @@ namespace TallerInformatico
                 if (gp.Jugando) Sucesos(gp, W);
 
                 if (gp.Fase == GestorPartida.Estado.CuentaAtras)
+                {
                     Etiq(new Rect(0, 0, W, H), Mathf.CeilToInt(gp.CuentaAtrasRestante).ToString(), grande);
+                    if (!gp.EsTutorial && !gp.EsPropHunt) Consejo(W, H);
+                }
                 else if (gp.Fase == GestorPartida.Estado.Fin && gp.EsTutorial) FinTutorial(gp, W, H);
                 else if (gp.Fase == GestorPartida.Estado.Fin && gp.EsContrarreloj) FinContrarreloj(gp, ga, W, H);
+                else if (gp.Fase == GestorPartida.Estado.Fin && gp.EsPropHunt) FinPropHunt(gp, W, H);
                 else if (gp.Fase == GestorPartida.Estado.Fin)
                 {
                     CajaLisa(new Rect(0, 0, W, H), Tema.ConAlfa(Tema.Fondo, gp.SalaCaida ? 0.7f : 0.35f));
@@ -264,13 +274,13 @@ namespace TallerInformatico
                         Tema.Ranura(new Rect(fx, fy, fa, 112)); Estrellas(new Rect(fx, fy, fa, 108), est, grande, 118); fy += 122;
                         // qué ha faltado para la siguiente estrella
                         int metaF = est == 0 ? nf.estrella1 : est == 1 ? nf.estrella2 : nf.estrella3, faltan = metaF - gp.Puntos;
-                        string pista = est >= 3 ? "¡Turno perfecto!" : gp.SalaCaida ? "La sala llegó a 0 % de uptime: apaga antes los fuegos y los equipos caídos"
+                        string pista = gp.EsInfinito ? $"Has aguantado {Contrarreloj.Reloj(gp.Aguantado)} · Récord {Contrarreloj.Reloj(GestorPartida.RecordInfinito)}" : est >= 3 ? "¡Turno perfecto!" : gp.SalaCaida ? "La sala llegó a 0 % de uptime: apaga antes los fuegos y los equipos caídos"
                             : est == 0 ? $"Te faltaron {faltan} puntos para la primera estrella" : est == 1 ? $"Te faltaron {faltan} puntos para la segunda estrella" : $"Te faltaron {faltan} puntos para la tercera estrella";
                         Etiq(new Rect(fx, fy, fa, 50), pista, oroPistaSt); fy += 60;
                     }
                     Tema.Etiqueta(new Rect(fx, fy, fa, 58), Idioma.T($"{gp.Puntos} puntos"), puntosFinSt, Tema.Crema); fy += 74;
                     Etiq(new Rect(fx, fy, fa, 34), $"{rep} averías reparadas  ·  {mis} misiones  ·  uptime {gp.Uptime:0}%", oscuroClaroSt); fy += 30;
-                    if (gp.NivelActual) { Etiq(new Rect(fx, fy, fa, 34), (gp.EsRecord ? "¡NUEVO RÉCORD!  " : $"Récord: {Progreso.Record(gp.NivelActual.nombre)}  ") + (Red.Activa ? $"· +{gp.Puntos} € para cada uno" : $"· Dinero para la tienda: {Progreso.Dinero}"), gp.EsRecord ? oroCentroPeq : oscuroClaroSt); }
+                    if (gp.NivelActual) { Etiq(new Rect(fx, fy, fa, 34), (gp.EsRecord ? "¡NUEVO RÉCORD!  " : $"Récord: {gp.RecordActual}  ") + (Red.Activa ? $"· +{gp.Cobrado} € para cada uno" : $"· Dinero para la tienda: {Progreso.Dinero}"), gp.EsRecord ? oroCentroPeq : oscuroClaroSt); }
                     float fb = pf.yMax - 164;
                     if (Red.EsCliente) Etiq(new Rect(fx, fb, fa, 130), "Esperando a que el anfitrión elija qué hacer...", centroNormal);
                     else
@@ -285,7 +295,7 @@ namespace TallerInformatico
 
             // ---- punto de mira y lo que se puede hacer ----
             var j = Jugador.Local;
-            if (j && !j.vistaCenital && j.primeraPersona && gp && gp.Jugando)
+            if (j && !j.vistaCenital && j.primeraPersona && gp && gp.Jugando && !(PropHunt.Escondiendose && PropHunt.Instancia.Parado(j)))
             {
                 Caja(new Rect(W / 2 - 2, H / 2 - 12, 4, 24), new Color(1, 1, 1, 0.8f));
                 Caja(new Rect(W / 2 - 12, H / 2 - 2, 24, 4), new Color(1, 1, 1, 0.8f));
@@ -321,7 +331,7 @@ namespace TallerInformatico
             }
             // ---- minimapa (abajo a la derecha) ----
             var mm = Minimapa.Instancia;
-            if (mm && gp && gp.Jugando && !mm.Grande)
+            if (mm && gp && gp.Jugando && !gp.EsPropHunt && !Modificadores.Hay(Modificadores.M.SinMapa) && !mm.Grande)   // el mapa diría dónde está cada uno
                 mm.Dibujar(JugadoresLocales.Segundo ? new Rect(W - 400, H - 460, 375, 250) : new Rect(W - 475, H - 410, 450, 300));
             // ---- eventos del aula (examen, alarma) ----
             var gau = GestorAula.Instancia;
@@ -348,20 +358,26 @@ namespace TallerInformatico
                 Etiq(new Rect(0, H / 2 - 120, W, 30), "Leyendo la letra pequeña del póster…", centroNormal);
                 Barra(new Rect(W / 2 - 150, H / 2 - 86, 300, 10), poster.Fraccion, Tema.Acento);
             }
-            // ---- logro conseguido ----
+            LogroNuevo(W, H);
+            if (mm && gp && gp.Jugando && !gp.EsPropHunt && mm.Grande) mm.Dibujar(Rect.zero, W, H);   // mapa grande, encima de todo
+            if (j && j.RuletaAbierta) Ruleta(j, W, H);
+            if (Red.Activa)
+                Etiq(new Rect(W - 420, H - 64, 400, 30), $"En red · {Jugador.Todos.Count} jugadores", derechaPeq);
+        }
+
+        /// <summary>El logro que se acaba de conseguir.</summary>
+        void LogroNuevo(float W, float H)
+        {
             if (Logros.TiempoUltimo > 0)
             {
                 if (Event.current.type == EventType.Repaint) Logros.TiempoUltimo -= Time.unscaledDeltaTime;
                 int li = (int)Logros.Ultimo;
+                if (Reparto.Activo) H = 484;   // en el reparto va arriba: abajo están el carné y el cuentakilómetros
                 Tema.Placa(new Rect(W / 2 - 320, H - 344, 640, 92), Tema.AcentoOscuro, true);
                 Tema.Icono(new Rect(W / 2 - 292, H - 328, 60, 60), "trofeo", Oro);
                 Etiq(new Rect(W / 2 - 230, H - 334, 520, 34), "¡LOGRO!  " + Logros.Nombres[li], oroCentro);
                 Etiq(new Rect(W / 2 - 230, H - 298, 520, 34), Logros.Descripciones[li], pequenoCentro);
             }
-            if (mm && gp && gp.Jugando && mm.Grande) mm.Dibujar(Rect.zero, W, H);   // mapa grande, encima de todo
-            if (j && j.RuletaAbierta) Ruleta(j, W, H);
-            if (Red.Activa)
-                Etiq(new Rect(W - 420, H - 64, 400, 30), $"En red · {Jugador.Todos.Count} jugadores", derechaPeq);
         }
 
         /// <summary>Ayuda, lo que lleva y avisos de un jugador, en su parte de la pantalla (toda o media).</summary>
@@ -460,7 +476,9 @@ namespace TallerInformatico
         {
             EstilosTeclas();
             teclasAhora.Clear(); pide.Clear();
-            Delante(j);
+            bool ph = PropHunt.Activo;
+            if (ph) TeclasPropHunt(j); else Delante(j);
+
             if (j.ConCarrito)
             {
                 if (j.Carga.Count > 1) Mas(j, Teclas.Accion.Pieza, "repetir");
@@ -472,13 +490,15 @@ namespace TallerInformatico
                 var amigo = j.Companero();
                 Mas(j, !amigo || j.Mirando ? Teclas.Accion.Soltar : Teclas.Accion.Coger, amigo ? "gente" : "soltar");
             }
+            if (j.PuedeLanzar && Jugador.Todos.Count > 1) Mas(j, Teclas.Accion.Lanzar, "flecha", j.Lleva.Def);
             if (j.PuedeHackear)
             {
                 bool listo = j.HackeoRestante <= 0;
                 if (!listo) Mas(j, Teclas.Accion.Habilidad, "hackear", default, true, $"{Mathf.CeilToInt(j.HackeoRestante)}");
                 else if (GestorAverias.Instancia && rotosCache.Count > 0) Mas(j, Teclas.Accion.Habilidad, "hackear");
             }
-            if (Jugador.Todos.Count > 1 && teclasAhora.Count < 3) Mas(j, Teclas.Accion.Marcar, "senalar");
+            if (!ph && Jugador.Todos.Count > 1 && teclasAhora.Count < 3) Mas(j, Teclas.Accion.Marcar, "senalar");
+            if (teclasAhora.Count == 0 && ph) return;
             if (teclasAhora.Count == 0)
             {
                 // con las manos vacías y nada delante: lo básico
@@ -737,7 +757,9 @@ namespace TallerInformatico
         void EstadoTurno(GestorPartida gp, GestorAverias ga, float rx)
         {
             Tema.Placa(new Rect(rx - 10, 14, 340, 240), Tema.Panel);
-            int seg = Mathf.CeilToInt(gp.Restante);
+            int seg = gp.EsInfinito ? Mathf.FloorToInt(gp.Aguantado) : Mathf.CeilToInt(gp.Restante);
+            ChapasModificadores(rx + 340); SubtituloSonido(rx + 340);
+            if (Red.Activa && Jugador.Local && Jugador.Local.red && Jugador.Local.red.IsSpawned && Jugador.Local.red.listo.Value) Jugador.Local.red.listo.Value = false;   // para la próxima sala
             // último minuto: el reloj late en rojo
             bool ultimo = gp.Jugando && gp.Restante < 60f;
             var cReloj = ultimo ? Color.Lerp(Tema.Peligro, Tema.Tinta, Mathf.PingPong(Time.unscaledTime * 2f, 1f) * 0.6f) : Tema.Tinta;
@@ -931,7 +953,7 @@ namespace TallerInformatico
             }
         }
 
-        enum Pagina { Inicio, Turnos, Tienda, Taquilla, Opciones, Controles, Multijugador, Logros, Guia }
+        enum Pagina { Inicio, Turnos, Tienda, Taquilla, Opciones, Controles, Multijugador, Logros, Guia, Cine, Modos }
         Pagina pagina = Pagina.Inicio;
         bool opcionesEnPausa;
         GUIStyle boton, botonComprar, botonGrande, deslizTexto, botonPeq, botonPeqSel, casilla;
@@ -1044,6 +1066,8 @@ namespace TallerInformatico
                 case Pagina.Controles: PaginaControles(W, H, () => pagina = Pagina.Inicio); break;
                 case Pagina.Multijugador: PaginaMultijugador(W, H); break;
                 case Pagina.Logros: PaginaLogros(W, H); break;
+                case Pagina.Cine: PaginaCine(W, H); break;
+                case Pagina.Modos: PaginaModos(gp, W, H, () => pagina = Pagina.Turnos); break;
             }
         }
 
@@ -1104,7 +1128,8 @@ namespace TallerInformatico
                 if (online) _ = Red.ConectarRelay(false,codigoEntrada); else Red.Unirse(campoIP);
             }
             if (!string.IsNullOrEmpty(Red.UltimoError)) Etiq(new Rect(0,706,W,38),Red.UltimoError,errorSt);
-            if (Boton(new Rect(W/2-160,760,320,60),"Volver")) { Red.UltimoError=null; pagina=Pagina.Inicio; }
+            VolverAEntrar(W,752);
+            if (Boton(new Rect(W/2-160,826,320,60),"Volver")) { Red.UltimoError=null; pagina=Pagina.Inicio; }
         }
 
         /// <summary>Sala de espera de la partida en red: el anfitrión elige turno; los demás esperan.</summary>
@@ -1115,6 +1140,7 @@ namespace TallerInformatico
         {
             EstilosMenu();
             if (tiendaEnSala) { PaginaTienda(W, H, () => tiendaEnSala = false); return; }
+            if (modosEnSala) { PaginaModos(gp, W, H, () => modosEnSala = false); return; }
             if (taquillaEnSala) { PaginaTaquilla(W, H, () => taquillaEnSala = false); return; }
             if (Red.EsCliente && !Red.Conectado)
             {
@@ -1153,14 +1179,18 @@ namespace TallerInformatico
                 if (jj == Jugador.Local) n += "  · tú";
                 n += $"   ({Personajes.Nombres[Personajes.Valido(jj.red.personaje.Value)]})";
                 CajaLisa(new Rect(x + 12, yy + 7, 20, 20), ColorJugador.De(jj));   // su color
-                Etiq(new Rect(x + 40, yy, 720, 34), n, normal);
+                Etiq(new Rect(x + 40, yy, 545, 34), n, normal);
+                if (jj.red.listo.Value) Tema.Icono(new Rect(x + 552, yy + 2, 28, 28), "hecho", Tema.Ok);
+                Retardo(jj, new Rect(x + 590, yy, 110, 34));
+                if (Red.EsServidor && jj != Jugador.Local && Boton(new Rect(x + 700, yy, 90, 32), Seguro("echar" + jj.red.OwnerClientId) ? "¿Seguro?" : "Echar", botonPeq) && Confirmar("echar" + jj.red.OwnerClientId)) Red.Echar(jj);
                 yy += 40;
             }
             PanelPasivas(W / 2 + 424, 230, W);
             y += 70 + 40 * Red.MaxJugadores;
             if (Red.EsServidor)
             {
-                Etiq(new Rect(0, y, W, 34), "Elige el turno cuando estéis todos:", centrado);
+                int listos = Jugador.Todos.Count(q => q && q.red && q.red.listo.Value), otros = Jugador.Todos.Count(q => q && q.red && q != Jugador.Local);
+                Etiq(new Rect(0, y, W, 34), otros > 0 ? $"Elige el turno. Listos: {listos} de {otros}" : "Elige el turno cuando estéis todos:", centrado);
                 y += 46;
                 // repartidos en la columna de 800: a la derecha empieza el panel de pasivas
                 int nt = Mathf.Max(1, gp.niveles.Count);
@@ -1168,8 +1198,10 @@ namespace TallerInformatico
                 for (int i = 0; i < gp.niveles.Count; i++)
                     if (Boton(new Rect(bx + i * (at + 10), y, at, 64), gp.niveles[i].nombre)) gp.ElegirNivel(i);
                 y += 74;
-                if (Boton(new Rect(W / 2 - 400, y, 395, 48), "Tutorial (opcional)", null, "ayuda")) gp.ElegirNivel(GestorPartida.IndiceTutorial);
-                if (Boton(new Rect(W / 2 + 5, y, 395, 48), "Contrarreloj", null, "reloj")) gp.ElegirNivel(GestorPartida.IndiceContrarreloj);
+                if (Boton(new Rect(W / 2 - 400, y, 192, 48), "Tutorial", null, "ayuda")) gp.ElegirNivel(GestorPartida.IndiceTutorial);
+                if (Boton(new Rect(W / 2 - 198, y, 192, 48), "Contrarreloj", null, "reloj")) gp.ElegirNivel(GestorPartida.IndiceContrarreloj);
+                if (Boton(new Rect(W / 2 + 4, y, 192, 48), "Prop Hunt", null, "caja")) gp.ElegirNivel(GestorPartida.IndicePropHunt);
+                if (Boton(new Rect(W / 2 + 206, y, 194, 48), "Más modos", null, "estrella")) modosEnSala = true;
                 y += 60;
                 // dificultad (la del anfitrión vale para todos)
                 for (int d = 0; d < 3; d++)
@@ -1185,6 +1217,8 @@ namespace TallerInformatico
             else
             {
                 Etiq(new Rect(0, y, W, 40), "Esperando a que el anfitrión elija el turno...", centrado);
+                var mio = Jugador.Local ? Jugador.Local.red : null;
+                if (mio && Boton(new Rect(W / 2 - 160, y + 134, 320, 60), mio.listo.Value ? "Listo" : "Estoy listo", mio.listo.Value ? botonPeqSel : null, "hecho")) mio.listo.Value = !mio.listo.Value;
                 if (Boton(new Rect(W / 2 - 400, y + 60, 260, 60), "Taquilla", null, "persona")) taquillaEnSala = true;
                 if (Boton(new Rect(W / 2 - 130, y + 60, 260, 60), $"Tienda · {Progreso.Dinero} €", null, "tienda")) tiendaEnSala = true;
                 if (Boton(new Rect(W / 2 + 140, y + 60, 260, 60), "Salir de la partida")) Red.Salir();
@@ -1217,8 +1251,10 @@ namespace TallerInformatico
             if (Boton(new Rect(x, y, medio, 64), "Opciones", null, "ajustes")) pagina = Pagina.Opciones;
             if (Boton(new Rect(x + medio + 14, y, medio, 64), "Controles", null, "mando")) pagina = Pagina.Controles; y += 75;
             if (Boton(new Rect(x, y, medio, 64), "Guía de objetos", null, "libro")) pagina = Pagina.Guia;
-            if (Boton(new Rect(x + medio + 14, y, medio, 64), "Salir", null, "salir")) gp.SalirDelJuego(); y += 75;
+            if (Boton(new Rect(x + medio + 14, y, medio, 64), "Cine", null, "jugar")) pagina = Pagina.Cine; y += 75;
+            if (Boton(new Rect(x, y, ancho, 52), Seguro("salir") ? "¿Seguro? Pulsa otra vez" : "Salir", null, "salir") && Confirmar("salir")) gp.SalirDelJuego(); y += 63;
             int total = 0; foreach (var n in gp.niveles) total += Progreso.Estrellas(n.nombre);
+            if (SobreDiario.Pendiente && Boton(new Rect(x, H - 176, ancho, 54), $"Abrir el sobre de hoy · +{SobreDiario.Premio} €", null, "moneda")) SobreDiario.Cobrar();
             var pie = new Rect(x, H - 112, ancho, 72);
             Tema.Placa(pie, Tema.Panel);
             Barra(new Rect(pie.x + 20, pie.y + 46, ancho - 40, 10), total / Mathf.Max(1f, gp.niveles.Count * 3f), Oro);
@@ -1287,13 +1323,14 @@ namespace TallerInformatico
             }
             Etiq(new Rect(dx, 198, 800, 26), Dificultad.Descripciones[(int)Dificultad.Elegida] + "  ·  los puntos se ajustan a cuántos jugáis", pequeno);
             AjustesTurno(dx, 232, 800);
-            TarjetaTutorial(gp, new Rect(W / 2 - 400, 288, 800, 84));
-            TarjetaContrarreloj(gp, new Rect(W / 2 - 400, 380, 800, 84));
-            float y = 472;
+            TarjetaTutorial(gp, new Rect(W / 2 - 400, 284, 800, 76));
+            TarjetaContrarreloj(gp, new Rect(W / 2 - 400, 366, 800, 76));
+            TarjetaPropHunt(gp, new Rect(W / 2 - 400, 448, 800, 76));
+            float y = 530;
             for (int i = 0; i < gp.niveles.Count; i++)
             {
                 var n = gp.niveles[i];
-                var r = new Rect(W / 2 - 400, y, 800, 106);
+                var r = new Rect(W / 2 - 400, y, 800, 102);
                 bool abierto = gp.Desbloqueado(i);
                 // toda la tarjeta es un botón (con pantallas escaladas el ratón puede llegar algo desplazado)
                 if (GUI.Button(r, GUIContent.none, GUIStyle.none) && abierto) { GestorSonido.Instancia?.TocarLocal(GestorSonido.Sonido.Coger); gp.ElegirNivel(i); }
@@ -1309,9 +1346,10 @@ namespace TallerInformatico
                 Tema.Icono(new Rect(r.x + 440, r.y + 74, 18, 18), "reloj", Tema.Apagado);
                 Etiq(new Rect(r.x + 464, r.y + 71, 130, 30), $"{n.duracion / 60:0} min", pequeno);
                 GUI.Box(new Rect(r.x + 600, r.y + 14, 180, 78), Idioma.T(abierto ? "Jugar" : "Bloqueado"), encima ? botonGrande : boton);
-                y += 112;
+                y += 107;
             }
-            if (Boton(new Rect(W / 2 - 160, y + 6, 320, 60), "Volver")) pagina = Pagina.Inicio;
+            if (Boton(new Rect(W / 2 - 400, y + 6, 392, 60), "Más modos", null, "estrella")) pagina = Pagina.Modos;
+            if (Boton(new Rect(W / 2 + 8, y + 6, 392, 60), "Volver")) pagina = Pagina.Inicio;
         }
 
         /// <summary>Ajustes sueltos del turno: lo que cuesta reparar y cuántos errores salen (en red, los del anfitrión).</summary>
@@ -1335,85 +1373,122 @@ namespace TallerInformatico
             return v;
         }
 
+        static readonly (string nombre, string icono)[] Pestanas = { ("Juego", "mando"), ("Sonido", "nota"), ("Pantalla", "sistema"), ("Accesibilidad", "persona") };
+        int pestana;
+
         void PaginaOpciones(float W, float H, System.Action volver)
         {
             EstilosMenu();
             Cabecera(W, H, "OPCIONES", "ajustes");
-            Tema.Placa(new Rect(W / 2 - 440, 134, 880, 806), Tema.Panel, true);
-            Etiq(new Rect(W / 2 - 380, 150, 300, 40), "Idioma", deslizTexto);
-            for (int i = 0; i < Idioma.Codigos.Length; i++)
-                if (Boton(new Rect(W / 2 - 60 + i * 96, 150, 92, 40), Idioma.NombresPropios[i], Idioma.Actual == i ? botonPeqSel : botonPeq)) { Idioma.Actual = i; }
-            float y = 200;
-            Opciones.VolumenGeneral = Deslizador(y, W, "Volumen general", Opciones.VolumenGeneral, 0, 1, "{0:P0}"); y += 48;
-            Opciones.VolumenMusica = Deslizador(y, W, "Música", Opciones.VolumenMusica, 0, 1, "{0:P0}"); y += 48;
-            Opciones.VolumenBailes = Deslizador(y, W, "Música de los bailes", Opciones.VolumenBailes, 0, 1, "{0:P0}"); y += 48;
-            Opciones.VolumenEfectos = Deslizador(y, W, "Efectos", Opciones.VolumenEfectos, 0, 1, "{0:P0}"); y += 48;
-            Opciones.Sensibilidad = Deslizador(y, W, "Sensibilidad del ratón", Opciones.Sensibilidad, 0.2f, 3f, "{0:0.0}x"); y += 48;
-            Opciones.CampoVision = Deslizador(y, W, "Campo de visión", Opciones.CampoVision, 55, 100, "{0:0}°"); y += 48;
-            bool inv = Casilla(new Rect(W / 2 - 380, y, 500, 44), Opciones.InvertirY, "Invertir ratón vertical");
-            if (inv != Opciones.InvertirY) Opciones.InvertirY = inv; y += 54;
-            Etiq(new Rect(W / 2 - 380, y, 310, 40), "Segundo jugador aquí", deslizTexto);
-            for (int i = 0; i < Opciones.NombresLocal.Length; i++)
-                if (Boton(new Rect(W / 2 - 60 + i * 164, y, 158, 40), Opciones.NombresLocal[i], Opciones.ModoLocal == i ? botonPeqSel : botonPeq)) Opciones.ModoLocal = i;
-            y += 54;
-            bool verFps = Casilla(new Rect(W / 2 - 380, y, 760, 44), Opciones.MostrarFps, "Contador de FPS");
-            if (verFps != Opciones.MostrarFps) Opciones.MostrarFps = verFps; y += 54;
-            // ---- pantalla ----
-            Etiq(new Rect(W / 2 - 380, y, 300, 40), "Pantalla", deslizTexto);
-            for (int i = 0; i < 3; i++)
-                if (Boton(new Rect(W / 2 - 60 + i * 150, y, 140, 40), Opciones.NombresModo[i], Opciones.ModoPantalla == i ? botonPeqSel : botonPeq)) Opciones.ModoPantalla = i;
-            y += 52;
-            var res = Opciones.Resoluciones(); var actual = Opciones.ResolucionActual;
-            int ir = System.Array.IndexOf(res, actual); if (ir < 0) ir = res.Length - 1;
-            Etiq(new Rect(W / 2 - 380, y, 300, 40), "Resolución", deslizTexto);
-            if (Boton(new Rect(W / 2 - 60, y, 60, 40), "<", botonPeq) && ir > 0) Opciones.PonerResolucion(res[ir - 1]);
-            Etiq(new Rect(W / 2 + 4, y, 312, 40), $"{actual.x} × {actual.y}", centroNormal);
-            if (Boton(new Rect(W / 2 + 320, y, 60, 40), ">", botonPeq) && ir < res.Length - 1) Opciones.PonerResolucion(res[ir + 1]);
-            y += 52;
-            Etiq(new Rect(W / 2 - 380, y, 300, 40), "Suavizado de bordes", deslizTexto);
-            if (!Opciones.PermiteMSAA) Etiq(new Rect(W/2-60,y,480,40),"Desactivado por rendimiento",pequeno);
+            for (int i = 0; i < Pestanas.Length; i++)
+                if (Boton(new Rect(W / 2 - 440 + i * 222, 134, 214, 56), Pestanas[i].nombre, pestana == i ? botonPeqSel : botonPeq, Pestanas[i].icono)) { pestana = i; campoFps = null; }
+            Tema.Placa(new Rect(W / 2 - 440, 202, 880, 600), Tema.Panel, true);
+            float y = 232;
+            if (pestana == 0)
+            {
+                Etiq(new Rect(W / 2 - 380, y, 300, 40), "Idioma", deslizTexto);
+                for (int i = 0; i < Idioma.Codigos.Length; i++)
+                    if (Boton(new Rect(W / 2 - 60 + i * 96, y, 92, 40), Idioma.NombresPropios[i], Idioma.Actual == i ? botonPeqSel : botonPeq)) { Idioma.Actual = i; }
+                y += 58;
+                Opciones.Sensibilidad = Deslizador(y, W, "Sensibilidad del ratón", Opciones.Sensibilidad, 0.2f, 3f, "{0:0.0}x"); y += 48;
+                Opciones.CampoVision = Deslizador(y, W, "Campo de visión", Opciones.CampoVision, 55, 100, "{0:0}°"); y += 48;
+                bool inv = Casilla(new Rect(W / 2 - 380, y, 310, 44), Opciones.InvertirY, "Invertir ratón vertical");
+                if (inv != Opciones.InvertirY) Opciones.InvertirY = inv; y += 54;
+                bool fijo = Casilla(new Rect(W / 2 - 380, y, 700, 44), Opciones.CorrerFijo, "Correr con una pulsación, sin mantener la tecla");
+                if (fijo != Opciones.CorrerFijo) Opciones.CorrerFijo = fijo; y += 58;
+                Etiq(new Rect(W / 2 - 380, y, 310, 40), "Segundo jugador aquí", deslizTexto);
+                for (int i = 0; i < Opciones.NombresLocal.Length; i++)
+                    if (Boton(new Rect(W / 2 - 60 + i * 164, y, 158, 40), Opciones.NombresLocal[i], Opciones.ModoLocal == i ? botonPeqSel : botonPeq)) Opciones.ModoLocal = i;
+                y += 54;
+            }
+            else if (pestana == 1)
+            {
+                Opciones.VolumenGeneral = Deslizador(y, W, "Volumen general", Opciones.VolumenGeneral, 0, 1, "{0:P0}"); y += 48;
+                Opciones.VolumenMusica = Deslizador(y, W, "Música", Opciones.VolumenMusica, 0, 1, "{0:P0}"); y += 48;
+                Opciones.VolumenBailes = Deslizador(y, W, "Música de los bailes", Opciones.VolumenBailes, 0, 1, "{0:P0}"); y += 48;
+                Opciones.VolumenEfectos = Deslizador(y, W, "Efectos", Opciones.VolumenEfectos, 0, 1, "{0:P0}"); y += 48;
+                Opciones.VolumenAlarmas = Deslizador(y, W, "Alarmas y averías", Opciones.VolumenAlarmas, 0, 1, "{0:P0}"); y += 68;
+                bool sub = Casilla(new Rect(W / 2 - 380, y, 700, 44), Opciones.Subtitulos, "Escribir en pantalla los sonidos importantes");
+                if (sub != Opciones.Subtitulos) Opciones.Subtitulos = sub;
+            }
+            else if (pestana == 2)
+            {
+                // ---- pantalla ----
+                Etiq(new Rect(W / 2 - 380, y, 300, 40), "Pantalla", deslizTexto);
+                for (int i = 0; i < 3; i++)
+                    if (Boton(new Rect(W / 2 - 60 + i * 150, y, 140, 40), Opciones.NombresModo[i], Opciones.ModoPantalla == i ? botonPeqSel : botonPeq)) Opciones.ModoPantalla = i;
+                y += 52;
+                var res = Opciones.Resoluciones(); var actual = Opciones.ResolucionActual;
+                int ir = System.Array.IndexOf(res, actual); if (ir < 0) ir = res.Length - 1;
+                Etiq(new Rect(W / 2 - 380, y, 300, 40), "Resolución", deslizTexto);
+                if (Boton(new Rect(W / 2 - 60, y, 60, 40), "<", botonPeq) && ir > 0) Opciones.PonerResolucion(res[ir - 1]);
+                Etiq(new Rect(W / 2 + 4, y, 312, 40), $"{actual.x} × {actual.y}", centroNormal);
+                if (Boton(new Rect(W / 2 + 320, y, 60, 40), ">", botonPeq) && ir < res.Length - 1) Opciones.PonerResolucion(res[ir + 1]);
+                y += 52;
+                Etiq(new Rect(W / 2 - 380, y, 300, 40), "Suavizado de bordes", deslizTexto);
+                if (!Opciones.PermiteMSAA) Etiq(new Rect(W/2-60,y,480,40),"Desactivado por rendimiento",pequeno);
+                else
+                {
+                int[] msaa = { 0, 2, 4, 8 };
+                for (int i = 0; i < msaa.Length; i++)
+                    if (Boton(new Rect(W / 2 - 60 + i * 112, y, 104, 40), msaa[i] == 0 ? "No" : msaa[i] + "x", Opciones.Suavizado == msaa[i] ? botonPeqSel : botonPeq)) Opciones.Suavizado = msaa[i];
+                }
+                y += 52;
+                Etiq(new Rect(W / 2 - 380, y, 300, 40), "FPS máximo", deslizTexto);
+                {
+                    // barra de 20 a 240 (al final del todo: automático, los de la pantalla) y casilla para escribir el número
+                    bool vs = Opciones.VSync;
+                    int fpsAhora = Opciones.FpsMaximo;
+                    GUI.enabled = !vs;
+                    float inicial = fpsAhora <= 0 ? 250f : Mathf.Clamp(fpsAhora,20,250);
+                    float v = Tema.Deslizador(new Rect(W / 2 - 60, y + 4, 250, 26), inicial, 20f, 250f);
+                    int nuevoFps = v >= 245f ? 0 : Mathf.RoundToInt(v / 5f) * 5;
+                    if (!vs && v != inicial && nuevoFps != fpsAhora) { Opciones.FpsMaximo = nuevoFps; campoFps = null; }
+                    if (campoFps == null) campoFps = Opciones.FpsMaximo <= 0 ? "" : Opciones.FpsMaximo.ToString();
+                    GUI.SetNextControlName("campoFps");
+                    var escrito = GUI.TextField(new Rect(W / 2 + 200, y + 2, 90, 36), campoFps, 4, campoSt);
+                    if (escrito != campoFps)
+                    {
+                        campoFps = new string(System.Array.FindAll(escrito.ToCharArray(), char.IsDigit));
+                        if (campoFps == "") Opciones.FpsMaximo = 0;
+                        else if (int.TryParse(campoFps, out int n) && n >= 10) Opciones.FpsMaximo = Mathf.Min(n, 999);
+                    }
+                    GUI.enabled = true;
+                    if (Boton(new Rect(W / 2 + 300, y, 80, 40), "VSync", vs ? botonPeqSel : botonPeq)) Opciones.VSync = !vs;
+                    Etiq(new Rect(W / 2 - 60, y + 34, 330, 22), vs ? "Con VSync manda la pantalla" : Opciones.FpsMaximo <= 0 ? "Automático (los de la pantalla)" : $"{Opciones.FpsMaximo} FPS", pequeno);
+                }
+                y += 66;
+                Etiq(new Rect(W / 2 - 380, y, 300, 40), "Calidad gráfica", deslizTexto);
+                var nombres = QualitySettings.names;
+                float anchoCal = Mathf.Min(100f, (480f - 4f * (nombres.Length - 1)) / Mathf.Max(1, nombres.Length));
+                for (int i = 0; i < nombres.Length; i++)
+                {
+                    bool sel = Opciones.Calidad == i;
+                    var s = sel ? botonPeqSel : botonPeq;
+                    if (Boton(new Rect(W / 2 - 60 + i * (anchoCal + 4), y, anchoCal, 40), NombreCalidad(nombres[i]), s)) Opciones.Calidad = i;
+                }
+                y += 58;
+                bool verFps = Casilla(new Rect(W / 2 - 380, y, 310, 44), Opciones.MostrarFps, "Contador de FPS");
+                if (verFps != Opciones.MostrarFps) Opciones.MostrarFps = verFps;
+                bool cuidar = Casilla(new Rect(W / 2 - 60, y, 480, 44), Opciones.CuidarGrafica, "No forzar la gráfica");
+                if (cuidar != Opciones.CuidarGrafica) Opciones.CuidarGrafica = cuidar; y += 54;
+                bool bat = Casilla(new Rect(W / 2 - 380, y, 700, 44), Opciones.AhorrarBateria, "Ahorrar batería con el portátil sin enchufar (30 FPS)");
+                if (bat != Opciones.AhorrarBateria) Opciones.AhorrarBateria = bat; y += 54;
+            }
             else
             {
-            int[] msaa = { 0, 2, 4, 8 };
-            for (int i = 0; i < msaa.Length; i++)
-                if (Boton(new Rect(W / 2 - 60 + i * 112, y, 104, 40), msaa[i] == 0 ? "No" : msaa[i] + "x", Opciones.Suavizado == msaa[i] ? botonPeqSel : botonPeq)) Opciones.Suavizado = msaa[i];
+                bool dal = Casilla(new Rect(W / 2 - 380, y, 700, 44), Opciones.Daltonico, "Colores para daltónicos");
+                if (dal != Opciones.Daltonico) Opciones.Daltonico = dal;
+                Etiq(new Rect(W / 2 - 340, y + 44, 400, 30), "Bien y mal pasan a ser azul y naranja", pequeno);
+                foreach (var (col, k) in new[] { (Tema.Ok, 0), (Tema.Acento, 1), (Tema.Peligro, 2) }) Tema.Caja(new Rect(W / 2 + 120 + k * 60, y + 42, 50, 26), col, 5);
+                y += 92;
+                bool quieta = Casilla(new Rect(W / 2 - 380, y, 700, 44), Opciones.SinSacudidas, "Sin sacudidas ni destellos");
+                if (quieta != Opciones.SinSacudidas) Opciones.SinSacudidas = quieta; y += 68;
+                Opciones.TamHud = Deslizador(y, W, "Tamaño de los marcadores", Opciones.TamHud, 0.8f, 1.2f, "{0:P0}"); y += 48;
+                Etiq(new Rect(W / 2 - 380, y, 700, 30), "Para tener más tiempo en las reparaciones: «Reparar», en la página de turnos", pequeno);
             }
-            y += 52;
-            Etiq(new Rect(W / 2 - 380, y, 300, 40), "FPS máximo", deslizTexto);
-            {
-                // barra de 20 a 240 (al final del todo: automático, los de la pantalla) y casilla para escribir el número
-                bool vs = Opciones.VSync;
-                int fpsAhora = Opciones.FpsMaximo;
-                GUI.enabled = !vs;
-                float inicial = fpsAhora <= 0 ? 250f : Mathf.Clamp(fpsAhora,20,250);
-                float v = Tema.Deslizador(new Rect(W / 2 - 60, y + 4, 250, 26), inicial, 20f, 250f);
-                int nuevoFps = v >= 245f ? 0 : Mathf.RoundToInt(v / 5f) * 5;
-                if (!vs && v != inicial && nuevoFps != fpsAhora) { Opciones.FpsMaximo = nuevoFps; campoFps = null; }
-                if (campoFps == null) campoFps = Opciones.FpsMaximo <= 0 ? "" : Opciones.FpsMaximo.ToString();
-                GUI.SetNextControlName("campoFps");
-                var escrito = GUI.TextField(new Rect(W / 2 + 200, y + 2, 90, 36), campoFps, 4, campoSt);
-                if (escrito != campoFps)
-                {
-                    campoFps = new string(System.Array.FindAll(escrito.ToCharArray(), char.IsDigit));
-                    if (campoFps == "") Opciones.FpsMaximo = 0;
-                    else if (int.TryParse(campoFps, out int n) && n >= 10) Opciones.FpsMaximo = Mathf.Min(n, 999);
-                }
-                GUI.enabled = true;
-                if (Boton(new Rect(W / 2 + 300, y, 80, 40), "VSync", vs ? botonPeqSel : botonPeq)) Opciones.VSync = !vs;
-                Etiq(new Rect(W / 2 - 60, y + 34, 330, 22), vs ? "Con VSync manda la pantalla" : Opciones.FpsMaximo <= 0 ? "Automático (los de la pantalla)" : $"{Opciones.FpsMaximo} FPS", pequeno);
-            }
-            y += 66;
-            Etiq(new Rect(W / 2 - 380, y, 300, 40), "Calidad gráfica", deslizTexto);
-            var nombres = QualitySettings.names;
-            float anchoCal = Mathf.Min(100f, (480f - 4f * (nombres.Length - 1)) / Mathf.Max(1, nombres.Length));
-            for (int i = 0; i < nombres.Length; i++)
-            {
-                bool sel = Opciones.Calidad == i;
-                var s = sel ? botonPeqSel : botonPeq;
-                if (Boton(new Rect(W / 2 - 60 + i * (anchoCal + 4), y, anchoCal, 40), NombreCalidad(nombres[i]), s)) Opciones.Calidad = i;
-            }
-            y = 958;
-            if (Boton(new Rect(W / 2 - 160, y, 320, 60), "Volver")) { Opciones.Guardar(); volver(); }
+            if (Boton(new Rect(W / 2 - 440, 826, 432, 60), Time.unscaledTime < copiadoHasta ? "Copiado" : "Copiar informe de errores", null, "papel")) { Informe.Copiar(); copiadoHasta = Time.unscaledTime + 2; }
+            if (Boton(new Rect(W / 2 + 8, 826, 432, 60), "Volver")) { Opciones.Guardar(); volver(); }
         }
 
         /// <summary>Guía de objetos: una ficha por cosa, con su color de la partida, de dónde sale y para qué sirve.</summary>
@@ -1421,8 +1496,10 @@ namespace TallerInformatico
         {
             EstilosMenu();
             Cabecera(W, H, guiaIconos ? "GUÍA DE ICONOS" : "GUÍA DE OBJETOS", "libro");
-            var fichas = GuiaObjetos.Fichas;
-            int n = guiaIconos ? GuiaObjetos.Iconos.Length : fichas.Length, filas = (n + 1) / 2;
+            guiaBusca = GUI.TextField(new Rect(W / 2 + 40, 34, 260, 44), guiaBusca, 24, campoSt); Etiq(new Rect(W / 2 - 80, 34, 110, 44), "Buscar", derechaPeq);
+            bool Casa(string a, string b) => guiaBusca.Trim().Length == 0 || Llano(Idioma.T(a) + " " + Idioma.T(b)).Contains(Llano(guiaBusca.Trim()));
+            var fichas = GuiaObjetos.Fichas.Where(q => Casa(q.nombre, q.texto)).ToArray(); var iconosG = GuiaObjetos.Iconos.Where(q => Casa(q.nombre, q.texto)).ToArray();
+            int n = guiaIconos ? iconosG.Length : fichas.Length, filas = Mathf.Max(1, (n + 1) / 2);
             const float ancho = 720, sep = 8;
             float alto = Mathf.Min(82, (H - 144 - 92) / filas - sep);   // que los botones de abajo quepan siempre
             for (int i = 0; i < n; i++)
@@ -1432,7 +1509,7 @@ namespace TallerInformatico
                 var q = new Rect(r.x + 10, r.y + 8, 66, alto - 16);
                 if (guiaIconos)
                 {
-                    var g = GuiaObjetos.Iconos[i];
+                    var g = iconosG[i];
                     Tema.Ranura(q);
                     Tema.Icono(new Rect(q.x + 14, q.y + (q.height - 38) / 2, 38, 38), g.icono, g.color);
                     Etiq(new Rect(r.x + 90, r.y + 6, ancho - 106, 30), g.nombre, normal);
@@ -1443,11 +1520,20 @@ namespace TallerInformatico
                 Etiq(new Rect(r.x + 90, r.y + 6, ancho - 106, 30), fichas[i].nombre, normal);
                 Etiq(new Rect(r.x + 90, r.y + 34, ancho - 106, 42), fichas[i].texto, pequeno);
             }
+            if (n == 0) Etiq(new Rect(0, 160, W, 50), "No hay nada con ese nombre", centrado);
             float yb = 144 + filas * (alto + sep) + 12;
             if (Boton(new Rect(W / 2 - 330, yb, 320, 60), "Volver")) { guiaIconos = false; volver(); }
             if (Boton(new Rect(W / 2 + 10, yb, 320, 60), guiaIconos ? "Ver los objetos" : "Ver los iconos")) guiaIconos = !guiaIconos;
         }
-        bool guiaIconos;
+        bool guiaIconos; string guiaBusca = "";
+        /// <summary>Sin mayúsculas ni tildes, para buscar.</summary>
+        static string Llano(string s)
+        {
+            var b = new System.Text.StringBuilder();
+            foreach (char c in s.ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD))
+                if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark) b.Append(c);
+            return b.ToString();
+        }
 
         void PaginaLogros(float W, float H)
         {
@@ -1457,13 +1543,13 @@ namespace TallerInformatico
             for (int i = 0; i < Logros.Cantidad; i++)
             {
                 bool si = Logros.Tiene((Logros.Id)i);
-                var r = new Rect(i < mitad ? W / 2 - 710 : W / 2 + 10, y + (i % mitad) * 88, 700, 80);   // dos columnas: con 16 ya no cabían en una
+                var r = new Rect(i < mitad ? W / 2 - 710 : W / 2 + 10, y + (i % mitad) * 82, 700, 76);   // dos columnas: con 16 ya no cabían en una
                 Tema.Placa(r, si ? Tema.PanelAlto : Tema.ConAlfa(Tema.Panel, 0.7f));
-                Tema.Ranura(new Rect(r.x + 10, r.y + 10, 60, 60)); Tema.Icono(new Rect(r.x + 21, r.y + 21, 38, 38), si ? "trofeo" : "candado", si ? Oro : Tema.Linea);
+                Tema.Ranura(new Rect(r.x + 10, r.y + 8, 60, 60)); Tema.Icono(new Rect(r.x + 21, r.y + 19, 38, 38), si ? "trofeo" : "candado", si ? Oro : Tema.Linea);
                 Etiq(new Rect(r.x + 86, r.y + 10, 600, 30), Logros.Nombres[i], si ? oroNormal : normal);
                 Etiq(new Rect(r.x + 86, r.y + 42, 600, 30), si || i < 3 || i >= 12 ? Logros.Descripciones[i] : "???  (sigue jugando)", pequeno);
             }
-            y += mitad * 88;
+            y += mitad * 82;
             if (Boton(new Rect(W / 2 - 160, y + 10, 320, 60), "Volver")) pagina = Pagina.Inicio;
         }
 
@@ -1511,16 +1597,16 @@ namespace TallerInformatico
             for (int i = 0; i < Teclas.Cantidad; i++)
             {
                 var a = (Teclas.Accion)i;
-                Caja(new Rect(x0, y, 940, 44), i % 2 == 0 ? Tema.Panel : Tema.ConAlfa(Tema.Panel, 0.7f));
+                Caja(new Rect(x0, y, 940, 42), i % 2 == 0 ? Tema.Panel : Tema.ConAlfa(Tema.Panel, 0.7f));
                 Etiq(new Rect(x0 + 20, y + 6, 340, 34), Teclas.Nombres[i], normal);
                 for (int jg = 0; jg < 2; jg++)
                 {
                     bool esta = cambiandoJugador == jg && cambiandoAccion == a;
-                    var r = new Rect(jg == 0 ? colA : colB, y + 4, ancho, 36);
+                    var r = new Rect(jg == 0 ? colA : colB, y + 3, ancho, 36);
                     string txt = esta ? "Pulsa una tecla…" : Teclas.Nombre(Teclas.Tecla(jg, a));
                     if (Boton(r, txt, esta ? botonPeqSel : botonPeq)) { cambiandoJugador = jg; cambiandoAccion = a; }
                 }
-                y += 48;
+                y += 45;
             }
             Etiq(new Rect(x0, y + 4, 940, 30), "Pulsa una casilla y luego la tecla nueva · clic derecho la deja vacía · Esc cancela · si la tecla ya se usaba, se intercambian", pequeno);
             Etiq(new Rect(x0, y + 30, 1300, 30), "Fijos: rueda del ratón acerca/aleja · clic izquierdo también repara · Esc o P pausa · mando: palanca, A coger, X reparar, B soltar, LB correr", pequeno);
@@ -1540,8 +1626,9 @@ namespace TallerInformatico
             Tema.Etiqueta(new Rect(x, 200, 420, 66), Idioma.T("PAUSA"), puntosFinSt, Tema.Crema);
             if (Red.Activa) { Etiq(new Rect(x - 30, 270, 480, 28), "En red el turno sigue corriendo para los demás", pequenoCentro); y += 10; }
             PanelPasivas(W / 2 + 284, 170, W);
+            if (Red.Activa) ListaJugadores(W / 2 - 284 - 400, 170);
             if (Boton(new Rect(x, y, 420, 70), "Continuar", botonGrande, "jugar")) gp.Reanudar(); y += 84;
-            if (!Red.EsCliente) { if (Boton(new Rect(x, y, 420, 62), "Reiniciar turno", null, "repetir")) gp.Repetir(); y += 74; }
+            if (!Red.EsCliente) { if (Boton(new Rect(x, y, 420, 62), Seguro("repetir") ? "¿Seguro? Pulsa otra vez" : "Reiniciar turno", null, "repetir") && Confirmar("repetir")) gp.Repetir(); y += 74; }
             if (Boton(new Rect(x, y, 420, 62), "Opciones", null, "ajustes")) opcionesEnPausa = true; y += 74;
             if (Boton(new Rect(x, y, 420, 62), "Controles", null, "mando")) pagina = Pagina.Controles; y += 74;
             if (Boton(new Rect(x, y, 420, 62), "Guía de objetos", null, "libro")) pagina = Pagina.Guia; y += 74;
@@ -1552,8 +1639,8 @@ namespace TallerInformatico
                 if (Boton(new Rect(x, y, 420, 62), Red.EsServidor ? "Cerrar la partida" : "Salir de la partida", null, "red")) Red.Salir(); y += 74;
             }
             else { if (Boton(new Rect(x, y, 420, 62), "Menú principal", null, "casa")) gp.Menu(); y += 74; }
-            if (Boton(new Rect(x, y, 420, 62), "Salir del juego", null, "salir")) gp.SalirDelJuego();
-            if (gp.NivelActual && !gp.EsTutorial) Etiq(new Rect(0, H - 70, W, 30), $"{gp.NivelActual.nombre} · {gp.Puntos} puntos · quedan {Mathf.CeilToInt(gp.Restante) / 60}:{Mathf.CeilToInt(gp.Restante) % 60:00}", centroNormal);
+            if (Boton(new Rect(x, y, 420, 62), Seguro("salir") ? "¿Seguro? Pulsa otra vez" : "Salir del juego", null, "salir") && Confirmar("salir")) gp.SalirDelJuego();
+            if (gp.NivelActual && !gp.EsTutorial && !gp.EsPropHunt && !gp.EsReparto) Etiq(new Rect(0, H - 70, W, 30), gp.EsInfinito ? $"{gp.NivelActual.nombre} · {gp.Puntos} puntos" : $"{gp.NivelActual.nombre} · {gp.Puntos} puntos · quedan {Mathf.CeilToInt(gp.Restante) / 60}:{Mathf.CeilToInt(gp.Restante) % 60:00}", centroNormal);
         }
 
         /// <summary>Ruleta de bailes: los que lleva cada uno, en círculo; se señala con el ratón (o con los números) y se suelta la B.</summary>
